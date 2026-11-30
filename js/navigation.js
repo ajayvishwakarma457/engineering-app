@@ -56,10 +56,6 @@ async function loadNavigation() {
 
     sidebar.querySelectorAll('.sub.active').forEach(item => item.classList.remove('active'));
     subsection.classList.add('active');
-    if (subsection.hasAttribute('data-core-note')) {
-      setNavigationOpen(false);
-      if (currentLink) window.location.href = new URL('index.html', projectRoot).href;
-    }
   });
 
   sidebar.querySelector('#search').addEventListener('input', event => {
