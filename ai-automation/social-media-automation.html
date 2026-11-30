@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Social Media Automation | Engineering-App</title>
+  <title>Social Media Automation — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -14,7 +21,459 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Social Media Automation</h1>
+    <article class="prose">
+      <h1>108. Social Media Automation — Complete Developer Guide</h1>
+
+      <h2>What is Social Media Automation?</h2>
+
+      <p>Social Media Automation uses AI agents, scheduling systems, platform APIs, and automated workflows to create, review, schedule, publish, and analyze social media content.</p>
+
+      <p>Instead of manually creating and publishing every post, you can automate much of the process while keeping control over what gets published.</p>
+
+      <h3>Real-world example</h3>
+
+      <p>Suppose you want to promote your Moviu app across Instagram, Facebook, LinkedIn, and X.</p>
+
+      <p>Your AI automation system could:</p>
+
+      <ol>
+<li>Generate post ideas about movies, actors, and upcoming releases.</li>
+<li>Write captions and hashtags.</li>
+<li>Prepare platform-specific versions.</li>
+<li>Create a weekly content calendar.</li>
+<li>Send drafts for approval.</li>
+<li>Schedule approved posts.</li>
+<li>Publish through supported platform APIs.</li>
+<li>Collect engagement metrics and suggest improvements.</li>
+</ol>
+
+      <h2>1. Production Social Media Automation Architecture</h2>
+
+      <p>Content Calendar / Campaign Brief</p>
+
+      <p>Topics · Audience · Brand Guidelines · Schedule</p>
+
+      <p>AI Content Agent</p>
+
+      <p>Ideas · Captions · Hashtags · Platform Adaptation</p>
+
+      <p>Content Validation</p>
+
+      <p>Fact Checking · Copyright · Brand Rules · Moderation</p>
+
+      <p>Human Approval</p>
+
+      <p>Approve · Edit · Reject</p>
+
+      <p>Durable Scheduler / Publishing Queue</p>
+
+      <p>Publish Time · Retry · Idempotency</p>
+
+      <p>Instagram / Facebook</p>
+
+      <p>Meta APIs</p>
+
+      <p>LinkedIn / X</p>
+
+      <p>Official APIs</p>
+
+      <p>Analytics and Optimization</p>
+
+      <p>Reach · Engagement · Clicks · Conversions</p>
+
+      <h2>2. Types of Social Media Automation</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Automation</th><th scope="col">Description</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Content Generation</td><td>Generate posts using AI</td><td>Movie recommendation caption</td></tr>
+<tr><td>Hashtag Generation</td><td>Suggest relevant hashtags</td><td>#SciFiMovies</td></tr>
+<tr><td>Content Calendar</td><td>Plan upcoming content</td><td>Seven-day posting schedule</td></tr>
+<tr><td>Post Scheduling</td><td>Publish at planned times</td><td>Post at 6 PM</td></tr>
+<tr><td>Multi-Platform Publishing</td><td>Adapt content to each platform</td><td>Instagram + LinkedIn</td></tr>
+<tr><td>Image Generation</td><td>Create original promotional visuals</td><td>Moviu feature announcement</td></tr>
+<tr><td>Video Content</td><td>Prepare video scripts and assets</td><td>Short movie-news recap</td></tr>
+<tr><td>Comment Moderation</td><td>Identify inappropriate comments</td><td>Flag spam</td></tr>
+<tr><td>AI Reply Drafting</td><td>Draft responses to comments</td><td>Customer questions</td></tr>
+<tr><td>Social Listening</td><td>Monitor relevant brand mentions</td><td>Moviu mentions</td></tr>
+<tr><td>Competitor Analysis</td><td>Compare public content trends</td><td>Engagement comparison</td></tr>
+<tr><td>Performance Analytics</td><td>Measure results</td><td>Engagement rate</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Rule-Based vs AI-Powered Automation</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Rule-Based Automation</th><th scope="col">AI-Powered Automation</th></tr></thead>
+<tbody>
+<tr><td>Publishes at fixed times</td><td>Generates and adapts content</td></tr>
+<tr><td>Executes predefined actions</td><td>Understands content context</td></tr>
+<tr><td>Predictable behavior</td><td>Flexible output</td></tr>
+<tr><td>Ideal for scheduling</td><td>Ideal for drafting and analysis</td></tr>
+<tr><td>Lower AI cost</td><td>Requires model inference</td></tr>
+<tr><td>Easier to validate</td><td>Needs content review and evaluation</td></tr>
+</tbody>
+</table></div>
+
+      <p>Recommended architecture: AI generates content; deterministic services control approval, scheduling, and publishing.</p>
+
+      <h2>4. Social Media Content Workflow</h2>
+
+      <p>Select campaign or topic</p>
+
+      <p>AI generates platform-specific drafts</p>
+
+      <p>Validate facts, rights, and brand guidelines</p>
+
+      <p>Review and approve content</p>
+
+      <p>Schedule publication</p>
+
+      <p>Publish and measure results</p>
+
+      <h2>5. Interactive AI Social Media Content Simulator</h2>
+
+      <p>Choose a platform and campaign to see how an AI content agent could adapt a post.</p>
+
+      <p>Social media platform</p>
+
+      <p>Instagram · LinkedIn · Facebook · X</p>
+
+      <p>Campaign: Movie Discovery</p>
+
+      <p>Moviu</p>
+
+      <p>Post draft · instagram</p>
+
+      <p>Your next movie obsession starts here. Discover films, explore recommendations, and find something worth watching. 🎬  #Moviu #MovieDiscovery #MovieLovers</p>
+
+      <p>Illustrative copy only. Verify product claims and approve before publishing.</p>
+
+      <h2>6. Build an AI Content Agent with Node.js and TypeScript</h2>
+
+      <p>Install dependencies:</p>
+
+      <pre><code>npm install @openai/agents zod dotenv
+npm install -D typescript tsx @types/node</code></pre>
+
+      <h3>Example: Generate a structured social media draft</h3>
+
+      <pre><code>import &quot;dotenv/config&quot;;
+
+import { Agent, run } from &quot;@openai/agents&quot;;
+import { z } from &quot;zod&quot;;
+
+const PostSchema = z.object({
+  platform: z.enum([
+    &quot;instagram&quot;,
+    &quot;facebook&quot;,
+    &quot;linkedin&quot;,
+    &quot;x&quot;
+  ]),
+
+  caption: z.string(),
+  hashtags: z.array(z.string()),
+  imagePrompt: z.string(),
+  callToAction: z.string()
+});
+
+const socialAgent = new Agent({
+  name: &quot;Social Media Content Agent&quot;,
+
+  instructions: `
+    Generate engaging social media content.
+
+    Rules:
+    - Follow the provided brand guidelines.
+    - Do not invent product features.
+    - Do not invent news or celebrity events.
+    - Adapt content to the selected platform.
+    - Do not publish anything.
+    - Return structured content.
+  `,
+
+  outputType: PostSchema
+});
+
+const result = await run(
+  socialAgent,
+  `
+    Platform: Instagram
+    Brand: Moviu
+    Campaign: Movie Discovery
+    Goal: Encourage users to explore movies
+  `
+);
+
+console.log(result.finalOutput);</code></pre>
+
+      <p>This agent generates a draft. It does not access or publish to any social media account.</p>
+
+      <h2>7. Content Calendar Automation</h2>
+
+      <p>A content calendar organizes what to publish and when.</p>
+
+      <p>Example: Weekly Moviu Content Calendar</p>
+
+      <p>Illustrative plan</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Day</th><th scope="col">Content</th><th scope="col">Platform</th></tr></thead>
+<tbody>
+<tr><td>Monday</td><td>Movie recommendation</td><td>Instagram</td></tr>
+<tr><td>Tuesday</td><td>Feature spotlight</td><td>LinkedIn</td></tr>
+<tr><td>Wednesday</td><td>Movie trivia</td><td>Facebook</td></tr>
+<tr><td>Thursday</td><td>Collection showcase</td><td>Instagram</td></tr>
+<tr><td>Friday</td><td>Weekend watchlist</td><td>X</td></tr>
+<tr><td>Saturday</td><td>Audience poll</td><td>Instagram</td></tr>
+<tr><td>Sunday</td><td>Weekly highlights</td><td>Facebook</td></tr>
+</tbody>
+</table></div>
+
+      <p>The scheduler should use the target account&#x27;s timezone and store the publication time in a standardized format such as UTC.</p>
+
+      <h2>8. MongoDB Data Model for Scheduled Posts</h2>
+
+      <pre><code>import mongoose from &quot;mongoose&quot;;
+
+const SocialPostSchema = new mongoose.Schema(
+  {
+    accountId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true
+    },
+
+    platform: {
+      type: String,
+      enum: [
+        &quot;instagram&quot;,
+        &quot;facebook&quot;,
+        &quot;linkedin&quot;,
+        &quot;x&quot;
+      ],
+      required: true
+    },
+
+    caption: {
+      type: String,
+      required: true
+    },
+
+    mediaUrls: [String],
+
+    status: {
+      type: String,
+      enum: [
+        &quot;draft&quot;,
+        &quot;pending_approval&quot;,
+        &quot;approved&quot;,
+        &quot;scheduled&quot;,
+        &quot;publishing&quot;,
+        &quot;published&quot;,
+        &quot;failed&quot;
+      ],
+      default: &quot;draft&quot;
+    },
+
+    scheduledAt: Date,
+    publishedAt: Date,
+    platformPostId: String
+  },
+  { timestamps: true }
+);
+
+export const SocialPost = mongoose.model(
+  &quot;SocialPost&quot;,
+  SocialPostSchema
+);</code></pre>
+
+      <p>A production system should also store approval history, publishing attempts, idempotency information, and provider response metadata.</p>
+
+      <h2>9. Social Media Platform APIs</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Platform</th><th scope="col">Official integration</th><th scope="col">Considerations</th></tr></thead>
+<tbody>
+<tr><td>Instagram</td><td>Instagram Graph API / Instagram API</td><td>Eligible professional accounts and supported publishing flows</td></tr>
+<tr><td>Facebook</td><td>Meta Graph API</td><td>Page permissions and app review</td></tr>
+<tr><td>LinkedIn</td><td>LinkedIn APIs</td><td>Appropriate product access and permissions</td></tr>
+<tr><td>X</td><td>X API</td><td>Access tier, pricing, and publishing limits</td></tr>
+<tr><td>YouTube</td><td>YouTube Data API</td><td>Upload permissions and quota</td></tr>
+<tr><td>TikTok</td><td>Content Posting API</td><td>App approval and account requirements</td></tr>
+</tbody>
+</table></div>
+
+      <p>Official developer resources:</p>
+
+      <ul>
+<li><a href="https://developers.facebook.com/docs/instagram-platform/?utm_source=chatgpt.com">Instagram Platform</a></li>
+<li><a href="https://developers.facebook.com/docs/graph-api/?utm_source=chatgpt.com">Meta Graph API</a></li>
+<li><a href="https://learn.microsoft.com/en-us/linkedin/?utm_source=chatgpt.com">LinkedIn Developer Documentation</a></li>
+<li><a href="https://docs.x.com/?utm_source=chatgpt.com">X Developer Documentation</a></li>
+<li><a href="https://developers.google.com/youtube/v3?utm_source=chatgpt.com">YouTube Data API</a></li>
+<li><a href="https://developers.tiktok.com/?utm_source=chatgpt.com">TikTok for Developers</a></li>
+</ul>
+
+      <p>Publishing capabilities, required permissions, and API pricing can change. Verify the current requirements for each account and content type before implementation.</p>
+
+      <h2>10. Durable Social Media Publishing</h2>
+
+      <p>Publishing is a good example of a durable workflow because posts must run at a specific future time.</p>
+
+      <p>Draft created</p>
+
+      <p>Human approves</p>
+
+      <p>Wait until scheduled time</p>
+
+      <p>Check approval, account access, and media</p>
+
+      <p>Publish using official API</p>
+
+      <p>Verify publication and store platform post ID</p>
+
+      <p>Important: If a publishing request times out, the platform might already have created the post. Check the provider&#x27;s status or publication records before retrying, otherwise duplicate posts can appear.</p>
+
+      <h2>11. Production Deployment on AWS</h2>
+
+      <p>Admin Dashboard / Content Calendar</p>
+
+      <p>ALB → Node.js API on ECS Fargate</p>
+
+      <p>Draft management · Approvals · Scheduling</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Posts and schedules</p>
+
+      <p>Amazon S3</p>
+
+      <p>Media assets</p>
+
+      <p>EventBridge Scheduler / Durable Workflow Engine</p>
+
+      <p>Future publishing jobs</p>
+
+      <p>SQS → Publishing Workers on ECS</p>
+
+      <p>API Calls · Retries · Status Verification</p>
+
+      <p>Official Social Media APIs</p>
+
+      <p>CloudWatch + Analytics Storage</p>
+
+      <p>Publishing failures · Metrics · Audit</p>
+
+      <p>For smaller deployments, a single worker and scheduled jobs may be sufficient. Introduce more infrastructure as publishing volume and reliability requirements increase.</p>
+
+      <h2>12. Social Media Automation Metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Reach</td><td>Number of unique accounts exposed to content</td></tr>
+<tr><td>Impressions</td><td>Total content displays</td></tr>
+<tr><td>Engagement Rate</td><td>Engagement relative to reach or impressions</td></tr>
+<tr><td>Click-Through Rate</td><td>Percentage of impressions resulting in clicks</td></tr>
+<tr><td>Follower Growth</td><td>Change in audience size</td></tr>
+<tr><td>Conversion Rate</td><td>Visitors completing desired actions</td></tr>
+<tr><td>Publishing Success Rate</td><td>Successfully published scheduled posts</td></tr>
+<tr><td>Approval Time</td><td>Time spent waiting for content approval</td></tr>
+<tr><td>Cost per Post</td><td>Generation, media, and publishing cost</td></tr>
+<tr><td>AI Content Acceptance Rate</td><td>Drafts accepted without major revision</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Interactive engagement calculator</h3>
+
+      <p>Reach</p>
+
+      <p>Likes</p>
+
+      <p>Comments</p>
+
+      <p>Shares</p>
+
+      <p>Engagement rate by reach</p>
+
+      <p><strong>6.00%</strong></p>
+
+      <p>600 total engagements</p>
+
+      <p>Illustrative formula: (likes + comments + shares) ÷ reach × 100. Platforms may define engagement metrics differently.</p>
+
+      <h2>13. Common Production Mistakes</h2>
+
+      <ul>
+<li>Publishing AI-generated content without review.</li>
+<li>Sharing unverified movie news or celebrity information.</li>
+<li>Using copyrighted posters, clips, or music without appropriate rights.</li>
+<li>Ignoring platform API restrictions.</li>
+<li>Reposting identical content excessively across platforms.</li>
+<li>Failing to respect account authorization and access-token expiration.</li>
+<li>Creating duplicate posts during retries.</li>
+<li>Measuring only likes instead of meaningful business outcomes.</li>
+<li>Allowing AI to respond publicly to sensitive complaints without safeguards.</li>
+</ul>
+
+      <h2>14. Recommended Implementation Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Phase</th><th scope="col">Feature</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>Phase 1</td><td>AI caption and hashtag generation</td><td>P0</td></tr>
+<tr><td>Phase 2</td><td>Content calendar</td><td>P0</td></tr>
+<tr><td>Phase 3</td><td>Draft review and approval</td><td>P0</td></tr>
+<tr><td>Phase 4</td><td>Social account integrations</td><td>P1</td></tr>
+<tr><td>Phase 5</td><td>Scheduled publishing</td><td>P1</td></tr>
+<tr><td>Phase 6</td><td>Multi-platform publishing</td><td>P1</td></tr>
+<tr><td>Phase 7</td><td>Comment monitoring and reply drafts</td><td>P2</td></tr>
+<tr><td>Phase 8</td><td>Analytics and content optimization</td><td>P2</td></tr>
+</tbody>
+</table></div>
+
+      <h2>15. Quick Knowledge Check</h2>
+
+      <p><strong>1. What should happen before an AI-generated post is published?</strong></p>
+
+      <p>Publish immediately</p>
+
+      <p>Validate and approve the content</p>
+
+      <p>Delete the draft</p>
+
+      <p><strong>2. Why do publishing workflows need idempotency or reconciliation?</strong></p>
+
+      <p>To prevent duplicate posts during retries</p>
+
+      <p>To increase AI token usage</p>
+
+      <p>To avoid scheduling</p>
+
+      <p><strong>3. Which integration approach is recommended for production publishing?</strong></p>
+
+      <p>Unofficial browser automation</p>
+
+      <p>Sharing account passwords with AI</p>
+
+      <p>Official platform APIs with appropriate permissions</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Validate and approve the content</li>
+<li>To prevent duplicate posts during retries</li>
+<li>Official platform APIs with appropriate permissions</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Valuable for marketing automation and AI-driven content operations.</p>
+
+      <p>Key takeaway: Social Media Automation combines AI content generation, editorial approval, scheduling, official publishing APIs, durable workflows, and analytics to manage social media efficiently.</p>
+
+      <p>For Moviu, a strong first implementation would be an AI-assisted weekly movie-content calendar with human-approved captions and scheduled publishing.</p>
+
+      <p>Next recommended topic: 109. Marketing Automation — AI Campaigns, Audience Segmentation, and Personalized Customer Journeys.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

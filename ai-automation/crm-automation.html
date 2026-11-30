@@ -3,8 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>CRM Automation | Engineering-App</title>
+  <title>CRM Automation — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -14,7 +20,457 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>CRM Automation</h1>
+    <article class="prose">
+      <h1>107. CRM Automation — Complete Developer Guide</h1>
+
+      <h2>What is CRM Automation?</h2>
+
+      <p>CRM (Customer Relationship Management) Automation uses AI agents, business rules, integrations, and scheduled workflows to automatically manage customer information, leads, sales opportunities, follow-ups, and support activities.</p>
+
+      <p>Instead of manually updating customer records and tracking every interaction, a CRM automation system handles repetitive tasks and keeps customer information organized.</p>
+
+      <h3>Real-world example</h3>
+
+      <p>A customer sends a WhatsApp message:</p>
+
+      <blockquote><p>&quot;Hi, I&#x27;m interested in your AI chatbot service. My budget is ₹75,000, and I need it within 30 days.&quot;</p></blockquote>
+
+      <p>Your CRM automation can:</p>
+
+      <ol>
+<li>Identify the customer and check whether a CRM record already exists.</li>
+<li>Create or update the lead.</li>
+<li>Extract the budget, requirement, and timeline.</li>
+<li>Calculate a lead score.</li>
+<li>Assign the lead to a sales representative.</li>
+<li>Generate a follow-up draft.</li>
+<li>Schedule the next follow-up.</li>
+<li>Update the CRM when the customer replies.</li>
+</ol>
+
+      <h2>1. Production CRM Automation Architecture</h2>
+
+      <p>Customer Channels</p>
+
+      <p>WhatsApp · Gmail · Website · Forms · Support Chat</p>
+
+      <p>CRM Integration Gateway</p>
+
+      <p>OAuth · Webhooks · Validation · Deduplication</p>
+
+      <p>AI CRM Automation Engine</p>
+
+      <p>Data Extraction · Classification · Lead Scoring · Next Action</p>
+
+      <p>CRM Database</p>
+
+      <p>Contacts · Leads · Deals · Activities</p>
+
+      <p>Workflow Engine</p>
+
+      <p>Follow-ups · Assignments · Approvals</p>
+
+      <p>Action Execution</p>
+
+      <p>CRM Update · Email Draft · Task Creation · Notifications</p>
+
+      <p>Monitoring and Audit</p>
+
+      <p>Success · Failures · Activity History · Performance</p>
+
+      <h2>2. Types of CRM Automation</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Automation</th><th scope="col">Purpose</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Contact Management</td><td>Create and update customer records</td><td>Save customer details</td></tr>
+<tr><td>Lead Capture</td><td>Collect potential customers</td><td>Website form → CRM</td></tr>
+<tr><td>Lead Deduplication</td><td>Prevent duplicate records</td><td>Match verified email</td></tr>
+<tr><td>Lead Scoring</td><td>Prioritize leads</td><td>High-priority prospect</td></tr>
+<tr><td>Lead Assignment</td><td>Assign sales representatives</td><td>Route by region or service</td></tr>
+<tr><td>Pipeline Automation</td><td>Update sales stages</td><td>Qualified → Proposal</td></tr>
+<tr><td>Follow-Up Automation</td><td>Remind sales representatives</td><td>Contact after 3 days</td></tr>
+<tr><td>Email Integration</td><td>Record relevant communication</td><td>Link email to contact</td></tr>
+<tr><td>WhatsApp Integration</td><td>Track customer conversations</td><td>Record permitted interactions</td></tr>
+<tr><td>Task Automation</td><td>Create sales activities</td><td>Schedule a callback</td></tr>
+<tr><td>Support Integration</td><td>Link customer tickets</td><td>Open support issue</td></tr>
+<tr><td>Reporting</td><td>Track sales performance</td><td>Conversion dashboard</td></tr>
+<tr><td>Data Enrichment</td><td>Add verified customer details</td><td>Company information</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. CRM Data Model</h2>
+
+      <p>A production CRM typically separates contacts, leads, opportunities, activities, and tasks.</p>
+
+      <p>Contact</p>
+
+      <p>Name · Email · Phone · Organization</p>
+
+      <p>Lead</p>
+
+      <p>Source · Score · Status</p>
+
+      <p>Opportunity</p>
+
+      <p>Value · Stage · Probability</p>
+
+      <p>Activity</p>
+
+      <p>Call · Email · Meeting</p>
+
+      <p>Task</p>
+
+      <p>Owner · Due Date · Status</p>
+
+      <p>These are conceptual relationships. A contact can have multiple opportunities, activities, and tasks.</p>
+
+      <h2>4. Rule-Based vs AI-Powered CRM Automation</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Rule-Based</th><th scope="col">AI-Powered</th></tr></thead>
+<tbody>
+<tr><td>Uses predefined conditions</td><td>Understands unstructured messages</td></tr>
+<tr><td>Predictable execution</td><td>Flexible interpretation</td></tr>
+<tr><td>Ideal for routing and reminders</td><td>Ideal for extraction and summaries</td></tr>
+<tr><td>Lower model cost</td><td>Additional AI cost</td></tr>
+<tr><td>Easy to test</td><td>Requires evaluations and safeguards</td></tr>
+</tbody>
+</table></div>
+
+      <p>Recommended approach: Let AI extract information and recommend actions, while your backend enforces permissions, validation, and state transitions.</p>
+
+      <h2>5. Interactive CRM Workflow Simulator</h2>
+
+      <p>Choose a customer event and see what your CRM automation would do.</p>
+
+      <p>Customer event: New customer submits an inquiry</p>
+
+      <p>Automation trigger</p>
+
+      <p>Lead created</p>
+
+      <p>Workflow execution</p>
+
+      <p>Validate contact details</p>
+
+      <p>Check for an existing record</p>
+
+      <p>Create or update lead</p>
+
+      <p>Assign sales representative</p>
+
+      <p>Expected CRM status</p>
+
+      <p>New lead</p>
+
+      <p>Illustrative workflow only. No live CRM records are changed.</p>
+
+      <h2>6. Build CRM Automation with Node.js and TypeScript</h2>
+
+      <p>For a custom CRM, you can use Node.js, MongoDB Atlas, and the OpenAI Agents SDK.</p>
+
+      <p>Install dependencies:</p>
+
+      <pre><code>npm install express mongoose @openai/agents zod dotenv
+npm install -D typescript tsx @types/node @types/express</code></pre>
+
+      <h3>Step 1 — Create the Contact model</h3>
+
+      <pre><code>import mongoose from &quot;mongoose&quot;;
+
+const ContactSchema = new mongoose.Schema(
+  {
+    tenantId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+      index: true
+    },
+
+    name: String,
+    email: String,
+    phone: String,
+    company: String,
+
+    source: {
+      type: String,
+      enum: [
+        &quot;website&quot;,
+        &quot;email&quot;,
+        &quot;whatsapp&quot;,
+        &quot;referral&quot;,
+        &quot;other&quot;
+      ]
+    },
+
+    assignedTo: {
+      type: mongoose.Schema.Types.ObjectId
+    }
+  },
+  { timestamps: true }
+);
+
+export const Contact = mongoose.model(
+  &quot;Contact&quot;,
+  ContactSchema
+);</code></pre>
+
+      <p>A production system should normalize contact identifiers and apply suitable unique indexes within each tenant.</p>
+
+      <h3>Step 2 — Create the Lead model</h3>
+
+      <pre><code>const LeadSchema = new mongoose.Schema(
+  {
+    tenantId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true
+    },
+
+    contactId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: &quot;Contact&quot;,
+      required: true
+    },
+
+    service: String,
+    budget: Number,
+    timeline: String,
+
+    score: {
+      type: Number,
+      default: 0
+    },
+
+    status: {
+      type: String,
+      enum: [
+        &quot;new&quot;,
+        &quot;contacted&quot;,
+        &quot;qualified&quot;,
+        &quot;proposal&quot;,
+        &quot;won&quot;,
+        &quot;lost&quot;
+      ],
+      default: &quot;new&quot;
+    },
+
+    nextFollowUpAt: Date
+  },
+  { timestamps: true }
+);
+
+export const Lead = mongoose.model(
+  &quot;Lead&quot;,
+  LeadSchema
+);</code></pre>
+
+      <h2>7. AI CRM Agent — Extract Customer Information</h2>
+
+      <p>The AI agent can convert a customer message into structured CRM information.</p>
+
+      <pre><code>import &quot;dotenv/config&quot;;
+
+import { Agent, run } from &quot;@openai/agents&quot;;
+import { z } from &quot;zod&quot;;
+
+const LeadExtractionSchema = z.object({
+  name: z.string().nullable(),
+  company: z.string().nullable(),
+  service: z.string().nullable(),
+  budget: z.number().nullable(),
+  timeline: z.string().nullable(),
+  nextAction: z.string()
+});
+
+const crmAgent = new Agent({
+  name: &quot;CRM Lead Extraction Agent&quot;,
+
+  instructions: `
+    Extract lead information from customer messages.
+
+    Rules:
+    - Do not invent missing information.
+    - Use null for unknown values.
+    - Do not send messages.
+    - Do not update the CRM directly.
+    - Recommend a useful next action.
+  `,
+
+  outputType: LeadExtractionSchema
+});
+
+const result = await run(
+  crmAgent,
+  `
+    My name is Rahul.
+    I own an online store.
+    I need a customer support chatbot.
+    My budget is ₹75,000.
+    I want it within one month.
+  `
+);
+
+console.log(result.finalOutput);</code></pre>
+
+      <p>The structured output should pass through backend validation before creating or updating CRM records.</p>
+
+      <h2>8. CRM Automation with Existing Platforms</h2>
+
+      <p>You do not always need to build your own CRM.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Platform</th><th scope="col">Typical use</th></tr></thead>
+<tbody>
+<tr><td>Salesforce</td><td>Enterprise CRM and complex workflows</td></tr>
+<tr><td>HubSpot CRM</td><td>Sales, marketing, and service automation</td></tr>
+<tr><td>Zoho CRM</td><td>Small and medium business workflows</td></tr>
+<tr><td>Pipedrive</td><td>Sales pipeline management</td></tr>
+<tr><td>Custom Node.js CRM</td><td>Fully controlled application-specific workflows</td></tr>
+</tbody>
+</table></div>
+
+      <p>For existing platforms, prefer their official APIs and webhooks over browser scraping.</p>
+
+      <h2>9. Durable CRM Workflows</h2>
+
+      <p>CRM automation frequently involves waiting days or weeks.</p>
+
+      <p>For example:</p>
+
+      <p>Day 1 — Lead Captured</p>
+
+      <p>Day 1 — Lead Qualified</p>
+
+      <p>Day 2 — Sales Representative Contacted Lead</p>
+
+      <p>Day 4 — Follow-Up Due</p>
+
+      <p>Check Latest Customer Activity and Consent</p>
+
+      <p>Continue or Cancel Follow-Up</p>
+
+      <p>Use durable workflow execution, persistent state, idempotency, and retries so workflows survive application restarts.</p>
+
+      <h2>10. AWS Production Architecture</h2>
+
+      <p>Gmail · WhatsApp · Website · CRM Webhooks</p>
+
+      <p>ALB → Node.js CRM API on ECS Fargate</p>
+
+      <p>Authentication · Webhook verification · Validation</p>
+
+      <p>Amazon SQS</p>
+
+      <p>Background CRM events</p>
+
+      <p>AI CRM Worker</p>
+
+      <p>Extraction · Classification · Drafting</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Contacts · Leads · Activities</p>
+
+      <p>Workflow Engine</p>
+
+      <p>Timers · Retries · Approvals</p>
+
+      <p>Redis</p>
+
+      <p>Caching and rate limits</p>
+
+      <p>CloudWatch</p>
+
+      <p>Monitoring and alerts</p>
+
+      <h2>11. Important CRM Automation Metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Lead Capture Rate</td><td>Number of new leads</td></tr>
+<tr><td>Duplicate Contact Rate</td><td>Percentage of duplicate records</td></tr>
+<tr><td>Lead Qualification Rate</td><td>Percentage meeting sales criteria</td></tr>
+<tr><td>Follow-Up Completion Rate</td><td>Scheduled follow-ups completed</td></tr>
+<tr><td>Lead Response Time</td><td>Time until first response</td></tr>
+<tr><td>Pipeline Conversion Rate</td><td>Movement between deal stages</td></tr>
+<tr><td>CRM Data Completeness</td><td>Records with required fields</td></tr>
+<tr><td>Automation Success Rate</td><td>Successfully completed workflows</td></tr>
+<tr><td>CRM Sync Failure Rate</td><td>Failed integration updates</td></tr>
+<tr><td>Revenue Attribution</td><td>Revenue associated with lead sources</td></tr>
+</tbody>
+</table></div>
+
+      <h2>12. Recommended Implementation Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Phase</th><th scope="col">Feature</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>Phase 1</td><td>Contact and lead management</td><td>P0</td></tr>
+<tr><td>Phase 2</td><td>Lead capture integrations</td><td>P0</td></tr>
+<tr><td>Phase 3</td><td>AI data extraction</td><td>P0</td></tr>
+<tr><td>Phase 4</td><td>Deduplication and lead assignment</td><td>P0</td></tr>
+<tr><td>Phase 5</td><td>Automated follow-up tasks</td><td>P1</td></tr>
+<tr><td>Phase 6</td><td>Email and WhatsApp integrations</td><td>P1</td></tr>
+<tr><td>Phase 7</td><td>Opportunity and pipeline automation</td><td>P1</td></tr>
+<tr><td>Phase 8</td><td>Analytics and forecasting</td><td>P2</td></tr>
+</tbody>
+</table></div>
+
+      <h2>13. Common Production Mistakes</h2>
+
+      <ul>
+<li>Creating duplicate contacts from multiple channels.</li>
+<li>Allowing AI to overwrite verified CRM information without validation.</li>
+<li>Sending follow-ups without consent or approval.</li>
+<li>Losing workflow state after server restarts.</li>
+<li>Missing tenant-level access controls.</li>
+<li>Not tracking who modified customer records.</li>
+<li>Automatically changing deal stages without verified events.</li>
+<li>Ignoring API rate limits and webhook retries.</li>
+<li>Storing unnecessary sensitive customer information.</li>
+</ul>
+
+      <h2>14. Quick Knowledge Check</h2>
+
+      <p><strong>1. What is the primary purpose of CRM automation?</strong></p>
+
+      <p>Automatically manage customer relationships and workflows</p>
+
+      <p>Replace the database</p>
+
+      <p>Generate random leads</p>
+
+      <p><strong>2. Why is CRM deduplication important?</strong></p>
+
+      <p>To increase storage usage</p>
+
+      <p>To avoid multiple records for the same customer</p>
+
+      <p>To remove customer consent</p>
+
+      <p><strong>3. Should an AI agent directly overwrite verified CRM data?</strong></p>
+
+      <p>Yes, always</p>
+
+      <p>Only if the response is long</p>
+
+      <p>No, changes should pass authorization and validation</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Automatically manage customer relationships and workflows</li>
+<li>To avoid multiple records for the same customer</li>
+<li>No, changes should pass authorization and validation</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Important for building AI-powered business automation systems.</p>
+
+      <p>Key takeaway: CRM Automation combines customer data management, AI extraction, lead scoring, pipeline updates, follow-up workflows, and integrations to keep sales and customer operations organized.</p>
+
+      <p>Next recommended topic: 108. Social Media Automation — AI Content Generation, Scheduling, and Publishing.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

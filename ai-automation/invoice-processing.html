@@ -3,8 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Invoice Processing | Engineering-App</title>
+  <title>Invoice Processing — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -14,7 +20,551 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Invoice Processing</h1>
+    <article class="prose">
+      <h1>110. Invoice Processing — Complete Developer Guide</h1>
+
+      <h2>What is Invoice Processing?</h2>
+
+      <p>Invoice Processing is the process of automatically receiving, reading, extracting, validating, approving, and recording invoices using OCR, AI agents, business rules, and workflow automation.</p>
+
+      <p>When combined with AI, it can reduce manual data entry, identify duplicate invoices, detect inconsistencies, and route invoices for approval.</p>
+
+      <h3>Real-world example</h3>
+
+      <p>Suppose a company receives an invoice:</p>
+
+      <h3>INVOICE</h3>
+
+      <p>ABC Technologies Pvt. Ltd.</p>
+
+      <p>Invoice Number</p>
+
+      <p>INV-2026-001</p>
+
+      <p>Invoice Date</p>
+
+      <p>20 Oct 2026</p>
+
+      <p>Vendor</p>
+
+      <p>ABC Technologies</p>
+
+      <p>Due Date</p>
+
+      <p>19 Nov 2026</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Item</th><th scope="col">Amount</th></tr></thead>
+<tbody>
+<tr><td>Software Services</td><td>₹10,000</td></tr>
+<tr><td>GST (18%, illustrative)</td><td>₹1,800</td></tr>
+<tr><td>Total</td><td>₹11,800</td></tr>
+</tbody>
+</table></div>
+
+      <p>Fictional invoice used for learning. The tax rate is an example, not a determination of the applicable rate.</p>
+
+      <p>Your automation could extract the invoice details, verify the arithmetic, check for duplicates, match the purchase order, request approval, and create a payment-ready record.</p>
+
+      <h2>1. Production Invoice Processing Architecture</h2>
+
+      <p>Invoice Sources</p>
+
+      <p>Email · PDF Upload · Scanned Invoice · Vendor Portal</p>
+
+      <p>Ingestion and Security</p>
+
+      <p>File Validation · Malware Scan · S3 · Deduplication</p>
+
+      <p>Invoice Extraction Engine</p>
+
+      <p>PDF Parsing · OCR · AI Field Extraction</p>
+
+      <p>Validation and Matching</p>
+
+      <p>Vendor · Amount · Tax · Duplicate · Purchase Order</p>
+
+      <p>Approval Workflow</p>
+
+      <p>Finance Review · Exception Handling · Authorization</p>
+
+      <p>Accounting / ERP Integration</p>
+
+      <p>Accounts Payable · Payment Scheduling · Reconciliation</p>
+
+      <p>Audit Trail and Monitoring</p>
+
+      <h2>2. Types of Invoice Processing Automation</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Automation</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Invoice Capture</td><td>Receive invoices from email or uploads</td></tr>
+<tr><td>Invoice Classification</td><td>Identify invoices among other documents</td></tr>
+<tr><td>OCR Extraction</td><td>Read scanned invoice text</td></tr>
+<tr><td>AI Field Extraction</td><td>Extract vendor, dates, amounts, tax</td></tr>
+<tr><td>Duplicate Detection</td><td>Prevent repeated invoice processing</td></tr>
+<tr><td>Invoice Validation</td><td>Verify required fields and arithmetic</td></tr>
+<tr><td>PO Matching</td><td>Match invoice to purchase order</td></tr>
+<tr><td>Approval Routing</td><td>Send invoice to authorized approvers</td></tr>
+<tr><td>Payment Scheduling</td><td>Prepare approved invoices for payment</td></tr>
+<tr><td>Payment Reconciliation</td><td>Match bank transactions with invoices</td></tr>
+<tr><td>Exception Handling</td><td>Review mismatched or suspicious invoices</td></tr>
+<tr><td>Reporting</td><td>Track spending, processing time, and errors</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Invoice Processing Workflow</h2>
+
+      <p>Invoice Received</p>
+
+      <p>PDF Parsing / OCR</p>
+
+      <p>AI Data Extraction</p>
+
+      <p>Schema and Arithmetic Validation</p>
+
+      <p>Duplicate and Vendor Verification</p>
+
+      <p>Purchase Order Matching</p>
+
+      <p>Human Approval</p>
+
+      <p>Accounting Entry</p>
+
+      <p>Payment Confirmation and Reconciliation</p>
+
+      <p>A failed validation or mismatch should branch into an exception-review workflow rather than proceeding automatically.</p>
+
+      <h2>4. OCR vs AI Invoice Extraction</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">OCR</th><th scope="col">AI Extraction</th></tr></thead>
+<tbody>
+<tr><td>Recognizes text in images</td><td>Interprets invoice fields and layout</td></tr>
+<tr><td>Produces machine-readable text</td><td>Produces structured data</td></tr>
+<tr><td>Useful for scanned invoices</td><td>Useful for varied invoice formats</td></tr>
+<tr><td>May struggle with poor scans</td><td>May infer incorrect values</td></tr>
+<tr><td>Often combined with AI</td><td>Still requires verification</td></tr>
+</tbody>
+</table></div>
+
+      <p>Recommended approach: Use PDF parsing when embedded text exists, OCR for scans, and AI to structure complex fields. Validate against the source invoice afterward.</p>
+
+      <h2>5. Interactive Invoice Validation Simulator</h2>
+
+      <p>This example shows how invoice values are checked against the calculated total.</p>
+
+      <p>Subtotal (₹)</p>
+
+      <p>Tax amount (₹)</p>
+
+      <p>Invoice total (₹)</p>
+
+      <p>Calculated total</p>
+
+      <p><strong>₹11,800.00</strong></p>
+
+      <p>Invoice already exists in the system</p>
+
+      <p>Vendor identity is verified</p>
+
+      <p>Amount validation: Passed</p>
+
+      <p>Duplicate check: Passed</p>
+
+      <p>Vendor verification: Passed</p>
+
+      <p>Ready for additional checks and approval</p>
+
+      <p>Basic validation passed. PO matching, tax checks, and authorized approval may still be required.</p>
+
+      <p>Illustrative validation only. The vendor and duplicate check results are simulated.</p>
+
+      <h2>6. Build an AI Invoice Extraction Agent</h2>
+
+      <p>Use Node.js, TypeScript, Zod, and the OpenAI Agents SDK.</p>
+
+      <p>Install dependencies:</p>
+
+      <pre><code>npm install @openai/agents zod dotenv
+npm install -D typescript tsx @types/node</code></pre>
+
+      <h3>Example: Extract invoice fields</h3>
+
+      <pre><code>import &quot;dotenv/config&quot;;
+
+import { Agent, run } from &quot;@openai/agents&quot;;
+import { z } from &quot;zod&quot;;
+
+const InvoiceSchema = z.object({
+  invoiceNumber: z.string().nullable(),
+  vendorName: z.string().nullable(),
+  invoiceDate: z.string().nullable(),
+  dueDate: z.string().nullable(),
+  currency: z.string().nullable(),
+
+  subtotal: z.number().nullable(),
+  taxAmount: z.number().nullable(),
+  totalAmount: z.number().nullable(),
+
+  purchaseOrderNumber: z.string().nullable()
+});
+
+const invoiceAgent = new Agent({
+  name: &quot;Invoice Extraction Agent&quot;,
+
+  instructions: `
+    Extract structured invoice information.
+
+    Rules:
+    - Do not invent missing values.
+    - Return null when a field is unknown.
+    - Do not assume tax rates.
+    - Do not claim an invoice is valid.
+    - Do not approve or pay invoices.
+  `,
+
+  outputType: InvoiceSchema
+});
+
+const invoiceText = `
+Invoice: INV-2026-001
+Vendor: ABC Technologies
+Date: 20 October 2026
+Due Date: 19 November 2026
+Subtotal: INR 10000
+GST: INR 1800
+Total: INR 11800
+`;
+
+const result = await run(
+  invoiceAgent,
+  invoiceText
+);
+
+console.log(result.finalOutput);</code></pre>
+
+      <p>The output can then be validated and stored. In production, also capture the source page or location of each extracted field to support review.</p>
+
+      <h2>7. Invoice Validation Using TypeScript</h2>
+
+      <p>AI extraction should never be the final authority for financial calculations.</p>
+
+      <p>Use deterministic validation.</p>
+
+      <pre><code>type Invoice = {
+  subtotal: number;
+  taxAmount: number;
+  totalAmount: number;
+};
+
+function validateInvoice(invoice: Invoice) {
+  const amounts = [
+    invoice.subtotal,
+    invoice.taxAmount,
+    invoice.totalAmount
+  ];
+
+  if (
+    amounts.some(
+      value =&gt; !Number.isFinite(value) || value &lt; 0
+    )
+  ) {
+    return {
+      valid: false,
+      reason: &quot;Invalid invoice amount&quot;
+    };
+  }
+
+  // Simplified example. Production financial
+  // calculations should use integer minor units
+  // or an appropriate decimal arithmetic library.
+  const expected =
+    invoice.subtotal + invoice.taxAmount;
+
+  const valid =
+    Math.abs(expected - invoice.totalAmount) &lt; 0.005;
+
+  return {
+    valid,
+    reason: valid
+      ? &quot;Amounts match&quot;
+      : &quot;Invoice total mismatch&quot;
+  };
+}
+
+console.log(
+  validateInvoice({
+    subtotal: 10000,
+    taxAmount: 1800,
+    totalAmount: 11800
+  })
+);</code></pre>
+
+      <p>Real invoices can also contain discounts, shipping charges, multiple tax components, withholding, and rounding adjustments.</p>
+
+      <h2>8. Two-Way vs Three-Way Invoice Matching</h2>
+
+      <p>Invoice matching is especially important in procurement systems.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Two-Way Matching</th><th scope="col">Three-Way Matching</th></tr></thead>
+<tbody>
+<tr><td>Invoice + Purchase Order</td><td>Invoice + Purchase Order + Goods Receipt</td></tr>
+<tr><td>Checks ordered quantities and prices</td><td>Also checks what was actually received</td></tr>
+<tr><td>Simpler purchasing workflows</td><td>Stronger control for physical goods</td></tr>
+</tbody>
+</table></div>
+
+      <p>Invoice</p>
+
+      <p>₹11,800</p>
+
+      <p>PO</p>
+
+      <p>₹11,800</p>
+
+      <p>Receipt</p>
+
+      <p>Received</p>
+
+      <p>Match verified → Eligible for approval</p>
+
+      <p>A matching total alone is insufficient. Vendor, PO reference, line items, quantities, prices, and receipt records must also be checked.</p>
+
+      <h2>9. MongoDB Invoice Data Model</h2>
+
+      <pre><code>import mongoose from &quot;mongoose&quot;;
+
+const InvoiceSchema = new mongoose.Schema(
+  {
+    tenantId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true
+    },
+
+    vendorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true
+    },
+
+    invoiceNumber: {
+      type: String,
+      required: true
+    },
+
+    invoiceDate: Date,
+    dueDate: Date,
+    purchaseOrderNumber: String,
+
+    currency: {
+      type: String,
+      default: &quot;INR&quot;
+    },
+
+    subtotalMinor: Number,
+    taxMinor: Number,
+    totalMinor: Number,
+
+    status: {
+      type: String,
+      enum: [
+        &quot;received&quot;,
+        &quot;extracting&quot;,
+        &quot;validation_failed&quot;,
+        &quot;pending_approval&quot;,
+        &quot;approved&quot;,
+        &quot;payment_pending&quot;,
+        &quot;paid&quot;,
+        &quot;rejected&quot;
+      ],
+      default: &quot;received&quot;
+    },
+
+    s3Key: String,
+    approvedBy: mongoose.Schema.Types.ObjectId,
+    approvedAt: Date,
+    paidAt: Date
+  },
+  { timestamps: true }
+);
+
+InvoiceSchema.index(
+  {
+    tenantId: 1,
+    vendorId: 1,
+    invoiceNumber: 1
+  },
+  { unique: true }
+);
+
+export const Invoice = mongoose.model(
+  &quot;Invoice&quot;,
+  InvoiceSchema
+);</code></pre>
+
+      <p>Here, <code>totalMinor</code> stores the amount in the currency&#x27;s smallest unit—for INR, paise. Production schemas should also store extraction provenance, approval history, payment references, and reconciliation events.</p>
+
+      <h2>10. Invoice Approval Workflow</h2>
+
+      <p>Approval is a separate step from validation.</p>
+
+      <p>Invoice passes automated validation</p>
+
+      <p>Determine approver using policy</p>
+
+      <p>Amount · Department · Vendor · Risk</p>
+
+      <p>Human reviews invoice</p>
+
+      <p>Approved</p>
+
+      <p>Eligible for payment processing</p>
+
+      <p>Rejected</p>
+
+      <p>Return for correction</p>
+
+      <p>For payment execution, use a separate authorized payment workflow with appropriate segregation of duties and bank-account change verification.</p>
+
+      <h2>11. Production AWS Architecture</h2>
+
+      <p>Email / Vendor Portal / PDF Upload</p>
+
+      <p>Node.js API on ECS Fargate</p>
+
+      <p>Authentication · Validation · Upload authorization</p>
+
+      <p>Amazon S3</p>
+
+      <p>Private invoice storage</p>
+
+      <p>Amazon SQS / AWS Step Functions</p>
+
+      <p>Durable processing and retries</p>
+
+      <p>Invoice Processing Workers</p>
+
+      <p>Amazon Textract · AI Extraction · Validation · Matching</p>
+
+      <p>Approval and Accounting Integration</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Invoice records and state</p>
+
+      <p>CloudWatch</p>
+
+      <p>Monitoring and alerts</p>
+
+      <h2>12. Invoice Processing Metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Extraction Accuracy</td><td>Percentage of correctly extracted fields</td></tr>
+<tr><td>Straight-Through Processing Rate</td><td>Invoices processed without manual intervention</td></tr>
+<tr><td>Duplicate Detection Rate</td><td>Duplicate invoices identified</td></tr>
+<tr><td>Exception Rate</td><td>Invoices requiring investigation</td></tr>
+<tr><td>Approval Time</td><td>Time awaiting approval</td></tr>
+<tr><td>Processing Time</td><td>Time from receipt to completion</td></tr>
+<tr><td>Cost per Invoice</td><td>Total processing cost divided by invoices</td></tr>
+<tr><td>On-Time Payment Rate</td><td>Payments completed by due date</td></tr>
+<tr><td>Reconciliation Match Rate</td><td>Payments matched to invoices</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Example cost calculation</h3>
+
+      <p>Suppose you process 1,000 invoices each month.</p>
+
+      <p>Monthly processing cost</p>
+
+      <p>₹5,000</p>
+
+      <p>Invoices processed</p>
+
+      <p>1,000</p>
+
+      <p>Cost per invoice</p>
+
+      <p><strong>₹5.00</strong></p>
+
+      <p>Illustrative values, not a cloud-service quotation.</p>
+
+      <h2>13. Recommended Implementation Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Phase</th><th scope="col">Feature</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>Phase 1</td><td>Secure invoice upload and storage</td><td>P0</td></tr>
+<tr><td>Phase 2</td><td>PDF parsing and OCR</td><td>P0</td></tr>
+<tr><td>Phase 3</td><td>AI field extraction</td><td>P0</td></tr>
+<tr><td>Phase 4</td><td>Schema, arithmetic, and duplicate validation</td><td>P0</td></tr>
+<tr><td>Phase 5</td><td>Vendor and PO matching</td><td>P1</td></tr>
+<tr><td>Phase 6</td><td>Human approval dashboard</td><td>P1</td></tr>
+<tr><td>Phase 7</td><td>Accounting/ERP integration</td><td>P1</td></tr>
+<tr><td>Phase 8</td><td>Payment reconciliation</td><td>P1</td></tr>
+<tr><td>Phase 9</td><td>Reporting and cost optimization</td><td>P2</td></tr>
+</tbody>
+</table></div>
+
+      <h2>14. Common Production Mistakes</h2>
+
+      <ul>
+<li>Trusting AI-extracted totals without recalculation.</li>
+<li>Ignoring duplicate invoice numbers.</li>
+<li>Failing to verify vendor identity and bank-account changes.</li>
+<li>Treating invoice approval as permission to transfer money automatically.</li>
+<li>Not retaining the original invoice for audit.</li>
+<li>Using floating-point arithmetic for financial records.</li>
+<li>Ignoring partial payments, credit notes, and currency differences.</li>
+<li>Reprocessing queue messages without idempotency.</li>
+<li>Allowing the same person to change payment details and approve payment without adequate controls.</li>
+<li>Assuming an invoice is genuine because its formatting looks professional.</li>
+</ul>
+
+      <h2>15. Quick Knowledge Check</h2>
+
+      <p><strong>1. What is the primary purpose of invoice processing automation?</strong></p>
+
+      <p>Extract, validate, approve, and record invoices</p>
+
+      <p>Automatically pay every uploaded invoice</p>
+
+      <p>Generate random invoice numbers</p>
+
+      <p><strong>2. What does three-way matching compare?</strong></p>
+
+      <p>Invoice, email, and customer</p>
+
+      <p>Invoice, purchase order, and goods receipt</p>
+
+      <p>Vendor, bank, and chatbot</p>
+
+      <p><strong>3. Should an AI agent independently approve and execute payments?</strong></p>
+
+      <p>Yes, for every invoice</p>
+
+      <p>Yes, whenever OCR succeeds</p>
+
+      <p>No, payment actions require explicit authorization and controls</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Extract, validate, approve, and record invoices</li>
+<li>Invoice, purchase order, and goods receipt</li>
+<li>No, payment actions require explicit authorization and controls</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Important for finance automation and intelligent document processing.</p>
+
+      <p>Key takeaway: Invoice Processing combines PDF parsing, OCR, AI extraction, deterministic validation, duplicate detection, purchase-order matching, approval workflows, and payment reconciliation.</p>
+
+      <p>Next recommended topic: 111. Workflow Automation — Triggers, Conditions, Actions, and Multi-Step Business Processes.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

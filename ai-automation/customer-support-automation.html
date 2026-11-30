@@ -3,8 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Customer Support Automation | Engineering-App</title>
+  <title>Customer Support Automation — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -14,7 +20,421 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Customer Support Automation</h1>
+    <article class="prose">
+      <h1>105. Customer Support Automation — Complete Developer Guide</h1>
+
+      <h2>What is Customer Support Automation?</h2>
+
+      <p>Customer Support Automation uses AI agents, chatbots, business rules, and workflow automation to answer customer questions, classify support tickets, resolve common problems, and escalate complex issues to human agents.</p>
+
+      <p>The goal is to provide faster, consistent support while reducing repetitive manual work.</p>
+
+      <h3>Real-world example</h3>
+
+      <p>Suppose a user contacts Moviu:</p>
+
+      <blockquote><p>&quot;I created a movie collection, but it&#x27;s not appearing on my profile.&quot;</p></blockquote>
+
+      <p>An AI support system could:</p>
+
+      <ol>
+<li>Understand the problem.</li>
+<li>Classify it as a Collection Issue.</li>
+<li>Check relevant account and collection data through authorized tools.</li>
+<li>Identify possible causes.</li>
+<li>Suggest a solution or execute an approved repair.</li>
+<li>Create a support ticket if the issue remains unresolved.</li>
+<li>Notify the user when the ticket status changes.</li>
+</ol>
+
+      <h2>1. Production Customer Support Architecture</h2>
+
+      <p>Customer Channels</p>
+
+      <p>WhatsApp · Email · Website · React Native App</p>
+
+      <p>Support API / Message Gateway</p>
+
+      <p>Authentication · Validation · Rate limiting</p>
+
+      <p>AI Support Orchestrator</p>
+
+      <p>Intent Detection · Classification · Reasoning · Tool Selection</p>
+
+      <p>Knowledge Base</p>
+
+      <p>FAQs · Documentation · RAG</p>
+
+      <p>Backend Tools</p>
+
+      <p>Account · Collection · Ticket APIs</p>
+
+      <p>Policy and Resolution Engine</p>
+
+      <p>Permissions · Guardrails · Approval · Escalation</p>
+
+      <p>Resolved</p>
+
+      <p>Verified answer or fix</p>
+
+      <p>Escalated</p>
+
+      <p>Human support ticket</p>
+
+      <h2>2. Types of Customer Support Automation</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Description</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>AI Chatbot</td><td>Answers customer questions</td><td>How to create a collection</td></tr>
+<tr><td>Ticket Classification</td><td>Identifies issue categories</td><td>Login, Payment, Bug</td></tr>
+<tr><td>Ticket Prioritization</td><td>Assigns urgency</td><td>Critical payment failure</td></tr>
+<tr><td>Automated Resolution</td><td>Executes approved fixes</td><td>Retry a failed background job</td></tr>
+<tr><td>Knowledge Base Search</td><td>Retrieves verified answers</td><td>Account recovery instructions</td></tr>
+<tr><td>Human Escalation</td><td>Transfers complex issues</td><td>Security-related problem</td></tr>
+<tr><td>Sentiment Detection</td><td>Identifies frustration</td><td>Angry customer message</td></tr>
+<tr><td>Conversation Summary</td><td>Summarizes support history</td><td>Handoff summary</td></tr>
+<tr><td>Follow-Up Automation</td><td>Checks unresolved tickets</td><td>Pending support response</td></tr>
+<tr><td>Support Analytics</td><td>Measures service performance</td><td>Resolution rate, response time</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Rule-Based vs AI Customer Support</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Rule-Based Automation</th><th scope="col">AI-Powered Automation</th></tr></thead>
+<tbody>
+<tr><td>Predefined decision trees</td><td>Understands natural language</td></tr>
+<tr><td>Predictable behavior</td><td>Handles varied questions</td></tr>
+<tr><td>Ideal for standard operations</td><td>Ideal for interpretation and drafting</td></tr>
+<tr><td>Lower inference cost</td><td>Additional AI cost</td></tr>
+<tr><td>Easy to audit</td><td>Requires evaluation and guardrails</td></tr>
+</tbody>
+</table></div>
+
+      <p>Best production approach: Use AI to understand the issue and recommend actions. Use deterministic backend services to validate and execute permitted operations.</p>
+
+      <h2>4. Customer Support Workflow</h2>
+
+      <p>Customer reports issue</p>
+
+      <p>AI classifies issue and urgency</p>
+
+      <p>Search knowledge base and authorized data</p>
+
+      <p>Can the issue be safely resolved?</p>
+
+      <p>Yes</p>
+
+      <p>Perform permitted action and verify</p>
+
+      <p>No</p>
+
+      <p>Create ticket and escalate</p>
+
+      <h2>5. Build a Support Agent Using Node.js and TypeScript</h2>
+
+      <p>Install the required dependencies:</p>
+
+      <pre><code>npm install @openai/agents zod dotenv
+npm install -D typescript tsx @types/node</code></pre>
+
+      <h3>Example: AI Support Agent</h3>
+
+      <pre><code>import &quot;dotenv/config&quot;;
+import { Agent, run } from &quot;@openai/agents&quot;;
+
+const supportAgent = new Agent({
+  name: &quot;Moviu Support Agent&quot;,
+
+  instructions: `
+    You are a customer support assistant for Moviu.
+
+    Help users with:
+    - Login issues
+    - Movie collections
+    - Reviews and comments
+    - Notifications
+    - Application errors
+
+    Rules:
+    - Do not invent account information.
+    - Do not claim an issue is fixed without verification.
+    - Escalate security and payment issues.
+    - Use authorized tools for account-specific data.
+    - Never disclose another user&#x27;s private data.
+  `
+});
+
+const result = await run(
+  supportAgent,
+  &quot;My movie collection is not showing on my profile.&quot;
+);
+
+console.log(result.finalOutput);</code></pre>
+
+      <p>This first version can explain general troubleshooting steps, but it cannot inspect the user&#x27;s actual account because no backend tools have been provided.</p>
+
+      <h2>6. Ticket Classification with Structured Output</h2>
+
+      <p>For reliable automation, classify tickets into predefined categories.</p>
+
+      <pre><code>import { Agent, run } from &quot;@openai/agents&quot;;
+import { z } from &quot;zod&quot;;
+
+const TicketSchema = z.object({
+  category: z.enum([
+    &quot;login&quot;,
+    &quot;collection&quot;,
+    &quot;review&quot;,
+    &quot;notification&quot;,
+    &quot;payment&quot;,
+    &quot;technical&quot;,
+    &quot;other&quot;
+  ]),
+
+  priority: z.enum([
+    &quot;low&quot;,
+    &quot;medium&quot;,
+    &quot;high&quot;,
+    &quot;critical&quot;
+  ]),
+
+  summary: z.string(),
+
+  requiresHuman: z.boolean()
+});
+
+const classifier = new Agent({
+  name: &quot;Ticket Classifier&quot;,
+
+  instructions: `
+    Classify customer support requests.
+    Return structured information.
+    Do not assume that an issue is resolved.
+  `,
+
+  outputType: TicketSchema
+});
+
+const result = await run(
+  classifier,
+  &quot;I cannot log in to my account.&quot;
+);
+
+console.log(result.finalOutput);</code></pre>
+
+      <p>The structured result can be used by your backend to create or route tickets. The backend should independently enforce critical escalation rules.</p>
+
+      <h2>7. Interactive Support Automation Simulator</h2>
+
+      <p>Choose a customer issue and see how the support system would handle it.</p>
+
+      <p>Customer issue: Collection not showing</p>
+
+      <p>Category</p>
+
+      <p>Collection</p>
+
+      <p>Priority</p>
+
+      <p>Medium</p>
+
+      <p>Assigned agent</p>
+
+      <p>Collection Support Agent</p>
+
+      <p>Proposed action</p>
+
+      <p>Check authorized collection records and visibility settings</p>
+
+      <p>Expected handling</p>
+
+      <p>Diagnose or escalate</p>
+
+      <p>Illustrative routing decisions; no customer data or live systems are accessed.</p>
+
+      <h2>8. Support Ticket Data Model in MongoDB</h2>
+
+      <p>A ticket should store the customer, issue details, assignment, and resolution status.</p>
+
+      <pre><code>import mongoose from &quot;mongoose&quot;;
+
+const TicketSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+      index: true
+    },
+
+    subject: {
+      type: String,
+      required: true
+    },
+
+    category: {
+      type: String,
+      required: true
+    },
+
+    priority: {
+      type: String,
+      enum: [&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;, &quot;critical&quot;],
+      default: &quot;medium&quot;
+    },
+
+    status: {
+      type: String,
+      enum: [
+        &quot;open&quot;,
+        &quot;in_progress&quot;,
+        &quot;waiting_customer&quot;,
+        &quot;resolved&quot;,
+        &quot;closed&quot;
+      ],
+      default: &quot;open&quot;
+    },
+
+    assignedTo: {
+      type: mongoose.Schema.Types.ObjectId,
+      default: null
+    },
+
+    resolution: String
+  },
+  { timestamps: true }
+);
+
+export const Ticket = mongoose.model(
+  &quot;Ticket&quot;,
+  TicketSchema
+);</code></pre>
+
+      <p>For production, also consider ticket history, audit events, tenant isolation, SLA deadlines, and unique references to incoming messages to avoid duplicate tickets.</p>
+
+      <h2>9. Human-in-the-Loop Support</h2>
+
+      <p>Not every customer issue should be resolved automatically.</p>
+
+      <p>Human approval or escalation is particularly important for:</p>
+
+      <ul>
+<li>Account deletion or ownership disputes.</li>
+<li>Refunds and financial adjustments.</li>
+<li>Suspicious login activity.</li>
+<li>Private user data requests.</li>
+<li>Legal complaints.</li>
+<li>Repeatedly failed automated resolutions.</li>
+</ul>
+
+      <p>When escalating, provide the human agent with a concise summary, relevant verified facts, attempted troubleshooting, and the reason for escalation.</p>
+
+      <h2>10. Production Deployment on AWS</h2>
+
+      <p>React Native · WhatsApp · Email · Web Chat</p>
+
+      <p>AWS ALB → Node.js Support API on ECS</p>
+
+      <p>Authentication · Routing · Validation</p>
+
+      <p>Amazon SQS</p>
+
+      <p>Durable background processing</p>
+
+      <p>AI Support Workers on ECS Fargate</p>
+
+      <p>Classification · RAG · Tools · Escalation</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Tickets and customer data</p>
+
+      <p>Redis</p>
+
+      <p>Caching and temporary state</p>
+
+      <p>Knowledge Base</p>
+
+      <p>Approved support content</p>
+
+      <p>CloudWatch</p>
+
+      <p>Logs and alerts</p>
+
+      <h2>11. Important Customer Support Metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>First Response Time</td><td>Time until first meaningful response</td></tr>
+<tr><td>Average Resolution Time</td><td>Average time to resolve tickets</td></tr>
+<tr><td>First Contact Resolution</td><td>Issues resolved during first interaction</td></tr>
+<tr><td>Automation Resolution Rate</td><td>Issues resolved automatically and verified</td></tr>
+<tr><td>Escalation Rate</td><td>Percentage requiring human support</td></tr>
+<tr><td>CSAT</td><td>Customer satisfaction score</td></tr>
+<tr><td>Reopen Rate</td><td>Percentage of resolved tickets reopened</td></tr>
+<tr><td>SLA Compliance</td><td>Percentage resolved within agreed deadlines</td></tr>
+<tr><td>Cost per Ticket</td><td>Total support cost divided by tickets</td></tr>
+<tr><td>AI Accuracy</td><td>Correct classifications and grounded answers</td></tr>
+</tbody>
+</table></div>
+
+      <p>A low escalation rate is not always good. An agent that refuses to escalate difficult problems may appear efficient while delivering poor support.</p>
+
+      <h2>12. Recommended Implementation Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Phase</th><th scope="col">Features</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>Phase 1</td><td>Support chatbot and FAQ knowledge base</td><td>P0</td></tr>
+<tr><td>Phase 2</td><td>Ticket classification and creation</td><td>P0</td></tr>
+<tr><td>Phase 3</td><td>Conversation history and summaries</td><td>P1</td></tr>
+<tr><td>Phase 4</td><td>Human escalation and ticket dashboard</td><td>P1</td></tr>
+<tr><td>Phase 5</td><td>Approved automated issue resolution</td><td>P1</td></tr>
+<tr><td>Phase 6</td><td>Analytics, evaluation, and optimization</td><td>P1</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, start with a read-only support agent for login guidance, collection questions, reviews, and app errors. Add write operations only after authorization and evaluation are in place.</p>
+
+      <h2>13. Quick Knowledge Check</h2>
+
+      <p><strong>1. What is the main purpose of support automation?</strong></p>
+<ul>
+<li>Replace every human support agent</li>
+<li>Resolve common issues efficiently and escalate when needed</li>
+<li>Send marketing messages</li>
+</ul>
+
+      <p><strong>2. When should a support agent claim that a problem is fixed?</strong></p>
+<ul>
+<li>Whenever it generates troubleshooting advice</li>
+<li>After a verified successful resolution</li>
+<li>When the customer seems frustrated</li>
+</ul>
+
+      <p><strong>3. How should a payment dispute be handled?</strong></p>
+<ul>
+<li>Automatically refund without checks</li>
+<li>Ignore it</li>
+<li>Verify relevant information and escalate through an authorized workflow</li>
+</ul>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Resolve common issues efficiently and escalate when needed</li>
+<li>After a verified successful resolution</li>
+<li>Verify relevant information and escalate through an authorized workflow</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Highly useful for AI-powered customer service applications.</p>
+
+      <p>Key takeaway: Customer Support Automation combines AI chatbots, RAG, ticket classification, authorized backend tools, durable workflows, and human escalation to deliver reliable support at scale.</p>
+
+      <p>Next recommended topic: 106. Social Media Automation — AI Content Generation, Scheduling, and Publishing.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Make | Engineering-App</title>
+  <title>Make.com — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -14,7 +21,405 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Make</h1>
+    <article class="prose">
+      <h1>115. Make.com — Complete Developer Guide</h1>
+
+      <p><a href="https://images.openai.com/static-rsc-4/YurEsOAhAKiAQHz2h-EFb8Q8ek9NaVqixKe-U_MwahhVKCqwZDcQZqt0MXtepV5RdSDBRmyOpdmCec4y54laZ4yC4JZ6mlnbJcRtYd-gZZvO9EtoFvnehXPLs3kvTkk5yZN-wQWr0GLN1_Dd8J6i-gS3Q6ys5QQ0BStjclJov84?purpose=inline">Logo Make – Logos PNG</a></p>
+
+      <h2>Make</h2>
+
+      <p>Visual Automation · API Integrations · AI Workflows</p>
+
+      <p>Official website: <a href="https://www.make.com/?utm_source=chatgpt.com">make.com</a></p>
+
+      <p>What is Make.com?</p>
+
+      <p>Make (formerly Integromat) is a visual workflow automation platform that connects applications, APIs, databases, and AI services without requiring you to build every integration from scratch.</p>
+
+      <p>In Make, an automated workflow is called a Scenario.</p>
+
+      <p>For example, when a customer submits a form, Make can classify the inquiry using AI, create a CRM lead, notify your sales team, and prepare a follow-up email.</p>
+
+      <h2>1. How Make Works</h2>
+
+      <p>The basic flow is:</p>
+
+      <p>Trigger → Modules → Router → Actions</p>
+
+      <p>Trigger Module</p>
+
+      <p>Webhook · Schedule · Gmail · Form</p>
+
+      <p>Data Processing</p>
+
+      <p>Mapping · Formatting · Validation</p>
+
+      <p>AI Module</p>
+
+      <p>Classification · Summarization · Extraction</p>
+
+      <p>Router</p>
+
+      <p>Apply filters to choose workflow branches</p>
+
+      <p>Sales</p>
+
+      <p>CRM</p>
+
+      <p>Support</p>
+
+      <p>Ticket</p>
+
+      <p>Billing</p>
+
+      <p>Review</p>
+
+      <h2>2. Important Make Concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Scenario</td><td>An automated workflow</td></tr>
+<tr><td>Module</td><td>Individual operation in a scenario</td></tr>
+<tr><td>Trigger</td><td>Starts a scenario</td></tr>
+<tr><td>Action</td><td>Performs an operation</td></tr>
+<tr><td>Router</td><td>Creates different processing branches</td></tr>
+<tr><td>Filter</td><td>Determines whether a route continues</td></tr>
+<tr><td>Iterator</td><td>Processes items from an array individually</td></tr>
+<tr><td>Array Aggregator</td><td>Combines multiple bundles into an array</td></tr>
+<tr><td>Data Mapping</td><td>Passes data between modules</td></tr>
+<tr><td>Webhook</td><td>Receives an HTTP request</td></tr>
+<tr><td>Scheduler</td><td>Runs scenarios at specified intervals</td></tr>
+<tr><td>Connection</td><td>Authenticated link to an application</td></tr>
+<tr><td>Data Store</td><td>Stores small amounts of workflow data</td></tr>
+<tr><td>Error Handler</td><td>Controls behavior when a module fails</td></tr>
+<tr><td>Operations / Credits</td><td>Usage units; billing depends on the plan and module type</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Make vs Zapier vs n8n</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Make</th><th scope="col">Zapier</th><th scope="col">n8n</th></tr></thead>
+<tbody>
+<tr><td>Workflow editor</td><td>Visual canvas</td><td>Visual builder</td><td>Visual canvas</td></tr>
+<tr><td>Workflow name</td><td>Scenario</td><td>Zap</td><td>Workflow</td></tr>
+<tr><td>Branching</td><td>Routers + filters</td><td>Paths + filters</td><td>IF / Switch</td></tr>
+<tr><td>Array processing</td><td>Iterators + aggregators</td><td>Looping / utilities</td><td>Item-based processing</td></tr>
+<tr><td>Custom API calls</td><td>HTTP modules</td><td>Webhooks / API actions</td><td>HTTP Request</td></tr>
+<tr><td>Self-hosting</td><td>No standard self-hosted offering</td><td>No standard self-hosted offering</td><td>Yes</td></tr>
+<tr><td>Best fit</td><td>Complex visual data flows</td><td>Fast SaaS integrations</td><td>Developer-controlled automation</td></tr>
+</tbody>
+</table></div>
+
+      <p>Recommendation: Make is particularly useful when a workflow contains several data transformations, branching paths, and application integrations.</p>
+
+      <h2>4. Types of Automation with Make</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Automation</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Email Automation</td><td>Classify incoming Gmail messages</td></tr>
+<tr><td>CRM Automation</td><td>Create and update leads</td></tr>
+<tr><td>Sales Automation</td><td>Route high-priority leads</td></tr>
+<tr><td>Customer Support</td><td>Create tickets and draft replies</td></tr>
+<tr><td>Social Media</td><td>Schedule approved content</td></tr>
+<tr><td>Document Processing</td><td>Extract information from PDFs</td></tr>
+<tr><td>Invoice Processing</td><td>Route invoices for approval</td></tr>
+<tr><td>Data Synchronization</td><td>Sync CRM and spreadsheets</td></tr>
+<tr><td>Notifications</td><td>Send Slack or email alerts</td></tr>
+<tr><td>AI Automation</td><td>Connect LLMs to business workflows</td></tr>
+<tr><td>E-commerce</td><td>Process order and inventory events</td></tr>
+<tr><td>Reporting</td><td>Generate scheduled summaries</td></tr>
+</tbody>
+</table></div>
+
+      <h2>5. Interactive Make Scenario Simulator</h2>
+
+      <p>This example shows how a sales automation scenario would execute.</p>
+
+      <p>Scenario: Sales Automation</p>
+
+      <p>Trigger</p>
+
+      <p>New website lead</p>
+
+      <p>Webhook receives lead</p>
+
+      <p>Validate name, email, and budget</p>
+
+      <p>AI classifies lead</p>
+
+      <p>Router checks priority</p>
+
+      <p>Create CRM record and notify team</p>
+
+      <p>Expected result: Lead processed</p>
+
+      <p>This simulator illustrates the workflow; it does not connect to external services.</p>
+
+      <h2>6. Create Your First Make Scenario</h2>
+
+      <p>Let&#x27;s build:</p>
+
+      <p>Webhook → Router → Email Notification</p>
+
+      <h3>Step 1 — Create an account</h3>
+
+      <p>Visit <a href="https://www.make.com/?utm_source=chatgpt.com">Make.com</a> and sign in.</p>
+
+      <h3>Step 2 — Create a scenario</h3>
+
+      <p>Open the scenario builder and create a new scenario.</p>
+
+      <h3>Step 3 — Add a webhook</h3>
+
+      <p>Choose Webhooks → Custom webhook.</p>
+
+      <p>Create a webhook and copy the generated URL.</p>
+
+      <h3>Step 4 — Send test data</h3>
+
+      <p>Use <code>curl</code> to send a sample request:</p>
+
+      <pre><code>curl -X POST &quot;YOUR_MAKE_WEBHOOK_URL&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{
+    &quot;name&quot;: &quot;Rahul&quot;,
+    &quot;email&quot;: &quot;rahul@example.com&quot;,
+    &quot;service&quot;: &quot;AI Chatbot&quot;,
+    &quot;budget&quot;: 75000
+  }&#x27;</code></pre>
+
+      <p>Use the actual URL generated by Make and keep it private.</p>
+
+      <h3>Step 5 — Add a router</h3>
+
+      <p>Create two routes:</p>
+
+      <ul>
+<li>High-priority lead: budget ≥ ₹50,000.</li>
+<li>Standard lead: budget below ₹50,000.</li>
+</ul>
+
+      <p>These are illustrative business rules, not universal lead-scoring thresholds.</p>
+
+      <h3>Step 6 — Add actions</h3>
+
+      <p>For the high-priority route, send a sales-team notification.</p>
+
+      <p>For the standard route, create a CRM follow-up task.</p>
+
+      <h3>Step 7 — Test and activate</h3>
+
+      <p>Use Run once to test the scenario, inspect each module&#x27;s output, and activate scheduling or instant execution as appropriate.</p>
+
+      <h2>7. Router vs Iterator vs Aggregator</h2>
+
+      <p>These three concepts are especially important in Make.</p>
+
+      <p>Router — Splits a workflow into branches</p>
+
+      <p>New Customer Request</p>
+
+      <p>Sales</p>
+
+      <p>Support</p>
+
+      <p>Routes use filters. More than one route may execute if multiple filters match.</p>
+
+      <p>Iterator — Processes array items separately</p>
+
+      <p>[Movie A, Movie B, Movie C]</p>
+
+      <p>Movie A</p>
+
+      <p>Movie B</p>
+
+      <p>Movie C</p>
+
+      <p>Each item can be processed by downstream modules.</p>
+
+      <p>Aggregator — Combines items</p>
+
+      <p>Result A</p>
+
+      <p>Result B</p>
+
+      <p>Result C</p>
+
+      <p>Combined Results Array</p>
+
+      <h2>8. Connect Make with Node.js</h2>
+
+      <p>Your backend can trigger a Make scenario through a custom webhook.</p>
+
+      <pre><code>type LeadEvent = {
+  id: string;
+  email: string;
+  service: string;
+  budget: number;
+};
+
+async function sendLeadToMake(lead: LeadEvent) {
+  const webhookUrl =
+    process.env.MAKE_WEBHOOK_URL;
+
+  if (!webhookUrl) {
+    throw new Error(&quot;Missing MAKE_WEBHOOK_URL&quot;);
+  }
+
+  const response = await fetch(webhookUrl, {
+    method: &quot;POST&quot;,
+
+    headers: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+
+    body: JSON.stringify({
+      eventId: `lead-${lead.id}`,
+      eventType: &quot;lead.created&quot;,
+      lead
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Make webhook failed: ${response.status}`
+    );
+  }
+}</code></pre>
+
+      <p>For production, store the webhook URL securely and use a durable event delivery mechanism. Also enforce deduplication on downstream actions, because webhook delivery and workflow execution are not the same guarantee.</p>
+
+      <h2>9. AI Automation with Make</h2>
+
+      <p>Make can integrate AI providers through supported modules and HTTP APIs.</p>
+
+      <p>Example:</p>
+
+      <p>Incoming Customer Message</p>
+
+      <p>AI Classification</p>
+
+      <p>Sales · Support · Billing</p>
+
+      <p>Router + Filters</p>
+
+      <p>CRM</p>
+
+      <p>Support</p>
+
+      <p>Finance</p>
+
+      <p>AI output should be validated before the router uses it to make important business decisions.</p>
+
+      <h2>10. Production Architecture with AWS</h2>
+
+      <p>React Native / Website</p>
+
+      <p>Node.js API — ECS Fargate</p>
+
+      <p>Authentication · Business Rules</p>
+
+      <p>Event Delivery / Webhook</p>
+
+      <p>Make Cloud Scenario</p>
+
+      <p>Mapping · AI · Router · Integrations</p>
+
+      <p>CRM / Gmail</p>
+
+      <p>Business actions</p>
+
+      <p>Backend APIs</p>
+
+      <p>Authorized operations</p>
+
+      <p>Make runs as a managed cloud service. You don&#x27;t normally deploy the Make platform itself to ECS; you connect your AWS services to it.</p>
+
+      <h2>11. Make Pricing and Usage</h2>
+
+      <p>Make uses a credit-based usage model, with consumption depending on the modules and features used. Some operations can consume more than one credit.</p>
+
+      <p>Check the <a href="https://www.make.com/en/pricing?utm_source=chatgpt.com">official Make pricing page</a> for current allowances and costs.</p>
+
+      <p>Track scenario executions, credits consumed, error rates, and business value rather than optimizing only for the number of modules.</p>
+
+      <h2>12. Common Production Mistakes</h2>
+
+      <ul>
+<li>Creating overlapping router filters unintentionally.</li>
+<li>Processing large arrays without considering credit usage.</li>
+<li>Ignoring pagination in external APIs.</li>
+<li>Not handling API rate limits.</li>
+<li>Failing to protect webhook URLs.</li>
+<li>Trusting AI output without validation.</li>
+<li>Sending duplicate emails after retries.</li>
+<li>Storing sensitive information unnecessarily in execution history.</li>
+<li>Building critical payment authorization entirely inside an automation scenario.</li>
+</ul>
+
+      <h2>13. Recommended Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Create a Make account and scenario</td><td>P0</td></tr>
+<tr><td>2</td><td>Understand modules and triggers</td><td>P0</td></tr>
+<tr><td>3</td><td>Webhooks</td><td>P0</td></tr>
+<tr><td>4</td><td>Data mapping</td><td>P0</td></tr>
+<tr><td>5</td><td>Routers and filters</td><td>P0</td></tr>
+<tr><td>6</td><td>Iterators and aggregators</td><td>P0</td></tr>
+<tr><td>7</td><td>HTTP API integrations</td><td>P1</td></tr>
+<tr><td>8</td><td>Gmail and Google Sheets</td><td>P1</td></tr>
+<tr><td>9</td><td>AI-powered workflows</td><td>P1</td></tr>
+<tr><td>10</td><td>Error handling</td><td>P0</td></tr>
+<tr><td>11</td><td>Node.js and AWS integration</td><td>P1</td></tr>
+<tr><td>12</td><td>Cost and performance optimization</td><td>P1</td></tr>
+</tbody>
+</table></div>
+
+      <h2>14. Quick Knowledge Check</h2>
+
+      <p><strong>1. What is an automated workflow called in Make?</strong></p>
+
+      <p>Scenario</p>
+
+      <p>Pod</p>
+
+      <p>Repository</p>
+
+      <p><strong>2. Which Make component splits a workflow into conditional branches?</strong></p>
+
+      <p>Aggregator</p>
+
+      <p>Router</p>
+
+      <p>Iterator</p>
+
+      <p><strong>3. What does an Iterator do?</strong></p>
+
+      <p>Deploys a Docker image</p>
+
+      <p>Creates a new database</p>
+
+      <p>Processes array items individually</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Scenario</li>
+<li>Router</li>
+<li>Processes array items individually</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Useful for visual automation and complex SaaS integrations.</p>
+
+      <p>Key takeaway: Make combines scenarios, modules, routers, filters, iterators, aggregators, webhooks, and AI integrations to build sophisticated automated workflows.</p>
+
+      <p>Next recommended topic: 116. Apache Airflow — DAGs, Task Scheduling, Data Pipelines, and Workflow Orchestration.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

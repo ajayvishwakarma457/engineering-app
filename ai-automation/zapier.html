@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Zapier | Engineering-App</title>
+  <title>Zapier — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -14,7 +21,364 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Zapier</h1>
+    <article class="prose">
+      <h1>114. Zapier — Complete Developer Guide</h1>
+
+      <p><a href="https://images.openai.com/static-rsc-4/5GJa5oi_OK-qmmjC54sZpI3h7Hit8k1TrsjzXtXxX0pmSoODQmZDVRCVUOMBlfiXYgtBtpxEi6YziIW2CSuoTjNFV63pNWe51VPLkNNbg-6cHI_7YvH4RoQGpbayxKz0QhjS69Mp8ga738D9cdzRMTedDaxob4HKTRtv2-yEVUU?purpose=inline">Introducing the first-ever Marketing Ops Appreciation Day | Zapier</a></p>
+
+      <h2>Zapier</h2>
+
+      <p>No-Code Automation · App Integrations · AI Workflows</p>
+
+      <p>Official website: <a href="https://zapier.com/?utm_source=chatgpt.com">zapier.com</a></p>
+
+      <p>What is Zapier?</p>
+
+      <p>Zapier is a cloud-based automation platform that connects applications and services to perform tasks automatically, usually without writing code.</p>
+
+      <p>For example, when a customer submits a website form, Zapier can automatically create a CRM lead, send an email notification, and update a Google Sheet.</p>
+
+      <p>Zapier calls these automated workflows Zaps.</p>
+
+      <h2>1. How Zapier Works</h2>
+
+      <p>The basic concept is:</p>
+
+      <p>Trigger → Action → Result</p>
+
+      <p>Trigger</p>
+
+      <p>New form submission</p>
+
+      <p>Filter / Formatter</p>
+
+      <p>Validate fields · Transform data</p>
+
+      <p>AI Step</p>
+
+      <p>Classify lead · Extract information</p>
+
+      <p>Action</p>
+
+      <p>Create CRM record · Send notification</p>
+
+      <p>Workflow Completed</p>
+
+      <h2>2. Important Zapier Concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td>Zap</td><td>Automated workflow</td></tr>
+<tr><td>Trigger</td><td>Event that starts a Zap</td></tr>
+<tr><td>Action</td><td>Operation performed by a Zap</td></tr>
+<tr><td>Task</td><td>Counted action execution under Zapier&#x27;s task rules</td></tr>
+<tr><td>Filter</td><td>Continues only when conditions match</td></tr>
+<tr><td>Paths</td><td>Conditional workflow branches</td></tr>
+<tr><td>Formatter</td><td>Transforms text, numbers, or dates</td></tr>
+<tr><td>Webhooks</td><td>Sends or receives HTTP requests</td></tr>
+<tr><td>Schedule</td><td>Starts workflows at scheduled times</td></tr>
+<tr><td>Delay</td><td>Pauses a workflow</td></tr>
+<tr><td>Tables</td><td>Stores structured workflow data</td></tr>
+<tr><td>Interfaces / Forms</td><td>Collects information through user-facing pages</td></tr>
+<tr><td>AI Steps</td><td>Uses AI to process information</td></tr>
+<tr><td>Zap History</td><td>Records workflow executions</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Types of Automation with Zapier</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Automation</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Email Automation</td><td>Create drafts from customer inquiries</td></tr>
+<tr><td>CRM Automation</td><td>Capture leads and update records</td></tr>
+<tr><td>Sales Automation</td><td>Notify sales representatives</td></tr>
+<tr><td>Customer Support</td><td>Create support tickets</td></tr>
+<tr><td>Social Media</td><td>Schedule approved content</td></tr>
+<tr><td>Document Processing</td><td>Extract information from documents</td></tr>
+<tr><td>Invoice Processing</td><td>Route invoices for review</td></tr>
+<tr><td>Notifications</td><td>Send Slack or email alerts</td></tr>
+<tr><td>Data Synchronization</td><td>Update records across applications</td></tr>
+<tr><td>AI Automation</td><td>Classify, summarize, and generate drafts</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Zapier vs n8n</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Zapier</th><th scope="col">n8n</th></tr></thead>
+<tbody>
+<tr><td>Deployment</td><td>Cloud-based service</td><td>Cloud or self-hosted</td></tr>
+<tr><td>Workflow editor</td><td>Visual</td><td>Visual</td></tr>
+<tr><td>Beginner-friendly</td><td>Very strong</td><td>Strong</td></tr>
+<tr><td>App integrations</td><td>Large integration ecosystem</td><td>Large integration ecosystem</td></tr>
+<tr><td>Custom code</td><td>Supported in certain steps</td><td>Code nodes</td></tr>
+<tr><td>Self-hosting</td><td>Not the standard deployment model</td><td>Supported</td></tr>
+<tr><td>Infrastructure management</td><td>Managed by Zapier</td><td>Optional self-management</td></tr>
+<tr><td>Complex backend logic</td><td>Often better delegated to APIs</td><td>Often better delegated to APIs</td></tr>
+<tr><td>Pricing model</td><td>Plan and task-based limits</td><td>Plan and execution-based limits</td></tr>
+</tbody>
+</table></div>
+
+      <p>Which should you choose?</p>
+
+      <p>For quick integrations between Gmail, Google Sheets, Slack, and CRM platforms, Zapier is convenient.</p>
+
+      <p>For workflows requiring more control over hosting and infrastructure, n8n may be preferable.</p>
+
+      <p>For complex backend operations, a custom Node.js service can complement either platform.</p>
+
+      <h2>5. Interactive Zapier Workflow Simulator</h2>
+
+      <p>This example shows how a Zap could prepare an email draft for review.</p>
+
+      <p>Automation scenario: Email Automation</p>
+
+      <p>Trigger</p>
+
+      <p>New Gmail message</p>
+
+      <p>Classify email with AI</p>
+
+      <p>Check category using Filter</p>
+
+      <p>Create Gmail draft</p>
+
+      <p>Notify reviewer</p>
+
+      <p>Result: Draft prepared for review</p>
+
+      <p>Illustrative workflow only; no external applications are connected.</p>
+
+      <h2>6. Create Your First Zap — Step by Step</h2>
+
+      <p>Let&#x27;s create a simple workflow:</p>
+
+      <p>Google Forms → Google Sheets → Gmail</p>
+
+      <h3>Step 1 — Create a Zapier account</h3>
+
+      <p>Open <a href="https://zapier.com/?utm_source=chatgpt.com">Zapier</a> and sign in.</p>
+
+      <h3>Step 2 — Create a new Zap</h3>
+
+      <p>Choose Create → Zap.</p>
+
+      <h3>Step 3 — Configure the trigger</h3>
+
+      <p>Select Google Forms and choose an available new-response trigger. Connect your Google account and select the form.</p>
+
+      <h3>Step 4 — Add Google Sheets</h3>
+
+      <p>Add an action that creates a spreadsheet row. Map the customer&#x27;s name, email, and message to the appropriate columns.</p>
+
+      <h3>Step 5 — Add Gmail</h3>
+
+      <p>Add an email action or draft action.</p>
+
+      <p>Example message:</p>
+
+      <p>Subject: New Customer Inquiry</p>
+
+      <p>A customer submitted a new inquiry.</p>
+
+      <p>Name: Rahul</p>
+
+      <p>Email: rahul@example.com</p>
+
+      <p>Message: I need an AI chatbot for my business.</p>
+
+      <h3>Step 6 — Test and publish</h3>
+
+      <p>Test each step with sample data, verify that the spreadsheet and email outputs are correct, and then publish or enable the Zap.</p>
+
+      <p>Actual trigger and action availability can depend on connected applications and plan permissions.</p>
+
+      <h2>7. Zapier with AI</h2>
+
+      <p>Zapier can use AI steps to classify incoming information, summarize text, extract fields, and prepare responses.</p>
+
+      <p>New Customer Email</p>
+
+      <p>AI Classification</p>
+
+      <p>Sales · Support · Billing</p>
+
+      <p>Sales</p>
+
+      <p>CRM lead</p>
+
+      <p>Support</p>
+
+      <p>Ticket</p>
+
+      <p>Billing</p>
+
+      <p>Finance review</p>
+
+      <p>AI should classify or draft, while your workflow applies deterministic rules and approval checks.</p>
+
+      <h2>8. Connect Zapier with Node.js APIs</h2>
+
+      <p>You can trigger a Zap from your Node.js backend using a Zapier Catch Hook URL.</p>
+
+      <p>Example:</p>
+
+      <pre><code>async function notifyZapier(lead: {
+  id: string;
+  email: string;
+  service: string;
+}) {
+  const webhookUrl =
+    process.env.ZAPIER_WEBHOOK_URL;
+
+  if (!webhookUrl) {
+    throw new Error(
+      &quot;Missing ZAPIER_WEBHOOK_URL&quot;
+    );
+  }
+
+  const response = await fetch(webhookUrl, {
+    method: &quot;POST&quot;,
+
+    headers: {
+      &quot;Content-Type&quot;: &quot;application/json&quot;
+    },
+
+    body: JSON.stringify({
+      eventId: `lead-created-${lead.id}`,
+      eventType: &quot;lead.created&quot;,
+      lead
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Zapier webhook failed: ${response.status}`
+    );
+  }
+}</code></pre>
+
+      <p>In production, treat the Catch Hook URL as a secret, minimize the personal information sent, and implement an outbox or durable queue so events are not lost when external services fail. A successful HTTP response does not necessarily mean every downstream Zap action succeeded.</p>
+
+      <h2>9. Zapier in a Production AWS Architecture</h2>
+
+      <p>React Native / Web Application</p>
+
+      <p>Node.js API — AWS ECS Fargate</p>
+
+      <p>Authentication · Business Logic</p>
+
+      <p>Event / Webhook Integration</p>
+
+      <p>Zapier Cloud</p>
+
+      <p>Triggers · Filters · AI Steps · Actions</p>
+
+      <p>Gmail / Slack</p>
+
+      <p>Communication</p>
+
+      <p>CRM / Sheets</p>
+
+      <p>Business records</p>
+
+      <p>For a production application, keep critical operations such as authorization, payments, and account ownership checks in your backend rather than relying on Zapier alone.</p>
+
+      <h2>10. Zapier Cost and Performance</h2>
+
+      <p>Zapier&#x27;s pricing depends on the selected plan, usage, and features. Exact prices and included task allowances change, so check the <a href="https://zapier.com/pricing?utm_source=chatgpt.com">official pricing page</a> before estimating production costs.</p>
+
+      <p>Important metrics:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Why It Matters</th></tr></thead>
+<tbody>
+<tr><td>Tasks per Month</td><td>Usage and pricing</td></tr>
+<tr><td>Zap Success Rate</td><td>Reliability</td></tr>
+<tr><td>Failed Runs</td><td>Operational issues</td></tr>
+<tr><td>Execution Delay</td><td>Time until actions complete</td></tr>
+<tr><td>Duplicate Events</td><td>Risk of repeated actions</td></tr>
+<tr><td>Cost per Workflow</td><td>Automation efficiency</td></tr>
+<tr><td>Manual Hours Saved</td><td>Business value</td></tr>
+</tbody>
+</table></div>
+
+      <h2>11. Common Production Mistakes</h2>
+
+      <ul>
+<li>Building critical financial workflows without approval.</li>
+<li>Creating duplicate CRM leads from repeated triggers.</li>
+<li>Sending customer emails without verifying recipients.</li>
+<li>Ignoring task usage and plan limits.</li>
+<li>Exposing webhook URLs.</li>
+<li>Sending unnecessary sensitive information to third-party services.</li>
+<li>Assuming an AI classification is always correct.</li>
+<li>Not monitoring failed Zap executions.</li>
+<li>Putting complex business logic into long, difficult-to-maintain Zaps.</li>
+</ul>
+
+      <h2>12. Recommended Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Create your first Zap</td><td>P0</td></tr>
+<tr><td>2</td><td>Understand triggers and actions</td><td>P0</td></tr>
+<tr><td>3</td><td>Google Sheets integration</td><td>P0</td></tr>
+<tr><td>4</td><td>Gmail automation</td><td>P0</td></tr>
+<tr><td>5</td><td>Filters and conditional paths</td><td>P0</td></tr>
+<tr><td>6</td><td>Formatter and data mapping</td><td>P0</td></tr>
+<tr><td>7</td><td>Webhooks and REST APIs</td><td>P1</td></tr>
+<tr><td>8</td><td>AI-powered automation</td><td>P1</td></tr>
+<tr><td>9</td><td>CRM integration</td><td>P1</td></tr>
+<tr><td>10</td><td>Error handling and monitoring</td><td>P0</td></tr>
+<tr><td>11</td><td>Node.js backend integration</td><td>P1</td></tr>
+<tr><td>12</td><td>Production security and optimization</td><td>P1</td></tr>
+</tbody>
+</table></div>
+
+      <h2>13. Quick Knowledge Check</h2>
+
+      <p><strong>1. What is an automated workflow called in Zapier?</strong></p>
+
+      <p>Zap</p>
+
+      <p>Container</p>
+
+      <p>Cluster</p>
+
+      <p><strong>2. What is the purpose of a trigger?</strong></p>
+
+      <p>Store passwords</p>
+
+      <p>Start a workflow when an event occurs</p>
+
+      <p>Deploy Kubernetes</p>
+
+      <p><strong>3. What should you use to send an event from Node.js to a Zap?</strong></p>
+
+      <p>CSS stylesheet</p>
+
+      <p>Docker volume</p>
+
+      <p>Webhook</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Zap</li>
+<li>Start a workflow when an event occurs</li>
+<li>Webhook</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Useful for quickly automating business processes and connecting SaaS applications.</p>
+
+      <p>Key takeaway: Zapier connects triggers, actions, filters, webhooks, AI steps, and business applications to automate repetitive work with minimal code.</p>
+
+      <p>Next recommended topic: 115. Make.com — Visual Automation, Routers, Iterators, and Advanced Workflow Scenarios.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

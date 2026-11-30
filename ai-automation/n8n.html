@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>n8n | Engineering-App</title>
+  <title>n8n — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .n8n-table { overflow-x: auto; }
+    .n8n-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -14,7 +21,233 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>n8n</h1>
+    <article class="prose">
+      <h1>113. n8n — Complete Developer Guide</h1>
+      <p><a href="https://images.openai.com/static-rsc-4/fqOHROrKsVKD8YwX-rXVur3hN9QkBS3sbgDv48CRce0WwqNUjG2Nzg9hSH53XoX3r3zHDQOyn32d6qD3PD_A75EuYDkjc-f1PU2waw0MlhtUXw5UGH64dqq8PRFIssKlCuCXNhUvUyYKX8O_gFs1agHJX2ShfNg_xUF-HNiEmhE?purpose=inline">n8n Logo PNG Vector, Icon Free Download</a></p>
+      <h2>n8n</h2>
+      <p>Visual Workflow Automation · API Integrations · AI Agents</p>
+      <p>Official website: <a href="https://n8n.io/?utm_source=chatgpt.com">n8n.io</a></p>
+      <p>What is n8n?</p>
+      <p>n8n (pronounced n-eight-n) is a workflow automation platform that lets developers connect applications, APIs, databases, and AI models using a visual, node-based editor.</p>
+      <p>Instead of writing an entire automation service from scratch, you connect nodes to build workflows.</p>
+      <h3>Real-world example</h3>
+      <p>Suppose someone submits a contact form requesting an AI chatbot for their business.</p>
+      <p>n8n can automatically:</p>
+      <ol>
+<li>Receive the form submission through a webhook.</li>
+<li>Extract the customer&#x27;s details.</li>
+<li>Use AI to classify the request.</li>
+<li>Save the lead to a CRM or MongoDB.</li>
+<li>Prepare an email reply.</li>
+<li>Notify the sales team.</li>
+<li>Schedule a follow-up task.</li>
+</ol>
+      <h2>1. How n8n Works</h2>
+      <p>Trigger Node</p>
+      <p>Webhook · Schedule · Gmail · App Event</p>
+      <p>Processing Nodes</p>
+      <p>Edit Fields · Code · HTTP Request</p>
+      <p>AI Agent / LLM Node</p>
+      <p>Classification · Extraction · Summarization</p>
+      <p>Condition Node</p>
+      <p>IF · Switch · Filter</p>
+      <p>Action A</p>
+      <p>Save to CRM</p>
+      <p>Action B</p>
+      <p>Notify Team</p>
+      <p>A workflow consists of connected nodes, and data moves between nodes as the workflow executes.</p>
+      <h2>2. Important n8n Concepts</h2>
+      <div class="n8n-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Workflow</td><td>Connected automation steps</td></tr>
+<tr><td>Node</td><td>Individual operation</td></tr>
+<tr><td>Trigger</td><td>Starts workflow execution</td></tr>
+<tr><td>Action</td><td>Performs an operation</td></tr>
+<tr><td>Credentials</td><td>Securely configured API connections</td></tr>
+<tr><td>Expression</td><td>Dynamically references data</td></tr>
+<tr><td>Execution</td><td>One run of a workflow</td></tr>
+<tr><td>Webhook</td><td>Receives an HTTP event</td></tr>
+<tr><td>IF / Switch</td><td>Conditional branching</td></tr>
+<tr><td>Code Node</td><td>Custom JavaScript or supported Python execution</td></tr>
+<tr><td>HTTP Request</td><td>Calls external REST APIs</td></tr>
+<tr><td>AI Agent Node</td><td>Uses AI models and tools</td></tr>
+<tr><td>Error Workflow</td><td>Handles execution failures</td></tr>
+<tr><td>Queue Mode</td><td>Scales execution with workers</td></tr>
+</tbody>
+</table></div>
+      <h2>3. n8n vs Writing Automation in Node.js</h2>
+      <div class="n8n-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">n8n</th><th scope="col">Custom Node.js</th></tr></thead>
+<tbody>
+<tr><td>Workflow design</td><td>Visual editor</td><td>Code</td></tr>
+<tr><td>App integrations</td><td>Many ready-made nodes</td><td>SDKs and APIs</td></tr>
+<tr><td>Development speed</td><td>Fast for common workflows</td><td>Depends on implementation</td></tr>
+<tr><td>Custom logic</td><td>Code nodes / external APIs</td><td>Full control</td></tr>
+<tr><td>Debugging</td><td>Execution history</td><td>Application logs and traces</td></tr>
+<tr><td>Version control</td><td>Exported workflow definitions</td><td>Git-native</td></tr>
+<tr><td>Complex domain logic</td><td>Often better in services</td><td>Strong fit</td></tr>
+<tr><td>Deployment</td><td>Cloud or self-hosted</td><td>Your infrastructure</td></tr>
+</tbody>
+</table></div>
+      <p>For your Node.js and AWS stack, a practical approach is to use n8n for integrations and orchestration, while keeping authentication, financial rules, permissions, and complex business logic in your backend.</p>
+      <h2>4. Install n8n Locally Using Docker</h2>
+      <p>Since you already use Docker, this is an easy way to start practicing.</p>
+      <h3>Step 1 — Start n8n</h3>
+      <p>Run:</p>
+      <pre><code>docker volume create n8n_data
+      docker run -it --rm \
+  --name n8n \
+  -p 5678:5678 \
+  -e GENERIC_TIMEZONE=Asia/Kolkata \
+  -e TZ=Asia/Kolkata \
+  -e N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true \
+  -v n8n_data:/home/node/.n8n \
+  docker.n8n.io/n8nio/n8n</code></pre>
+      <p>This starts a local learning instance with persistent data. Because <code>--rm</code> is used, the container is removed when it stops, but the Docker volume remains.</p>
+      <h3>Step 2 — Open the dashboard</h3>
+      <p>n8n Local Dashboard</p>
+      <p><a href="http://localhost:5678?utm_source=chatgpt.com">http://localhost:5678</a></p>
+      <p>Complete the initial owner-account setup if prompted.</p>
+      <p>The command above is for local development. A production deployment needs persistent infrastructure, HTTPS, backups, controlled access, and secret management.</p>
+      <h2>5. Your First n8n Workflow — Webhook to JSON Response</h2>
+      <p>We&#x27;ll create a workflow that receives a customer message and returns a JSON response.</p>
+      <p>Webhook</p>
+      <p>POST /customer-inquiry</p>
+      <p>Edit Fields</p>
+      <p>Extract customer name and message</p>
+      <p>Respond to Webhook</p>
+      <p>Return JSON</p>
+      <h3>Step-by-step</h3>
+      <ol>
+<li>Open n8n and create a new workflow.</li>
+<li>Add a Webhook node.</li>
+<li>Set HTTP Method to <code>POST</code> and Path to <code>customer-inquiry</code>.</li>
+<li>Set the response mode to use a Respond to Webhook node.</li>
+<li>Add an Edit Fields (Set) node to map incoming values.</li>
+<li>Add a Respond to Webhook node to return the mapped JSON.</li>
+<li>Click Listen for Test Event in the Webhook node.</li>
+<li>Send a request using the test URL shown in n8n.</li>
+</ol>
+      <h3>Test from your terminal</h3>
+      <pre><code>curl -X POST \
+  http://localhost:5678/webhook-test/customer-inquiry \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{
+    &quot;name&quot;: &quot;Rahul&quot;,
+    &quot;message&quot;: &quot;I need an AI chatbot&quot;
+  }&#x27;</code></pre>
+      <p>In the Edit Fields node, you can use expressions such as:</p>
+      <pre><code>{{ $json.body.name }}</code></pre>
+      <pre><code>{{ $json.body.message }}</code></pre>
+      <p>n8n supports mapping data from previous nodes using expressions or the visual data-mapping interface.</p>
+      <p><a href="https://docs.n8n.io/">n8n Docs</a></p>
+      <p>When you&#x27;re ready for live requests, activate or publish the workflow as appropriate for your n8n version and use its Production URL rather than the temporary test URL.</p>
+      <h2>6. AI Automation with n8n</h2>
+      <p>n8n also supports AI-powered workflows.</p>
+      <p>For example, an AI email assistant:</p>
+      <p>Gmail Trigger</p>
+      <p>AI Agent + Chat Model</p>
+      <p>Classify and summarize incoming email</p>
+      <p>IF Node</p>
+      <p>Support request or sales inquiry?</p>
+      <p>Support</p>
+      <p>Create ticket</p>
+      <p>Sales</p>
+      <p>Create lead</p>
+      <p>Draft Reply → Human Approval</p>
+      <p>n8n&#x27;s Gmail integration supports message operations, and human review can be incorporated before selected AI tool actions.</p>
+      <p><a href="https://docs.n8n.io/">n8n Docs</a></p>
+      <h2>7. Interactive Workflow Designer</h2>
+      <p>Select an automation scenario to see the nodes you would connect.</p>
+      <p>Automation scenario: Email Automation</p>
+      <p>Gmail Trigger</p>
+      <p>AI Agent</p>
+      <p>IF / Switch</p>
+      <p>Gmail Draft</p>
+      <p>Human Approval</p>
+      <p>Expected outcome</p>
+      <p>Classified email and prepared draft</p>
+      <p>Conceptual workflow. External accounts and APIs are not connected.</p>
+      <h2>8. Deploy n8n on AWS</h2>
+      <p>For a production AWS environment, the architecture can look like this:</p>
+      <p>External Applications / Webhooks</p>
+      <p>Application Load Balancer + HTTPS</p>
+      <p>n8n Main Instance — ECS Fargate</p>
+      <p>Editor · Triggers · Workflow Coordination</p>
+      <p>PostgreSQL / RDS</p>
+      <p>Workflow and execution data</p>
+      <p>Redis / ElastiCache</p>
+      <p>Queue coordination</p>
+      <p>n8n Workers — ECS Fargate</p>
+      <p>Execute queued workflows</p>
+      <p>Node.js APIs · MongoDB Atlas · AI Providers</p>
+      <p>This is an illustrative queue-mode architecture, not the infrastructure required for a small local instance. Configure persistent PostgreSQL storage, the same encryption key across n8n instances, appropriate worker settings, backups, and secure networking. Check plan and feature restrictions before choosing a deployment; for example, n8n&#x27;s built-in Git-based environment management is available on specific paid tiers.</p>
+      <p><a href="https://docs.n8n.io/">n8n Docs</a></p>
+      <h2>9. Security and Reliability</h2>
+      <p>Important production controls:</p>
+      <ul>
+<li>Protect webhook endpoints with authentication or request-signature verification.</li>
+<li>Store API credentials using n8n&#x27;s credential management and appropriate secrets infrastructure.</li>
+<li>Restrict who can edit and execute workflows.</li>
+<li>Add idempotency checks before payments, emails, and other non-repeatable actions.</li>
+<li>Set retries and error workflows for transient failures.</li>
+<li>Monitor execution failures and queue backlogs.</li>
+<li>Avoid placing sensitive customer data unnecessarily into execution logs.</li>
+<li>Review community nodes before installing them.</li>
+</ul>
+      <p>n8n provides an execution history with filtering and retry capabilities, as well as a security audit that can identify unprotected webhooks and other configuration risks.</p>
+      <p><a href="https://docs.n8n.io/">n8n Docs</a></p>
+      <h2>10. n8n Learning Roadmap</h2>
+      <div class="n8n-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Install n8n using Docker</td><td>P0</td></tr>
+<tr><td>2</td><td>Understand nodes and workflows</td><td>P0</td></tr>
+<tr><td>3</td><td>Webhook triggers</td><td>P0</td></tr>
+<tr><td>4</td><td>Expressions and data mapping</td><td>P0</td></tr>
+<tr><td>5</td><td>IF, Switch, and Merge</td><td>P0</td></tr>
+<tr><td>6</td><td>HTTP Request and REST APIs</td><td>P0</td></tr>
+<tr><td>7</td><td>Gmail and Google Sheets integration</td><td>P1</td></tr>
+<tr><td>8</td><td>OpenAI and AI Agent nodes</td><td>P1</td></tr>
+<tr><td>9</td><td>MongoDB and CRM integration</td><td>P1</td></tr>
+<tr><td>10</td><td>Error handling and retries</td><td>P0</td></tr>
+<tr><td>11</td><td>Human approval workflows</td><td>P1</td></tr>
+<tr><td>12</td><td>Production deployment on AWS</td><td>P1</td></tr>
+<tr><td>13</td><td>Monitoring and performance</td><td>P1</td></tr>
+</tbody>
+</table></div>
+      <h2>11. Quick Knowledge Check</h2>
+      <p><strong>1. What starts an n8n workflow?</strong></p>
+<ul>
+<li>Trigger node</li>
+<li>MongoDB index</li>
+<li>CSS component</li>
+</ul>
+      <p><strong>2. Which node is commonly used to call an external REST API?</strong></p>
+<ul>
+<li>IF</li>
+<li>HTTP Request</li>
+<li>Wait</li>
+</ul>
+      <p><strong>3. What should you do before allowing AI to send important customer emails?</strong></p>
+<ul>
+<li>Always send automatically</li>
+<li>Disable execution logs</li>
+<li>Add an approval step</li>
+</ul>
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Trigger node</li>
+<li>HTTP Request</li>
+<li>Add an approval step</li>
+</ol>
+</details>
+      <p>Priority: P1 — Highly useful for AI and business automation.</p>
+      <p>Key takeaway: n8n lets you visually connect triggers, APIs, AI agents, conditions, databases, and business applications without building every integration from scratch.</p>
+      <p>For hands-on learning, start with Lesson 1: Docker installation, followed by the Webhook → Edit Fields → Respond to Webhook exercise above.</p>
+      <p>Next recommended topic: 114. Zapier — No-Code Business Automation and App Integrations.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

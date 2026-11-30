@@ -3,8 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Webhook-Based Automation | Engineering-App</title>
+  <title>Webhook-Based Automation — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -14,7 +20,428 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Webhook-Based Automation</h1>
+    <article class="prose">
+      <h1>116. Webhook-Based Automation — Complete Developer Guide</h1>
+
+      <h2>What is Webhook-Based Automation?</h2>
+
+      <p>Webhook-Based Automation is a technique where one application automatically sends an HTTP request to another application when an event occurs, triggering a workflow immediately.</p>
+
+      <p>Unlike scheduled polling, webhooks allow applications to react to events without repeatedly checking for updates.</p>
+
+      <p>Example: A customer completes a payment → Payment provider sends a webhook → Node.js backend verifies it → Updates MongoDB → Sends a notification.</p>
+
+      <h2>1. Production Webhook Architecture</h2>
+
+      <p>Event Source</p>
+
+      <p>Stripe · GitHub · WhatsApp · CRM · Payment Gateway</p>
+
+      <p>HTTPS Webhook Endpoint</p>
+
+      <p>POST /api/webhooks/payment</p>
+
+      <p>Webhook Security Layer</p>
+
+      <p>Signature Verification · Validation · Replay Protection</p>
+
+      <p>Durable Queue</p>
+
+      <p>Amazon SQS · Retry · Dead-Letter Queue</p>
+
+      <p>Automation Worker</p>
+
+      <p>Business Rules · AI Agent · API Integrations</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Update business data</p>
+
+      <p>Notifications</p>
+
+      <p>Email · Push · WhatsApp</p>
+
+      <p>Workflow Completed</p>
+
+      <h2>2. Webhook vs Polling vs WebSocket</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Webhook</th><th scope="col">Polling</th><th scope="col">WebSocket</th></tr></thead>
+<tbody>
+<tr><td>Communication</td><td>Event-driven HTTP</td><td>Repeated requests</td><td>Persistent connection</td></tr>
+<tr><td>Direction</td><td>Server → Server</td><td>Client → Server</td><td>Bidirectional</td></tr>
+<tr><td>Near-real-time</td><td>Usually</td><td>Depends on interval</td><td>Yes</td></tr>
+<tr><td>Resource usage</td><td>Low when idle</td><td>Repeated checks</td><td>Open connections</td></tr>
+<tr><td>Best use case</td><td>Automation triggers</td><td>Checking status</td><td>Live chat and updates</td></tr>
+<tr><td>Example</td><td>Payment completed</td><td>Check order status</td><td>Live messaging</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key difference: Webhooks notify your backend when something happens. WebSockets are better suited for continuous, interactive communication.</p>
+
+      <h2>3. Common Webhook Automation Use Cases</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Event</th><th scope="col">Automation</th></tr></thead>
+<tbody>
+<tr><td><code>payment.completed</code></td><td>Confirm order and send receipt</td></tr>
+<tr><td><code>user.registered</code></td><td>Start onboarding</td></tr>
+<tr><td><code>order.created</code></td><td>Start fulfillment</td></tr>
+<tr><td><code>invoice.uploaded</code></td><td>Extract invoice data</td></tr>
+<tr><td><code>email.received</code></td><td>Classify and prepare reply</td></tr>
+<tr><td><code>lead.created</code></td><td>Create CRM follow-up</td></tr>
+<tr><td><code>review.created</code></td><td>Trigger moderation</td></tr>
+<tr><td><code>pull_request.opened</code></td><td>Start CI checks</td></tr>
+<tr><td><code>subscription.cancelled</code></td><td>Update account entitlements</td></tr>
+<tr><td><code>support.ticket.created</code></td><td>Route support request</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Interactive Webhook Simulator</h2>
+
+      <p>This example shows how the backend should respond to a payment event.</p>
+
+      <p>Webhook event: Payment Completed</p>
+
+      <p>Source</p>
+
+      <p>Payment Provider</p>
+
+      <p>Event type</p>
+
+      <p>payment.completed</p>
+
+      <p>Webhook signature is valid</p>
+
+      <p>Event has already been processed: No</p>
+
+      <p>Verify provider signature</p>
+
+      <p>Check event ID for duplicates</p>
+
+      <p>Queue payment processing</p>
+
+      <p>Verify payment state</p>
+
+      <p>Update order and create receipt</p>
+
+      <p>Expected result: Order marked as paid after verification</p>
+
+      <p>Conceptual simulator. No real webhook is received or processed.</p>
+
+      <h2>5. Build a Webhook Receiver in Node.js</h2>
+
+      <p>Let&#x27;s build an example using Express and TypeScript.</p>
+
+      <p>Install dependencies:</p>
+
+      <pre><code>npm install express dotenv
+npm install -D typescript tsx @types/node @types/express</code></pre>
+
+      <h3>Basic webhook endpoint</h3>
+
+      <pre><code>import express from &quot;express&quot;;
+
+const app = express();
+
+app.use(express.json());
+
+app.post(&quot;/api/webhooks/events&quot;, (req, res) =&gt; {
+  const event = req.body;
+
+  console.log(&quot;Webhook received:&quot;, event.type);
+
+  res.status(200).json({
+    received: true
+  });
+});
+
+app.listen(3000, () =&gt; {
+  console.log(&quot;Server running on port 3000&quot;);
+});</code></pre>
+
+      <p>This is suitable only for demonstrating the HTTP flow. It does not authenticate webhook senders, deduplicate events, or durably process them.</p>
+
+      <h2>6. Secure Webhook Signature Verification</h2>
+
+      <p>Production webhook endpoints should verify that the request came from the expected provider.</p>
+
+      <p>For providers that use HMAC-SHA256 signatures, the verification pattern looks like this:</p>
+
+      <pre><code>import express from &quot;express&quot;;
+import crypto from &quot;node:crypto&quot;;
+
+const app = express();
+
+const secret = process.env.WEBHOOK_SECRET;
+
+if (!secret) {
+  throw new Error(&quot;WEBHOOK_SECRET is required&quot;);
+}
+
+app.post(
+  &quot;/api/webhooks/events&quot;,
+  express.raw({ type: &quot;application/json&quot; }),
+  async (req, res) =&gt; {
+    const signature =
+      req.header(&quot;x-webhook-signature&quot;);
+
+    if (!signature) {
+      return res.sendStatus(401);
+    }
+
+    const expected = crypto
+      .createHmac(&quot;sha256&quot;, secret)
+      .update(req.body)
+      .digest(&quot;hex&quot;);
+
+    const receivedBuffer =
+      Buffer.from(signature, &quot;hex&quot;);
+
+    const expectedBuffer =
+      Buffer.from(expected, &quot;hex&quot;);
+
+    if (
+      receivedBuffer.length !==
+        expectedBuffer.length ||
+      !crypto.timingSafeEqual(
+        receivedBuffer,
+        expectedBuffer
+      )
+    ) {
+      return res.sendStatus(401);
+    }
+
+    // Next: validate payload, deduplicate,
+    // and durably enqueue before acknowledging.
+
+    return res.status(202).json({
+      received: true
+    });
+  }
+);
+
+app.listen(3000);</code></pre>
+
+      <p>Important: This demonstrates a hypothetical provider using a hex-encoded HMAC-SHA256 header. Real providers use different signature formats, signed content, timestamps, and replay-prevention requirements. Follow each provider&#x27;s official verification specification.</p>
+
+      <p>Also, a <code>202</code> response should only be returned after the event has actually been durably accepted. The sample intentionally omits that persistence step.</p>
+
+      <h2>7. Webhook Idempotency</h2>
+
+      <p>Webhook providers may deliver the same event more than once.</p>
+
+      <p>Without idempotency, repeated delivery can create duplicate orders, emails, receipts, or payments.</p>
+
+      <p>Webhook Received</p>
+
+      <p>Check Event ID</p>
+
+      <p>New Event</p>
+
+      <p>Persist and process</p>
+
+      <p>Duplicate</p>
+
+      <p>Acknowledge safely</p>
+
+      <h3>MongoDB unique index</h3>
+
+      <pre><code>import mongoose from &quot;mongoose&quot;;
+
+const WebhookEventSchema = new mongoose.Schema({
+  provider: {
+    type: String,
+    required: true
+  },
+
+  eventId: {
+    type: String,
+    required: true
+  },
+
+  status: {
+    type: String,
+    enum: [&quot;received&quot;, &quot;processing&quot;, &quot;completed&quot;, &quot;failed&quot;],
+    default: &quot;received&quot;
+  },
+
+  receivedAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+
+WebhookEventSchema.index(
+  { provider: 1, eventId: 1 },
+  { unique: true }
+);
+
+export const WebhookEvent = mongoose.model(
+  &quot;WebhookEvent&quot;,
+  WebhookEventSchema
+);</code></pre>
+
+      <p>A unique index helps prevent duplicate event records. You still need atomic processing and idempotent downstream operations to avoid duplicate side effects.</p>
+
+      <h2>8. Webhook-Based Automation with AI</h2>
+
+      <p>You can connect webhooks to AI agents.</p>
+
+      <p>Example: customer support automation.</p>
+
+      <p>Customer Sends Message</p>
+
+      <p>Webhook Receiver</p>
+
+      <p>AI Agent</p>
+
+      <p>Classify · Summarize · Suggest Response</p>
+
+      <p>Business Rules and Permissions</p>
+
+      <p>Approved Reply / Support Ticket</p>
+
+      <p>The webhook should generally acknowledge receipt quickly. AI processing can happen asynchronously through a queue and worker.</p>
+
+      <h2>9. Webhook Automation Tools</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Tool</th><th scope="col">Best Use</th></tr></thead>
+<tbody>
+<tr><td>n8n</td><td>Self-hostable visual webhook workflows</td></tr>
+<tr><td>Zapier</td><td>SaaS app automation</td></tr>
+<tr><td>Make</td><td>Visual multi-branch automation</td></tr>
+<tr><td>AWS EventBridge</td><td>Event routing</td></tr>
+<tr><td>Amazon SQS</td><td>Durable message processing</td></tr>
+<tr><td>AWS Step Functions</td><td>Multi-step orchestration</td></tr>
+<tr><td>Node.js / Express</td><td>Custom webhook receivers</td></tr>
+<tr><td>Temporal</td><td>Durable long-running workflows</td></tr>
+</tbody>
+</table></div>
+
+      <h2>10. Production Deployment on AWS</h2>
+
+      <p>For a Node.js application using ECS, a robust architecture is:</p>
+
+      <p>External Webhook Provider</p>
+
+      <p>AWS ALB + HTTPS</p>
+
+      <p>Node.js Webhook API — ECS Fargate</p>
+
+      <p>Signature · Validation · Durable Acceptance</p>
+
+      <p>Amazon SQS</p>
+
+      <p>Buffering · Retry · DLQ</p>
+
+      <p>ECS Worker Service</p>
+
+      <p>Idempotent Business Logic · AI Processing</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Events and business state</p>
+
+      <p>CloudWatch</p>
+
+      <p>Logs · Metrics · Alerts</p>
+
+      <p>This design separates receiving events from executing potentially slow workflows.</p>
+
+      <h2>11. Common Production Mistakes</h2>
+
+      <ul>
+<li>Accepting unsigned or unverified webhooks.</li>
+<li>Parsing and reserializing request bodies before signature verification.</li>
+<li>Assuming every webhook is delivered exactly once.</li>
+<li>Running expensive AI tasks inside the HTTP request.</li>
+<li>Returning success before durably accepting the event.</li>
+<li>Not checking replay timestamps when the provider supports them.</li>
+<li>Retrying permanent validation failures indefinitely.</li>
+<li>Ignoring dead-letter queues.</li>
+<li>Logging credentials or sensitive payloads.</li>
+<li>Assuming webhook events always arrive in order.</li>
+</ul>
+
+      <h2>12. Webhook Monitoring Metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Webhook Delivery Success</td><td>Successfully accepted events</td></tr>
+<tr><td>Signature Failure Rate</td><td>Rejected requests</td></tr>
+<tr><td>Duplicate Event Rate</td><td>Repeated deliveries</td></tr>
+<tr><td>Queue Processing Latency</td><td>Delay before processing</td></tr>
+<tr><td>Workflow Success Rate</td><td>Completed automations</td></tr>
+<tr><td>Retry Rate</td><td>Temporary failures</td></tr>
+<tr><td>DLQ Count</td><td>Events requiring investigation</td></tr>
+<tr><td>End-to-End Latency</td><td>Event to business action</td></tr>
+<tr><td>Cost per Event</td><td>Infrastructure efficiency</td></tr>
+</tbody>
+</table></div>
+
+      <h2>13. Recommended Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Understand HTTP webhooks</td><td>P0</td></tr>
+<tr><td>2</td><td>Create Express webhook endpoint</td><td>P0</td></tr>
+<tr><td>3</td><td>Test using curl/Postman</td><td>P0</td></tr>
+<tr><td>4</td><td>Verify webhook signatures</td><td>P0</td></tr>
+<tr><td>5</td><td>Validate payload schemas</td><td>P0</td></tr>
+<tr><td>6</td><td>Implement idempotency</td><td>P0</td></tr>
+<tr><td>7</td><td>Add Amazon SQS</td><td>P0</td></tr>
+<tr><td>8</td><td>Implement retry and DLQ</td><td>P0</td></tr>
+<tr><td>9</td><td>Integrate AI agents</td><td>P1</td></tr>
+<tr><td>10</td><td>Connect n8n / Make / Zapier</td><td>P1</td></tr>
+<tr><td>11</td><td>Deploy to AWS ECS</td><td>P1</td></tr>
+<tr><td>12</td><td>Add monitoring and alerting</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <h2>14. Quick Knowledge Check</h2>
+
+      <p><strong>1. What is the main purpose of a webhook?</strong></p>
+
+      <p>Notify another system when an event occurs</p>
+
+      <p>Store application images</p>
+
+      <p>Replace all databases</p>
+
+      <p><strong>2. Why should webhook signatures be verified?</strong></p>
+
+      <p>To increase response size</p>
+
+      <p>To authenticate the sender and detect tampering</p>
+
+      <p>To remove the need for HTTPS</p>
+
+      <p><strong>3. Why is idempotency important in webhook processing?</strong></p>
+
+      <p>To force duplicate notifications</p>
+
+      <p>To make webhooks synchronous</p>
+
+      <p>To prevent repeated side effects from duplicate delivery</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Notify another system when an event occurs</li>
+<li>To authenticate the sender and detect tampering</li>
+<li>To prevent repeated side effects from duplicate delivery</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for event-driven systems, third-party integrations, and AI automation.</p>
+
+      <p>Key takeaway: Webhook-Based Automation combines event notifications, secure HTTP endpoints, signature verification, durable queues, idempotency, background workers, and monitoring to execute reliable business workflows.</p>
+
+      <p>Next recommended topic: 117. Event-Driven Automation — Event Buses, Message Queues, Consumers, and Distributed Workflows.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

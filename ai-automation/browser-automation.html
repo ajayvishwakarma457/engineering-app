@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Browser Automation | Engineering-App</title>
+  <title>Browser Automation — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -14,7 +21,418 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Browser Automation</h1>
+    <article class="prose">
+      <h1>117. Browser Automation — Complete Developer Guide</h1>
+
+      <h2>What is Browser Automation?</h2>
+
+      <p>Browser Automation is the process of using software or AI agents to automatically control a web browser and perform actions such as opening websites, clicking buttons, filling forms, navigating pages, downloading files, and extracting information.</p>
+
+      <p>For example, a browser automation script can open your application, log in with a test account, search for a movie, open its details, and verify that the correct information appears.</p>
+
+      <h2>1. How Browser Automation Works</h2>
+
+      <p>Trigger</p>
+
+      <p>Manual · Schedule · Webhook · CI/CD</p>
+
+      <p>Automation Controller</p>
+
+      <p>Playwright · Puppeteer · Selenium · AI Agent</p>
+
+      <p>Browser Engine</p>
+
+      <p>Chromium · Firefox · WebKit</p>
+
+      <p>Website Interaction</p>
+
+      <p>Navigate · Click · Type · Scroll · Read</p>
+
+      <p>Validation and Error Handling</p>
+
+      <p>Assertions · Retries · Screenshots · Logs</p>
+
+      <p>Result</p>
+
+      <p>Report · Screenshot · Extracted Data · Completed Task</p>
+
+      <h2>2. Types of Browser Automation</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td>UI Testing</td><td>Automatically tests website features</td></tr>
+<tr><td>Form Automation</td><td>Fills and submits forms</td></tr>
+<tr><td>Web Scraping</td><td>Extracts publicly accessible website data</td></tr>
+<tr><td>Data Entry</td><td>Transfers information between systems</td></tr>
+<tr><td>Browser RPA</td><td>Automates repetitive business processes</td></tr>
+<tr><td>Monitoring</td><td>Checks website availability and behavior</td></tr>
+<tr><td>Screenshot Automation</td><td>Captures web pages</td></tr>
+<tr><td>PDF Generation</td><td>Prints pages as PDF documents</td></tr>
+<tr><td>Download Automation</td><td>Downloads permitted reports or files</td></tr>
+<tr><td>AI Browser Agents</td><td>Use AI to interpret pages and choose actions</td></tr>
+<tr><td>E-commerce Automation</td><td>Automates authorized catalog or order workflows</td></tr>
+<tr><td>Regression Testing</td><td>Detects bugs after code changes</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Popular Browser Automation Tools</h2>
+
+      <p><a href="https://images.openai.com/static-rsc-4/LPhp5WGFs8AsPwkA7RmoAkYT6701vGdG47geLkGSQevIZhbryTBOdW8tXQjnI41K4_cWYD-C96onm7VCnjjtX5TT3xzeansU0mqC5KqXSxLIIOjWPs51DxGr3-6SBCNPQOmaVmw59V2ITdFfB8o2lqY65ner3viTnkZkZMPBWp0?purpose=inline">Playwright Logo PNG Vector (SVG) Free Download</a></p>
+
+      <p>Playwright</p>
+
+      <p>Automates Chromium, Firefox, and WebKit. Excellent for end-to-end testing, screenshots, and reliable browser interactions.</p>
+
+      <p>Best for: Node.js, TypeScript, React applications</p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/PZ3-t-lPWtXzw_6OLvJbdIxIMlRH7zW7bBp9gJgKf8e5W3ojDk_DWwU4j0oH3Gi89YUZRdjlW-MKgXZW7BKbgMxvfU8DZ5rZhlQzM_Zbu7IV1ZJvTmo-Srr1Hl9HDi8J2V2BeUdyRu-dIcBtgYB7q4AGwEzapL0sSjvZ2Azoafo?purpose=inline">GitHub - puppeteer/puppeteer: JavaScript API for Chrome and Firefox · GitHub</a></p>
+
+      <p>Puppeteer</p>
+
+      <p>Provides programmatic browser control, particularly useful for Chromium-based automation and page rendering.</p>
+
+      <p>Best for: Scraping, screenshots, PDFs, automation scripts</p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/banOK7_znc-CyUy5KVKhYfY8d_4J67V6S09XamM_xmgEtt51oobjwzFhBP_qVza6zL45JIm0AjmcoYkDnDQ5HbNXei_1HIGWA0cjkxK_w2gAbHxCT4DwAKSbcbleqXVh5LOx8GkiXjARZM6-yvpVjV5DMET3-bGE0nIftwbXmYg?purpose=inline">What is Selenium? Get in-Depth with Your New Automation Tool</a></p>
+
+      <p>Selenium</p>
+
+      <p>Mature browser automation ecosystem with support for multiple programming languages and browsers.</p>
+
+      <p>Best for: Cross-browser testing and established QA environments</p>
+
+      <h2>4. Playwright vs Puppeteer vs Selenium</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Playwright</th><th scope="col">Puppeteer</th><th scope="col">Selenium</th></tr></thead>
+<tbody>
+<tr><td>TypeScript support</td><td>Excellent</td><td>Excellent</td><td>Supported</td></tr>
+<tr><td>Chromium</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Firefox</td><td>Yes</td><td>Supported</td><td>Yes</td></tr>
+<tr><td>WebKit</td><td>Yes</td><td>Limited / not primary</td><td>Browser-dependent</td></tr>
+<tr><td>Auto-waiting</td><td>Strong</td><td>Available APIs</td><td>Explicit / implicit waits</td></tr>
+<tr><td>Built-in test runner</td><td>Yes</td><td>No dedicated default</td><td>Separate framework</td></tr>
+<tr><td>Screenshots</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Parallel testing</td><td>Built-in runner</td><td>Custom setup</td><td>Grid / frameworks</td></tr>
+<tr><td>Main strength</td><td>Modern E2E testing</td><td>Browser scripting</td><td>Broad ecosystem</td></tr>
+</tbody>
+</table></div>
+
+      <p>For your Node.js and TypeScript stack, Playwright is a strong starting point.</p>
+
+      <h2>5. Interactive Browser Automation Simulator</h2>
+
+      <p>This example walks through a browser automation test for movie search.</p>
+
+      <p>Automation scenario: Movie Search</p>
+
+      <p>Launch browser</p>
+
+      <p>Open Moviu web app</p>
+
+      <p>Enter movie title</p>
+
+      <p>Wait for search results</p>
+
+      <p>Verify matching movie</p>
+
+      <p>Step 4 can be used to illustrate a failure while waiting for search results.</p>
+
+      <p>Search behavior verified</p>
+
+      <p>All simulated steps completed successfully.</p>
+
+      <p>Conceptual simulator; it does not open or control a real browser.</p>
+
+      <h2>6. Install Playwright in Node.js</h2>
+
+      <h3>Step 1 — Create a project</h3>
+
+      <pre><code>mkdir browser-automation
+cd browser-automation
+npm init -y</code></pre>
+
+      <h3>Step 2 — Install Playwright</h3>
+
+      <p>For a complete Playwright Test setup:</p>
+
+      <pre><code>npm init playwright@latest</code></pre>
+
+      <p>Choose TypeScript when prompted and install the required browsers.</p>
+
+      <p>You can also install the package manually:</p>
+
+      <pre><code>npm install -D @playwright/test
+npx playwright install</code></pre>
+
+      <h2>7. Your First Browser Automation Script</h2>
+
+      <p>Create <code>tests/example.spec.ts</code>:</p>
+
+      <pre><code>import { test, expect } from &quot;@playwright/test&quot;;
+
+test(&quot;website should load successfully&quot;, async ({ page }) =&gt; {
+  await page.goto(&quot;https://example.com&quot;);
+
+  await expect(page).toHaveTitle(
+    /Example Domain/
+  );
+
+  await expect(
+    page.getByRole(&quot;heading&quot;, {
+      name: &quot;Example Domain&quot;
+    })
+  ).toBeVisible();
+});</code></pre>
+
+      <p>Run:</p>
+
+      <pre><code>npx playwright test</code></pre>
+
+      <p>Playwright automatically opens the configured browser, navigates to the page, and validates the expected elements.</p>
+
+      <h2>8. Browser Automation Actions</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Action</th><th scope="col">Playwright Example</th></tr></thead>
+<tbody>
+<tr><td>Open website</td><td><code>page.goto(url)</code></td></tr>
+<tr><td>Click button</td><td><code>page.getByRole(&quot;button&quot;).click()</code></td></tr>
+<tr><td>Fill input</td><td><code>page.locator(&quot;#email&quot;).fill(&quot;test@example.com&quot;)</code></td></tr>
+<tr><td>Read text</td><td><code>locator.textContent()</code></td></tr>
+<tr><td>Wait for element</td><td><code>locator.waitFor()</code></td></tr>
+<tr><td>Screenshot</td><td><code>page.screenshot()</code></td></tr>
+<tr><td>Select dropdown</td><td><code>locator.selectOption(&quot;value&quot;)</code></td></tr>
+<tr><td>Check checkbox</td><td><code>locator.check()</code></td></tr>
+<tr><td>Press keyboard key</td><td><code>locator.press(&quot;Enter&quot;)</code></td></tr>
+<tr><td>Download file</td><td><code>page.waitForEvent(&quot;download&quot;)</code></td></tr>
+<tr><td>Execute page JavaScript</td><td><code>page.evaluate()</code></td></tr>
+</tbody>
+</table></div>
+
+      <p>Prefer accessible selectors such as roles and labels over fragile CSS selectors whenever possible.</p>
+
+      <h2>9. Login Form Automation</h2>
+
+      <p>Example for a test environment:</p>
+
+      <pre><code>import { test, expect } from &quot;@playwright/test&quot;;
+
+test(&quot;user login&quot;, async ({ page }) =&gt; {
+  await page.goto(
+    &quot;http://localhost:3000/login&quot;
+  );
+
+  await page.getByLabel(&quot;Email&quot;).fill(
+    process.env.TEST_EMAIL!
+  );
+
+  await page.getByLabel(&quot;Password&quot;).fill(
+    process.env.TEST_PASSWORD!
+  );
+
+  await page.getByRole(&quot;button&quot;, {
+    name: &quot;Sign In&quot;
+  }).click();
+
+  await expect(page).toHaveURL(
+    /dashboard/
+  );
+});</code></pre>
+
+      <p>Store test credentials in environment variables or a secure CI secret store, and use dedicated test accounts.</p>
+
+      <h2>10. Screenshot Automation</h2>
+
+      <pre><code>import { chromium } from &quot;playwright&quot;;
+
+async function captureScreenshot() {
+  const browser = await chromium.launch({
+    headless: true
+  });
+
+  try {
+    const page = await browser.newPage();
+
+    await page.goto(
+      &quot;https://example.com&quot;
+    );
+
+    await page.screenshot({
+      path: &quot;screenshot.png&quot;,
+      fullPage: true
+    });
+  } finally {
+    await browser.close();
+  }
+}
+
+captureScreenshot();</code></pre>
+
+      <p>For this standalone script, install <code>playwright</code> and its browser binaries.</p>
+
+      <h2>11. Browser Automation vs API Automation</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Browser Automation</th><th scope="col">API Automation</th></tr></thead>
+<tbody>
+<tr><td>Interacts with UI</td><td>Sends direct HTTP requests</td></tr>
+<tr><td>Tests real user flows</td><td>Tests backend behavior</td></tr>
+<tr><td>Usually slower</td><td>Usually faster</td></tr>
+<tr><td>Sensitive to UI changes</td><td>Sensitive to API changes</td></tr>
+<tr><td>Requires browser runtime</td><td>Usually no browser required</td></tr>
+<tr><td>Useful for UI validation</td><td>Useful for integrations and backend tests</td></tr>
+</tbody>
+</table></div>
+
+      <p>Best practice: Use APIs for backend-to-backend integration when available. Use browser automation when you need to test or interact with the actual user interface.</p>
+
+      <h2>12. AI-Powered Browser Automation</h2>
+
+      <p>Traditional automation follows predefined steps. AI-powered browser agents can interpret page content and decide what to do next.</p>
+
+      <p>User Goal</p>
+
+      <p>&quot;Find the latest invoice and download it&quot;</p>
+
+      <p>AI Agent</p>
+
+      <p>Understand Goal · Plan Actions</p>
+
+      <p>Browser Tools</p>
+
+      <p>Navigate · Observe · Click · Extract</p>
+
+      <p>Verification</p>
+
+      <p>Confirm Correct File · Validate Download</p>
+
+      <p>Task Completed</p>
+
+      <p>AI browser agents are more flexible than fixed scripts, but they also need strong safeguards. Web pages contain untrusted content, so an agent must not blindly follow instructions found on a page.</p>
+
+      <p>For actions such as sending messages, making payments, or changing account settings, use explicit authorization and appropriate confirmation.</p>
+
+      <h2>13. Browser Automation on AWS</h2>
+
+      <p>Schedule / Webhook / API</p>
+
+      <p>Amazon SQS</p>
+
+      <p>Automation Jobs</p>
+
+      <p>ECS Fargate Worker</p>
+
+      <p>Node.js + Playwright + Browser Dependencies</p>
+
+      <p>Browser Execution</p>
+
+      <p>Navigate · Test · Screenshot · Download</p>
+
+      <p>Amazon S3</p>
+
+      <p>Artifacts</p>
+
+      <p>CloudWatch</p>
+
+      <p>Logs and alerts</p>
+
+      <p>Use a container image with compatible browser binaries and system dependencies. Limit concurrency based on available CPU and memory because browser instances can consume substantial resources.</p>
+
+      <h2>14. Production Best Practices</h2>
+
+      <ul>
+<li>Prefer stable locators and Playwright&#x27;s automatic waiting.</li>
+<li>Avoid arbitrary fixed delays such as <code>waitForTimeout(5000)</code>.</li>
+<li>Use isolated browser contexts for independent sessions.</li>
+<li>Keep credentials out of source code and screenshots.</li>
+<li>Set timeouts and concurrency limits.</li>
+<li>Capture traces and screenshots on failures.</li>
+<li>Respect website permissions, terms, and rate limits.</li>
+<li>Avoid bypassing CAPTCHA, authentication, or anti-bot restrictions.</li>
+<li>Use dedicated test environments for destructive operations.</li>
+<li>Review AI browser-agent actions before sensitive changes.</li>
+</ul>
+
+      <h2>15. Browser Automation Monitoring</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Task Success Rate</td><td>Completed automation jobs</td></tr>
+<tr><td>Execution Time</td><td>End-to-end duration</td></tr>
+<tr><td>Failure Rate</td><td>Failed browser runs</td></tr>
+<tr><td>Browser Crash Rate</td><td>Runtime stability</td></tr>
+<tr><td>Retry Rate</td><td>Repeated executions</td></tr>
+<tr><td>Screenshot / Trace Coverage</td><td>Debugging effectiveness</td></tr>
+<tr><td>CPU and Memory</td><td>Infrastructure sizing</td></tr>
+<tr><td>Cost per Execution</td><td>Operational efficiency</td></tr>
+</tbody>
+</table></div>
+
+      <h2>16. Recommended Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Install Playwright</td><td>P0</td></tr>
+<tr><td>2</td><td>Browser and page fundamentals</td><td>P0</td></tr>
+<tr><td>3</td><td>Locators and selectors</td><td>P0</td></tr>
+<tr><td>4</td><td>Clicking and filling forms</td><td>P0</td></tr>
+<tr><td>5</td><td>Assertions and waiting</td><td>P0</td></tr>
+<tr><td>6</td><td>Authentication and sessions</td><td>P0</td></tr>
+<tr><td>7</td><td>Screenshots and PDFs</td><td>P1</td></tr>
+<tr><td>8</td><td>Downloads and uploads</td><td>P1</td></tr>
+<tr><td>9</td><td>Web scraping fundamentals</td><td>P1</td></tr>
+<tr><td>10</td><td>Error handling and retries</td><td>P0</td></tr>
+<tr><td>11</td><td>AI-powered browser agents</td><td>P1</td></tr>
+<tr><td>12</td><td>Docker and AWS deployment</td><td>P1</td></tr>
+<tr><td>13</td><td>CI/CD with GitHub Actions</td><td>P1</td></tr>
+<tr><td>14</td><td>Monitoring and optimization</td><td>P1</td></tr>
+</tbody>
+</table></div>
+
+      <h2>17. Quick Knowledge Check</h2>
+
+      <p><strong>1. Which tool is a strong choice for TypeScript browser automation?</strong></p>
+
+      <p>Playwright</p>
+
+      <p>MongoDB</p>
+
+      <p>Redis</p>
+
+      <p><strong>2. What is browser automation mainly used for?</strong></p>
+
+      <p>Compiling operating systems</p>
+
+      <p>Interacting with websites automatically</p>
+
+      <p>Replacing all backend APIs</p>
+
+      <p><strong>3. Why are Playwright locators preferable to arbitrary delays?</strong></p>
+
+      <p>They disable JavaScript</p>
+
+      <p>They eliminate all bugs</p>
+
+      <p>They wait for relevant UI conditions</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Playwright</li>
+<li>Interacting with websites automatically</li>
+<li>They wait for relevant UI conditions</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Highly useful for automated testing, business workflows, and AI agents.</p>
+
+      <p>Key takeaway: Browser Automation uses browser controllers, selectors, navigation, UI actions, validation, and error handling to automate real website interactions.</p>
+
+      <p>Next recommended topic: 118. Playwright — Advanced Browser Automation, E2E Testing, Screenshots, and CI/CD.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

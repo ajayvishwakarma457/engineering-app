@@ -3,8 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Sales Automation | Engineering-App</title>
+  <title>Sales Automation — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -14,7 +20,462 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Sales Automation</h1>
+    <article class="prose">
+      <h1>106. Sales Automation — Complete Developer Guide</h1>
+
+      <h2>What is Sales Automation?</h2>
+
+      <p>Sales Automation is the process of using AI agents, CRM systems, business rules, and automated workflows to manage leads, qualify prospects, send follow-ups, schedule meetings, and track sales opportunities.</p>
+
+      <p>The main goal is to reduce repetitive sales work and help teams convert qualified leads into customers.</p>
+
+      <h3>Real-world example</h3>
+
+      <p>Suppose a customer submits a form:</p>
+
+      <blockquote><p>&quot;Hi, I need an AI chatbot for my business. My budget is ₹50,000, and I want it within one month.&quot;</p></blockquote>
+
+      <p>Your AI Sales Agent can:</p>
+
+      <ol>
+<li>Capture the lead from the website, email, or WhatsApp.</li>
+<li>Extract requirements, budget, and timeline.</li>
+<li>Evaluate whether the lead matches your services.</li>
+<li>Assign a lead score.</li>
+<li>Create or update the CRM record.</li>
+<li>Draft a personalized follow-up.</li>
+<li>Schedule a meeting after the customer agrees.</li>
+<li>Notify the sales team.</li>
+</ol>
+
+      <h2>1. Production Sales Automation Architecture</h2>
+
+      <p>Lead Sources</p>
+
+      <p>Website · Email · WhatsApp · Forms · Ads</p>
+
+      <p>Lead Ingestion API</p>
+
+      <p>Validation · Consent · Deduplication</p>
+
+      <p>AI Sales Agent</p>
+
+      <p>Qualification · Lead Scoring · Personalization · Next Action</p>
+
+      <p>CRM</p>
+
+      <p>Contacts · Deals · Pipeline</p>
+
+      <p>Workflow Engine</p>
+
+      <p>Follow-ups · Scheduling</p>
+
+      <p>Approval and Communication</p>
+
+      <p>Email · WhatsApp · Sales Team</p>
+
+      <p>Qualified Lead → Opportunity → Customer</p>
+
+      <h2>2. Types of Sales Automation</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Automation</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Lead Capture</td><td>Collect leads from forms, email, and WhatsApp</td></tr>
+<tr><td>Lead Qualification</td><td>Identify suitable customers</td></tr>
+<tr><td>Lead Scoring</td><td>Prioritize promising leads</td></tr>
+<tr><td>CRM Automation</td><td>Create and update contact records</td></tr>
+<tr><td>Email Follow-Ups</td><td>Prepare personalized follow-up messages</td></tr>
+<tr><td>WhatsApp Follow-Ups</td><td>Send permitted customer communications</td></tr>
+<tr><td>Meeting Scheduling</td><td>Arrange sales calls</td></tr>
+<tr><td>Proposal Generation</td><td>Draft quotations and proposals</td></tr>
+<tr><td>Pipeline Management</td><td>Track deal stages</td></tr>
+<tr><td>Sales Forecasting</td><td>Estimate future revenue</td></tr>
+<tr><td>Lead Assignment</td><td>Route leads to sales representatives</td></tr>
+<tr><td>Sales Analytics</td><td>Measure conversion and performance</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Sales Pipeline Stages</h2>
+
+      <p>New Lead</p>
+
+      <p>Customer expresses interest</p>
+
+      <p>Contacted</p>
+
+      <p>Initial communication completed</p>
+
+      <p>Qualified</p>
+
+      <p>Budget, need, and timing assessed</p>
+
+      <p>Proposal Sent</p>
+
+      <p>Approved quotation shared</p>
+
+      <p>Negotiation</p>
+
+      <p>Terms and requirements discussed</p>
+
+      <p>Closed Won / Lost</p>
+
+      <p>Final outcome recorded</p>
+
+      <p>A CRM should enforce valid stage transitions and record who changed each stage.</p>
+
+      <h2>4. Lead Qualification</h2>
+
+      <p>Lead qualification determines whether a potential customer is worth pursuing.</p>
+
+      <p>A common framework is BANT.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Factor</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Budget</td><td>Can the customer afford the solution?</td><td>₹50,000</td></tr>
+<tr><td>Authority</td><td>Can the contact approve the purchase?</td><td>Business owner</td></tr>
+<tr><td>Need</td><td>Does the customer have a genuine requirement?</td><td>AI support chatbot</td></tr>
+<tr><td>Timeline</td><td>When does the customer need it?</td><td>Within 30 days</td></tr>
+</tbody>
+</table></div>
+
+      <p>BANT is useful, but it should not be the only qualification method. Some strong leads may not have a fixed budget or timeline yet.</p>
+
+      <h2>5. Interactive Lead Scoring Simulator</h2>
+
+      <p>Adjust the lead information to calculate an illustrative score.</p>
+
+      <p>Customer budget: ₹25,000–₹49,999</p>
+
+      <p>Decision-making authority</p>
+
+      <p>Decision-maker</p>
+
+      <p>Influences decision</p>
+
+      <p>Unknown</p>
+
+      <p>Customer requirement</p>
+
+      <p>Clear requirement</p>
+
+      <p>Partially defined</p>
+
+      <p>Not yet known</p>
+
+      <p>Purchase timeline: Within 30 days</p>
+
+      <p>Lead score</p>
+
+      <p><strong>90 / 100</strong></p>
+
+      <p>High Priority</p>
+
+      <p>Contact promptly</p>
+
+      <p>Demonstration scoring model, not a validated prediction of conversion. Real scoring should be calibrated using historical outcomes.</p>
+
+      <h2>6. Build an AI Lead Qualification Agent</h2>
+
+      <p>You can implement the qualification layer using Node.js, TypeScript, and the OpenAI Agents SDK.</p>
+
+      <p>Install:</p>
+
+      <pre><code>npm install @openai/agents zod dotenv
+npm install -D typescript tsx @types/node</code></pre>
+
+      <h3>Example: Lead Qualification Agent</h3>
+
+      <pre><code>import &quot;dotenv/config&quot;;
+
+import { Agent, run } from &quot;@openai/agents&quot;;
+import { z } from &quot;zod&quot;;
+
+const LeadSchema = z.object({
+  customerName: z.string().nullable(),
+  service: z.string().nullable(),
+  budget: z.number().nullable(),
+  timeline: z.string().nullable(),
+  authority: z.enum([
+    &quot;decision_maker&quot;,
+    &quot;influencer&quot;,
+    &quot;unknown&quot;
+  ]),
+  qualification: z.enum([
+    &quot;high&quot;,
+    &quot;medium&quot;,
+    &quot;low&quot;,
+    &quot;needs_information&quot;
+  ]),
+  nextAction: z.string()
+});
+
+const salesAgent = new Agent({
+  name: &quot;Sales Qualification Agent&quot;,
+
+  instructions: `
+    Extract sales lead information.
+
+    Rules:
+    - Do not invent missing information.
+    - Use null for unknown fields.
+    - Do not promise discounts or pricing.
+    - Do not contact customers.
+    - Recommend an appropriate next action.
+  `,
+
+  outputType: LeadSchema
+});
+
+const result = await run(
+  salesAgent,
+  `
+    My name is Rahul.
+    I need an AI chatbot for my business.
+    My budget is ₹50,000.
+    I want it within 30 days.
+  `
+);
+
+console.log(result.finalOutput);</code></pre>
+
+      <p>The AI extracts lead details, but your backend should calculate any official lead score using a controlled scoring policy.</p>
+
+      <h2>7. CRM Data Model Using MongoDB</h2>
+
+      <p>A CRM stores information about leads, activities, and sales opportunities.</p>
+
+      <pre><code>import mongoose from &quot;mongoose&quot;;
+
+const LeadSchema = new mongoose.Schema(
+  {
+    name: String,
+    email: String,
+    phone: String,
+
+    source: {
+      type: String,
+      enum: [
+        &quot;website&quot;,
+        &quot;email&quot;,
+        &quot;whatsapp&quot;,
+        &quot;referral&quot;,
+        &quot;other&quot;
+      ]
+    },
+
+    service: String,
+    budget: Number,
+
+    score: {
+      type: Number,
+      default: 0
+    },
+
+    status: {
+      type: String,
+      enum: [
+        &quot;new&quot;,
+        &quot;contacted&quot;,
+        &quot;qualified&quot;,
+        &quot;proposal&quot;,
+        &quot;negotiation&quot;,
+        &quot;won&quot;,
+        &quot;lost&quot;
+      ],
+      default: &quot;new&quot;
+    },
+
+    nextFollowUpAt: Date,
+    assignedTo: String
+  },
+  { timestamps: true }
+);
+
+export const Lead = mongoose.model(
+  &quot;Lead&quot;,
+  LeadSchema
+);</code></pre>
+
+      <p>In production, add tenant isolation, consent tracking, activity history, ownership, and a suitable deduplication strategy.</p>
+
+      <h2>8. Automated Follow-Up Workflow</h2>
+
+      <p>Suppose a lead submits a request but has not responded after the first contact.</p>
+
+      <p>New Lead Captured</p>
+
+      <p>AI Classifies and Qualifies</p>
+
+      <p>Sales Team Reviews Draft</p>
+
+      <p>Approved Initial Contact</p>
+
+      <p>Wait for Reply</p>
+
+      <p>Reply Received</p>
+
+      <p>Update CRM</p>
+
+      <p>No Reply</p>
+
+      <p>Check follow-up policy</p>
+
+      <p>A follow-up scheduler should check whether the customer has replied, opted out, or already converted before sending another message.</p>
+
+      <p>For WhatsApp, proactive follow-ups must comply with opt-in and approved-template requirements.</p>
+
+      <h2>9. Durable Sales Automation</h2>
+
+      <p>Sales workflows can continue for days or weeks, so durable execution is valuable.</p>
+
+      <p>Example:</p>
+
+      <ul>
+<li>Day 1: Lead captured.</li>
+<li>Day 1: AI qualification completed.</li>
+<li>Day 2: Sales representative reviews the lead.</li>
+<li>Day 4: Follow-up becomes due.</li>
+<li>Day 5: Customer replies.</li>
+<li>Day 6: Meeting scheduled.</li>
+</ul>
+
+      <p>The system must retain progress across server restarts.</p>
+
+      <p>Use a workflow engine such as Temporal, AWS Step Functions, or another durable job system for long-running processes.</p>
+
+      <h2>10. Production Architecture on AWS</h2>
+
+      <p>Website · Email · WhatsApp</p>
+
+      <p>AWS ALB → Node.js API on ECS Fargate</p>
+
+      <p>Lead capture · Validation · Consent</p>
+
+      <p>Amazon SQS</p>
+
+      <p>Asynchronous lead processing</p>
+
+      <p>AI Sales Agent on ECS</p>
+
+      <p>Qualification · Enrichment · Drafting</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>CRM and lead history</p>
+
+      <p>Workflow Engine</p>
+
+      <p>Follow-ups and reminders</p>
+
+      <p>Communication APIs</p>
+
+      <p>Email and WhatsApp</p>
+
+      <p>CloudWatch</p>
+
+      <p>Monitoring and alerts</p>
+
+      <h2>11. Important Sales Automation Metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Lead Conversion Rate</td><td>Leads becoming customers</td></tr>
+<tr><td>Lead Qualification Rate</td><td>Leads meeting qualification criteria</td></tr>
+<tr><td>Lead Response Time</td><td>Time until initial response</td></tr>
+<tr><td>Meeting Booking Rate</td><td>Leads scheduling meetings</td></tr>
+<tr><td>Follow-Up Response Rate</td><td>Follow-ups receiving replies</td></tr>
+<tr><td>Sales Cycle Length</td><td>Time from lead to closed deal</td></tr>
+<tr><td>Win Rate</td><td>Won deals divided by closed deals</td></tr>
+<tr><td>Pipeline Value</td><td>Total value of open opportunities</td></tr>
+<tr><td>Cost per Lead</td><td>Acquisition cost per lead</td></tr>
+<tr><td>Revenue per Customer</td><td>Average revenue generated</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Example</h3>
+
+      <p>Suppose your business receives 200 leads, and 30 become paying customers.</p>
+
+      <p><strong>Lead Conversion Rate = (30 ÷ 200) × 100 = 15%</strong></p>
+
+      <p>Lead conversion rate</p>
+
+      <p><strong>15%</strong></p>
+
+      <p>30 paying customers from 200 leads</p>
+
+      <h2>12. Recommended Implementation Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Phase</th><th scope="col">Feature</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Lead capture and CRM storage</td><td>P0</td></tr>
+<tr><td>2</td><td>AI lead qualification</td><td>P0</td></tr>
+<tr><td>3</td><td>Lead scoring and assignment</td><td>P0</td></tr>
+<tr><td>4</td><td>AI-generated follow-up drafts</td><td>P1</td></tr>
+<tr><td>5</td><td>Approval-based communications</td><td>P1</td></tr>
+<tr><td>6</td><td>Meeting scheduling</td><td>P1</td></tr>
+<tr><td>7</td><td>Durable follow-up automation</td><td>P1</td></tr>
+<tr><td>8</td><td>Sales analytics and forecasting</td><td>P2</td></tr>
+</tbody>
+</table></div>
+
+      <h2>13. Common Mistakes</h2>
+
+      <ul>
+<li>Automatically contacting leads without appropriate consent.</li>
+<li>Allowing AI to invent prices, discounts, or commitments.</li>
+<li>Sending repeated follow-ups after a customer opts out.</li>
+<li>Creating duplicate CRM records.</li>
+<li>Treating AI lead scores as guaranteed conversion probabilities.</li>
+<li>Failing to verify calendar availability before scheduling.</li>
+<li>Ignoring human approval for quotations and contracts.</li>
+<li>Not tracking sales outcomes to evaluate automation quality.</li>
+</ul>
+
+      <h2>14. Quick Knowledge Check</h2>
+
+      <p><strong>1. What is the main purpose of lead qualification?</strong></p>
+
+      <p>Identify suitable prospective customers</p>
+
+      <p>Automatically close every deal</p>
+
+      <p>Send unlimited messages</p>
+
+      <p><strong>2. What does BANT stand for?</strong></p>
+
+      <p>Business, Analytics, Network, Technology</p>
+
+      <p>Budget, Authority, Need, Timeline</p>
+
+      <p>Budget, Account, Notification, Ticket</p>
+
+      <p><strong>3. What should happen before an automated follow-up?</strong></p>
+
+      <p>Check reply status, consent, and communication policy</p>
+
+      <p>Always send immediately</p>
+
+      <p>Increase the lead score</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Identify suitable prospective customers</li>
+<li>Budget, Authority, Need, Timeline</li>
+<li>Check reply status, consent, and communication policy</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Useful for building AI-powered business automation.</p>
+
+      <p>Key takeaway: Sales Automation combines lead capture, AI qualification, CRM management, personalized follow-ups, durable workflows, and sales analytics to make the sales process more efficient.</p>
+
+      <p>Next recommended topic: 107. Social Media Automation — AI Content Generation, Scheduling, and Publishing.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

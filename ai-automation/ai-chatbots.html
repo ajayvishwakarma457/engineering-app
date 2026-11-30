@@ -3,8 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AI Chatbots | Engineering-App</title>
+  <title>AI Chatbots — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -14,7 +20,544 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>AI Chatbots</h1>
+    <article class="prose">
+      <h1>111. AI Chatbots — Complete Developer Guide</h1>
+
+      <h2>What is an AI Chatbot?</h2>
+
+      <p>An AI Chatbot is a software application that uses Artificial Intelligence (AI), Natural Language Processing (NLP), and Large Language Models (LLMs) to understand user messages and generate useful responses.</p>
+
+      <p>Unlike traditional rule-based chatbots, modern AI chatbots can understand context, answer complex questions, retrieve information, and interact with backend APIs.</p>
+
+      <h3>Real-world example: Moviu AI Chatbot</h3>
+
+      <p>A user opens Moviu and asks:</p>
+
+      <blockquote><p>&quot;Suggest five thriller movies released after 2020 with IMDb ratings above 7.&quot;</p></blockquote>
+
+      <p>Your AI chatbot can understand the request, search an authorized movie database, filter the results, and respond with relevant movies.</p>
+
+      <p>It can also answer questions such as:</p>
+
+      <ul>
+<li>&quot;Show my movie collections.&quot;</li>
+<li>&quot;Why is my review not appearing?&quot;</li>
+<li>&quot;Recommend movies similar to Interstellar.&quot;</li>
+<li>&quot;Which movies are trending this week?&quot;</li>
+</ul>
+
+      <p>For account-specific information, the chatbot must authenticate the user and retrieve the relevant data instead of inventing an answer.</p>
+
+      <h2>1. Production AI Chatbot Architecture</h2>
+
+      <p>Chat Interface</p>
+
+      <p>React Native · React · Website · WhatsApp</p>
+
+      <p>Node.js Chat API</p>
+
+      <p>Authentication · Rate Limiting · Validation</p>
+
+      <p>AI Orchestrator</p>
+
+      <p>LLM · Instructions · Context · Tool Selection</p>
+
+      <p>RAG</p>
+
+      <p>Knowledge Base · Vector Search</p>
+
+      <p>Backend Tools</p>
+
+      <p>Movies · Reviews · Collections</p>
+
+      <p>Memory</p>
+
+      <p>Conversation Context</p>
+
+      <p>Guardrails</p>
+
+      <p>Permissions · Safety · Validation</p>
+
+      <p>Response Verification and Formatting</p>
+
+      <p>Chatbot Response to User</p>
+
+      <h2>2. Types of AI Chatbots</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Description</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Rule-Based Chatbot</td><td>Follows predefined rules</td><td>FAQ menu</td></tr>
+<tr><td>Retrieval Chatbot</td><td>Retrieves predefined information</td><td>Help center</td></tr>
+<tr><td>Generative AI Chatbot</td><td>Generates natural-language answers</td><td>ChatGPT-style assistant</td></tr>
+<tr><td>RAG Chatbot</td><td>Answers using retrieved documents</td><td>Company knowledge assistant</td></tr>
+<tr><td>Tool-Calling Chatbot</td><td>Uses backend APIs</td><td>Movie search chatbot</td></tr>
+<tr><td>Customer Support Chatbot</td><td>Resolves support questions</td><td>Order or account support</td></tr>
+<tr><td>Sales Chatbot</td><td>Qualifies leads</td><td>Product inquiry</td></tr>
+<tr><td>Voice Chatbot</td><td>Supports spoken conversation</td><td>Voice assistant</td></tr>
+<tr><td>Multimodal Chatbot</td><td>Processes text and images</td><td>Analyze a movie poster</td></tr>
+<tr><td>Agentic Chatbot</td><td>Plans and executes permitted tasks</td><td>Create a collection with approval</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Rule-Based vs AI Chatbot vs AI Agent</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Rule-Based</th><th scope="col">AI Chatbot</th><th scope="col">AI Agent</th></tr></thead>
+<tbody>
+<tr><td>Understands natural language</td><td>Limited</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Generates responses</td><td>Usually templates</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Uses tools</td><td>Predefined flows</td><td>Possible</td><td>Central capability</td></tr>
+<tr><td>Performs multi-step tasks</td><td>Limited</td><td>Possible</td><td>Designed for it</td></tr>
+<tr><td>Maintains context</td><td>Limited</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Makes decisions</td><td>Fixed rules</td><td>Model-guided</td><td>Goal-oriented</td></tr>
+</tbody>
+</table></div>
+
+      <p>Important: A chatbot can use tools and agentic workflows. These categories overlap rather than being completely separate technologies.</p>
+
+      <h2>4. How an AI Chatbot Works</h2>
+
+      <p>User sends a message</p>
+
+      <p>Backend authenticates and validates request</p>
+
+      <p>Retrieve relevant conversation context</p>
+
+      <p>LLM interprets the request</p>
+
+      <p>Retrieve knowledge or call authorized tools</p>
+
+      <p>Generate and validate response</p>
+
+      <p>Send response to the user</p>
+
+      <p>For example, a movie recommendation request may require a database query, whereas a general explanation may only require the language model.</p>
+
+      <h2>5. Interactive AI Chatbot Simulator</h2>
+
+      <p>This example shows how a production chatbot could route a review question.</p>
+
+      <p>User message: Why is my review not appearing?</p>
+
+      <p>User</p>
+
+      <p>Why is my review not appearing?</p>
+
+      <p>Detected intent</p>
+
+      <p>Customer support</p>
+
+      <p>Required data source</p>
+
+      <p>Review service and support knowledge base</p>
+
+      <p>Backend action</p>
+
+      <p>Check authorized review status and known issues</p>
+
+      <p>AI Chatbot</p>
+
+      <p>I can help investigate the review status and explain the next steps.</p>
+
+      <p>Illustrative routing behavior. No actual movie database or user account is accessed.</p>
+
+      <h2>6. Build an AI Chatbot Using Node.js and TypeScript</h2>
+
+      <p>You can create a basic chatbot using the OpenAI API.</p>
+
+      <p>Install dependencies:</p>
+
+      <pre><code>npm install express openai dotenv
+npm install -D typescript tsx @types/node @types/express</code></pre>
+
+      <p>Create <code>.env</code>:</p>
+
+      <pre><code>OPENAI_API_KEY=your_api_key</code></pre>
+
+      <p>Keep this key on your backend. Never expose it in React Native or frontend JavaScript.</p>
+
+      <h3>Step 1 — Create the chatbot API</h3>
+
+      <pre><code>import &quot;dotenv/config&quot;;
+
+import express from &quot;express&quot;;
+import OpenAI from &quot;openai&quot;;
+
+const app = express();
+const openai = new OpenAI();
+
+app.use(express.json({ limit: &quot;32kb&quot; }));
+
+app.post(&quot;/api/chat&quot;, async (req, res) =&gt; {
+  try {
+    const { message } = req.body;
+
+    if (
+      typeof message !== &quot;string&quot; ||
+      !message.trim() ||
+      message.length &gt; 4000
+    ) {
+      return res.status(400).json({
+        error: &quot;Invalid message&quot;
+      });
+    }
+
+    const response = await openai.responses.create({
+      model: &quot;gpt-4.1-mini&quot;,
+
+      instructions: `
+        You are a helpful movie assistant.
+
+        Rules:
+        - Answer movie-related questions.
+        - Do not invent movie ratings or release dates.
+        - Explain when current data is unavailable.
+        - Never claim to access a user account
+          unless an authorized tool provides the data.
+      `,
+
+      input: message
+    });
+
+    return res.json({
+      reply: response.output_text
+    });
+
+  } catch (error) {
+    console.error(&quot;Chat request failed&quot;);
+
+    return res.status(500).json({
+      error: &quot;Unable to process request&quot;
+    });
+  }
+});
+
+app.listen(3000, () =&gt; {
+  console.log(&quot;Chat API running on port 3000&quot;);
+});</code></pre>
+
+      <p>This is a minimal educational example. A production API also needs authentication, per-user rate limits, timeouts, monitoring, and conversation-state management.</p>
+
+      <h2>7. Connect the Chatbot to React Native</h2>
+
+      <p>For a React Native Bare CLI application, the client can call your Node.js backend.</p>
+
+      <pre><code>type ChatResponse = {
+  reply: string;
+};
+
+export async function sendChatMessage(
+  message: string,
+  authToken: string
+): Promise&lt;string&gt; {
+  const response = await fetch(
+    &quot;https://api.example.com/api/chat&quot;,
+    {
+      method: &quot;POST&quot;,
+
+      headers: {
+        &quot;Content-Type&quot;: &quot;application/json&quot;,
+        Authorization: `Bearer ${authToken}`
+      },
+
+      body: JSON.stringify({
+        message
+      })
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(&quot;Chat request failed&quot;);
+  }
+
+  const data =
+    (await response.json()) as ChatResponse;
+
+  return data.reply;
+}</code></pre>
+
+      <p>The URL is a placeholder. The backend must validate the authentication token rather than merely trusting its presence.</p>
+
+      <h2>8. AI Chatbot with RAG</h2>
+
+      <p>A basic LLM does not automatically know your private application data or the latest changes.</p>
+
+      <p>RAG (Retrieval-Augmented Generation) lets the chatbot retrieve relevant information before generating an answer.</p>
+
+      <p>User Question</p>
+
+      <p>&quot;How do I create a movie collection?&quot;</p>
+
+      <p>Embedding / Hybrid Search</p>
+
+      <p>Knowledge Base</p>
+
+      <p>Help Articles · FAQs · Product Documentation</p>
+
+      <p>LLM + Retrieved Context</p>
+
+      <p>Grounded Answer with Source References</p>
+
+      <p>RAG is particularly useful for support documentation, FAQs, company policies, and product knowledge.</p>
+
+      <h2>9. AI Chatbot with Tool Calling</h2>
+
+      <p>Tool calling allows the model to request specific backend operations.</p>
+
+      <p>For Moviu, possible tools include:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Tool</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>searchMovies</code></td><td>Search movie catalog</td></tr>
+<tr><td><code>getMovieDetails</code></td><td>Retrieve movie metadata</td></tr>
+<tr><td><code>getUserCollections</code></td><td>Retrieve authorized collections</td></tr>
+<tr><td><code>getReviewStatus</code></td><td>Check review status</td></tr>
+<tr><td><code>createCollection</code></td><td>Create a collection with appropriate authorization</td></tr>
+<tr><td><code>searchHelpArticles</code></td><td>Retrieve support documentation</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Example: A tool-enabled chatbot</h3>
+
+      <pre><code>import { Agent, run, tool } from &quot;@openai/agents&quot;;
+import { z } from &quot;zod&quot;;
+
+const searchMovies = tool({
+  name: &quot;search_movies&quot;,
+
+  description: &quot;Search movies by title&quot;,
+
+  parameters: z.object({
+    query: z.string()
+  }),
+
+  async execute({ query }) {
+    // Replace with your authorized movie API.
+    return {
+      query,
+      movies: [],
+      message: &quot;No movie data source connected&quot;
+    };
+  }
+});
+
+const movieAgent = new Agent({
+  name: &quot;Moviu Assistant&quot;,
+
+  instructions: `
+    Help users discover movies.
+
+    Use search_movies when movie data is required.
+    Never invent search results.
+  `,
+
+  tools: [searchMovies]
+});
+
+const result = await run(
+  movieAgent,
+  &quot;Search for Interstellar&quot;
+);
+
+console.log(result.finalOutput);</code></pre>
+
+      <p>In production, tools must enforce authentication, tenant or user ownership, input validation, and least-privilege permissions independently of the model.</p>
+
+      <h2>10. Chatbot Memory and Conversation History</h2>
+
+      <p>A useful chatbot should understand follow-up questions.</p>
+
+      <p>Example conversation:</p>
+
+      <blockquote><p>User: &quot;Recommend five action movies.&quot;</p></blockquote>
+
+      <blockquote><p>Assistant: &quot;Here are five suggestions.&quot;</p></blockquote>
+
+      <blockquote><p>User: &quot;Only show movies released after 2020.&quot;</p></blockquote>
+
+      <p>The chatbot must know that the second message refers to the earlier recommendations.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Memory Type</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Short-Term Memory</td><td>Current conversation</td></tr>
+<tr><td>Long-Term Memory</td><td>Authorized persistent preferences</td></tr>
+<tr><td>Conversation Summary</td><td>Condense older messages</td></tr>
+<tr><td>Redis Cache</td><td>Fast temporary state</td></tr>
+<tr><td>MongoDB Atlas</td><td>Persistent chat history</td></tr>
+</tbody>
+</table></div>
+
+      <p>Avoid sending the entire conversation on every request. Use bounded history, summaries, and relevant retrieval to control token costs.</p>
+
+      <h2>11. Streaming Chatbot Responses</h2>
+
+      <p>Without streaming, the user waits for the full response.</p>
+
+      <p>With streaming, the response appears progressively.</p>
+
+      <p>Without Streaming</p>
+
+      <p>User waits → Full response appears</p>
+
+      <p>With Streaming</p>
+
+      <p>Here are some movies you might enjoy...</p>
+
+      <p>Generating response</p>
+
+      <p>You can implement streaming using SSE or another suitable transport. React Native clients should handle partial responses, cancellation, and reconnect behavior.</p>
+
+      <h2>12. Production Deployment on AWS</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>Application Load Balancer</p>
+
+      <p>HTTPS · Routing</p>
+
+      <p>Node.js Chat API on ECS Fargate</p>
+
+      <p>Auth · Orchestration · Streaming · Tools</p>
+
+      <p>OpenAI API</p>
+
+      <p>Language model</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Movies · Chat History</p>
+
+      <p>Redis</p>
+
+      <p>Cache · Rate Limits</p>
+
+      <p>Vector Search</p>
+
+      <p>RAG retrieval</p>
+
+      <p>CloudWatch + Evaluation System</p>
+
+      <p>Latency · Errors · Quality · Token Cost</p>
+
+      <h2>13. AI Chatbot Cost Optimization</h2>
+
+      <p>AI chatbot costs can grow with user activity, conversation length, and tool usage.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Strategy</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Smaller Models</td><td>Lower cost for simple requests</td></tr>
+<tr><td>Response Caching</td><td>Avoid repeated inference</td></tr>
+<tr><td>Prompt Optimization</td><td>Reduce unnecessary tokens</td></tr>
+<tr><td>Conversation Summaries</td><td>Limit history size</td></tr>
+<tr><td>RAG Filtering</td><td>Retrieve only relevant documents</td></tr>
+<tr><td>Model Routing</td><td>Use advanced models only when necessary</td></tr>
+<tr><td>Output Limits</td><td>Control response length</td></tr>
+<tr><td>Tool Result Trimming</td><td>Reduce large API payloads</td></tr>
+<tr><td>Usage Budgets</td><td>Prevent unexpected spending</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, a practical strategy is to handle deterministic movie filters through backend queries and reserve LLM inference for natural-language understanding, recommendations, and explanations.</p>
+
+      <h2>14. AI Chatbot Security</h2>
+
+      <p>Production chatbots require safeguards because model outputs and user messages are not trusted instructions.</p>
+
+      <p>Important protections include:</p>
+
+      <ul>
+<li>Authenticate users before account-specific operations.</li>
+<li>Authorize every backend tool call.</li>
+<li>Prevent prompt injection from retrieved documents and tool outputs.</li>
+<li>Validate tool parameters with schemas.</li>
+<li>Apply rate limits and usage quotas.</li>
+<li>Avoid exposing API keys or internal credentials.</li>
+<li>Require confirmation for sensitive actions.</li>
+<li>Log tool execution without unnecessarily recording private information.</li>
+<li>Protect against cross-user conversation leakage.</li>
+<li>Evaluate hallucinations, unsafe actions, and tool misuse.</li>
+</ul>
+
+      <h2>15. AI Chatbot Performance Metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Response Latency</td><td>Time to complete a response</td></tr>
+<tr><td>Time to First Token</td><td>Time until streaming begins</td></tr>
+<tr><td>Task Success Rate</td><td>Requests successfully completed</td></tr>
+<tr><td>Groundedness</td><td>Answers supported by retrieved data</td></tr>
+<tr><td>Tool Success Rate</td><td>Successful tool execution</td></tr>
+<tr><td>Hallucination Rate</td><td>Unsupported factual claims</td></tr>
+<tr><td>User Satisfaction</td><td>User feedback</td></tr>
+<tr><td>Escalation Rate</td><td>Conversations handed to humans</td></tr>
+<tr><td>Cost per Conversation</td><td>Average AI and infrastructure cost</td></tr>
+<tr><td>Error Rate</td><td>Failed chatbot requests</td></tr>
+</tbody>
+</table></div>
+
+      <h2>16. Recommended Implementation Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Phase</th><th scope="col">Feature</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>Phase 1</td><td>Basic chatbot API</td><td>P0</td></tr>
+<tr><td>Phase 2</td><td>React Native chat interface</td><td>P0</td></tr>
+<tr><td>Phase 3</td><td>Conversation history</td><td>P0</td></tr>
+<tr><td>Phase 4</td><td>Backend tool calling</td><td>P0</td></tr>
+<tr><td>Phase 5</td><td>Authentication and guardrails</td><td>P0</td></tr>
+<tr><td>Phase 6</td><td>Streaming responses</td><td>P1</td></tr>
+<tr><td>Phase 7</td><td>RAG knowledge base</td><td>P1</td></tr>
+<tr><td>Phase 8</td><td>Redis caching and model routing</td><td>P1</td></tr>
+<tr><td>Phase 9</td><td>Evaluation and monitoring</td><td>P0</td></tr>
+<tr><td>Phase 10</td><td>Advanced agent workflows</td><td>P2</td></tr>
+</tbody>
+</table></div>
+
+      <h2>17. Quick Knowledge Check</h2>
+
+      <p><strong>1. What is the main difference between a rule-based chatbot and an AI chatbot?</strong></p>
+
+      <p>AI chatbots can interpret natural language more flexibly</p>
+
+      <p>Rule-based chatbots always use larger models</p>
+
+      <p>AI chatbots do not require a backend</p>
+
+      <p><strong>2. What does RAG help a chatbot do?</strong></p>
+
+      <p>Automatically deploy Docker containers</p>
+
+      <p>Retrieve relevant information before generating answers</p>
+
+      <p>Replace all application databases</p>
+
+      <p><strong>3. Where should OpenAI API keys be stored in a React Native application?</strong></p>
+
+      <p>Inside the app bundle</p>
+
+      <p>In a public configuration file</p>
+
+      <p>Securely on the backend</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>AI chatbots can interpret natural language more flexibly</li>
+<li>Retrieve relevant information before generating answers</li>
+<li>Securely on the backend</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for modern AI-powered applications.</p>
+
+      <p>Key takeaway: A production AI chatbot combines LLMs, conversation context, RAG, tool calling, backend authorization, streaming, caching, monitoring, and evaluation to deliver reliable conversational experiences.</p>
+
+      <p>Next recommended topic: 112. Voice AI Agents — Speech Recognition, Text-to-Speech, Real-Time Conversations, and Voice Automation.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
