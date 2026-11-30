@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Distributed Tracing | Engineering-App</title>
+  <title>Distributed Tracing — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .tracing-checklist ul { list-style: none; padding-left: 0; }
+    .tracing-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,596 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Distributed Tracing</h1>
+    <article class="prose">
+      <h1>217. Distributed Tracing — Complete Developer Guide</h1>
+
+      <h2>What is Distributed Tracing?</h2>
+
+      <p>Distributed Tracing is an observability technique that tracks a single request as it travels through multiple services, databases, caches, and message queues.</p>
+
+      <p>It helps developers identify which service is slow, where a request failed, and how much time each operation consumed.</p>
+
+      <p>For example, when a user opens the Discover screen in Moviu, one request may travel through the API Gateway, Node.js backend, Redis, MongoDB Atlas, and recommendation service. Distributed tracing shows the entire journey.</p>
+
+      <p>Priority: P0 — Essential for production microservices, Node.js, AWS ECS/EKS, Kafka, Redis, and AI agents.</p>
+
+      <h2>1. Distributed Tracing Architecture</h2>
+
+      <p>React Native App → AWS Application Load Balancer → Node.js API → Movie and Recommendation Services. Dependencies include Redis, MongoDB Atlas, and the AI Recommendation Service. Instrumented services send trace data to the OpenTelemetry Collector → AWS X-Ray / Jaeger / Tempo → Trace Explorer.</p>
+
+      <p>Every instrumented service contributes spans to the same distributed trace.</p>
+
+      <h2>2. Important Distributed Tracing Concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Trace</td><td>Complete journey of one operation</td><td>Fetch movie recommendations</td></tr>
+<tr><td>Trace ID</td><td>Identifier shared across a trace</td><td>32-character hexadecimal ID</td></tr>
+<tr><td>Span</td><td>One timed operation within a trace</td><td>MongoDB query</td></tr>
+<tr><td>Span ID</td><td>Identifier for a particular span</td><td>16-character hexadecimal ID</td></tr>
+<tr><td>Parent Span</td><td>Operation that initiated another span</td><td>API request</td></tr>
+<tr><td>Child Span</td><td>Operation performed within another span</td><td>Redis lookup</td></tr>
+<tr><td>Attributes</td><td>Metadata describing an operation</td><td>HTTP method, route</td></tr>
+<tr><td>Span Event</td><td>Notable occurrence within a span</td><td>Retry started</td></tr>
+<tr><td>Span Status</td><td>Indicates operation outcome</td><td>Error</td></tr>
+<tr><td>Context Propagation</td><td>Carries trace information between services</td><td>W3C <code>traceparent</code></td></tr>
+<tr><td>Sampling</td><td>Determines which traces are recorded</td><td>10% sampling</td></tr>
+</tbody>
+</table></div>
+
+      <p>A trace is composed of spans, and each span records timing and contextual information.</p>
+
+      <h2>3. Logs vs Metrics vs Distributed Tracing</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Logs</th><th scope="col">Metrics</th><th scope="col">Traces</th></tr></thead>
+<tbody>
+<tr><td>Primary purpose</td><td>Explain events</td><td>Measure system behavior</td><td>Follow request execution</td></tr>
+<tr><td>Example</td><td>Database timeout</td><td>p95 latency 850 ms</td><td>MongoDB span took 700 ms</td></tr>
+<tr><td>Data format</td><td>Event records</td><td>Numerical time series</td><td>Connected spans</td></tr>
+<tr><td>Best for</td><td>Error details</td><td>Monitoring and alerts</td><td>Root-cause investigation</td></tr>
+</tbody>
+</table></div>
+
+      <p>All three should be correlated where possible.</p>
+
+      <h2>4. Real-World Example — Moviu Discover Screen</h2>
+
+      <p>Suppose a user opens the Discover screen.</p>
+
+      <p>GET /discover → Check cache → Cache miss → Fetch trending movies → Movie data → Fetch recommendations → Recommendations → Discover response.</p>
+
+      <p>Consider this hypothetical trace:</p>
+
+      <p>Trace: GET /discover</p>
+
+      <p>900 ms</p>
+
+      <p>Illustrative span timeline · relative start and duration</p>
+
+      <p>HTTP GET /discover</p>
+
+      <p>900 ms</p>
+
+      <p>↳ Redis GET</p>
+
+      <p>30 ms</p>
+
+      <p>↳ MongoDB find</p>
+
+      <p>180 ms</p>
+
+      <p>↳ Recommendation API</p>
+
+      <p>580 ms</p>
+
+      <p>↳ Response serialization</p>
+
+      <p>40 ms</p>
+
+      <p>The recommendation API is the largest individual operation in this example, making it the first dependency to investigate.</p>
+
+      <p>The longest span is not always the root cause. Look at parallel operations, critical paths, retries, and dependencies before deciding what to optimize.</p>
+
+      <h2>5. Trace ID vs Span ID</h2>
+
+      <p>A trace uses one shared Trace ID across services. Each span has its own Span ID.</p>
+
+      <pre><code>Trace ID:
+4bf92f3577b34da6a3ce929d0e0e4736
+
+API Span ID:
+00f067aa0ba902b7
+
+MongoDB Span ID:
+b7ad6b7169203331</code></pre>
+
+      <p>Trace ID abc123 groups four spans: API, Redis, MongoDB, and Recommendation.</p>
+
+      <p>The diagram abbreviates the trace ID for readability; actual W3C trace identifiers have a defined hexadecimal format.</p>
+
+      <h2>6. Interactive Distributed Tracing Simulator</h2>
+
+      <p>Change the dependency latency and see how the total request time changes.</p>
+
+      <p>Trace Performance Lab</p>
+
+      <p>Redis latency</p>
+
+      <p>30 ms</p>
+
+      <p>MongoDB latency</p>
+
+      <p>180 ms</p>
+
+      <p>Recommendation service latency</p>
+
+      <p>580 ms</p>
+
+      <p>Estimated end-to-end duration</p>
+
+      <p><strong>900 ms</strong></p>
+
+      <p>API overhead</p>
+
+      <p>12.2%</p>
+
+      <p>Redis</p>
+
+      <p>3.3%</p>
+
+      <p>MongoDB</p>
+
+      <p>20.0%</p>
+
+      <p>Recommendation</p>
+
+      <p>64.4%</p>
+
+      <p>Largest contributor: Recommendation (580 ms).</p>
+
+      <p>Reset SimulationAssumes sequential operations and fixed API overhead. Real services may execute work concurrently, so span durations cannot always be summed to calculate request latency.</p>
+
+      <h2>7. Popular Distributed Tracing Tools</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Tool</th><th scope="col">Main Role</th><th scope="col">Best For</th></tr></thead>
+<tbody>
+<tr><td>OpenTelemetry</td><td>Instrumentation and telemetry collection</td><td>Vendor-neutral tracing</td></tr>
+<tr><td>Jaeger</td><td>Trace storage and exploration</td><td>Microservices debugging</td></tr>
+<tr><td>Grafana Tempo</td><td>Trace storage</td><td>Grafana observability stacks</td></tr>
+<tr><td>AWS X-Ray</td><td>AWS trace analysis</td><td>AWS workloads</td></tr>
+<tr><td>Datadog APM</td><td>Traces and application monitoring</td><td>Managed observability</td></tr>
+</tbody>
+</table></div>
+
+      <p>Recommended architecture: Instrument with OpenTelemetry so your application is less tightly coupled to one tracing backend.</p>
+
+      <h2>8. Implement Distributed Tracing in Node.js</h2>
+
+      <p>Install OpenTelemetry packages:</p>
+
+      <pre><code>npm install \
+  @opentelemetry/sdk-node \
+  @opentelemetry/api \
+  @opentelemetry/auto-instrumentations-node \
+  @opentelemetry/exporter-trace-otlp-http</code></pre>
+
+      <p>Create <code>src/tracing.ts</code>:</p>
+
+      <pre><code>import { NodeSDK } from &quot;@opentelemetry/sdk-node&quot;;
+import { getNodeAutoInstrumentations } from
+  &quot;@opentelemetry/auto-instrumentations-node&quot;;
+
+import { OTLPTraceExporter } from
+  &quot;@opentelemetry/exporter-trace-otlp-http&quot;;
+
+const sdk = new NodeSDK({
+  traceExporter: new OTLPTraceExporter({
+    url:
+      process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT ??
+      &quot;http://localhost:4318/v1/traces&quot;,
+  }),
+
+  instrumentations: [
+    getNodeAutoInstrumentations(),
+  ],
+});
+
+sdk.start();
+
+process.on(&quot;SIGTERM&quot;, () =&gt; {
+  sdk.shutdown()
+    .catch(console.error)
+    .finally(() =&gt; {
+      process.exit(0);
+    });
+});</code></pre>
+
+      <p>OpenTelemetry auto-instrumentation can create spans for supported libraries such as HTTP clients, Express, and MongoDB drivers.</p>
+
+      <h3>Start instrumentation before application imports</h3>
+
+      <p>One reliable approach is to preload compiled tracing code:</p>
+
+      <pre><code>node --require ./dist/tracing.js ./dist/server.js</code></pre>
+
+      <p>Instrumentation must initialize before the libraries being instrumented are loaded. Depending on your Node.js module system, use the appropriate preload or instrumentation hook.</p>
+
+      <h2>9. Creating Custom Spans</h2>
+
+      <p>Automatic spans are useful, but custom spans can describe important business operations.</p>
+
+      <pre><code>import { trace, SpanStatusCode } from &quot;@opentelemetry/api&quot;;
+
+const tracer = trace.getTracer(&quot;moviu-movie-service&quot;);
+
+async function getTrendingMovies() {
+  return tracer.startActiveSpan(
+    &quot;movie.getTrending&quot;,
+    async (span) =&gt; {
+      try {
+        span.setAttribute(
+          &quot;movie.category&quot;,
+          &quot;trending&quot;
+        );
+
+        return await Movie.find({
+          isTrending: true,
+        }).limit(20);
+
+      } catch (error) {
+        span.recordException(error as Error);
+
+        span.setStatus({
+          code: SpanStatusCode.ERROR,
+        });
+
+        throw error;
+      } finally {
+        span.end();
+      }
+    }
+  );
+}</code></pre>
+
+      <p>Avoid adding confidential documents, access tokens, personal information, or unbounded query values as span attributes.</p>
+
+      <h2>10. Context Propagation Between Services</h2>
+
+      <p>Context propagation is what connects individual service spans into one trace.</p>
+
+      <h3>W3C Trace Context</h3>
+
+      <p>A request may contain:</p>
+
+      <pre><code>traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01</code></pre>
+
+      <p>This contains:</p>
+
+      <ul>
+<li>Trace ID</li>
+<li>Parent span ID</li>
+<li>Trace flags, including sampling information</li>
+</ul>
+
+      <p>With properly configured OpenTelemetry instrumentation, context can be propagated automatically for supported HTTP clients and servers.</p>
+
+      <p>HTTP requests carry the traceparent header across service boundaries. Responses return to the upstream service and then to the caller.</p>
+
+      <p>Each service creates its own spans while preserving the overall trace identity.</p>
+
+      <h2>11. Distributed Tracing with MongoDB and Redis</h2>
+
+      <p>Database and cache spans can reveal:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Operation</th><th scope="col">Useful Information</th></tr></thead>
+<tbody>
+<tr><td>MongoDB query</td><td>Query duration, collection, error</td></tr>
+<tr><td>MongoDB connection</td><td>Connection failures and timeouts</td></tr>
+<tr><td>Redis GET</td><td>Cache lookup latency</td></tr>
+<tr><td>Redis SET</td><td>Cache write latency</td></tr>
+<tr><td>Redis timeout</td><td>Slow or unavailable cache</td></tr>
+<tr><td>Retry</td><td>Number and duration of retry attempts</td></tr>
+</tbody>
+</table></div>
+
+      <p>Avoid recording full database queries containing sensitive values.</p>
+
+      <p>Also remember that instrumentation may require version-compatible packages and configuration for the MongoDB or Redis client in use.</p>
+
+      <h2>12. Distributed Tracing with Kafka and BullMQ</h2>
+
+      <p>Tracing asynchronous jobs is different from tracing synchronous HTTP requests.</p>
+
+      <p>Publish message with trace context → Wait in queue → Deliver message → Process job → Return result.</p>
+
+      <p>Important measurements include producer time, queue waiting time, processing time, retries, and failures.</p>
+
+      <p>For messaging systems, use appropriate producer/consumer span relationships and span links when operations are decoupled, batched, or processed under separate trace contexts.</p>
+
+      <p>Do not assume a single parent-child chain accurately represents every asynchronous workflow.</p>
+
+      <h2>13. OpenTelemetry Collector</h2>
+
+      <p>The Collector receives, processes, and exports telemetry data.</p>
+
+      <p>Node.js API, BullMQ Worker, and AI Service → OpenTelemetry Collector → Batch Processor → OTLP Exporter → Tracing Backend.</p>
+
+      <p>Example Collector configuration:</p>
+
+      <pre><code>receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch: {}
+
+exporters:
+  otlphttp:
+    endpoint: http://trace-backend:4318
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp]</code></pre>
+
+      <p>This is a simplified configuration. A production deployment also needs secure transport, authentication where appropriate, resource limits, retry behavior, and a compatible receiving backend.</p>
+
+      <h2>14. AWS ECS Fargate Tracing Architecture</h2>
+
+      <p>React Native App → Application Load Balancer → Node.js API on ECS Fargate → MongoDB Atlas / Redis. OpenTelemetry Collector sidecar → AWS Trace Export Pipeline → AWS X-Ray → Trace Analysis.</p>
+
+      <p>For AWS, use a supported OpenTelemetry/ADOT export configuration compatible with the current X-Ray ingestion path. The generic OTLP Collector example above should not be assumed to work with X-Ray unchanged.</p>
+
+      <p>ECS task roles must have only the telemetry permissions required by the chosen exporter.</p>
+
+      <h2>15. Trace Sampling</h2>
+
+      <p>Tracing every request may generate substantial telemetry volume.</p>
+
+      <p>Sampling reduces storage, network, and processing costs.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Strategy</th><th scope="col">Behavior</th><th scope="col">Consideration</th></tr></thead>
+<tbody>
+<tr><td>Always-on</td><td>Record all traces</td><td>High cost at scale</td></tr>
+<tr><td>Head-based</td><td>Decide early in the trace</td><td>Efficient, may miss later failures</td></tr>
+<tr><td>Parent-based</td><td>Respect upstream sampling decisions</td><td>Maintains consistency</td></tr>
+<tr><td>Tail-based</td><td>Decide after observing trace behavior</td><td>Can retain slow/error traces, needs buffering</td></tr>
+</tbody>
+</table></div>
+
+      <p>A common production design uses a sampling policy informed by traffic volume, latency, error patterns, and cost.</p>
+
+      <p>Tail-based sampling generally requires a suitable Collector architecture and enough resources to buffer traces.</p>
+
+      <h2>16. Interactive Sampling Calculator</h2>
+
+      <p>Trace Sampling Lab</p>
+
+      <p>Requests per second</p>
+
+      <p>1,000</p>
+
+      <p>Sampling percentage</p>
+
+      <p>10%</p>
+
+      <p>Average spans per trace</p>
+
+      <p>8</p>
+
+      <p>Traces per day</p>
+
+      <p><strong>8.64M</strong></p>
+
+      <p>Spans per day</p>
+
+      <p><strong>69.12M</strong></p>
+
+      <p>Illustrative uniform head-sampling estimate. Actual trace volume and billing depend on traffic patterns, span counts, backend pricing, and sampling architecture.</p>
+
+      <h2>17. Trace-Based Performance Investigation</h2>
+
+      <p>Suppose production p95 latency increases from 300 ms to 1,200 ms.</p>
+
+      <p>A practical investigation:</p>
+
+      <ol>
+<li>Check the latency metric to identify the affected route and time window.</li>
+<li>Open representative slow traces.</li>
+<li>Compare spans with healthy traces.</li>
+<li>Identify slow dependencies, retries, queue delays, or serialization overhead.</li>
+<li>Correlate span errors with structured logs.</li>
+<li>Confirm the root cause using dependency and infrastructure metrics.</li>
+<li>Apply a fix and verify the resulting latency distribution.</li>
+</ol>
+
+      <p>Distributed tracing provides evidence about request execution; it should complement, not replace, profiling and load testing.</p>
+
+      <h2>18. Distributed Tracing for AI Agents</h2>
+
+      <p>AI applications can trace more than HTTP requests.</p>
+
+      <p>User Request → AI Agent Span → RAG Retrieval, LLM Generation, and Tool Execution spans. The tool can query MongoDB before the agent returns the final response.</p>
+
+      <p>Useful AI tracing attributes include model identifier, token counts, tool name, duration, and authorization outcome.</p>
+
+      <p>Do not attach full prompts, confidential retrieval results, or credentials to traces by default.</p>
+
+      <h2>19. Common Distributed Tracing Mistakes</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Mistake</th><th scope="col">Consequence</th></tr></thead>
+<tbody>
+<tr><td>Initializing instrumentation too late</td><td>Missing spans</td></tr>
+<tr><td>Failing to propagate context</td><td>Disconnected traces</td></tr>
+<tr><td>Recording sensitive payloads</td><td>Data leakage</td></tr>
+<tr><td>Excessive custom spans</td><td>High telemetry cost</td></tr>
+<tr><td>Incorrect span parentage</td><td>Misleading execution graph</td></tr>
+<tr><td>Assuming span durations are additive</td><td>Incorrect latency calculations</td></tr>
+<tr><td>Missing sampling strategy</td><td>High ingestion volume</td></tr>
+<tr><td>No correlation with logs</td><td>Slower investigation</td></tr>
+<tr><td>Ignoring asynchronous boundaries</td><td>Incomplete workflow visibility</td></tr>
+<tr><td>Public Collector endpoints</td><td>Unauthorized telemetry ingestion</td></tr>
+</tbody>
+</table></div>
+
+      <h2>20. Production Distributed Tracing Checklist</h2>
+
+      <p>Distributed Tracing Checklist</p>
+
+      <form class="tracing-checklist" aria-label="Distributed tracing checklist">
+<ul>
+<li><label><input type="checkbox"> OpenTelemetry SDK initialized before application imports</label></li>
+<li><label><input type="checkbox"> HTTP server spans captured</label></li>
+<li><label><input type="checkbox"> Outbound HTTP client spans captured</label></li>
+<li><label><input type="checkbox"> MongoDB spans available</label></li>
+<li><label><input type="checkbox"> Redis spans available</label></li>
+<li><label><input type="checkbox"> Trace context propagated between services</label></li>
+<li><label><input type="checkbox"> W3C traceparent supported</label></li>
+<li><label><input type="checkbox"> Custom spans added to critical business operations</label></li>
+<li><label><input type="checkbox"> Errors recorded on relevant spans</label></li>
+<li><label><input type="checkbox"> Sensitive attributes excluded</label></li>
+<li><label><input type="checkbox"> Kafka or BullMQ context propagation implemented where used</label></li>
+<li><label><input type="checkbox"> Collector configured securely</label></li>
+<li><label><input type="checkbox"> Tracing backend accessible to authorized engineers</label></li>
+<li><label><input type="checkbox"> Sampling policy defined</label></li>
+<li><label><input type="checkbox"> Trace IDs correlated with structured logs</label></li>
+<li><label><input type="checkbox"> Slow-trace investigation workflow tested</label></li>
+<li><label><input type="checkbox"> Telemetry pipeline monitored for dropped spans</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <p>Self-assessment only; no production services or tracing backend have been inspected.</p>
+
+      <h2>21. Distributed Tracing Knowledge Check</h2>
+
+      <p><strong>1. What does a distributed trace represent?</strong></p>
+
+      <p>A single log message</p>
+
+      <p>The execution journey of an operation</p>
+
+      <p>A database backup</p>
+
+      <p><strong>2. What is a span?</strong></p>
+
+      <p>One timed operation</p>
+
+      <p>An AWS region</p>
+
+      <p>A CPU metric</p>
+
+      <p><strong>3. What enables trace continuity between HTTP services?</strong></p>
+
+      <p>CSS headers</p>
+
+      <p>Database indexes</p>
+
+      <p>Trace context propagation</p>
+
+      <p><strong>4. Why use sampling?</strong></p>
+
+      <p>Reduce telemetry volume and cost</p>
+
+      <p>Increase database storage</p>
+
+      <p>Disable security checks</p>
+
+      <p><strong>5. Why can summing all span durations be misleading?</strong></p>
+
+      <p>Every span has the same duration</p>
+
+      <p>Spans may overlap or execute concurrently</p>
+
+      <p>Spans cannot contain errors</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>The execution journey of an operation</li>
+<li>One timed operation</li>
+<li>Trace context propagation</li>
+<li>Reduce telemetry volume and cost</li>
+<li>Spans may overlap or execute concurrently</li>
+</ol>
+</details>
+
+      <h2>22. Codex Prompt — Production Distributed Tracing</h2>
+
+      <p>Act as a senior Site Reliability Engineer and distributed tracing architect specializing in Node.js, TypeScript, OpenTelemetry, MongoDB Atlas, Redis, Kafka, BullMQ, Docker, AWS ECS Fargate, AWS X-Ray, and production microservices.</p>
+
+      <p>Audit my application and design a production-ready distributed tracing system.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Inventory all synchronous and asynchronous service boundaries.</li>
+<li>Review existing OpenTelemetry instrumentation.</li>
+<li>Initialize tracing before instrumented modules load.</li>
+<li>Add HTTP server and client instrumentation.</li>
+<li>Add MongoDB and Redis instrumentation.</li>
+<li>Create custom spans for critical business operations.</li>
+<li>Propagate W3C Trace Context across services.</li>
+<li>Review Kafka and BullMQ trace propagation.</li>
+<li>Use span links for appropriate asynchronous workflows.</li>
+<li>Record errors and meaningful span attributes.</li>
+<li>Prevent sensitive data from entering traces.</li>
+<li>Configure an OpenTelemetry Collector.</li>
+<li>Recommend a compatible AWS X-Ray export architecture.</li>
+<li>Define tracing-related IAM and network permissions.</li>
+<li>Implement trace IDs in structured application logs.</li>
+<li>Recommend head-based or tail-based sampling.</li>
+<li>Monitor dropped spans and Collector health.</li>
+<li>Provide representative slow-request investigations.</li>
+<li>Evaluate trace volume, retention, and cost.</li>
+<li>Deliver production architecture, code, tests, and a deployment checklist.</li>
+</ol>
+
+      <p>Begin with read-only inspection. Do not modify production infrastructure, IAM roles, telemetry destinations, or sampling settings without explicit approval.</p>
+
+      <h2>23. Distributed Tracing Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Distributed Tracing Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Trace IDs</td><td>P0</td></tr>
+<tr><td>3</td><td>Span IDs</td><td>P0</td></tr>
+<tr><td>4</td><td>Parent and Child Spans</td><td>P0</td></tr>
+<tr><td>5</td><td>Span Attributes and Events</td><td>P0</td></tr>
+<tr><td>6</td><td>Context Propagation</td><td>P0</td></tr>
+<tr><td>7</td><td>W3C Trace Context</td><td>P0</td></tr>
+<tr><td>8</td><td>OpenTelemetry SDK</td><td>P0</td></tr>
+<tr><td>9</td><td>Node.js Auto-Instrumentation</td><td>P0</td></tr>
+<tr><td>10</td><td>Custom Spans</td><td>P0</td></tr>
+<tr><td>11</td><td>MongoDB / Redis Tracing</td><td>P0</td></tr>
+<tr><td>12</td><td>Kafka / BullMQ Tracing</td><td>P0</td></tr>
+<tr><td>13</td><td>OpenTelemetry Collector</td><td>P0</td></tr>
+<tr><td>14</td><td>Jaeger / Tempo</td><td>P1</td></tr>
+<tr><td>15</td><td>AWS X-Ray</td><td>P0</td></tr>
+<tr><td>16</td><td>Head-Based Sampling</td><td>P0</td></tr>
+<tr><td>17</td><td>Tail-Based Sampling</td><td>P1</td></tr>
+<tr><td>18</td><td>Trace and Log Correlation</td><td>P0</td></tr>
+<tr><td>19</td><td>AI Agent Tracing</td><td>P1</td></tr>
+<tr><td>20</td><td>Production Tracing Architecture</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Distributed Tracing helps you understand exactly how requests travel through a distributed application, making it easier to investigate latency, failures, retries, and dependency bottlenecks.</p>
+
+      <p>Next recommended topic: 218. Alerting &amp; Incident Management — SLO-Based Alerts, Prometheus Alertmanager, CloudWatch Alarms, On-Call, Escalation, and Production Incident Response.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

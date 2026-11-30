@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>OpenTelemetry | Engineering-App</title>
+  <title>OpenTelemetry — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .otel-checklist ul { list-style: none; padding-left: 0; }
+    .otel-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,576 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>OpenTelemetry</h1>
+    <article class="prose">
+      <h1>218. OpenTelemetry — Complete Developer Guide</h1>
+
+      <h2>What is OpenTelemetry?</h2>
+
+      <p>OpenTelemetry (OTel) is an open-source, vendor-neutral framework used to collect, process, and export logs, metrics, and distributed traces from applications.</p>
+
+      <p>For example, in your Moviu application, OpenTelemetry can help monitor Node.js API performance, MongoDB query latency, Redis operations, and requests traveling between microservices.</p>
+
+      <p>Priority: P0 — Essential for production observability, Node.js, microservices, Docker, Kubernetes, AWS ECS/EKS, and AI applications.</p>
+
+      <h2>1. OpenTelemetry Architecture</h2>
+
+      <p>React Native App → Node.js API → Movie and Recommendation Services → MongoDB Atlas / Redis. Instrumented services send telemetry to the OpenTelemetry Collector, which forwards traces to Jaeger or X-Ray, metrics to Prometheus or CloudWatch, and logs to CloudWatch or OpenSearch for dashboards.</p>
+
+      <p>Important: OpenTelemetry collects and transports observability data. It is not itself a complete long-term monitoring database or dashboard.</p>
+
+      <h2>2. The Three Pillars of Observability</h2>
+
+      <p>Logs</p>
+
+      <p>What happened?</p>
+
+      <p>Database timeout at 10:30 AM</p>
+
+      <p>Metrics</p>
+
+      <p>How much?</p>
+
+      <p>API error rate: 2.5%</p>
+
+      <p>Traces</p>
+
+      <p>Where did time go?</p>
+
+      <p>MongoDB query: 850 ms</p>
+
+      <p>These example values are illustrative.</p>
+
+      <h2>3. Important OpenTelemetry Components</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Component</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>API</td><td>Defines interfaces for creating telemetry</td></tr>
+<tr><td>SDK</td><td>Implements telemetry recording and processing</td></tr>
+<tr><td>Instrumentation</td><td>Captures operations from frameworks and libraries</td></tr>
+<tr><td>Exporter</td><td>Sends telemetry to another system</td></tr>
+<tr><td>Collector</td><td>Receives, processes, and forwards telemetry</td></tr>
+<tr><td>Resource</td><td>Identifies the service producing telemetry</td></tr>
+<tr><td>Span</td><td>Represents a timed operation</td></tr>
+<tr><td>Meter</td><td>Creates metric instruments</td></tr>
+<tr><td>Context Propagation</td><td>Connects operations across services</td></tr>
+<tr><td>OTLP</td><td>OpenTelemetry Protocol for transferring telemetry</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. OpenTelemetry vs Prometheus vs Grafana</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technology</th><th scope="col">Main Responsibility</th></tr></thead>
+<tbody>
+<tr><td>OpenTelemetry</td><td>Instrument and collect telemetry</td></tr>
+<tr><td>Prometheus</td><td>Store and query metrics</td></tr>
+<tr><td>Grafana</td><td>Visualize observability data</td></tr>
+<tr><td>Jaeger</td><td>Store and explore traces</td></tr>
+<tr><td>AWS X-Ray</td><td>AWS tracing service</td></tr>
+<tr><td>CloudWatch</td><td>AWS metrics, logs, dashboards, and alarms</td></tr>
+</tbody>
+</table></div>
+
+      <p>They complement each other rather than being direct replacements.</p>
+
+      <h2>5. How OpenTelemetry Works</h2>
+
+      <p>GET /movies → Start request span → Query movies → Receive results → Record latency and status → Return HTTP 200. Export and forward telemetry through the Collector.</p>
+
+      <p>The SDK can automatically instrument supported libraries, while custom instrumentation records application-specific operations.</p>
+
+      <h2>6. Interactive OpenTelemetry Simulator</h2>
+
+      <p>This example shows the observability signals for a successful request.</p>
+
+      <p>OpenTelemetry Request Lab</p>
+
+      <p>MongoDB latency</p>
+
+      <p>120 ms</p>
+
+      <p>Redis latency</p>
+
+      <p>25 ms</p>
+
+      <p>MongoDB query failure: Off</p>
+
+      <p>Trace duration</p>
+
+      <p><strong>190 ms</strong></p>
+
+      <p>Request status</p>
+
+      <p><strong>200</strong></p>
+
+      <p>Trace spans</p>
+
+      <p>HTTP GET /movies</p>
+
+      <p>190 ms</p>
+
+      <p>Redis GET</p>
+
+      <p>25 ms</p>
+
+      <p>MongoDB find</p>
+
+      <p>120 ms</p>
+
+      <p>Telemetry emitted</p>
+
+      <p>Metric: <code>http.server.request.duration = 190 ms</code></p>
+
+      <p>Trace: <code>OK</code></p>
+
+      <p>Log: <code>Movie request completed</code></p>
+
+      <p>Educational model with sequential operations and fixed API overhead. Real SDK instrumentation may use different metric names and span status conventions.</p>
+
+      <h2>7. Implement OpenTelemetry in Node.js</h2>
+
+      <p>Install:</p>
+
+      <pre><code>npm install \
+  @opentelemetry/api \
+  @opentelemetry/sdk-node \
+  @opentelemetry/auto-instrumentations-node \
+  @opentelemetry/exporter-trace-otlp-http</code></pre>
+
+      <p>Create <code>src/instrumentation.ts</code>:</p>
+
+      <pre><code>import { NodeSDK } from &quot;@opentelemetry/sdk-node&quot;;
+import { getNodeAutoInstrumentations } from
+  &quot;@opentelemetry/auto-instrumentations-node&quot;;
+
+import { OTLPTraceExporter } from
+  &quot;@opentelemetry/exporter-trace-otlp-http&quot;;
+
+const sdk = new NodeSDK({
+  serviceName: &quot;moviu-api&quot;,
+
+  traceExporter: new OTLPTraceExporter({
+    url:
+      process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT ??
+      &quot;http://localhost:4318/v1/traces&quot;,
+  }),
+
+  instrumentations: [
+    getNodeAutoInstrumentations(),
+  ],
+});
+
+sdk.start();
+
+process.on(&quot;SIGTERM&quot;, () =&gt; {
+  sdk.shutdown().catch(console.error);
+});</code></pre>
+
+      <p>This example configures traces. Metrics and logs need their own suitable SDK/exporter configuration or integration.</p>
+
+      <p>Initialize instrumentation before loading Express, MongoDB, or other instrumented libraries.</p>
+
+      <h2>8. Automatic Instrumentation</h2>
+
+      <p>Auto-instrumentation can capture operations from supported libraries.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technology</th><th scope="col">Typical Telemetry</th></tr></thead>
+<tbody>
+<tr><td>Express</td><td>Incoming HTTP spans</td></tr>
+<tr><td>HTTP / HTTPS</td><td>Client and server spans</td></tr>
+<tr><td>MongoDB driver</td><td>Database operation spans</td></tr>
+<tr><td>Redis client</td><td>Cache operation spans</td></tr>
+<tr><td>gRPC</td><td>RPC spans</td></tr>
+<tr><td>Supported messaging libraries</td><td>Producer/consumer spans</td></tr>
+</tbody>
+</table></div>
+
+      <p>Library compatibility varies. Confirm instrumentation support for the exact package versions used by your application.</p>
+
+      <h2>9. Custom Tracing in TypeScript</h2>
+
+      <p>Use custom spans for important business operations.</p>
+
+      <pre><code>import { trace, SpanStatusCode } from &quot;@opentelemetry/api&quot;;
+
+const tracer = trace.getTracer(&quot;moviu-movie-service&quot;);
+
+async function fetchTrendingMovies() {
+  return tracer.startActiveSpan(
+    &quot;movies.fetchTrending&quot;,
+    async (span) =&gt; {
+      try {
+        span.setAttribute(
+          &quot;movies.category&quot;,
+          &quot;trending&quot;
+        );
+
+        return await Movie.find({
+          trending: true,
+        }).limit(20);
+
+      } catch (error) {
+        span.recordException(error as Error);
+
+        span.setStatus({
+          code: SpanStatusCode.ERROR,
+        });
+
+        throw error;
+      } finally {
+        span.end();
+      }
+    }
+  );
+}</code></pre>
+
+      <p>Custom spans should describe meaningful operations, not every individual function call.</p>
+
+      <h2>10. Custom Metrics with OpenTelemetry</h2>
+
+      <p>The OpenTelemetry Metrics API supports counters, histograms, gauges, and other instruments.</p>
+
+      <pre><code>import { metrics } from &quot;@opentelemetry/api&quot;;
+
+const meter = metrics.getMeter(&quot;moviu-api&quot;);
+
+const movieRequests = meter.createCounter(
+  &quot;moviu.movie.requests&quot;,
+  {
+    description: &quot;Number of movie requests&quot;,
+  }
+);
+
+const movieDuration = meter.createHistogram(
+  &quot;moviu.movie.duration&quot;,
+  {
+    unit: &quot;ms&quot;,
+    description: &quot;Movie operation duration&quot;,
+  }
+);
+
+function recordMovieRequest(durationMs: number) {
+  movieRequests.add(1, {
+    operation: &quot;getTrending&quot;,
+  });
+
+  movieDuration.record(durationMs, {
+    operation: &quot;getTrending&quot;,
+  });
+}</code></pre>
+
+      <p>This creates instruments, but a configured metrics SDK and exporter are needed to deliver their measurements to a backend.</p>
+
+      <h2>11. Context Propagation</h2>
+
+      <p>Context propagation connects spans across services.</p>
+
+      <p>API Service → Movie Service → Recommendation Service → AI Model. The traceparent header propagates context across service calls.</p>
+
+      <p>A standard W3C <code>traceparent</code> header looks like:</p>
+
+      <pre><code>traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01</code></pre>
+
+      <p>OpenTelemetry can automatically propagate this header for supported HTTP libraries.</p>
+
+      <h2>12. OpenTelemetry Collector</h2>
+
+      <p>The Collector centralizes telemetry handling.</p>
+
+      <p>API, BullMQ Worker, and AI Service → Collector → Processors → Jaeger, a metrics backend, or the CloudWatch / AWS pipeline.</p>
+
+      <p>The Collector supports receivers, processors, connectors, and exporters.</p>
+
+      <h3>Example Collector Configuration</h3>
+
+      <pre><code>receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch: {}
+
+exporters:
+  otlphttp:
+    endpoint: http://trace-backend:4318
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp]</code></pre>
+
+      <p>This example requires a compatible OTLP receiver at the destination. In production, secure the Collector endpoints and configure retries, memory protection, and resource limits.</p>
+
+      <h2>13. OpenTelemetry Collector Deployment Patterns</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Pattern</th><th scope="col">Description</th><th scope="col">When Useful</th></tr></thead>
+<tbody>
+<tr><td>Sidecar</td><td>Collector runs alongside an application</td><td>ECS tasks or individual workloads</td></tr>
+<tr><td>Agent</td><td>Collector runs on each host/node</td><td>Kubernetes or VM environments</td></tr>
+<tr><td>Gateway</td><td>Central Collector receives telemetry from many services</td><td>Shared processing and routing</td></tr>
+<tr><td>Agent + Gateway</td><td>Local collection followed by central processing</td><td>Larger deployments</td></tr>
+</tbody>
+</table></div>
+
+      <p>Choose based on isolation, scaling, failure tolerance, and operational complexity.</p>
+
+      <h2>14. AWS ECS Fargate Architecture</h2>
+
+      <p>React Native App → AWS Application Load Balancer → Node.js container on ECS Fargate → OpenTelemetry Collector sidecar via OTLP → AWS-compatible exporter → AWS X-Ray, CloudWatch Metrics, and CloudWatch Logs.</p>
+
+      <p>The diagram represents a logical deployment. A real implementation should use a supported AWS Distro for OpenTelemetry (ADOT) configuration and compatible exporter paths for each signal.</p>
+
+      <p>Recommended for your AWS environment: Start with Node.js auto-instrumentation and an ECS Collector sidecar, then add custom business metrics and traces.</p>
+
+      <h2>15. OpenTelemetry vs AWS CloudWatch</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">OpenTelemetry</th><th scope="col">AWS CloudWatch</th></tr></thead>
+<tbody>
+<tr><td>Vendor-neutral instrumentation</td><td>AWS-managed monitoring platform</td></tr>
+<tr><td>Creates and exports telemetry</td><td>Stores, queries, and alerts on supported telemetry</td></tr>
+<tr><td>Works across cloud providers</td><td>Deep AWS service integration</td></tr>
+<tr><td>Supports OTLP</td><td>Uses AWS-supported ingestion paths</td></tr>
+<tr><td>Requires SDK/Collector configuration</td><td>Provides native metrics for many AWS services</td></tr>
+</tbody>
+</table></div>
+
+      <p>You can use both together.</p>
+
+      <h2>16. OpenTelemetry for Kafka and BullMQ</h2>
+
+      <p>Asynchronous processing introduces additional trace boundaries.</p>
+
+      <p>Publish job with trace context → Wait in queue → Deliver job → Process job → Return result.</p>
+
+      <p>Track queue waiting time, processing duration, retries, and failures.</p>
+
+      <p>For asynchronous and batched workflows, span links may be more appropriate than forcing every operation into a strict parent-child relationship.</p>
+
+      <h2>17. OpenTelemetry for AI Agents</h2>
+
+      <p>OpenTelemetry can help trace an AI agent workflow:</p>
+
+      <p>User request → AI agent span → RAG retrieval, LLM generation, and tool execution spans. Tool execution can query MongoDB before the agent returns the final response.</p>
+
+      <p>Useful attributes include model identifier, token usage, duration, tool name, and authorization result.</p>
+
+      <p>Do not capture confidential prompts, private documents, credentials, or sensitive tool outputs by default.</p>
+
+      <h2>18. Sampling Strategies</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Strategy</th><th scope="col">Description</th><th scope="col">Trade-off</th></tr></thead>
+<tbody>
+<tr><td>Always-on</td><td>Export every trace</td><td>High volume</td></tr>
+<tr><td>Head-based</td><td>Sample at trace start</td><td>Efficient, may miss later errors</td></tr>
+<tr><td>Parent-based</td><td>Follow parent sampling decision</td><td>Consistent distributed sampling</td></tr>
+<tr><td>Tail-based</td><td>Decide after observing trace data</td><td>More selective, needs buffering</td></tr>
+</tbody>
+</table></div>
+
+      <p>For a production system, sampling should balance investigation needs, traffic, telemetry volume, and cost.</p>
+
+      <h2>19. Interactive Sampling Calculator</h2>
+
+      <p>Telemetry Volume Calculator</p>
+
+      <p>Requests per second</p>
+
+      <p>1,000</p>
+
+      <p>Sampling rate</p>
+
+      <p>10%</p>
+
+      <p>Spans per trace</p>
+
+      <p>8</p>
+
+      <p>Traces per day</p>
+
+      <p><strong>8.64M</strong></p>
+
+      <p>Spans per day</p>
+
+      <p><strong>69.12M</strong></p>
+
+      <p>Illustrative head-sampling estimate; actual ingestion and storage depend on workload behavior and backend configuration.</p>
+
+      <h2>20. Common OpenTelemetry Production Mistakes</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Mistake</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><td>SDK starts after Express loads</td><td>Missing instrumentation</td></tr>
+<tr><td>Context propagation missing</td><td>Broken traces</td></tr>
+<tr><td>No resource/service name</td><td>Difficult service identification</td></tr>
+<tr><td>Collector endpoint publicly accessible</td><td>Telemetry abuse risk</td></tr>
+<tr><td>Sensitive data stored in attributes</td><td>Privacy/security exposure</td></tr>
+<tr><td>No sampling policy</td><td>Excessive telemetry costs</td></tr>
+<tr><td>Collector memory limits missing</td><td>Resource exhaustion</td></tr>
+<tr><td>No exporter failure monitoring</td><td>Silent data loss</td></tr>
+<tr><td>High-cardinality metric attributes</td><td>Excessive metric series</td></tr>
+<tr><td>Assuming logs/metrics/traces are all configured</td><td>Incomplete observability</td></tr>
+</tbody>
+</table></div>
+
+      <h2>21. Production OpenTelemetry Checklist</h2>
+
+      <p>OpenTelemetry Production Checklist</p>
+
+      <form class="otel-checklist" aria-label="OpenTelemetry production checklist">
+<ul>
+<li><label><input type="checkbox"> OpenTelemetry SDK initialized early</label></li>
+<li><label><input type="checkbox"> Service name and resource attributes configured</label></li>
+<li><label><input type="checkbox"> HTTP auto-instrumentation enabled</label></li>
+<li><label><input type="checkbox"> MongoDB instrumentation verified</label></li>
+<li><label><input type="checkbox"> Redis instrumentation verified</label></li>
+<li><label><input type="checkbox"> Custom business spans implemented</label></li>
+<li><label><input type="checkbox"> Application metrics configured</label></li>
+<li><label><input type="checkbox"> Log and trace correlation implemented</label></li>
+<li><label><input type="checkbox"> W3C trace context propagated</label></li>
+<li><label><input type="checkbox"> Collector deployed securely</label></li>
+<li><label><input type="checkbox"> OTLP transport configured</label></li>
+<li><label><input type="checkbox"> Backend exporter compatibility verified</label></li>
+<li><label><input type="checkbox"> Sensitive telemetry fields excluded</label></li>
+<li><label><input type="checkbox"> Metric cardinality controlled</label></li>
+<li><label><input type="checkbox"> Trace sampling policy defined</label></li>
+<li><label><input type="checkbox"> Collector memory and retry behavior configured</label></li>
+<li><label><input type="checkbox"> Dropped telemetry monitored</label></li>
+<li><label><input type="checkbox"> AWS IAM permissions minimized</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <p>Self-assessment only; no production services or telemetry pipelines have been inspected.</p>
+
+      <h2>22. OpenTelemetry Knowledge Check</h2>
+
+      <p><strong>1. What is OpenTelemetry&#x27;s main purpose?</strong></p>
+
+      <p>Store application databases</p>
+
+      <p>Instrument and export observability data</p>
+
+      <p>Replace Docker</p>
+
+      <p><strong>2. What does OTLP stand for?</strong></p>
+
+      <p>OpenTelemetry Protocol</p>
+
+      <p>Operational Trace Logging Platform</p>
+
+      <p>Open Transport Layer Process</p>
+
+      <p><strong>3. What connects spans across services?</strong></p>
+
+      <p>CSS variables</p>
+
+      <p>Database indexes</p>
+
+      <p>Context propagation</p>
+
+      <p><strong>4. Why use the OpenTelemetry Collector?</strong></p>
+
+      <p>Receive, process, and export telemetry</p>
+
+      <p>Replace authentication</p>
+
+      <p>Compile TypeScript</p>
+
+      <p><strong>5. What should you avoid in span attributes?</strong></p>
+
+      <p>Service names</p>
+
+      <p>Passwords and access tokens</p>
+
+      <p>Operation names</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Instrument and export observability data</li>
+<li>OpenTelemetry Protocol</li>
+<li>Context propagation</li>
+<li>Receive, process, and export telemetry</li>
+<li>Passwords and access tokens</li>
+</ol>
+</details>
+
+      <h2>23. Codex Prompt — Production OpenTelemetry Implementation</h2>
+
+      <p>Act as a senior observability architect specializing in OpenTelemetry, Node.js, TypeScript, MongoDB Atlas, Redis, Kafka, BullMQ, Docker, AWS ECS Fargate, AWS X-Ray, CloudWatch, and production microservices.</p>
+
+      <p>Audit my existing application and design a production-ready OpenTelemetry architecture.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Inventory all services and telemetry sources.</li>
+<li>Review existing OpenTelemetry dependencies.</li>
+<li>Initialize the SDK before instrumented libraries load.</li>
+<li>Configure consistent service resource attributes.</li>
+<li>Add HTTP server and client instrumentation.</li>
+<li>Add MongoDB and Redis tracing.</li>
+<li>Add custom spans for critical business operations.</li>
+<li>Implement W3C trace context propagation.</li>
+<li>Review Kafka and BullMQ asynchronous trace propagation.</li>
+<li>Implement custom metrics with appropriate SDK/exporters.</li>
+<li>Correlate structured logs with trace IDs.</li>
+<li>Prevent sensitive data from entering telemetry.</li>
+<li>Deploy an OpenTelemetry Collector.</li>
+<li>Secure OTLP endpoints and network access.</li>
+<li>Recommend an AWS-compatible ADOT/X-Ray integration.</li>
+<li>Configure batching, retry, and memory controls.</li>
+<li>Define sampling and metric cardinality policies.</li>
+<li>Monitor Collector health and dropped telemetry.</li>
+<li>Estimate ingestion, storage, and operational costs.</li>
+<li>Deliver production code, configuration, architecture, tests, and a checklist.</li>
+</ol>
+
+      <p>Begin with read-only inspection. Do not modify production IAM permissions, infrastructure, telemetry exporters, or retention settings without explicit approval.</p>
+
+      <h2>24. OpenTelemetry Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>OpenTelemetry Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Logs, Metrics, and Traces</td><td>P0</td></tr>
+<tr><td>3</td><td>OpenTelemetry API</td><td>P0</td></tr>
+<tr><td>4</td><td>OpenTelemetry SDK</td><td>P0</td></tr>
+<tr><td>5</td><td>Auto-Instrumentation</td><td>P0</td></tr>
+<tr><td>6</td><td>Custom Spans</td><td>P0</td></tr>
+<tr><td>7</td><td>Trace Context Propagation</td><td>P0</td></tr>
+<tr><td>8</td><td>W3C Trace Context</td><td>P0</td></tr>
+<tr><td>9</td><td>OpenTelemetry Metrics</td><td>P0</td></tr>
+<tr><td>10</td><td>Log Correlation</td><td>P0</td></tr>
+<tr><td>11</td><td>OTLP Protocol</td><td>P0</td></tr>
+<tr><td>12</td><td>OpenTelemetry Collector</td><td>P0</td></tr>
+<tr><td>13</td><td>Receivers / Processors / Exporters</td><td>P0</td></tr>
+<tr><td>14</td><td>Collector Deployment Patterns</td><td>P0</td></tr>
+<tr><td>15</td><td>Jaeger / Tempo</td><td>P1</td></tr>
+<tr><td>16</td><td>AWS ADOT / X-Ray</td><td>P0</td></tr>
+<tr><td>17</td><td>Kafka / BullMQ Observability</td><td>P0</td></tr>
+<tr><td>18</td><td>AI Agent Observability</td><td>P1</td></tr>
+<tr><td>19</td><td>Sampling and Cost Optimization</td><td>P0</td></tr>
+<tr><td>20</td><td>Production OpenTelemetry Architecture</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: OpenTelemetry provides a standardized, vendor-neutral way to instrument applications and deliver logs, metrics, and traces to observability platforms. It is the foundation for understanding complex production systems.</p>
+
+      <p>Next recommended topic: 219. Prometheus — Metrics Collection, PromQL, Exporters, Alert Rules, Grafana Dashboards, and Production Monitoring Architecture.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Metrics | Engineering-App</title>
+  <title>Metrics — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .metrics-checklist ul { list-style: none; padding-left: 0; }
+    .metrics-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,588 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Metrics</h1>
+    <article class="prose">
+      <h1>216. Metrics — Complete Developer Guide</h1>
+
+      <h2>What are Metrics?</h2>
+
+      <p>Metrics are numerical measurements collected over time to monitor an application&#x27;s performance, reliability, traffic, resource usage, and business behavior.</p>
+
+      <p>For example, in your Moviu application, metrics can tell you how many API requests arrive per second, how long requests take, how often errors occur, and whether MongoDB or Redis is becoming a bottleneck.</p>
+
+      <p>Priority: P0 — Essential for Node.js, React Native Bare CLI, microservices, Docker, Kubernetes, AWS, and production observability.</p>
+
+      <h2>1. Production Metrics Architecture</h2>
+
+      <p>React Native App → Node.js API → Movie Service → Redis / MongoDB Atlas</p>
+
+      <p>Metrics instrumentation → OpenTelemetry Collector → Prometheus / CloudWatch → Grafana / CloudWatch dashboards → Alerts → Engineering team</p>
+
+      <p>Metrics answer questions such as:</p>
+
+      <ul>
+<li>Is the application healthy?</li>
+<li>How many requests are arriving?</li>
+<li>Are APIs becoming slower?</li>
+<li>Is the error rate increasing?</li>
+<li>Are CPU or memory resources exhausted?</li>
+<li>Is the application meeting its reliability targets?</li>
+</ul>
+
+      <h2>2. Metrics vs Logs vs Traces</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Observability Signal</th><th scope="col">Main Question</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Metrics</td><td>How much? How often?</td><td>API error rate is 3%</td></tr>
+<tr><td>Logs</td><td>What happened?</td><td>MongoDB query timed out</td></tr>
+<tr><td>Traces</td><td>Where did the request spend time?</td><td>Redis lookup took 250 ms</td></tr>
+</tbody>
+</table></div>
+
+      <p>These signals work together.</p>
+
+      <p>If the API error rate suddenly increases, metrics detect the problem, traces identify the affected operation, and logs provide diagnostic details.</p>
+
+      <h2>3. Four Important Types of Metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Counter</td><td>Value increases as events occur</td><td>Total HTTP requests</td></tr>
+<tr><td>Gauge</td><td>Value increases or decreases</td><td>Active connections</td></tr>
+<tr><td>Histogram</td><td>Distribution of observed values</td><td>API response duration</td></tr>
+<tr><td>Summary</td><td>Observations and optionally calculated quantiles</td><td>Request latency summary</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Counter</h3>
+
+      <pre><code>http_requests_total = 125000</code></pre>
+
+      <p>Use counters for requests, errors, retries, and completed jobs.</p>
+
+      <h3>Gauge</h3>
+
+      <pre><code>active_connections = 245</code></pre>
+
+      <p>Use gauges for memory usage, queue depth, and current connections.</p>
+
+      <h3>Histogram</h3>
+
+      <pre><code>http_request_duration_seconds</code></pre>
+
+      <p>Use histograms to measure latency distributions and calculate percentiles across instances.</p>
+
+      <h3>Summary</h3>
+
+      <p>A summary can calculate quantiles such as p95 locally. Unlike histogram buckets, summary quantiles generally cannot be aggregated correctly across instances.</p>
+
+      <p>For distributed microservices, histograms are often the better default for latency percentiles.</p>
+
+      <h2>4. The Four Golden Signals</h2>
+
+      <p>Google&#x27;s Site Reliability Engineering approach highlights four important signals.</p>
+
+      <p>Latency</p>
+
+      <p>How long requests take to complete.</p>
+
+      <p><strong>p95: 280 ms</strong></p>
+
+      <p>Traffic</p>
+
+      <p>How much demand the system receives.</p>
+
+      <p><strong>1,200 RPS</strong></p>
+
+      <p>Errors</p>
+
+      <p>How frequently requests fail.</p>
+
+      <p><strong>1.2%</strong></p>
+
+      <p>Saturation</p>
+
+      <p>How close resources are to capacity.</p>
+
+      <p><strong>CPU: 78%</strong></p>
+
+      <p>Values above are illustrative, not live Moviu measurements.</p>
+
+      <h2>5. RED and USE Monitoring Methods</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Method</th><th scope="col">Metrics</th><th scope="col">Best For</th></tr></thead>
+<tbody>
+<tr><td>RED</td><td>Rate, Errors, Duration</td><td>APIs and request-serving services</td></tr>
+<tr><td>USE</td><td>Utilization, Saturation, Errors</td><td>Infrastructure and resources</td></tr>
+</tbody>
+</table></div>
+
+      <p>For a Node.js API, start with RED metrics. For ECS containers, databases, and Redis, complement them with USE metrics.</p>
+
+      <h2>6. Interactive Production Metrics Dashboard</h2>
+
+      <p>The following simulator demonstrates how application performance changes when traffic and infrastructure capacity change.</p>
+
+      <p>Metrics Simulation</p>
+
+      <p>Healthy</p>
+
+      <p>Incoming traffic</p>
+
+      <p>500 RPS</p>
+
+      <p>API instances</p>
+
+      <p>2</p>
+
+      <p>Estimated capacity per instance</p>
+
+      <p>350 RPS</p>
+
+      <p>Slow MongoDB responses: Off</p>
+
+      <p>Estimated latency</p>
+
+      <p><strong>199 ms</strong></p>
+
+      <p>Estimated error rate</p>
+
+      <p><strong>0.2%</strong></p>
+
+      <p>Capacity utilization</p>
+
+      <p><strong>71%</strong></p>
+
+      <p>Total capacity</p>
+
+      <p><strong>700 RPS</strong></p>
+
+      <p>Traffic vs capacity</p>
+
+      <p>71%</p>
+
+      <p>The modeled system has capacity headroom.</p>
+
+      <p>Educational model using assumed capacity and latency formulas. Real throughput, errors, and response times require load testing and production telemetry.</p>
+
+      <h2>7. Implement Metrics in Node.js with Prometheus</h2>
+
+      <p>A popular Node.js metrics library is <code>prom-client</code>.</p>
+
+      <p>Install:</p>
+
+      <pre><code>npm install prom-client</code></pre>
+
+      <p>Create <code>src/metrics.ts</code>:</p>
+
+      <pre><code>import client from &quot;prom-client&quot;;
+
+export const register = new client.Registry();
+
+client.collectDefaultMetrics({
+  register,
+  prefix: &quot;moviu_&quot;,
+});
+
+export const httpRequestsTotal = new client.Counter({
+  name: &quot;http_requests_total&quot;,
+  help: &quot;Total HTTP requests&quot;,
+  labelNames: [&quot;method&quot;, &quot;route&quot;, &quot;status_code&quot;],
+  registers: [register],
+});
+
+export const httpDuration = new client.Histogram({
+  name: &quot;http_request_duration_seconds&quot;,
+  help: &quot;HTTP request duration in seconds&quot;,
+  labelNames: [&quot;method&quot;, &quot;route&quot;, &quot;status_code&quot;],
+  buckets: [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5],
+  registers: [register],
+});</code></pre>
+
+      <p>These two metrics let you monitor request rate, error rate, and latency distributions.</p>
+
+      <h2>8. Express Metrics Middleware</h2>
+
+      <pre><code>import express from &quot;express&quot;;
+import {
+  register,
+  httpRequestsTotal,
+  httpDuration,
+} from &quot;./metrics&quot;;
+
+const app = express();
+
+app.use((req, res, next) =&gt; {
+  const endTimer = httpDuration.startTimer();
+
+  res.on(&quot;finish&quot;, () =&gt; {
+    const route =
+      req.route?.path ??
+      &quot;unmatched&quot;;
+
+    const labels = {
+      method: req.method,
+      route: String(route),
+      status_code: String(res.statusCode),
+    };
+
+    httpRequestsTotal.inc(labels);
+    endTimer(labels);
+  });
+
+  next();
+});
+
+app.get(&quot;/movies&quot;, (_req, res) =&gt; {
+  res.json({ movies: [] });
+});
+
+app.get(&quot;/metrics&quot;, async (_req, res) =&gt; {
+  res.setHeader(&quot;Content-Type&quot;, register.contentType);
+  res.end(await register.metrics());
+});</code></pre>
+
+      <p>This is an introductory example. For production, use a route-template-aware integration so metrics identify routes consistently, such as <code>/movies/:id</code> rather than recording many distinct URL paths.</p>
+
+      <p>Security: Do not expose <code>/metrics</code> publicly without appropriate network restrictions and authentication.</p>
+
+      <h2>9. Understanding p50, p95, and p99 Latency</h2>
+
+      <p>Percentiles are especially important for API performance.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>p50</td><td>50% of requests complete within this duration</td></tr>
+<tr><td>p95</td><td>95% of requests complete within this duration</td></tr>
+<tr><td>p99</td><td>99% of requests complete within this duration</td></tr>
+</tbody>
+</table></div>
+
+      <p>For example:</p>
+
+      <p>Illustrative API latency percentiles</p>
+
+      <p>Milliseconds; example measurements</p>
+
+      <p>0 ms250 ms500 ms750 ms1K msp50p95p99</p>
+
+      <p>A low average latency can hide a poor experience for users in the slowest 1–5% of requests.</p>
+
+      <h2>10. Prometheus Queries (PromQL)</h2>
+
+      <h3>Requests per second</h3>
+
+      <pre><code>sum(rate(http_requests_total[5m]))</code></pre>
+
+      <h3>HTTP 5xx error rate</h3>
+
+      <pre><code>sum(rate(http_requests_total{status_code=~&quot;5..&quot;}[5m]))
+/
+clamp_min(sum(rate(http_requests_total[5m])), 1e-9)</code></pre>
+
+      <p>Multiply by 100 to display a percentage.</p>
+
+      <h3>p95 response time</h3>
+
+      <pre><code>histogram_quantile(
+  0.95,
+  sum by (le) (
+    rate(http_request_duration_seconds_bucket[5m])
+  )
+)</code></pre>
+
+      <p>This assumes a classic Prometheus histogram with appropriate bucket boundaries.</p>
+
+      <h2>11. Important Node.js Production Metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Why It Matters</th></tr></thead>
+<tbody>
+<tr><td>HTTP RPS</td><td>Incoming demand</td></tr>
+<tr><td>Error rate</td><td>Service reliability</td></tr>
+<tr><td>p95/p99 latency</td><td>Slow-user experience</td></tr>
+<tr><td>Event loop delay</td><td>Node.js responsiveness</td></tr>
+<tr><td>Event loop utilization</td><td>Main-thread pressure</td></tr>
+<tr><td>Heap used</td><td>JavaScript memory</td></tr>
+<tr><td>RSS memory</td><td>Process memory footprint</td></tr>
+<tr><td>CPU utilization</td><td>Compute saturation</td></tr>
+<tr><td>Active handles/connections</td><td>Resource usage</td></tr>
+<tr><td>Garbage collection duration</td><td>Memory-management overhead</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Node.js, monitoring event loop delay is particularly important because CPU-intensive synchronous work can block other requests.</p>
+
+      <h2>12. MongoDB and Redis Metrics</h2>
+
+      <h3>MongoDB Atlas</h3>
+
+      <p>Monitor query latency, connection usage, CPU, memory, disk I/O, and replication health.</p>
+
+      <h3>Redis</h3>
+
+      <p>Monitor cache hit ratio, memory usage, evictions, connected clients, and command latency.</p>
+
+      <p>Cache hit ratio:</p>
+
+      <p>\\[ \text{Cache Hit Ratio} = \frac{\text{Hits}}{\text{Hits}+\text{Misses}}\times100 \\]</p>
+
+      <p>A falling cache hit ratio can increase database traffic and response latency.</p>
+
+      <h2>13. Queue Metrics — Kafka and BullMQ</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technology</th><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Kafka</td><td>Consumer lag</td><td>Messages waiting to be processed</td></tr>
+<tr><td>Kafka</td><td>Throughput</td><td>Messages processed per second</td></tr>
+<tr><td>Kafka</td><td>Under-replicated partitions</td><td>Replication health</td></tr>
+<tr><td>BullMQ</td><td>Waiting jobs</td><td>Pending workload</td></tr>
+<tr><td>BullMQ</td><td>Active jobs</td><td>Currently processing</td></tr>
+<tr><td>BullMQ</td><td>Failed jobs</td><td>Processing failures</td></tr>
+<tr><td>BullMQ</td><td>Job duration</td><td>Worker execution time</td></tr>
+<tr><td>BullMQ</td><td>Oldest waiting job age</td><td>Delay before processing</td></tr>
+</tbody>
+</table></div>
+
+      <p>For BullMQ, queue depth alone is not enough. Track the age of the oldest waiting job to detect situations where users are experiencing excessive delays.</p>
+
+      <h2>14. AWS CloudWatch Metrics</h2>
+
+      <p>For an AWS ECS Fargate deployment, monitor:</p>
+
+      <p>ECS Fargate CPU and memory, load balancer latency and request counts, Node.js application metrics, MongoDB Atlas database metrics, and Redis cache metrics → CloudWatch → Dashboards, alarms, and exports</p>
+
+      <p>CloudWatch automatically provides certain AWS service metrics. Application-specific measurements such as movie search latency or BullMQ job duration require instrumentation and a supported collection pipeline.</p>
+
+      <p>Prometheus and OpenTelemetry are common options for application metrics.</p>
+
+      <h2>15. Metric Cardinality — Critical Production Concept</h2>
+
+      <p>Cardinality is the number of unique combinations of metric label values.</p>
+
+      <p>Avoid:</p>
+
+      <pre><code>httpRequestsTotal.inc({
+  method: &quot;GET&quot;,
+  route: &quot;/movies&quot;,
+  userId: &quot;user-123&quot;,
+});</code></pre>
+
+      <p>A <code>userId</code> label can create an enormous number of time series.</p>
+
+      <p>Prefer:</p>
+
+      <pre><code>httpRequestsTotal.inc({
+  method: &quot;GET&quot;,
+  route: &quot;/movies&quot;,
+  status_code: &quot;200&quot;,
+});</code></pre>
+
+      <p>Use low-cardinality labels such as service, route template, method, status class, and environment.</p>
+
+      <p>Store individual request IDs and user-specific debugging details in appropriately protected logs or traces—not metric labels.</p>
+
+      <h2>16. Metrics for React Native Bare CLI</h2>
+
+      <p>For Moviu&#x27;s mobile application, useful metrics include:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>App startup duration</td><td>Launch performance</td></tr>
+<tr><td>Screen render duration</td><td>UI responsiveness</td></tr>
+<tr><td>JS FPS</td><td>JavaScript-thread performance</td></tr>
+<tr><td>UI FPS</td><td>Rendering smoothness</td></tr>
+<tr><td>Crash-free sessions</td><td>Stability</td></tr>
+<tr><td>API request duration</td><td>Network experience</td></tr>
+<tr><td>Navigation latency</td><td>Screen transition performance</td></tr>
+<tr><td>Memory usage</td><td>Mobile resource consumption</td></tr>
+</tbody>
+</table></div>
+
+      <p>Mobile metrics generally require an approved telemetry SDK or custom instrumentation and a backend ingestion pipeline.</p>
+
+      <p>Do not assume a server-side Prometheus library can directly measure mobile FPS.</p>
+
+      <h2>17. AI Application Metrics</h2>
+
+      <p>For an AI-powered application, also measure:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>LLM request count</td><td>Model usage</td></tr>
+<tr><td>Time to first token</td><td>Streaming responsiveness</td></tr>
+<tr><td>Total generation latency</td><td>End-to-end performance</td></tr>
+<tr><td>Input/output tokens</td><td>Usage and cost</td></tr>
+<tr><td>Tool-call success rate</td><td>Agent reliability</td></tr>
+<tr><td>Retrieval latency</td><td>RAG performance</td></tr>
+<tr><td>Guardrail rejection rate</td><td>Policy outcomes</td></tr>
+<tr><td>Unauthorized tool attempts</td><td>Security monitoring</td></tr>
+<tr><td>Cost per request</td><td>Financial efficiency</td></tr>
+</tbody>
+</table></div>
+
+      <p>A guardrail rejection rate is not automatically a measure of security quality; legitimate requests may also be rejected.</p>
+
+      <h2>18. Metrics, SLI, SLO, and SLA</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Term</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Metric</td><td>Numerical measurement</td><td>HTTP error rate</td></tr>
+<tr><td>SLI</td><td>Indicator of service quality</td><td>Successful request percentage</td></tr>
+<tr><td>SLO</td><td>Internal reliability target</td><td>99.9% successful requests</td></tr>
+<tr><td>SLA</td><td>Contractual commitment</td><td>Agreed availability guarantee</td></tr>
+</tbody>
+</table></div>
+
+      <p>For a 99.9% monthly availability objective over a 30-day month, the approximate error budget is:</p>
+
+      <p>\\[ 30 \times 24 \times 60 \times 0.001 = 43.2\text{ minutes} \\]</p>
+
+      <p>This is an illustrative time-based calculation; request-based SLOs use a different error-budget calculation.</p>
+
+      <h2>19. Metrics Best Practices Checklist</h2>
+
+      <p>Production Metrics Checklist</p>
+
+      <form class="metrics-checklist" aria-label="Production metrics checklist">
+<ul>
+<li><label><input type="checkbox"> RED metrics instrumented for APIs</label></li>
+<li><label><input type="checkbox"> CPU and memory utilization monitored</label></li>
+<li><label><input type="checkbox"> p95 and p99 latency monitored</label></li>
+<li><label><input type="checkbox"> Node.js event loop delay measured</label></li>
+<li><label><input type="checkbox"> MongoDB health metrics available</label></li>
+<li><label><input type="checkbox"> Redis hit ratio and evictions monitored</label></li>
+<li><label><input type="checkbox"> Kafka or BullMQ backlog monitored where used</label></li>
+<li><label><input type="checkbox"> Low-cardinality metric labels enforced</label></li>
+<li><label><input type="checkbox"> Prometheus endpoint access restricted</label></li>
+<li><label><input type="checkbox"> Metrics collection pipeline monitored</label></li>
+<li><label><input type="checkbox"> Dashboards organized by service</label></li>
+<li><label><input type="checkbox"> SLIs and SLOs defined</label></li>
+<li><label><input type="checkbox"> Alerts tied to actionable symptoms</label></li>
+<li><label><input type="checkbox"> React Native performance metrics collected</label></li>
+<li><label><input type="checkbox"> AI token, latency, and tool metrics tracked</label></li>
+<li><label><input type="checkbox"> Metric retention and costs reviewed</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>20. Metrics Knowledge Check</h2>
+
+      <p><strong>1. Which metric type is appropriate for total HTTP requests?</strong></p>
+
+      <p>Counter</p>
+
+      <p>Gauge</p>
+
+      <p>Summary only</p>
+
+      <p><strong>2. What does p95 latency mean?</strong></p>
+
+      <p>95 requests per second</p>
+
+      <p>95% of requests complete within that duration</p>
+
+      <p>95% CPU utilization</p>
+
+      <p><strong>3. What is the RED monitoring method?</strong></p>
+
+      <p>RAM, Errors, Disk</p>
+
+      <p>Retries, Events, Data</p>
+
+      <p>Rate, Errors, Duration</p>
+
+      <p><strong>4. Why avoid user IDs as metric labels?</strong></p>
+
+      <p>They create high cardinality</p>
+
+      <p>They increase CPU speed</p>
+
+      <p>They disable logging</p>
+
+      <p><strong>5. Which signal best shows where time was spent inside a distributed request?</strong></p>
+
+      <p>Metrics only</p>
+
+      <p>Distributed traces</p>
+
+      <p>Deployment tags</p>
+
+      <details><summary>Check Answers</summary><ol><li>Counter</li><li>95% of requests complete within that duration</li><li>Rate, Errors, Duration</li><li>They create high cardinality</li><li>Distributed traces</li></ol></details>
+
+      <h2>21. Codex Prompt — Production Metrics Implementation</h2>
+
+      <p>Act as a senior Site Reliability Engineer and observability architect specializing in Node.js, TypeScript, MongoDB Atlas, Redis, BullMQ, Kafka, Docker, AWS ECS Fargate, CloudWatch, Prometheus, Grafana, and OpenTelemetry.</p>
+
+      <p>Audit my existing application and design a production-grade metrics monitoring system.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Inventory existing application and infrastructure metrics.</li>
+<li>Define RED metrics for HTTP APIs.</li>
+<li>Define USE metrics for infrastructure.</li>
+<li>Instrument request counts, error rates, and latency histograms.</li>
+<li>Measure Node.js event loop delay, CPU, and memory.</li>
+<li>Monitor MongoDB query latency and connection health.</li>
+<li>Monitor Redis hit ratio, memory, and evictions.</li>
+<li>Instrument Kafka consumer lag and BullMQ queue latency where applicable.</li>
+<li>Use low-cardinality metric labels.</li>
+<li>Secure Prometheus metrics endpoints.</li>
+<li>Review OpenTelemetry metrics instrumentation.</li>
+<li>Integrate metrics with AWS ECS and CloudWatch.</li>
+<li>Design production dashboards.</li>
+<li>Define SLIs, SLOs, and error budgets.</li>
+<li>Recommend actionable alert thresholds.</li>
+<li>Review React Native Bare CLI performance metrics.</li>
+<li>Review AI token usage, latency, tool calls, and cost metrics.</li>
+<li>Validate metric correctness and collection reliability.</li>
+<li>Evaluate metrics retention and operational costs.</li>
+<li>Deliver implementation code, architecture, queries, dashboards, and tests.</li>
+</ol>
+
+      <p>Start with read-only inspection. Do not modify production infrastructure, monitoring permissions, or alerting settings without explicit approval.</p>
+
+      <h2>22. Metrics Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Metrics Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Counters</td><td>P0</td></tr>
+<tr><td>3</td><td>Gauges</td><td>P0</td></tr>
+<tr><td>4</td><td>Histograms</td><td>P0</td></tr>
+<tr><td>5</td><td>Summaries</td><td>P1</td></tr>
+<tr><td>6</td><td>Four Golden Signals</td><td>P0</td></tr>
+<tr><td>7</td><td>RED Method</td><td>P0</td></tr>
+<tr><td>8</td><td>USE Method</td><td>P0</td></tr>
+<tr><td>9</td><td>Prometheus</td><td>P0</td></tr>
+<tr><td>10</td><td>PromQL</td><td>P0</td></tr>
+<tr><td>11</td><td>Node.js Instrumentation</td><td>P0</td></tr>
+<tr><td>12</td><td>Metric Cardinality</td><td>P0</td></tr>
+<tr><td>13</td><td>OpenTelemetry Metrics</td><td>P0</td></tr>
+<tr><td>14</td><td>AWS CloudWatch Metrics</td><td>P0</td></tr>
+<tr><td>15</td><td>Grafana Dashboards</td><td>P0</td></tr>
+<tr><td>16</td><td>MongoDB and Redis Metrics</td><td>P0</td></tr>
+<tr><td>17</td><td>Kafka and BullMQ Metrics</td><td>P0</td></tr>
+<tr><td>18</td><td>React Native Metrics</td><td>P1</td></tr>
+<tr><td>19</td><td>AI Application Metrics</td><td>P0</td></tr>
+<tr><td>20</td><td>SLI / SLO / Error Budgets</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Metrics convert application behavior into measurable signals so engineering teams can detect failures, understand capacity, evaluate reliability, and make scaling decisions based on evidence.</p>
+
+      <p>Next recommended topic: 217. Distributed Tracing — OpenTelemetry, Spans, Trace Context, Jaeger, AWS X-Ray, and Production Microservices Observability.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

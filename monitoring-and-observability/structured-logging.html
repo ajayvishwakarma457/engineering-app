@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Structured Logging | Engineering-App</title>
+  <title>Structured Logging — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .logging-checklist ul { list-style: none; padding-left: 0; }
+    .logging-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,574 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Structured Logging</h1>
+    <article class="prose">
+      <h1>215. Structured Logging — Complete Developer Guide</h1>
+
+      <h2>What is Structured Logging?</h2>
+
+      <p>Structured Logging is a logging technique where application events are recorded in a consistent, machine-readable format, usually JSON, instead of unstructured text.</p>
+
+      <p>For example, instead of logging <code>&quot;Movie API failed&quot;</code>, your Node.js backend records the error type, request ID, service, HTTP status, and execution time as separate fields.</p>
+
+      <p>Priority: P0 — Essential for production Node.js, TypeScript, AWS ECS, Docker, microservices, and AI applications.</p>
+
+      <h2>1. How Structured Logging Works</h2>
+
+      <p>React Native / Web Client → Node.js API → Movie Service → Pino Structured Logger → JSON Log Events → Container stdout → AWS CloudWatch Logs → Logs Insights / Metrics and Alerts → Operational Dashboard</p>
+
+      <p>Each event contains named fields, making logs easier to search, filter, aggregate, and correlate.</p>
+
+      <h2>2. Traditional Logging vs Structured Logging</h2>
+
+      <p>Traditional logging</p>
+
+      <pre><code>User 123 requested movies
+Movie API failed after 2300ms
+Database connection timeout</code></pre>
+
+      <p>Readable, but extracting consistent fields for analysis is difficult.</p>
+
+      <p>Structured logging</p>
+
+      <pre><code>{
+  &quot;level&quot;: &quot;error&quot;,
+  &quot;service&quot;: &quot;movie-api&quot;,
+  &quot;requestId&quot;: &quot;req-123&quot;,
+  &quot;statusCode&quot;: 503,
+  &quot;durationMs&quot;: 2300,
+  &quot;errorType&quot;: &quot;DatabaseTimeout&quot;,
+  &quot;message&quot;: &quot;Movie API failed&quot;
+}</code></pre>
+
+      <p>Each field can be queried and aggregated independently.</p>
+
+      <h2>3. Important Structured Logging Fields</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Field</th><th scope="col">Purpose</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td><code>timestamp</code></td><td>When event occurred</td><td>ISO 8601 UTC</td></tr>
+<tr><td><code>level</code></td><td>Severity</td><td><code>error</code></td></tr>
+<tr><td><code>service</code></td><td>Producing service</td><td><code>moviu-api</code></td></tr>
+<tr><td><code>environment</code></td><td>Runtime environment</td><td><code>production</code></td></tr>
+<tr><td><code>requestId</code></td><td>Request correlation</td><td><code>req-123</code></td></tr>
+<tr><td><code>traceId</code></td><td>Distributed trace correlation</td><td>32-character hex ID</td></tr>
+<tr><td><code>event</code></td><td>Stable event identifier</td><td><code>movie.fetch.failed</code></td></tr>
+<tr><td><code>method</code></td><td>HTTP method</td><td><code>GET</code></td></tr>
+<tr><td><code>route</code></td><td>Route template</td><td><code>/movies/:id</code></td></tr>
+<tr><td><code>statusCode</code></td><td>HTTP response status</td><td><code>503</code></td></tr>
+<tr><td><code>durationMs</code></td><td>Execution duration</td><td><code>2300</code></td></tr>
+<tr><td><code>errorType</code></td><td>Error classification</td><td><code>DatabaseTimeout</code></td></tr>
+<tr><td><code>message</code></td><td>Human-readable description</td><td><code>Movie retrieval failed</code></td></tr>
+</tbody>
+</table></div>
+
+      <p>Use stable event names and field types across services. Prefer route templates over raw URLs containing private or high-cardinality values.</p>
+
+      <h2>4. Log Levels</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Level</th><th scope="col">Usage</th></tr></thead>
+<tbody>
+<tr><td><code>fatal</code></td><td>Application cannot continue</td></tr>
+<tr><td><code>error</code></td><td>Operation failed</td></tr>
+<tr><td><code>warn</code></td><td>Unexpected but recoverable condition</td></tr>
+<tr><td><code>info</code></td><td>Significant normal event</td></tr>
+<tr><td><code>debug</code></td><td>Detailed troubleshooting</td></tr>
+<tr><td><code>trace</code></td><td>Fine-grained execution details</td></tr>
+</tbody>
+</table></div>
+
+      <p>For production, <code>info</code> is a sensible starting threshold. Enable <code>debug</code> selectively rather than logging everything continuously.</p>
+
+      <h2>5. Interactive Structured Log Explorer</h2>
+
+      <p>These six sample events show how structured fields make incident investigation easier.</p>
+
+      <p>Production Log Explorer</p>
+
+      <p>Service: All services</p>
+
+      <p>Log level: All levels</p>
+
+      <p>Example duration filter: events exceeding 500 ms</p>
+
+      <p>Matching events</p>
+
+      <p>6 of 6</p>
+
+      <p>INFO · movie-api</p>
+
+      <p>82 ms</p>
+
+      <p>Movies retrieved</p>
+
+      <p>req-101 · HTTP 200</p>
+
+      <p>ERROR · movie-api</p>
+
+      <p>2400 ms</p>
+
+      <p>Database timeout</p>
+
+      <p>req-102 · HTTP 503</p>
+
+      <p>WARN · auth-api</p>
+
+      <p>30 ms</p>
+
+      <p>Rate limit exceeded</p>
+
+      <p>req-103 · HTTP 429</p>
+
+      <p>INFO · auth-api</p>
+
+      <p>110 ms</p>
+
+      <p>Login completed</p>
+
+      <p>req-104 · HTTP 200</p>
+
+      <p>ERROR · movie-api</p>
+
+      <p>310 ms</p>
+
+      <p>Unexpected error</p>
+
+      <p>req-105 · HTTP 500</p>
+
+      <p>WARN · movie-api</p>
+
+      <p>850 ms</p>
+
+      <p>Cache fallback used</p>
+
+      <p>req-106 · HTTP 200</p>
+
+      <p>Illustrative data. No production logs are connected.</p>
+
+      <h2>6. Implement Structured Logging in Node.js</h2>
+
+      <p>For your Node.js and TypeScript backend, Pino is a strong choice because it supports fast JSON logging, serializers, child loggers, and redaction.</p>
+
+      <p>Install:</p>
+
+      <pre><code>npm install pino pino-http
+npm install -D pino-pretty</code></pre>
+
+      <p>Use <code>pino-pretty</code> only for local development, where human-readable output is useful.</p>
+
+      <h3>Create a logger</h3>
+
+      <p><code>src/config/logger.ts</code></p>
+
+      <pre><code>import pino from &quot;pino&quot;;
+
+export const logger = pino({
+  level: process.env.LOG_LEVEL ?? &quot;info&quot;,
+
+  base: {
+    service: &quot;moviu-api&quot;,
+    environment: process.env.NODE_ENV ?? &quot;development&quot;,
+  },
+
+  timestamp: pino.stdTimeFunctions.isoTime,
+
+  redact: {
+    paths: [
+      &quot;password&quot;,
+      &quot;accessToken&quot;,
+      &quot;refreshToken&quot;,
+      &quot;req.headers.authorization&quot;,
+      &quot;req.headers.cookie&quot;,
+      &quot;user.passwordHash&quot;,
+    ],
+    censor: &quot;[REDACTED]&quot;,
+  },
+});</code></pre>
+
+      <h3>Log an event</h3>
+
+      <pre><code>logger.info(
+  {
+    event: &quot;movie.fetch.completed&quot;,
+    movieId: &quot;movie-123&quot;,
+    durationMs: 85,
+  },
+  &quot;Movie fetched successfully&quot;
+);</code></pre>
+
+      <p>This produces a JSON log containing the configured metadata and event fields. By default, Pino emits numeric severity values and uses <code>msg</code> for the human-readable message; normalize those fields if your organization requires string levels and <code>message</code>.</p>
+
+      <h2>7. Express HTTP Request Logging</h2>
+
+      <p>Use <code>pino-http</code> to record HTTP request events.</p>
+
+      <pre><code>import express from &quot;express&quot;;
+import pinoHttp from &quot;pino-http&quot;;
+import { randomUUID } from &quot;node:crypto&quot;;
+import { logger } from &quot;./config/logger&quot;;
+
+const app = express();
+
+app.use(
+  pinoHttp({
+    logger,
+
+    genReqId(_req, res) {
+      const id = randomUUID();
+      res.setHeader(&quot;X-Request-ID&quot;, id);
+      return id;
+    },
+
+    customSuccessMessage() {
+      return &quot;HTTP request completed&quot;;
+    },
+
+    customErrorMessage() {
+      return &quot;HTTP request failed&quot;;
+    },
+  })
+);
+
+app.get(&quot;/movies&quot;, (_req, res) =&gt; {
+  res.json({ movies: [] });
+});</code></pre>
+
+      <p>A production implementation should also customize request/response serializers to avoid logging sensitive headers, request bodies, raw query parameters, or unnecessary personal information.</p>
+
+      <h2>8. Child Loggers for Request Context</h2>
+
+      <p>Child loggers automatically attach shared fields to related events.</p>
+
+      <pre><code>const requestLogger = logger.child({
+  requestId: &quot;req-123&quot;,
+  service: &quot;movie-service&quot;,
+});
+
+requestLogger.info(
+  { event: &quot;movie.fetch.started&quot; },
+  &quot;Fetching movie&quot;
+);
+
+requestLogger.error(
+  {
+    event: &quot;movie.fetch.failed&quot;,
+    errorType: &quot;DatabaseTimeout&quot;,
+  },
+  &quot;Movie retrieval failed&quot;
+);</code></pre>
+
+      <p>Both events carry the same <code>requestId</code>, making them easier to correlate.</p>
+
+      <p>In real applications, create request-scoped loggers from verified request context rather than using a fixed ID.</p>
+
+      <h2>9. Structured Error Logging</h2>
+
+      <p>Avoid converting errors into unstructured strings.</p>
+
+      <h3>Not recommended</h3>
+
+      <pre><code>logger.error(&quot;Error: &quot; + error);</code></pre>
+
+      <h3>Recommended</h3>
+
+      <pre><code>try {
+  await fetchMovies();
+} catch (error) {
+  logger.error(
+    {
+      err: error,
+      event: &quot;movie.fetch.failed&quot;,
+      operation: &quot;fetchMovies&quot;,
+    },
+    &quot;Movie retrieval failed&quot;
+  );
+
+  throw error;
+}</code></pre>
+
+      <p>Pino can serialize the error object, including its stack trace.</p>
+
+      <p>Review error messages before logging because third-party errors may contain URLs, query strings, credentials, or user-provided data.</p>
+
+      <h2>10. Structured Logging Across Microservices</h2>
+
+      <p>GET /recommendations → Request with trace context → Get recommendations → Results → Response (200 OK). The same trace ID (abc123) ties the events together.</p>
+
+      <p>A consistent <code>traceId</code> lets you find related events across services. OpenTelemetry can manage distributed trace context and spans.</p>
+
+      <p>For cross-service correlation, prefer standard W3C <code>traceparent</code> propagation over inventing a separate tracing protocol.</p>
+
+      <h2>11. AWS CloudWatch Structured Logging</h2>
+
+      <p>For an ECS Fargate deployment, a common flow is:</p>
+
+      <p>Node.js + Pino → JSON stdout → ECS Log Driver → CloudWatch Logs → Logs Insights / Metric Filters and Alarms</p>
+
+      <p>Example ECS logging configuration:</p>
+
+      <pre><code>{
+  &quot;logConfiguration&quot;: {
+    &quot;logDriver&quot;: &quot;awslogs&quot;,
+    &quot;options&quot;: {
+      &quot;awslogs-group&quot;: &quot;/ecs/moviu-api&quot;,
+      &quot;awslogs-region&quot;: &quot;ap-south-1&quot;,
+      &quot;awslogs-stream-prefix&quot;: &quot;ecs&quot;
+    }
+  }
+}</code></pre>
+
+      <p>Set log retention deliberately and restrict access to production log groups.</p>
+
+      <h2>12. CloudWatch Logs Insights Queries</h2>
+
+      <p>Pino&#x27;s default <code>level</code> field is numeric:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Pino Level</th><th scope="col">Numeric Value</th></tr></thead>
+<tbody>
+<tr><td>fatal</td><td>60</td></tr>
+<tr><td>error</td><td>50</td></tr>
+<tr><td>warn</td><td>40</td></tr>
+<tr><td>info</td><td>30</td></tr>
+<tr><td>debug</td><td>20</td></tr>
+<tr><td>trace</td><td>10</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Find errors</h3>
+
+      <pre><code>fields @timestamp, msg, requestId, service
+| filter level &gt;= 50
+| sort @timestamp desc
+| limit 50</code></pre>
+
+      <h3>Find slow requests</h3>
+
+      <pre><code>fields @timestamp, route, durationMs, requestId
+| filter durationMs &gt; 1000
+| sort durationMs desc
+| limit 50</code></pre>
+
+      <h3>Count errors by service</h3>
+
+      <pre><code>fields service, level
+| filter level &gt;= 50
+| stats count(*) as errors by service
+| sort errors desc</code></pre>
+
+      <p>These examples assume the corresponding JSON fields are present. CloudWatch can discover fields from supported JSON logs, but your application must emit the fields you intend to query.</p>
+
+      <h2>13. Structured Logging for React Native Bare CLI</h2>
+
+      <p>Mobile logging has different constraints from server logging.</p>
+
+      <pre><code>type MobileLogEvent = {
+  event: string;
+  screen?: string;
+  durationMs?: number;
+};
+
+function logDevelopmentEvent(data: MobileLogEvent) {
+  if (__DEV__) {
+    console.log(JSON.stringify(data));
+  }
+}
+
+logDevelopmentEvent({
+  event: &quot;screen.render.completed&quot;,
+  screen: &quot;Discover&quot;,
+  durationMs: 42,
+});</code></pre>
+
+      <p>For production, use an approved telemetry or crash-reporting integration rather than relying on console output.</p>
+
+      <p>Avoid collecting access tokens, passwords, sensitive user data, or excessive device identifiers.</p>
+
+      <h2>14. Structured Logging for AI Agents</h2>
+
+      <p>For AI agents, logs should capture decisions and tool activity without unnecessarily recording sensitive prompts.</p>
+
+      <p>Example:</p>
+
+      <pre><code>{
+  &quot;level&quot;: &quot;info&quot;,
+  &quot;service&quot;: &quot;ai-agent&quot;,
+  &quot;event&quot;: &quot;agent.tool.completed&quot;,
+  &quot;requestId&quot;: &quot;req-456&quot;,
+  &quot;tool&quot;: &quot;movie.search&quot;,
+  &quot;authorized&quot;: true,
+  &quot;durationMs&quot;: 180,
+  &quot;inputTokens&quot;: 540,
+  &quot;outputTokens&quot;: 120
+}</code></pre>
+
+      <p>For security-sensitive operations, log the tool name, authorization decision, approval reference, and outcome. Do not log credentials or confidential tool responses.</p>
+
+      <h2>15. Logging Security Best Practices</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Practice</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>JSON schema consistency</td><td>Reliable queries and dashboards</td></tr>
+<tr><td>Sensitive-field allowlists</td><td>Reduces data exposure</td></tr>
+<tr><td>Pino redaction</td><td>Masks known sensitive paths</td></tr>
+<tr><td>Access-controlled log groups</td><td>Prevents unauthorized viewing</td></tr>
+<tr><td>Retention policies</td><td>Controls storage and privacy risk</td></tr>
+<tr><td>Request/trace correlation</td><td>Faster incident investigation</td></tr>
+<tr><td>Log sampling</td><td>Controls high-volume informational logs</td></tr>
+<tr><td>Protected audit logs</td><td>Supports accountability</td></tr>
+<tr><td>Log injection defenses</td><td>Prevents misleading or malformed records</td></tr>
+<tr><td>Monitoring ingestion failures</td><td>Detects missing observability data</td></tr>
+</tbody>
+</table></div>
+
+      <p>Important: Do not assume that JSON formatting or a redaction library automatically makes logs safe. Security depends on what your application collects, where it sends data, and who can access it.</p>
+
+      <h2>16. Production Structured Logging Checklist</h2>
+
+      <p>Structured Logging Checklist</p>
+
+      <form class="logging-checklist" aria-label="Structured logging checklist">
+<ul>
+  <li><label><input type="checkbox"> Structured JSON logging enabled</label></li>
+  <li><label><input type="checkbox"> Consistent event names defined</label></li>
+  <li><label><input type="checkbox"> Standard log fields documented</label></li>
+  <li><label><input type="checkbox"> Production log level configured</label></li>
+  <li><label><input type="checkbox"> Pino or equivalent logger centralized</label></li>
+  <li><label><input type="checkbox"> Request IDs attached to HTTP logs</label></li>
+  <li><label><input type="checkbox"> Distributed trace context propagated</label></li>
+  <li><label><input type="checkbox"> Error objects serialized consistently</label></li>
+  <li><label><input type="checkbox"> Sensitive fields excluded or redacted</label></li>
+  <li><label><input type="checkbox"> HTTP bodies and private headers not logged by default</label></li>
+  <li><label><input type="checkbox"> Logs emitted to stdout/stderr in containers</label></li>
+  <li><label><input type="checkbox"> CloudWatch collection configured</label></li>
+  <li><label><input type="checkbox"> Log retention and access controls configured</label></li>
+  <li><label><input type="checkbox"> Error and latency queries validated</label></li>
+  <li><label><input type="checkbox"> Security audit events protected</label></li>
+  <li><label><input type="checkbox"> Logging performance and costs monitored</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>17. Structured Logging Knowledge Check</h2>
+
+      <p><strong>1. What is the main advantage of structured logging?</strong></p>
+
+      <p>Machine-readable, queryable fields</p>
+
+      <p>Automatic encryption of every field</p>
+
+      <p>Eliminating the need for monitoring</p>
+
+      <p><strong>2. Which format is commonly used for structured logs?</strong></p>
+
+      <p>JPEG</p>
+
+      <p>JSON</p>
+
+      <p>MP4</p>
+
+      <p><strong>3. Which Pino numeric severity represents error?</strong></p>
+
+      <p>20</p>
+
+      <p>30</p>
+
+      <p>50</p>
+
+      <p><strong>4. Why use a request ID?</strong></p>
+
+      <p>Correlate events from the same request</p>
+
+      <p>Replace authentication</p>
+
+      <p>Encrypt API responses</p>
+
+      <p><strong>5. What is the recommended container logging pattern?</strong></p>
+
+      <p>Store logs only in temporary files</p>
+
+      <p>Write structured logs to stdout and collect centrally</p>
+
+      <p>Disable error logs</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Machine-readable, queryable fields</li>
+<li>JSON</li>
+<li>50</li>
+<li>Correlate events from the same request</li>
+<li>Write structured logs to stdout and collect centrally</li>
+</ol>
+</details>
+
+      <h2>18. Codex Prompt — Production Structured Logging</h2>
+
+      <p>Act as a senior Node.js and AWS observability engineer.</p>
+
+      <p>Review my existing Node.js, TypeScript, MongoDB Atlas, Redis, Docker, AWS ECS Fargate, and React Native Bare CLI application and implement a production-ready structured logging architecture.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Audit existing console.log and logger usage.</li>
+<li>Standardize JSON log schemas and event names.</li>
+<li>Implement Pino with environment-based log levels.</li>
+<li>Create reusable child loggers.</li>
+<li>Add Express request logging.</li>
+<li>Generate request IDs and support distributed trace context.</li>
+<li>Implement consistent error serialization.</li>
+<li>Avoid logging passwords, tokens, private headers, and sensitive payloads.</li>
+<li>Add safe redaction and data minimization.</li>
+<li>Configure Docker stdout/stderr logging.</li>
+<li>Review ECS CloudWatch log configuration.</li>
+<li>Define log groups, retention, and access policies.</li>
+<li>Provide CloudWatch Logs Insights queries.</li>
+<li>Add error-rate and latency monitoring recommendations.</li>
+<li>Review React Native production telemetry.</li>
+<li>Review AI agent and tool-call logging.</li>
+<li>Add tests validating log schemas and redaction.</li>
+<li>Evaluate logging throughput and storage costs.</li>
+<li>Produce a migration plan for existing log statements.</li>
+<li>Deliver architecture, implementation, and production checklist.</li>
+</ol>
+
+      <p>Start with read-only inspection. Do not change production logging destinations, IAM permissions, retention settings, or infrastructure without explicit approval.</p>
+
+      <h2>19. Structured Logging Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Structured Logging Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>JSON Log Schema</td><td>P0</td></tr>
+<tr><td>3</td><td>Log Levels</td><td>P0</td></tr>
+<tr><td>4</td><td>Pino Logging</td><td>P0</td></tr>
+<tr><td>5</td><td>Winston Comparison</td><td>P1</td></tr>
+<tr><td>6</td><td>Child Loggers</td><td>P0</td></tr>
+<tr><td>7</td><td>HTTP Request Logging</td><td>P0</td></tr>
+<tr><td>8</td><td>Error Serialization</td><td>P0</td></tr>
+<tr><td>9</td><td>Request Correlation</td><td>P0</td></tr>
+<tr><td>10</td><td>Distributed Trace IDs</td><td>P0</td></tr>
+<tr><td>11</td><td>Sensitive Data Redaction</td><td>P0</td></tr>
+<tr><td>12</td><td>Docker JSON Logging</td><td>P0</td></tr>
+<tr><td>13</td><td>ECS CloudWatch Integration</td><td>P0</td></tr>
+<tr><td>14</td><td>Logs Insights Queries</td><td>P0</td></tr>
+<tr><td>15</td><td>Log-Based Metrics</td><td>P0</td></tr>
+<tr><td>16</td><td>Security and Audit Logs</td><td>P0</td></tr>
+<tr><td>17</td><td>React Native Telemetry</td><td>P1</td></tr>
+<tr><td>18</td><td>AI Agent Structured Logs</td><td>P0</td></tr>
+<tr><td>19</td><td>Logging Cost Optimization</td><td>P1</td></tr>
+<tr><td>20</td><td>Production Observability Integration</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Structured Logging turns application events into consistent, searchable JSON records that improve production troubleshooting, security investigation, and monitoring.</p>
+
+      <p>Next recommended topic: 216. Log Aggregation — Centralized Logging, Fluent Bit, OpenSearch, ELK Stack, CloudWatch, and Production Log Pipelines.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
