@@ -9,3 +9,7 @@ body{margin:0;background:#0b1120;color:#dce6f7;font:16px Arial,sans-serif}header
 .learning-table{border-collapse:collapse;width:min(100%,760px);margin:12px 0 34px;color:#b9c3d3;font-size:14px}.learning-table th,.learning-table td{border-bottom:1px solid #303745;text-align:left;padding:9px 12px}.learning-table th{color:#e0e6f1;font-weight:700}.learning-table td:first-child{min-width:220px}.prose h2{margin-top:28px;color:#e7edf8;font-size:22px}
 #crumb,#eyebrow,#title{display:none}.main{padding-top:28px}
 .topic.expanded:not(:has(.subsections))::after{content:'No subsections yet';display:block;padding:8px 20px 12px 58px;color:#647695;font-size:14px;font-style:italic}
+a.sub{box-sizing:border-box;text-decoration:none}
+.sub[hidden]{display:none}
+@media(max-width:700px){aside{box-sizing:border-box;width:min(337px,100%)}}
+.brand{display:inline-flex;align-items:center;gap:12px;color:inherit;text-decoration:none}

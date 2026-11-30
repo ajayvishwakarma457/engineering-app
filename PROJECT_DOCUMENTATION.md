@@ -11,7 +11,8 @@ Open `index.html` directly in a browser to use the application.
 ```text
 engineering-app/
 ├── index.html              Main learning workspace and left navigation
-├── dsa-checklist.html      Separate JavaScript DSA checklist page
+├── core-software-engineering/
+│   └── dsa-checklist.html  Separate JavaScript DSA checklist page
 ├── css/
 │   ├── styles.css          Shared application/sidebar styles
 │   └── .gitkeep
@@ -65,9 +66,9 @@ The left navigation currently includes these main sections:
 
 All main sections start collapsed when the page loads. Clicking a section expands or collapses it. Clicking a subsection applies the indigo active highlight.
 
-## DSA page: `dsa-checklist.html`
+## DSA page: `core-software-engineering/dsa-checklist.html`
 
-Clicking `Data Structures and Algorithms (DSA)` opens `dsa-checklist.html`.
+Clicking `Data Structures and Algorithms (DSA)` opens `core-software-engineering/dsa-checklist.html`.
 
 The page contains:
 
@@ -101,7 +102,7 @@ Important current layout rules include:
 - Removed vertical guide line and circular subsection markers
 - Search box and local-storage status block are hidden from the left navigation
 
-The DSA page has additional page-specific styles inside `dsa-checklist.html` because its checklist layout is different from the main workspace.
+The DSA page has additional page-specific styles inside `core-software-engineering/dsa-checklist.html` because its checklist layout is different from the main workspace.
 
 ## JavaScript behavior
 
@@ -119,20 +120,14 @@ The DSA page has additional page-specific styles inside `dsa-checklist.html` bec
 The DSA subsection specifically navigates to:
 
 ```text
-dsa-checklist.html
+core-software-engineering/dsa-checklist.html
 ```
 
-If the file is moved or renamed, update the navigation link logic in `js/app.js`.
+If the checklist is moved or renamed, update its link in `includes/navigation.html` and regenerate the local navigation script.
 
 ## Running at home
 
-No installation is required.
-
-1. Copy the complete `engineering-app` folder to the home computer.
-2. Open `index.html` in a browser.
-3. Click the DSA subsection to open `dsa-checklist.html`.
-
-For a more reliable local server, run a simple static server from the project folder, for example:
+Open `index.html` directly in a browser. To serve the app over HTTP, run this from the project folder:
 
 ```bash
 python3 -m http.server 8000
@@ -148,7 +143,7 @@ http://localhost:8000/index.html
 
 ### Add a new main section
 
-Add a new `<section class="topic">` inside the `<nav id="topics">` element in `index.html`.
+Add a new `<section class="topic">` inside the `<nav id="topics">` element in `includes/navigation.html`. After editing the file, run `python3 scripts/build-navigation.py` to refresh the sidebar used when pages are opened directly from disk.
 
 Example:
 
@@ -171,23 +166,17 @@ Add buttons inside a `.subsections` container:
 </div>
 ```
 
-For dynamically-added roadmap content, add the section title and items to the `roadmap` object in `js/app.js`.
-
 ### Add a separate learning page
 
-Create another HTML file beside `index.html`, link `css/styles.css`, and add a navigation action in `js/app.js` using:
+Use lowercase names for topic folders and learning page files. Replace spaces with hyphens. For example, name the Core Software Engineering folder `core-software-engineering`.
 
-```js
-window.location.href = 'new-page.html';
-```
+Create the page in its topic folder and link the shared stylesheet using a path relative to the page. Copy the navigation mount, menu button, backdrop, and both navigation script references from `core-software-engineering/dsa-checklist.html`. Add a link to the page in `includes/navigation.html`.
 
 ## Important limitations
 
 - The current page is static-file based.
 - There is no real database or cross-device synchronization.
 - Import/export is currently basic and should be expanded before relying on it for important data.
-- Some roadmap subsection content is added dynamically by JavaScript.
-- The shared navigation on `dsa-checklist.html` currently contains the main section labels and selected DSA links; it can be expanded with every subsection when needed.
 - The DSA checklist currently contains the main tables requested in the screenshots, but not every possible extended note or learning explanation.
 
 ## Recommended next steps
@@ -196,5 +185,4 @@ window.location.href = 'new-page.html';
 2. Add real links for every subsection.
 3. Add a proper Markdown/content editor.
 4. Store notes in IndexedDB instead of only browser local storage.
-5. Add a shared navigation component if the project later returns to a framework.
-6. Test the layouts at desktop, tablet, and mobile widths.
+5. Test the layouts at desktop, tablet, and mobile widths.

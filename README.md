@@ -1,17 +1,12 @@
 # engineering-app
 
-A local-first personal engineering learning workspace built with React, TypeScript, and Vite.
+A local-first personal engineering learning workspace built with HTML, CSS, and JavaScript.
 
 ## Run locally
 
-Requirements: Node.js 18+.
+Open `index.html` directly in your browser, or run `python3 -m http.server 8000` from the project folder and open [the learning workspace](http://localhost:8000/index.html).
 
-```bash
-npm install
-npm run dev
-```
-
-Create a production build with `npm run build`, then preview it with `npm run preview`.
+After editing `includes/navigation.html`, run `python3 scripts/build-navigation.py` to refresh the sidebar for pages opened directly from disk.
 
 ## Storage and backups
 
