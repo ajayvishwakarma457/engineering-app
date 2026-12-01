@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Document Parsing | Engineering-App</title>
+  <title>Document Parsing — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,390 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Document Parsing</h1>
+    <article class="prose">
+      <h1>71. Document Parsing — Complete Developer Guide</h1>
+
+      <h2>What is Document Parsing?</h2>
+
+      <p>Document Parsing is the process of extracting text, tables, metadata, and structure from documents and converting them into data that software or AI systems can understand.</p>
+
+      <p>In a RAG system, parsing happens after loading a document and before cleaning, chunking, and embedding its content.</p>
+
+      <p>Example in Moviu: You receive a PDF containing movie information. A document parser extracts movie titles, descriptions, actors, and release dates so they can be stored in MongoDB and used by Moviu AI.</p>
+
+      <h2>1. How Document Parsing works</h2>
+
+      <p>Document Sources</p>
+
+      <p>PDF · DOCX · HTML · CSV · JSON · Images</p>
+
+      <p>Document Loader</p>
+
+      <p>Read file bytes and detect document type</p>
+
+      <p>Document Parser</p>
+
+      <p>Extract text, tables, headings, metadata, layout</p>
+
+      <p>Structured Document</p>
+
+      <p>JSON with content and source information</p>
+
+      <p>Cleaning → Chunking → Embeddings</p>
+
+      <p>MongoDB Atlas Vector Search</p>
+
+      <p>Searchable knowledge for RAG</p>
+
+      <h2>2. Important Document Parsing concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Text Extraction</td><td>Reads text from documents</td></tr>
+<tr><td>Layout Parsing</td><td>Identifies positions and reading order</td></tr>
+<tr><td>OCR</td><td>Recognizes text from images and scanned pages</td></tr>
+<tr><td>Table Extraction</td><td>Converts tables into structured rows and columns</td></tr>
+<tr><td>Metadata Extraction</td><td>Reads title, author, date, page count, etc.</td></tr>
+<tr><td>Structure Detection</td><td>Identifies headings, paragraphs, and sections</td></tr>
+<tr><td>Document Classification</td><td>Identifies document categories</td></tr>
+<tr><td>Schema Mapping</td><td>Converts extracted data into a defined JSON structure</td></tr>
+<tr><td>Parsing Confidence</td><td>Indicates how reliable an extracted field may be</td></tr>
+<tr><td>Source Provenance</td><td>Tracks where extracted information originated</td></tr>
+<tr><td>Parsing Validation</td><td>Checks completeness and correctness</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Types of Document Parsing</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Parsing type</th><th scope="col">Description</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Text Parsing</td><td>Extract plain text</td><td>TXT, Markdown</td></tr>
+<tr><td>PDF Parsing</td><td>Extract PDF text and structure</td><td>Movie reports</td></tr>
+<tr><td>Word Parsing</td><td>Extract DOCX paragraphs and tables</td><td>Actor biographies</td></tr>
+<tr><td>HTML Parsing</td><td>Extract webpage content</td><td>Movie articles</td></tr>
+<tr><td>CSV Parsing</td><td>Read rows and columns</td><td>Movie datasets</td></tr>
+<tr><td>JSON Parsing</td><td>Read structured objects</td><td>API responses</td></tr>
+<tr><td>OCR Parsing</td><td>Extract text from scanned pages</td><td>Scanned movie documents</td></tr>
+<tr><td>Layout-Aware Parsing</td><td>Preserve sections, tables, and reading order</td><td>Complex PDFs</td></tr>
+<tr><td>AI-Assisted Parsing</td><td>Use a model to interpret extracted content</td><td>Unstructured movie records</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Document Parsing vs Document Ingestion</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Document Parsing</th><th scope="col">Document Ingestion</th></tr></thead>
+<tbody>
+<tr><td>Extracts content from a document</td><td>Processes documents end to end</td></tr>
+<tr><td>Identifies structure and metadata</td><td>Cleans, chunks, embeds, and indexes</td></tr>
+<tr><td>Produces readable or structured data</td><td>Produces a searchable knowledge base</td></tr>
+<tr><td>One stage in the pipeline</td><td>Entire preparation workflow</td></tr>
+</tbody>
+</table></div>
+
+      <p>Remember: Parsing is one component of Document Ingestion.</p>
+
+      <h2>5. Example: Parsing a movie PDF</h2>
+
+      <p>Suppose a PDF contains:</p>
+
+      <p>movie-details.pdf</p>
+
+      <h3>Interstellar</h3>
+
+      <p>Release Year: 2014</p>
+
+      <p>Genre: Science Fiction, Drama</p>
+
+      <p>Director: Christopher Nolan</p>
+
+      <p>Description: A team of astronauts travels through a wormhole in search of a new home for humanity.</p>
+
+      <p>A parser extracts the information and a subsequent mapping step produces structured JSON:</p>
+
+      <pre><code>{
+  &quot;title&quot;: &quot;Interstellar&quot;,
+  &quot;releaseYear&quot;: 2014,
+  &quot;genres&quot;: [&quot;Science Fiction&quot;, &quot;Drama&quot;],
+  &quot;director&quot;: &quot;Christopher Nolan&quot;,
+  &quot;description&quot;: &quot;A team of astronauts travels through a wormhole in search of a new home for humanity.&quot;
+}</code></pre>
+
+      <p>The structured data can then be validated and saved in MongoDB.</p>
+
+      <h2>6. Parsing libraries for Node.js</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Library</th><th scope="col">Main purpose</th></tr></thead>
+<tbody>
+<tr><td><code>pdf-parse</code></td><td>Extract text from text-based PDFs</td></tr>
+<tr><td><code>mammoth</code></td><td>Extract text or HTML from DOCX</td></tr>
+<tr><td><code>cheerio</code></td><td>Parse HTML</td></tr>
+<tr><td><code>csv-parse</code></td><td>Parse CSV files</td></tr>
+<tr><td><code>xlsx</code></td><td>Read spreadsheet content</td></tr>
+<tr><td><code>zod</code></td><td>Validate structured output</td></tr>
+<tr><td><code>sharp</code></td><td>Prepare images for OCR</td></tr>
+<tr><td><code>tesseract.js</code></td><td>OCR for image-based text</td></tr>
+</tbody>
+</table></div>
+
+      <p>For complex PDF layouts, dedicated document intelligence services or layout-aware parsers may produce better results than basic text extraction.</p>
+
+      <h2>7. Node.js + TypeScript implementation</h2>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install pdf-parse mammoth cheerio csv-parse zod</code></pre>
+
+      <h3>Step 2 — Parse a PDF</h3>
+
+      <p>Example using the modern <code>pdf-parse</code> API:</p>
+
+      <pre><code>import { PDFParse } from &quot;pdf-parse&quot;;
+import { readFile } from &quot;node:fs/promises&quot;;
+
+async function parsePDF(filePath: string) {
+  const buffer = await readFile(filePath);
+
+  const parser = new PDFParse({
+    data: new Uint8Array(buffer)
+  });
+
+  try {
+    const result = await parser.getText();
+
+    return {
+      text: result.text,
+      pages: result.total
+    };
+  } finally {
+    await parser.destroy();
+  }
+}</code></pre>
+
+      <p>This is intended for PDFs with extractable text. Scanned PDFs may require OCR.</p>
+
+      <h3>Step 3 — Parse a DOCX</h3>
+
+      <pre><code>import mammoth from &quot;mammoth&quot;;
+
+async function parseDOCX(filePath: string) {
+  const result = await mammoth.extractRawText({
+    path: filePath
+  });
+
+  return {
+    text: result.value,
+    warnings: result.messages
+  };
+}</code></pre>
+
+      <h3>Step 4 — Parse HTML</h3>
+
+      <pre><code>import * as cheerio from &quot;cheerio&quot;;
+
+function parseHTML(html: string) {
+  const $ = cheerio.load(html);
+
+  $(&quot;script, style, nav, footer&quot;).remove();
+
+  return {
+    title: $(&quot;title&quot;).text().trim(),
+    heading: $(&quot;h1&quot;).first().text().trim(),
+    content: $(&quot;main&quot;).text().trim()
+      || $(&quot;body&quot;).text().trim()
+  };
+}</code></pre>
+
+      <p>HTML parsing should account for the structure of the source website. Removing elements indiscriminately can discard useful information.</p>
+
+      <h2>8. Structured extraction with Zod</h2>
+
+      <p>After parsing, you can convert extracted content into a defined application schema.</p>
+
+      <pre><code>import { z } from &quot;zod&quot;;
+
+const MovieSchema = z.object({
+  title: z.string().min(1),
+  releaseYear: z.number().int(),
+  genres: z.array(z.string()),
+  director: z.string(),
+  description: z.string()
+});
+
+type MovieData = z.infer&lt;typeof MovieSchema&gt;;
+
+function validateMovieData(data: unknown): MovieData {
+  return MovieSchema.parse(data);
+}</code></pre>
+
+      <p>A traditional parser usually extracts text, not perfectly structured movie fields. Use deterministic extraction rules or an AI extraction step to map text into this schema, followed by validation.</p>
+
+      <h2>9. Interactive Document Parsing Simulator</h2>
+
+      <p>This example shows how a PDF can be transformed into structured JSON.</p>
+
+      <p>Supported example formats</p>
+
+      <p>PDF</p>
+
+      <p>HTML</p>
+
+      <p>CSV</p>
+
+      <p>DOCX</p>
+
+      <p>Original document content</p>
+
+      <p>Interstellar Year: 2014 Genre: Sci-Fi Director: Christopher Nolan</p>
+
+      <p>Text extraction + field mapping</p>
+
+      <p>Parsed JSON</p>
+
+      <pre class="example-output"><code>{
+  &quot;title&quot;: &quot;Interstellar&quot;,
+  &quot;year&quot;: 2014,
+  &quot;genre&quot;: &quot;Sci-Fi&quot;,
+  &quot;director&quot;: &quot;Christopher Nolan&quot;
+}</code></pre>
+
+      <p>Educational example using predefined outputs, not a live file parser.</p>
+
+      <h2>10. Parsing scanned documents using OCR</h2>
+
+      <p>Not every PDF contains selectable text.</p>
+
+      <p>Scanned PDF / Image</p>
+
+      <p>Image Preprocessing</p>
+
+      <p>Deskew, rotate, improve contrast</p>
+
+      <p>OCR Engine</p>
+
+      <p>Recognize text from pixels</p>
+
+      <p>Text + Layout Validation</p>
+
+      <p>Structured Output</p>
+
+      <p>OCR can introduce recognition errors, particularly with low-quality scans, small text, handwriting, and complex tables.</p>
+
+      <h2>11. Production Document Parsing Architecture — AWS</h2>
+
+      <p>Upload / External Data Source</p>
+
+      <p>PDF, DOCX, CSV, HTML, images</p>
+
+      <p>Amazon S3</p>
+
+      <p>Original document storage</p>
+
+      <p>S3 Event → Amazon SQS</p>
+
+      <p>Durable parsing queue</p>
+
+      <p>Node.js Parser Workers — ECS</p>
+
+      <p>Type detection, extraction, OCR, validation</p>
+
+      <p>Cleaning + Chunking + Embeddings</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Structured records + Vector Search</p>
+
+      <p>For advanced scanned-document parsing, Amazon Textract is another option. It can extract text, tables, and forms, depending on the API and document type.</p>
+
+      <h2>12. Production best practices</h2>
+
+      <ul>
+<li>Validate file type using content inspection, not just extensions.</li>
+<li>Enforce file-size and page-count limits.</li>
+<li>Scan uploads for malware where appropriate.</li>
+<li>Preserve page numbers, headings, and source IDs.</li>
+<li>Avoid losing table structure during extraction.</li>
+<li>Detect whether PDFs are text-based or scanned.</li>
+<li>Use OCR only when necessary.</li>
+<li>Validate extracted data with Zod or JSON Schema.</li>
+<li>Store parsing status, errors, and parser versions.</li>
+<li>Make parsing jobs idempotent.</li>
+<li>Handle corrupt or password-protected files.</li>
+<li>Apply access controls to parsed content.</li>
+<li>Prevent extracted text from being treated as trusted AI instructions.</li>
+<li>Reparse documents when source files or parser logic change.</li>
+</ul>
+
+      <h2>13. Document Parsing monitoring metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Parsing Success Rate</td><td>Measures completed jobs</td></tr>
+<tr><td>Parsing Latency</td><td>Measures processing speed</td></tr>
+<tr><td>Extraction Accuracy</td><td>Measures correctness of extracted content</td></tr>
+<tr><td>OCR Confidence</td><td>Indicates recognition uncertainty</td></tr>
+<tr><td>Empty Document Rate</td><td>Detects extraction failures</td></tr>
+<tr><td>Table Extraction Accuracy</td><td>Measures table quality</td></tr>
+<tr><td>Schema Validation Failures</td><td>Detects invalid structured records</td></tr>
+<tr><td>Parsing Cost</td><td>Tracks processing expense</td></tr>
+<tr><td>Queue Backlog</td><td>Measures worker capacity</td></tr>
+<tr><td>Reprocessing Rate</td><td>Detects unnecessary repeated work</td></tr>
+</tbody>
+</table></div>
+
+      <h2>14. Common mistakes</h2>
+
+      <ul>
+<li>Assuming all PDFs contain extractable text.</li>
+<li>Losing reading order in multi-column documents.</li>
+<li>Converting tables into unreadable plain text.</li>
+<li>Trusting AI-extracted fields without validation.</li>
+<li>Ignoring missing or corrupted pages.</li>
+<li>Discarding metadata required for citations.</li>
+<li>Running expensive OCR for every document.</li>
+<li>Parsing untrusted files without resource limits.</li>
+<li>Using one parser for every document format.</li>
+<li>Confusing text extraction with structured field extraction.</li>
+</ul>
+
+      <h2>15. Quick knowledge check</h2>
+
+      <p><strong>1. What is the main purpose of Document Parsing?</strong></p>
+
+      <p>Extract readable and structured content</p>
+
+      <p>Train an AI model</p>
+
+      <p>Deploy MongoDB</p>
+
+      <p><strong>2. What is OCR primarily used for?</strong></p>
+
+      <p>Caching AI responses</p>
+
+      <p>Extracting text from images and scans</p>
+
+      <p>Generating embeddings</p>
+
+      <p><strong>3. What should happen after extracting movie fields?</strong></p>
+
+      <p>Trust every field automatically</p>
+
+      <p>Delete the source document</p>
+
+      <p>Validate the extracted data</p>
+
+      <details><summary>Check Answers</summary><ol><li>Extract readable and structured content</li><li>Extracting text from images and scans</li><li>Validate the extracted data</li></ol></details>
+
+      <p>Priority: P0 — Essential for production RAG and document-processing systems.</p>
+
+      <p>Key takeaway: Document Parsing converts raw files into reliable, structured information. For Moviu, focus on PDF/DOCX extraction, HTML parsing, schema validation, metadata preservation, and asynchronous processing.</p>
+
+      <p>Next recommended topic: 72. Chunking Strategies.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

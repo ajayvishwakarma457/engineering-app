@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Document Ingestion | Engineering-App</title>
+  <title>Document Ingestion — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .rag-checklist ul { list-style: none; padding-left: 0; }
+    .rag-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,468 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Document Ingestion</h1>
+    <article class="prose">
+      <h1>70. Document Ingestion — Complete Developer Guide</h1>
+
+      <h2>What is Document Ingestion?</h2>
+
+      <p>Document Ingestion is the process of collecting, extracting, cleaning, processing, and storing data from documents so that an AI system can search and use that information.</p>
+
+      <p>In a RAG system, document ingestion prepares your knowledge base before users ask questions.</p>
+
+      <p>Example in Moviu: You have 10,000 movie descriptions in MongoDB. An ingestion pipeline processes them, generates embeddings, and indexes them in MongoDB Atlas Vector Search so users can search movies using natural language.</p>
+
+      <h2>1. How Document Ingestion works</h2>
+
+      <p>Data Sources</p>
+
+      <p>PDF · DOCX · TXT · Websites · MongoDB · APIs</p>
+
+      <p>Document Loader</p>
+
+      <p>Read files and records</p>
+
+      <p>Text Extraction</p>
+
+      <p>Extract readable text and metadata</p>
+
+      <p>Cleaning + Normalization</p>
+
+      <p>Remove noise, preserve meaning and structure</p>
+
+      <p>Chunking</p>
+
+      <p>Split large documents into useful sections</p>
+
+      <p>Embedding Model</p>
+
+      <p>Convert chunks into numerical vectors</p>
+
+      <p>MongoDB Atlas Vector Search</p>
+
+      <p>Store chunks, embeddings, and metadata</p>
+
+      <p>This is the offline or background indexing pipeline. It runs independently of the RAG question-answering pipeline.</p>
+
+      <h2>2. Important Document Ingestion concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Data Source</td><td>Where original information comes from</td></tr>
+<tr><td>Document Loader</td><td>Reads files, records, or APIs</td></tr>
+<tr><td>Parsing</td><td>Extracts text and document structure</td></tr>
+<tr><td>OCR</td><td>Extracts text from scanned images</td></tr>
+<tr><td>Normalization</td><td>Standardizes content formatting</td></tr>
+<tr><td>Chunking</td><td>Splits long content into smaller sections</td></tr>
+<tr><td>Metadata</td><td>Information such as document ID, source, language</td></tr>
+<tr><td>Embeddings</td><td>Vector representation of text</td></tr>
+<tr><td>Vector Index</td><td>Enables semantic similarity search</td></tr>
+<tr><td>Deduplication</td><td>Prevents duplicate documents</td></tr>
+<tr><td>Incremental Ingestion</td><td>Processes only new or changed content</td></tr>
+<tr><td>Reindexing</td><td>Updates searchable records</td></tr>
+<tr><td>Idempotency</td><td>Makes repeated processing safe</td></tr>
+<tr><td>Dead-Letter Queue</td><td>Holds repeatedly failed ingestion jobs</td></tr>
+<tr><td>Data Lineage</td><td>Tracks where indexed information originated</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Supported document sources</h2>
+
+      <p>PDF</p>
+
+      <p>DOCX</p>
+
+      <p>TXT / MD</p>
+
+      <p>Websites</p>
+
+      <p>MongoDB</p>
+
+      <p>APIs</p>
+
+      <p>JSON</p>
+
+      <p>CSV</p>
+
+      <p>Images</p>
+
+      <p>Different formats require different parsers. For example, scanned PDFs may require OCR, while MongoDB records can often be processed directly without file extraction.</p>
+
+      <h2>4. Document Ingestion vs RAG</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Document Ingestion</th><th scope="col">RAG Query Processing</th></tr></thead>
+<tbody>
+<tr><td>Prepares searchable data</td><td>Searches prepared data</td></tr>
+<tr><td>Usually asynchronous</td><td>Usually request-driven</td></tr>
+<tr><td>Extracts and cleans text</td><td>Understands user query</td></tr>
+<tr><td>Generates document embeddings</td><td>Generates query embeddings</td></tr>
+<tr><td>Updates vector index</td><td>Retrieves relevant chunks</td></tr>
+<tr><td>Runs when data changes</td><td>Runs when users ask questions</td></tr>
+</tbody>
+</table></div>
+
+      <p>Remember: Document Ingestion is a foundational part of a RAG system, not the entire RAG system.</p>
+
+      <h2>5. Example: Movie data ingestion in Moviu</h2>
+
+      <p>Suppose MongoDB contains:</p>
+
+      <pre><code>{
+  &quot;_id&quot;: &quot;movie_101&quot;,
+  &quot;title&quot;: &quot;Interstellar&quot;,
+  &quot;overview&quot;: &quot;A team of astronauts travels through a wormhole in search of a new home for humanity.&quot;,
+  &quot;genres&quot;: [&quot;Science Fiction&quot;, &quot;Drama&quot;],
+  &quot;releaseYear&quot;: 2014
+}</code></pre>
+
+      <p>The ingestion pipeline prepares searchable text:</p>
+
+      <pre><code>Title: Interstellar
+Genres: Science Fiction, Drama
+Year: 2014
+
+Overview:
+A team of astronauts travels through a wormhole
+in search of a new home for humanity.</code></pre>
+
+      <p>Then it generates an embedding and stores it alongside the original movie ID.</p>
+
+      <p>When users search for &quot;movies about saving humanity in space,&quot; the retrieval system can identify relevant records without requiring an exact keyword match.</p>
+
+      <h2>6. Chunking during ingestion</h2>
+
+      <p>Large documents should often be divided into smaller, meaningful chunks.</p>
+
+      <p>Original Document</p>
+
+      <p>Long actor biography or movie article</p>
+
+      <p>Chunking Strategy</p>
+
+      <p>Chunk 1</p>
+
+      <p>Early life</p>
+
+      <p>Chunk 2</p>
+
+      <p>Career</p>
+
+      <p>Chunk 3</p>
+
+      <p>Awards</p>
+
+      <h3>Common chunking strategies</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Strategy</th><th scope="col">Best use</th></tr></thead>
+<tbody>
+<tr><td>Fixed-Size</td><td>Simple text</td></tr>
+<tr><td>Recursive</td><td>General documents</td></tr>
+<tr><td>Semantic</td><td>Topic-based content</td></tr>
+<tr><td>Sentence-Based</td><td>Short paragraphs</td></tr>
+<tr><td>Parent-Child</td><td>Long structured documents</td></tr>
+<tr><td>Document-Level</td><td>Short movie descriptions</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, short movie overviews may be embedded as a single record. Long articles and reviews may benefit from multiple chunks.</p>
+
+      <h2>7. Interactive chunking simulator</h2>
+
+      <p>This example shows the number of chunks produced for the document length, chunk size, and overlap below.</p>
+
+      <p>Document length (characters)</p>
+
+      <p>5,000</p>
+
+      <p>Chunk size (characters)</p>
+
+      <p>500</p>
+
+      <p>Chunk overlap (characters)</p>
+
+      <p>50</p>
+
+      <p>Total chunks</p>
+
+      <p><strong>11</strong></p>
+
+      <p>Step size</p>
+
+      <p><strong>450</strong></p>
+
+      <p>Chunk preview</p>
+
+      <p>Chunk 1</p>
+
+      <p>Characters 0–500</p>
+
+      <p>Chunk 2</p>
+
+      <p>Characters 450–950</p>
+
+      <p>Chunk 3</p>
+
+      <p>Characters 900–1400</p>
+
+      <p>Chunk 4</p>
+
+      <p>Characters 1350–1850</p>
+
+      <p>Chunk 5</p>
+
+      <p>Characters 1800–2300</p>
+
+      <p>Showing the first five of 11 chunks.</p>
+
+      <p>This simulation uses character positions. Production chunking should respect semantic boundaries and model token limits.</p>
+
+      <h2>8. Production implementation — Node.js + TypeScript</h2>
+
+      <p>For Moviu, let&#x27;s ingest movie records from MongoDB Atlas.</p>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install mongoose openai dotenv</code></pre>
+
+      <h3>Step 2 — Generate embeddings</h3>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const openai = new OpenAI();
+
+async function generateEmbedding(text: string) {
+  const response = await openai.embeddings.create({
+    model: &quot;text-embedding-3-small&quot;,
+    input: text
+  });
+
+  return response.data[0].embedding;
+}</code></pre>
+
+      <h3>Step 3 — Build the ingestion function</h3>
+
+      <pre><code>async function ingestMovie(movie: any) {
+  const content = [
+    `Title: ${movie.title}`,
+    `Genres: ${movie.genres.join(&quot;, &quot;)}`,
+    `Year: ${movie.releaseYear}`,
+    `Overview: ${movie.overview}`
+  ].join(&quot;\n&quot;);
+
+  const embedding = await generateEmbedding(content);
+
+  await MovieVector.updateOne(
+    {
+      movieId: movie._id
+    },
+    {
+      $set: {
+        movieId: movie._id,
+        content,
+        embedding,
+        embeddingModel: &quot;text-embedding-3-small&quot;,
+        sourceUpdatedAt: movie.updatedAt,
+        indexedAt: new Date()
+      }
+    },
+    {
+      upsert: true
+    }
+  );
+}</code></pre>
+
+      <p>This assumes <code>MovieVector</code> is an existing Mongoose model with an appropriate schema and a unique index on <code>movieId</code>.</p>
+
+      <p>For production, use version checks or conditional writes so an older background job cannot overwrite a newer embedding.</p>
+
+      <h3>Step 4 — Process movie records in batches</h3>
+
+      <pre><code>async function ingestAllMovies() {
+  const cursor = Movie.find({})
+    .select(&quot;_id title genres releaseYear overview updatedAt&quot;)
+    .lean()
+    .cursor();
+
+  for await (const movie of cursor) {
+    await ingestMovie(movie);
+  }
+}</code></pre>
+
+      <p>This sequential version is simple and avoids loading the entire collection into memory. For higher throughput, use bounded concurrency and provider-aware rate limits.</p>
+
+      <h2>9. Incremental ingestion</h2>
+
+      <p>Reprocessing every movie after every change is inefficient.</p>
+
+      <p>Instead, only ingest documents that are new or modified.</p>
+
+      <pre><code>const changedMovies = await Movie.find({
+  updatedAt: {
+    $gt: lastSuccessfulSync
+  }
+});</code></pre>
+
+      <p>A production incremental ingestion system should also handle deletions, failed jobs, timestamps, and out-of-order updates.</p>
+
+      <p>Recommended approaches:</p>
+
+      <ul>
+<li>MongoDB Change Streams for change events.</li>
+<li>Background jobs for embedding generation.</li>
+<li>Content hashes to avoid unnecessary re-embedding.</li>
+<li>Versioned upserts for idempotency.</li>
+<li>Periodic reconciliation to detect missed updates.</li>
+</ul>
+
+      <h2>10. Ingestion failure handling</h2>
+
+      <p>Imagine 10,000 movie records are being processed and the embedding provider becomes temporarily unavailable.</p>
+
+      <p>A reliable system should not restart all 10,000 records unnecessarily.</p>
+
+      <p>Ingestion Job</p>
+
+      <p>Generate Embedding</p>
+
+      <p>Success</p>
+
+      <p>Upsert vector</p>
+
+      <p>Failure</p>
+
+      <p>Retry with backoff</p>
+
+      <p>Dead-Letter Queue</p>
+
+      <p>Persist jobs that exceed retry limits</p>
+
+      <p>Only repeatedly failed jobs should enter the dead-letter queue; successful jobs are completed normally.</p>
+
+      <h2>11. Production architecture on AWS</h2>
+
+      <p>Document Sources</p>
+
+      <p>MongoDB · S3 · External APIs</p>
+
+      <p>Ingestion Scheduler / Change Events</p>
+
+      <p>EventBridge, MongoDB Change Streams, or application events</p>
+
+      <p>Amazon SQS</p>
+
+      <p>Durable ingestion job queue</p>
+
+      <p>ECS Ingestion Workers — Node.js</p>
+
+      <p>Extract → Clean → Chunk → Embed</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Documents, metadata, embeddings, vector index</p>
+
+      <p>Searchable Knowledge Base</p>
+
+      <p>Ready for RAG retrieval</p>
+
+      <p>For Moviu, the ingestion workers can be deployed separately from your user-facing Node.js API, allowing ingestion jobs to scale without slowing down normal app requests.</p>
+
+      <h2>12. Document Ingestion monitoring</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Documents Processed</td><td>Measures throughput</td></tr>
+<tr><td>Ingestion Success Rate</td><td>Measures reliability</td></tr>
+<tr><td>Failed Jobs</td><td>Detects processing problems</td></tr>
+<tr><td>Processing Latency</td><td>Measures indexing speed</td></tr>
+<tr><td>Queue Depth</td><td>Measures backlog</td></tr>
+<tr><td>Embedding Cost</td><td>Tracks AI expenses</td></tr>
+<tr><td>Duplicate Rate</td><td>Detects repeated ingestion</td></tr>
+<tr><td>Index Freshness</td><td>Measures how current searchable data is</td></tr>
+<tr><td>Extraction Quality</td><td>Detects missing or corrupted content</td></tr>
+<tr><td>Chunk Count</td><td>Tracks indexing volume</td></tr>
+<tr><td>Reindexing Rate</td><td>Measures updates</td></tr>
+<tr><td>Dead-Letter Queue Size</td><td>Tracks unresolved failures</td></tr>
+</tbody>
+</table></div>
+
+      <h2>13. Common mistakes</h2>
+
+      <ul>
+<li>Processing all documents for every small update.</li>
+<li>Embedding duplicate content repeatedly.</li>
+<li>Using incorrect chunk sizes.</li>
+<li>Losing important metadata during extraction.</li>
+<li>Not tracking embedding model versions.</li>
+<li>Mixing incompatible vector dimensions.</li>
+<li>Ignoring document deletions.</li>
+<li>Overwriting newer vectors with older jobs.</li>
+<li>Running ingestion synchronously in the user request path.</li>
+<li>Not handling failed embedding requests.</li>
+<li>Storing sensitive information without access controls.</li>
+<li>Assuming successful ingestion means retrieval quality is good.</li>
+</ul>
+
+      <h2>14. Implementation checklist for Moviu</h2>
+
+      <form class="rag-checklist" aria-label="Moviu ingestion implementation checklist">
+<ul>
+<li><label><input type="checkbox"> <strong>Identify data sources</strong></label><br>Movie descriptions, actors, reviews, and external documents.</li>
+<li><label><input type="checkbox"> <strong>Design document schema</strong></label><br>Include movieId, content, metadata, versions, and timestamps.</li>
+<li><label><input type="checkbox"> <strong>Implement extraction and cleaning</strong></label><br>Prepare consistent searchable text.</li>
+<li><label><input type="checkbox"> <strong>Choose chunking strategy</strong></label><br>Use document-level embeddings for short records.</li>
+<li><label><input type="checkbox"> <strong>Generate embeddings</strong></label><br>Use one consistent embedding model per index.</li>
+<li><label><input type="checkbox"> <strong>Create Atlas Vector Search index</strong></label><br>Configure dimensions and filterable metadata.</li>
+<li><label><input type="checkbox"> <strong>Build background ingestion workers</strong></label><br>Use ECS workers and a durable queue.</li>
+<li><label><input type="checkbox"> <strong>Add incremental updates</strong></label><br>Handle creations, changes, and deletions.</li>
+<li><label><input type="checkbox"> <strong>Implement retries and monitoring</strong></label><br>Track failures, freshness, throughput, and cost.</li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>15. Quick knowledge check</h2>
+
+      <p><strong>1. What is the main purpose of Document Ingestion in RAG?</strong></p>
+
+      <p>Prepare searchable knowledge</p>
+
+      <p>Generate a user-facing answer directly</p>
+
+      <p>Replace the LLM</p>
+
+      <p><strong>2. What is incremental ingestion?</strong></p>
+
+      <p>Always reprocess every document</p>
+
+      <p>Process new or changed documents</p>
+
+      <p>Delete all vectors every day</p>
+
+      <p><strong>3. Why should ingestion jobs be idempotent?</strong></p>
+
+      <p>To make embeddings longer</p>
+
+      <p>To avoid using metadata</p>
+
+      <p>To prevent repeated processing from corrupting data</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Prepare searchable knowledge</li>
+<li>Process new or changed documents</li>
+<li>To prevent repeated processing from corrupting data</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for building reliable production RAG systems.</p>
+
+      <p>Key takeaway: Document Ingestion transforms raw information into a searchable AI knowledge base. For Moviu, focus on MongoDB data extraction, chunking, embeddings, incremental indexing, idempotent workers, and monitoring.</p>
+
+      <p>Next recommended topic: 71. Chunking Strategies.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>RAG Evaluation | Engineering-App</title>
+  <title>RAG Evaluation — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,530 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>RAG Evaluation</h1>
+    <article class="prose">
+      <h1>83. RAG Evaluation — Complete Developer Guide</h1>
+
+      <h2>What is RAG Evaluation?</h2>
+
+      <p>RAG Evaluation is the process of measuring how accurately a Retrieval-Augmented Generation system retrieves information, generates answers, and supports those answers with reliable evidence.</p>
+
+      <p>It helps developers determine whether their RAG application is working correctly before deploying it to production.</p>
+
+      <p>Moviu example: A user asks:</p>
+
+      <blockquote><p>&quot;Who directed Interstellar, and when was it released?&quot;</p></blockquote>
+
+      <p>Your RAG system retrieves movie records and answers:</p>
+
+      <p>&quot;Interstellar was directed by Christopher Nolan and released in 2014.&quot;</p>
+
+      <p>RAG Evaluation checks three things:</p>
+
+      <ol>
+<li>Retrieval: Did the system retrieve the correct movie record?</li>
+<li>Generation: Did the AI answer the question correctly?</li>
+<li>Grounding: Is the answer supported by the retrieved record?</li>
+</ol>
+
+      <h2>1. How RAG Evaluation works</h2>
+
+      <p>User Question</p>
+
+      <p>&quot;Who directed Interstellar?&quot;</p>
+
+      <p>Retrieval System</p>
+
+      <p>Keyword + Vector Search + Reranking</p>
+
+      <p>Retrieved Context</p>
+
+      <p>Movie records, reviews, and other evidence</p>
+
+      <p>LLM-Generated Answer</p>
+
+      <p>Retrieval</p>
+
+      <p>Relevant evidence?</p>
+
+      <p>Answer</p>
+
+      <p>Correct and complete?</p>
+
+      <p>Grounding</p>
+
+      <p>Supported claims?</p>
+
+      <p>Evaluation Report</p>
+
+      <p>Quality · Latency · Cost · Failures</p>
+
+      <h2>2. Why RAG Evaluation is important</h2>
+
+      <p>A RAG system can produce a convincing answer even when it has retrieved the wrong information.</p>
+
+      <p>Without evaluation, you might not notice:</p>
+
+      <ul>
+<li>Incorrect search results.</li>
+<li>Missing evidence.</li>
+<li>Hallucinated facts.</li>
+<li>Wrong citations.</li>
+<li>Outdated information.</li>
+<li>Slow retrieval.</li>
+<li>Excessive LLM token costs.</li>
+<li>Unauthorized information appearing in answers.</li>
+</ul>
+
+      <p>Evaluation helps you identify which stage failed, rather than treating every bad answer as an LLM problem.</p>
+
+      <h2>3. Three major categories of RAG Evaluation</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Category</th><th scope="col">What it measures</th><th scope="col">Common metrics</th></tr></thead>
+<tbody>
+<tr><td>Retrieval Evaluation</td><td>Quality of retrieved documents</td><td>Recall@K, Precision@K, MRR, NDCG</td></tr>
+<tr><td>Generation Evaluation</td><td>Quality of the generated answer</td><td>Correctness, Completeness, Relevance</td></tr>
+<tr><td>Grounding Evaluation</td><td>Whether the answer is supported by evidence</td><td>Faithfulness, Citation Accuracy, Unsupported Claim Rate</td></tr>
+</tbody>
+</table></div>
+
+      <p>Production systems should also measure latency, reliability, security, and cost.</p>
+
+      <h2>4. Retrieval Evaluation metrics</h2>
+
+      <h3>A. Precision@K</h3>
+
+      <p>Measures the proportion of retrieved results that are relevant.</p>
+
+      <p><strong>Precision@K = Relevant results in top K ÷ K</strong></p>
+
+      <p>Example: The system retrieves 5 documents, and 4 are relevant.</p>
+
+      <p><strong>Precision@5 = 4 ÷ 5 = 0.80</strong></p>
+
+      <p>Precision@5 = 80%.</p>
+
+      <h3>B. Recall@K</h3>
+
+      <p>Measures the proportion of all known relevant documents found in the top K.</p>
+
+      <p><strong>Recall@K = Relevant results retrieved in top K ÷ Total relevant documents</strong></p>
+
+      <p>Example: There are 8 relevant documents, but the system retrieves only 4 of them.</p>
+
+      <p><strong>Recall@5 = 4 ÷ 8 = 0.50</strong></p>
+
+      <p>Recall@5 = 50%.</p>
+
+      <h3>C. Mean Reciprocal Rank (MRR)</h3>
+
+      <p>Measures how early the first relevant result appears.</p>
+
+      <p>For one query:</p>
+
+      <p><strong>RR = 1 ÷ Rank of first relevant result</strong></p>
+
+      <p>If the first relevant document is at position 2:</p>
+
+      <p><strong>RR = 1 ÷ 2 = 0.50</strong></p>
+
+      <p>MRR is the average reciprocal rank across multiple queries.</p>
+
+      <h3>D. NDCG@K</h3>
+
+      <p>Normalized Discounted Cumulative Gain evaluates ranking quality, including how highly relevant results are positioned.</p>
+
+      <p>It is especially useful when documents have graded relevance labels such as:</p>
+
+      <ul>
+<li>0 = Irrelevant</li>
+<li>1 = Partially relevant</li>
+<li>2 = Highly relevant</li>
+</ul>
+
+      <p>Unlike Precision@K, NDCG rewards placing the most relevant documents near the top.</p>
+
+      <h2>5. Interactive Retrieval Evaluation Simulator</h2>
+
+      <p>This example shows the metrics for three relevant results among five retrieved documents.</p>
+
+      <p>Retrieved documents (Top 5)</p>
+
+      <p>#1 Interstellar plot</p>
+
+      <p>Marked relevant</p>
+
+      <p>#2 Unrelated comedy review</p>
+
+      <p>Marked irrelevant</p>
+
+      <p>#3 Interstellar director biography</p>
+
+      <p>Marked relevant</p>
+
+      <p>#4 Unrelated action movie</p>
+
+      <p>Marked irrelevant</p>
+
+      <p>#5 Wormhole explanation</p>
+
+      <p>Marked relevant</p>
+
+      <p>Total known relevant documents in dataset</p>
+
+      <p>6</p>
+
+      <p>Precision@5</p>
+
+      <p><strong>60%</strong></p>
+
+      <p>Recall@5</p>
+
+      <p><strong>50%</strong></p>
+
+      <p>Reciprocal Rank</p>
+
+      <p><strong>1.00</strong></p>
+
+      <p>Illustrative binary relevance judgments. The total known relevant documents should be at least the number marked relevant; use an independently labeled ground-truth dataset in real evaluations.</p>
+
+      <h2>6. Generation Evaluation metrics</h2>
+
+      <p>Retrieving the correct document is not enough. The LLM must also generate a good answer.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th><th scope="col">Example failure</th></tr></thead>
+<tbody>
+<tr><td>Answer Correctness</td><td>Is the answer factually correct?</td><td>Wrong release year</td></tr>
+<tr><td>Answer Relevance</td><td>Does it address the question?</td><td>Unrelated movie details</td></tr>
+<tr><td>Completeness</td><td>Does it cover required information?</td><td>Gives director but not year</td></tr>
+<tr><td>Conciseness</td><td>Does it avoid unnecessary content?</td><td>Long unrelated explanation</td></tr>
+<tr><td>Instruction Following</td><td>Does it obey output requirements?</td><td>Invalid JSON</td></tr>
+<tr><td>Consistency</td><td>Does it avoid contradictory claims?</td><td>Two different release dates</td></tr>
+</tbody>
+</table></div>
+
+      <p>A useful evaluation question is:</p>
+
+      <blockquote><p>&quot;If the correct evidence was retrieved, did the model use it correctly?&quot;</p></blockquote>
+
+      <p>If the answer is no, the problem may be in prompting, context construction, or generation.</p>
+
+      <h2>7. Faithfulness vs Answer Correctness</h2>
+
+      <p>These are different and should be evaluated separately.</p>
+
+      <p>Retrieved evidence</p>
+
+      <p>&quot;Interstellar was released in 2014 and directed by Christopher Nolan.&quot;</p>
+
+      <p>Answer A</p>
+
+      <p>&quot;Christopher Nolan directed Interstellar.&quot;</p>
+
+      <p>Supported by the retrieved context.</p>
+
+      <p>Answer B</p>
+
+      <p>&quot;Steven Spielberg directed Interstellar.&quot;</p>
+
+      <p>Contradicts the retrieved context and is factually incorrect.</p>
+
+      <p>Faithfulness checks whether claims are supported by the provided context.</p>
+
+      <p>Correctness checks whether claims are actually true, often against verified reference answers or authoritative sources.</p>
+
+      <p>A model can faithfully repeat an incorrect source. That answer may be faithful to its context but factually wrong.</p>
+
+      <h2>8. Citation Evaluation</h2>
+
+      <p>Since you&#x27;ve already covered Citation Generation, the next step is evaluating citation quality.</p>
+
+      <p>A citation should satisfy three conditions:</p>
+
+      <ol>
+<li>The cited source exists.</li>
+<li>The cited source is accessible to the authorized user.</li>
+<li>The cited evidence supports the specific claim.</li>
+</ol>
+
+      <p>Example:</p>
+
+      <blockquote><p>&quot;Interstellar was directed by Christopher Nolan. [M101]&quot;</p></blockquote>
+
+      <p>The evaluation must check whether source <code>M101</code> actually contains evidence supporting the director claim.</p>
+
+      <p>Simply checking that <code>M101</code> exists is insufficient.</p>
+
+      <p>Useful metrics include citation validity rate, citation support rate, and unsupported claim rate.</p>
+
+      <h2>9. Build a RAG Evaluation dataset</h2>
+
+      <p>A good evaluation starts with representative questions and expected results.</p>
+
+      <p>Example dataset:</p>
+
+      <pre><code>type EvaluationCase = {
+  id: string;
+  question: string;
+  expectedAnswer: string;
+  relevantDocumentIds: string[];
+  category: string;
+};
+
+const evaluationDataset: EvaluationCase[] = [
+  {
+    id: &quot;eval_001&quot;,
+    question: &quot;Who directed Interstellar?&quot;,
+    expectedAnswer: &quot;Christopher Nolan&quot;,
+    relevantDocumentIds: [&quot;movie_M101&quot;],
+    category: &quot;factual&quot;
+  },
+  {
+    id: &quot;eval_002&quot;,
+    question: &quot;When was The Martian released?&quot;,
+    expectedAnswer: &quot;2015&quot;,
+    relevantDocumentIds: [&quot;movie_M102&quot;],
+    category: &quot;factual&quot;
+  }
+];</code></pre>
+
+      <p>For production, include easy and difficult cases: exact movie titles, ambiguous names, multilingual questions, multi-hop questions, missing information, outdated records, and permission-restricted content.</p>
+
+      <h2>10. Implement retrieval metrics using TypeScript</h2>
+
+      <pre><code>type RetrievalEvaluation = {
+  precisionAtK: number;
+  recallAtK: number;
+  reciprocalRank: number;
+};
+
+function evaluateRetrieval(
+  retrievedIds: string[],
+  relevantIds: string[],
+  k: number
+): RetrievalEvaluation {
+  if (!Number.isInteger(k) || k &lt;= 0) {
+    throw new Error(&quot;k must be positive&quot;);
+  }
+
+  const relevant = new Set(relevantIds);
+  const topK = [...new Set(retrievedIds)].slice(0, k);
+
+  const hits = topK.filter(id =&gt; relevant.has(id)).length;
+
+  const firstRelevantIndex = topK.findIndex(
+    id =&gt; relevant.has(id)
+  );
+
+  return {
+    precisionAtK: hits / k,
+    recallAtK:
+      relevant.size &gt; 0 ? hits / relevant.size : 0,
+    reciprocalRank:
+      firstRelevantIndex &gt;= 0
+        ? 1 / (firstRelevantIndex + 1)
+        : 0
+  };
+}</code></pre>
+
+      <p>Example:</p>
+
+      <pre><code>const metrics = evaluateRetrieval(
+  [&quot;movie_M101&quot;, &quot;movie_M105&quot;, &quot;movie_M102&quot;],
+  [&quot;movie_M101&quot;, &quot;movie_M102&quot;],
+  3
+);
+
+console.log(metrics);</code></pre>
+
+      <p>Expected result:</p>
+
+      <pre><code>{
+  &quot;precisionAtK&quot;: 0.6666666666666666,
+  &quot;recallAtK&quot;: 1,
+  &quot;reciprocalRank&quot;: 1
+}</code></pre>
+
+      <p>For datasets with fewer than K available results, define your Precision@K convention consistently. For queries with no relevant documents, track those cases separately rather than silently treating them as ordinary recall failures.</p>
+
+      <h2>11. LLM-as-a-Judge Evaluation</h2>
+
+      <p>Some answer qualities cannot be measured with simple exact matching.</p>
+
+      <p>An LLM-as-a-Judge evaluates generated answers against a rubric.</p>
+
+      <p>Example rubric:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Score</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Incorrect or unsupported</td></tr>
+<tr><td>1</td><td>Mostly incorrect</td></tr>
+<tr><td>2</td><td>Partially correct</td></tr>
+<tr><td>3</td><td>Mostly correct</td></tr>
+<tr><td>4</td><td>Correct, relevant, and supported</td></tr>
+</tbody>
+</table></div>
+
+      <p>The evaluator can inspect the user question, retrieved context, generated answer, and expected answer.</p>
+
+      <p>Example evaluation prompt:</p>
+
+      <pre><code>You are evaluating a RAG answer.
+
+Question:
+Who directed Interstellar?
+
+Retrieved context:
+Interstellar is a 2014 film directed by Christopher Nolan.
+
+Generated answer:
+Christopher Nolan directed Interstellar.
+
+Evaluate:
+1. Answer correctness (0-4)
+2. Answer relevance (0-4)
+3. Faithfulness to context (0-4)
+
+Return structured JSON with scores and brief reasons.</code></pre>
+
+      <p>Important: LLM judges can be inconsistent or biased. Calibrate them against human-reviewed examples, use a fixed rubric, and avoid treating a judge&#x27;s score as objective ground truth.</p>
+
+      <h2>12. RAG Evaluation tools</h2>
+
+      <p>Common tools and frameworks include:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Tool</th><th scope="col">Primary use</th></tr></thead>
+<tbody>
+<tr><td>Ragas</td><td>RAG-focused evaluation metrics</td></tr>
+<tr><td>DeepEval</td><td>LLM and RAG testing</td></tr>
+<tr><td>LangSmith</td><td>Tracing, datasets, and evaluations</td></tr>
+<tr><td>Arize Phoenix</td><td>LLM observability and evaluation</td></tr>
+<tr><td>TruLens</td><td>Feedback and groundedness evaluation</td></tr>
+<tr><td>Custom TypeScript Tests</td><td>Application-specific evaluation rules</td></tr>
+</tbody>
+</table></div>
+
+      <p>For a Node.js/TypeScript project, you can start with custom deterministic metrics and add an evaluation platform when you need richer tracing or judge-based metrics.</p>
+
+      <h2>13. Compare RAG pipeline versions</h2>
+
+      <p>Suppose you&#x27;re testing two retrieval configurations.</p>
+
+      <p>Example RAG evaluation results</p>
+
+      <p>Illustrative benchmark values, not measured Moviu performance.</p>
+
+      <p>Baseline</p>
+
+      <p>Hybrid + Reranking</p>
+
+      <p>0%25%50%75%100%Recall@5Precision@5FaithfulnessAnswer correctness</p>
+
+      <p>This example shows the kind of improvement you might look for after adding Hybrid Search and Reranking.</p>
+
+      <p>However, you should not assume that more complex retrieval always performs better. Measure both versions on the same labeled evaluation dataset and compare cost and latency too.</p>
+
+      <h2>14. Production AWS architecture</h2>
+
+      <p>Moviu React Native</p>
+
+      <p>AWS ALB → Node.js ECS API</p>
+
+      <p>MongoDB Atlas Retrieval + Reranking</p>
+
+      <p>LLM Answer Generation</p>
+
+      <p>Evaluation + Observability</p>
+
+      <p>Traces · Scores · Latency · Cost</p>
+
+      <p>Quality Reports + Release Decisions</p>
+
+      <p>A practical setup is to run offline evaluations in GitHub Actions before deploying changes to retrieval logic, prompts, or model configurations.</p>
+
+      <p>Production monitoring can additionally sample permitted requests for quality analysis, with appropriate privacy controls.</p>
+
+      <h2>15. RAG Evaluation KPI dashboard</h2>
+
+      <p>Track these metrics over time:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">KPI</th><th scope="col">What it tells you</th></tr></thead>
+<tbody>
+<tr><td>Recall@5</td><td>Whether relevant evidence is being found</td></tr>
+<tr><td>Precision@5</td><td>Whether retrieved context is focused</td></tr>
+<tr><td>Answer Correctness</td><td>Whether answers are accurate</td></tr>
+<tr><td>Faithfulness</td><td>Whether answers follow retrieved evidence</td></tr>
+<tr><td>Citation Support Rate</td><td>Whether citations support claims</td></tr>
+<tr><td>p95 End-to-End Latency</td><td>Whether users receive timely responses</td></tr>
+<tr><td>Cost per Answer</td><td>Whether the system is economical</td></tr>
+<tr><td>Retrieval Failure Rate</td><td>Whether retrieval is reliable</td></tr>
+<tr><td>Unsupported Answer Rate</td><td>Whether hallucinations are increasing</td></tr>
+<tr><td>User Satisfaction</td><td>Whether the experience is useful</td></tr>
+</tbody>
+</table></div>
+
+      <p>Avoid choosing arbitrary universal thresholds. Establish baselines and set targets according to your application&#x27;s risk, budget, and user expectations.</p>
+
+      <h2>16. Common mistakes</h2>
+
+      <ul>
+<li>Evaluating only the LLM answer and ignoring retrieval.</li>
+<li>Using too few test questions.</li>
+<li>Testing only simple queries.</li>
+<li>Assuming similarity scores equal correctness.</li>
+<li>Ignoring citation quality.</li>
+<li>Using an LLM judge without calibration.</li>
+<li>Changing the dataset between model comparisons.</li>
+<li>Measuring average latency but ignoring p95.</li>
+<li>Ignoring token and retrieval costs.</li>
+<li>Deploying retrieval changes without regression tests.</li>
+<li>Evaluating private-data retrieval without security tests.</li>
+</ul>
+
+      <h2>17. Quick knowledge check</h2>
+
+      <p><strong>1. What does Recall@K measure?</strong></p>
+
+      <p>The percentage of known relevant documents retrieved</p>
+
+      <p>The number of tokens generated</p>
+
+      <p>The average response time</p>
+
+      <p><strong>2. What does Faithfulness evaluate?</strong></p>
+
+      <p>Whether the answer is short</p>
+
+      <p>Whether the answer is supported by retrieved evidence</p>
+
+      <p>Whether Redis is enabled</p>
+
+      <p><strong>3. Why evaluate retrieval and generation separately?</strong></p>
+
+      <p>To increase embedding dimensions</p>
+
+      <p>To avoid storing documents</p>
+
+      <p>To identify which stage causes failures</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>The percentage of known relevant documents retrieved</li>
+<li>Whether the answer is supported by retrieved evidence</li>
+<li>To identify which stage causes failures</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential before deploying a production RAG system.</p>
+
+      <p>Key takeaway: RAG Evaluation measures whether the system retrieves the right evidence, generates correct answers, and supports its claims. For Moviu, begin with Recall@K, Precision@K, Answer Correctness, Faithfulness, Citation Support, Latency, and Cost.</p>
+
+      <p>Next recommended topic: 84. Context Compression.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

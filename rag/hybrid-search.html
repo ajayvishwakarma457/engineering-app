@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Hybrid Search | Engineering-App</title>
+  <title>Hybrid Search — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,549 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Hybrid Search</h1>
+    <article class="prose">
+      <h1>77. Hybrid Search — Complete Developer Guide</h1>
+
+      <h2>What is Hybrid Search?</h2>
+
+      <p>Hybrid Search combines Keyword Search and Semantic Search to retrieve more relevant results than either approach alone.</p>
+
+      <ul>
+<li>Keyword Search: Finds exact words, movie titles, actor names, and phrases.</li>
+<li>Semantic Search: Finds content with similar meaning, even when different words are used.</li>
+<li>Hybrid Search: Combines both result sets and ranks them to produce better search results.</li>
+</ul>
+
+      <p>Moviu example: A user searches for &quot;Christopher Nolan movies about space exploration.&quot; Hybrid Search can match the director&#x27;s name precisely while finding movies related to space exploration semantically.</p>
+
+      <h2>1. How Hybrid Search works</h2>
+
+      <p>Moviu User Search</p>
+
+      <p>&quot;Christopher Nolan movies about space&quot;</p>
+
+      <p>Node.js Search Orchestrator</p>
+
+      <p>Validate query and determine filters</p>
+
+      <p>Keyword Search</p>
+
+      <p>BM25, exact names, title matches</p>
+
+      <p>Semantic Search</p>
+
+      <p>Embeddings and vector similarity</p>
+
+      <p>Rank Fusion</p>
+
+      <p>Combine, deduplicate, and score results</p>
+
+      <p>Optional Reranker</p>
+
+      <p>Improve relevance using the complete query</p>
+
+      <p>Final Movie Results</p>
+
+      <p>Relevant titles returned to React Native</p>
+
+      <h2>2. Keyword vs Semantic vs Hybrid Search</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Keyword</th><th scope="col">Semantic</th><th scope="col">Hybrid</th></tr></thead>
+<tbody>
+<tr><td>Exact title matching</td><td>Excellent</td><td>Variable</td><td>Excellent</td></tr>
+<tr><td>Natural-language queries</td><td>Limited</td><td>Excellent</td><td>Excellent</td></tr>
+<tr><td>Actor/director names</td><td>Excellent</td><td>Variable</td><td>Excellent</td></tr>
+<tr><td>Synonyms</td><td>Configurable</td><td>Strong</td><td>Strong</td></tr>
+<tr><td>Storyline discovery</td><td>Limited</td><td>Excellent</td><td>Excellent</td></tr>
+<tr><td>Infrastructure cost</td><td>Lower</td><td>Higher</td><td>Usually highest</td></tr>
+<tr><td>Retrieval flexibility</td><td>Moderate</td><td>Strong</td><td>Strongest</td></tr>
+</tbody>
+</table></div>
+
+      <p>Hybrid Search is particularly useful when queries mix exact entities with conceptual descriptions.</p>
+
+      <h2>3. Important Hybrid Search concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>BM25</td><td>Ranks keyword search results</td></tr>
+<tr><td>Vector Search</td><td>Retrieves semantically similar documents</td></tr>
+<tr><td>Candidate Retrieval</td><td>Collects results from both methods</td></tr>
+<tr><td>Rank Fusion</td><td>Combines multiple ranked lists</td></tr>
+<tr><td>RRF</td><td>Reciprocal Rank Fusion</td></tr>
+<tr><td>Weighted Fusion</td><td>Gives different importance to search methods</td></tr>
+<tr><td>Deduplication</td><td>Removes duplicate results</td></tr>
+<tr><td>Reranking</td><td>Reorders candidates using additional relevance signals</td></tr>
+<tr><td>Metadata Filtering</td><td>Restricts results by language, genre, year, etc.</td></tr>
+<tr><td>Query Routing</td><td>Chooses search strategies based on query intent</td></tr>
+<tr><td>Recall\@K</td><td>Measures retrieval coverage</td></tr>
+<tr><td>NDCG\@K</td><td>Evaluates ranking quality</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Reciprocal Rank Fusion (RRF)</h2>
+
+      <p>One of the most useful Hybrid Search ranking techniques is Reciprocal Rank Fusion.</p>
+
+      <p>RRF combines search results based on their positions in the ranked lists, rather than directly comparing keyword and vector similarity scores.</p>
+
+      <p>The formula is:</p>
+
+      <p><strong>RRF(d) = ∑<sub>r ∈ R</sub> 1 / (k + rank<sub>r</sub>(d))</strong></p>
+
+      <p>Where:</p>
+
+      <ul>
+<li>\\(d\\) = document or movie.</li>
+<li>\\(R\\) = ranking lists, such as keyword and vector search.</li>
+<li>\\(k\\) = smoothing constant, commonly 60.</li>
+<li>\\(\operatorname{rank}\_r(d)\\) = document&#x27;s rank in that list.</li>
+</ul>
+
+      <p>If a movie is missing from a list, that list contributes zero.</p>
+
+      <h3>Example</h3>
+
+      <p>Suppose the results are:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Rank</th><th scope="col">Keyword Search</th><th scope="col">Semantic Search</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Interstellar</td><td>The Martian</td></tr>
+<tr><td>2</td><td>Inception</td><td>Interstellar</td></tr>
+<tr><td>3</td><td>The Martian</td><td>Gravity</td></tr>
+<tr><td>4</td><td>Gravity</td><td>Inception</td></tr>
+</tbody>
+</table></div>
+
+      <p>Using RRF with \\(k=60\\):</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Movie</th><th scope="col">Keyword rank</th><th scope="col">Semantic rank</th><th scope="col">RRF score</th></tr></thead>
+<tbody>
+<tr><td>Interstellar</td><td>1</td><td>2</td><td>0.03252</td></tr>
+<tr><td>The Martian</td><td>3</td><td>1</td><td>0.03227</td></tr>
+<tr><td>Inception</td><td>2</td><td>4</td><td>0.03175</td></tr>
+<tr><td>Gravity</td><td>4</td><td>3</td><td>0.03150</td></tr>
+</tbody>
+</table></div>
+
+      <p>Interstellar ranks first because it performs strongly in both searches.</p>
+
+      <h2>5. Interactive Hybrid Search Simulator</h2>
+
+      <p>This example gives keyword and semantic retrieval equal weight.</p>
+
+      <p>Keyword importance</p>
+
+      <p>50%</p>
+
+      <p>Semantic: 50%</p>
+
+      <p>Keyword: 50%</p>
+
+      <p>RRF smoothing constant (k)</p>
+
+      <p>60</p>
+
+      <p>Combined search results</p>
+
+      <p><strong>1. Interstellar</strong></p>
+
+      <p>0.01626</p>
+
+      <p>Keyword rank: 1</p>
+
+      <p>Semantic rank: 2</p>
+
+      <p><strong>2. The Martian</strong></p>
+
+      <p>0.01613</p>
+
+      <p>Keyword rank: 3</p>
+
+      <p>Semantic rank: 1</p>
+
+      <p><strong>3. Inception</strong></p>
+
+      <p>0.01588</p>
+
+      <p>Keyword rank: 2</p>
+
+      <p>Semantic rank: 4</p>
+
+      <p><strong>4. Gravity</strong></p>
+
+      <p>0.01575</p>
+
+      <p>Keyword rank: 4</p>
+
+      <p>Semantic rank: 3</p>
+
+      <p>Illustrative rankings. The example uses weighted RRF, which allows keyword and semantic contributions to be weighted independently.</p>
+
+      <h2>6. Types of Hybrid Search</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Strategy</th><th scope="col">How it works</th><th scope="col">When to use</th></tr></thead>
+<tbody>
+<tr><td>Parallel Hybrid</td><td>Run keyword and vector search simultaneously</td><td>General-purpose search</td></tr>
+<tr><td>Weighted Hybrid</td><td>Adjust keyword/semantic contributions</td><td>Known query patterns</td></tr>
+<tr><td>RRF Hybrid</td><td>Merge ranked lists using positions</td><td>Strong default baseline</td></tr>
+<tr><td>Query-Routed Hybrid</td><td>Choose retrieval strategy based on query type</td><td>Large production systems</td></tr>
+<tr><td>Reranked Hybrid</td><td>Rerank combined candidates</td><td>High relevance requirements</td></tr>
+<tr><td>Filtered Hybrid</td><td>Apply structured constraints</td><td>Genre, language, release year</td></tr>
+<tr><td>Multi-Stage Hybrid</td><td>Retrieve → merge → rerank → filter</td><td>Complex search experiences</td></tr>
+</tbody>
+</table></div>
+
+      <p>Recommended starting point for Moviu: Parallel Keyword Search + Vector Search + RRF.</p>
+
+      <h2>7. Production implementation with Node.js + TypeScript</h2>
+
+      <p>You can implement Hybrid Search using MongoDB Atlas Search and Atlas Vector Search.</p>
+
+      <h3>Step 1 — Generate a query embedding</h3>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const openai = new OpenAI();
+
+async function generateEmbedding(query: string) {
+  const response = await openai.embeddings.create({
+    model: &quot;text-embedding-3-small&quot;,
+    input: query
+  });
+
+  return response.data[0].embedding;
+}</code></pre>
+
+      <h3>Step 2 — Keyword retrieval</h3>
+
+      <pre><code>async function keywordSearch(query: string) {
+  return MovieEmbedding.aggregate([
+    {
+      $search: {
+        index: &quot;movie_keyword_index&quot;,
+        compound: {
+          should: [
+            {
+              text: {
+                query,
+                path: &quot;title&quot;,
+                score: { boost: { value: 5 } }
+              }
+            },
+            {
+              text: {
+                query,
+                path: &quot;content&quot;
+              }
+            }
+          ],
+          minimumShouldMatch: 1
+        }
+      }
+    },
+    { $limit: 20 },
+    {
+      $project: {
+        movieId: 1,
+        title: 1,
+        score: { $meta: &quot;searchScore&quot; }
+      }
+    }
+  ]);
+}</code></pre>
+
+      <h3>Step 3 — Semantic retrieval</h3>
+
+      <pre><code>async function vectorSearch(queryVector: number[]) {
+  return MovieEmbedding.aggregate([
+    {
+      $vectorSearch: {
+        index: &quot;movie_vector_index&quot;,
+        path: &quot;embedding&quot;,
+        queryVector,
+        numCandidates: 200,
+        limit: 20
+      }
+    },
+    {
+      $project: {
+        movieId: 1,
+        title: 1,
+        score: { $meta: &quot;vectorSearchScore&quot; }
+      }
+    }
+  ]);
+}</code></pre>
+
+      <p>These examples assume that the appropriate Atlas Search and Vector Search indexes already exist.</p>
+
+      <h3>Step 4 — Combine results using RRF</h3>
+
+      <pre><code>type SearchResult = {
+  movieId: string;
+  title: string;
+  score: number;
+};
+
+function reciprocalRankFusion(
+  keywordResults: SearchResult[],
+  semanticResults: SearchResult[],
+  k = 60
+) {
+  const scores = new Map&lt;
+    string,
+    { movieId: string; title: string; score: number }
+  &gt;();
+
+  const addResults = (results: SearchResult[]) =&gt; {
+    results.forEach((movie, index) =&gt; {
+      const id = String(movie.movieId);
+      const existing = scores.get(id);
+
+      scores.set(id, {
+        movieId: id,
+        title: movie.title,
+        score: (existing?.score ?? 0) + 1 / (k + index + 1)
+      });
+    });
+  };
+
+  addResults(keywordResults);
+  addResults(semanticResults);
+
+  return [...scores.values()]
+    .sort((a, b) =&gt; b.score - a.score);
+}</code></pre>
+
+      <p>This uses each movie&#x27;s rank, not the original search score. Ensure the <code>movieId</code> type is normalized consistently before deduplication.</p>
+
+      <h3>Step 5 — Build the Hybrid Search service</h3>
+
+      <pre><code>async function hybridSearch(query: string) {
+  const queryVector = await generateEmbedding(query);
+
+  const [keywordResults, semanticResults] =
+    await Promise.all([
+      keywordSearch(query),
+      vectorSearch(queryVector)
+    ]);
+
+  return reciprocalRankFusion(
+    keywordResults,
+    semanticResults
+  ).slice(0, 10);
+}</code></pre>
+
+      <p>Production improvement: Start keyword retrieval and embedding generation concurrently. Vector retrieval can begin once the query embedding is available.</p>
+
+      <h2>8. Add Hybrid Search to an Express API</h2>
+
+      <pre><code>import express from &quot;express&quot;;
+
+const router = express.Router();
+
+router.get(&quot;/movies/hybrid-search&quot;, async (req, res) =&gt; {
+  try {
+    const query = String(req.query.q ?? &quot;&quot;).trim();
+
+    if (!query || query.length &gt; 500) {
+      return res.status(400).json({
+        success: false,
+        message: &quot;Invalid search query&quot;
+      });
+    }
+
+    const results = await hybridSearch(query);
+
+    return res.status(200).json({
+      success: true,
+      count: results.length,
+      data: results
+    });
+  } catch (error) {
+    console.error(&quot;Hybrid search failed&quot;, error);
+
+    return res.status(500).json({
+      success: false,
+      message: &quot;Search unavailable&quot;
+    });
+  }
+});
+
+export default router;</code></pre>
+
+      <p>For production, add request timeouts, rate limiting, authentication where needed, and graceful fallback if one retrieval method fails.</p>
+
+      <h2>9. Hybrid Search with metadata filtering</h2>
+
+      <p>Suppose the user searches:</p>
+
+      <blockquote><p>&quot;Science fiction movies released after 2010 about space exploration.&quot;</p></blockquote>
+
+      <p>The system should use:</p>
+
+      <ul>
+<li>Semantic retrieval for &quot;space exploration.&quot;</li>
+<li>Keyword retrieval for relevant text.</li>
+<li>Structured filters for genre and release year.</li>
+</ul>
+
+      <p>Avoid relying on embeddings to enforce exact constraints such as dates, permissions, or IDs.</p>
+
+      <p>For vector search, an example filter is:</p>
+
+      <pre><code>filter: {
+  genres: &quot;Science Fiction&quot;,
+  releaseYear: { $gte: 2011 }
+}</code></pre>
+
+      <p>The fields must be indexed as supported Vector Search filter fields. Apply equivalent constraints to keyword retrieval so both branches follow the same eligibility rules.</p>
+
+      <h2>10. Hybrid Search vs Reranking</h2>
+
+      <p>These are related but different.</p>
+
+      <p>Hybrid Search retrieves candidates from multiple search methods and combines them.</p>
+
+      <p>Reranking takes the retrieved candidates and evaluates which are most relevant to the complete user query.</p>
+
+      <p>Keyword + Semantic Retrieval</p>
+
+      <p>40 candidates, for example</p>
+
+      <p>RRF Fusion</p>
+
+      <p>Deduplicate and combine rankings</p>
+
+      <p>Reranker</p>
+
+      <p>Evaluate the complete query against candidates</p>
+
+      <p>Final Top 10 Results</p>
+
+      <p>Reranking can improve result quality but adds latency and computational cost. Benchmark before enabling it for every search.</p>
+
+      <h2>11. AWS production architecture for Moviu</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>AWS ALB → Node.js ECS Service</p>
+
+      <p>Auth · Validation · Rate limiting</p>
+
+      <p>Redis</p>
+
+      <p>Optional search-result and embedding cache</p>
+
+      <p>Hybrid Search Orchestrator</p>
+
+      <p>Keyword + Vector Retrieval</p>
+
+      <p>MongoDB Atlas Search + Vector Search</p>
+
+      <p>RRF + Optional Reranking</p>
+
+      <p>Final Movie Results</p>
+
+      <h2>12. Performance and cost optimization</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Optimization</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Run retrieval branches concurrently</td><td>Reduces total latency</td></tr>
+<tr><td>Cache query embeddings</td><td>Avoids repeated embedding generation</td></tr>
+<tr><td>Cache frequent results</td><td>Reduces repeated database work</td></tr>
+<tr><td>Limit candidates</td><td>Controls search and reranking cost</td></tr>
+<tr><td>Use RRF before expensive reranking</td><td>Reduces reranker workload</td></tr>
+<tr><td>Route exact-title queries to keyword search</td><td>Avoids unnecessary vector calls</td></tr>
+<tr><td>Precompute document embeddings</td><td>Keeps ingestion separate from querying</td></tr>
+<tr><td>Tune <code>numCandidates</code></td><td>Balances vector recall and latency</td></tr>
+<tr><td>Apply metadata filters</td><td>Improves precision</td></tr>
+<tr><td>Monitor p95 latency</td><td>Detects slow user searches</td></tr>
+</tbody>
+</table></div>
+
+      <h2>13. Hybrid Search evaluation</h2>
+
+      <p>A search system should be evaluated using real user queries and expected results.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">What it measures</th></tr></thead>
+<tbody>
+<tr><td>Precision\@K</td><td>Fraction of top-K results that are relevant</td></tr>
+<tr><td>Recall\@K</td><td>Fraction of relevant results retrieved</td></tr>
+<tr><td>MRR</td><td>Rank of the first relevant result</td></tr>
+<tr><td>NDCG\@K</td><td>Quality of the full ranked result list</td></tr>
+<tr><td>Zero-Result Rate</td><td>How often searches return nothing</td></tr>
+<tr><td>Click-Through Rate</td><td>How often users open results</td></tr>
+<tr><td>p95 Search Latency</td><td>Search responsiveness</td></tr>
+<tr><td>Cost per Search</td><td>Infrastructure and embedding expense</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, compare keyword-only, semantic-only, and hybrid results against the same evaluation queries.</p>
+
+      <h2>14. Common mistakes</h2>
+
+      <ul>
+<li>Adding keyword and vector scores directly without normalization.</li>
+<li>Using a single ranking weight for every query type without testing.</li>
+<li>Forgetting to deduplicate results.</li>
+<li>Applying different authorization filters to different retrieval branches.</li>
+<li>Using embeddings for exact date or ID constraints.</li>
+<li>Sending too many candidates to an expensive reranker.</li>
+<li>Regenerating document embeddings on every query.</li>
+<li>Not monitoring relevance and latency.</li>
+<li>Treating RRF scores as probabilities.</li>
+<li>Assuming Hybrid Search always outperforms a well-tuned single retrieval method.</li>
+</ul>
+
+      <h2>15. Quick knowledge check</h2>
+
+      <p><strong>1. What does Hybrid Search combine?</strong></p>
+
+      <p>Keyword Search and Semantic Search</p>
+
+      <p>Two MongoDB servers</p>
+
+      <p>Two generative LLMs</p>
+
+      <p><strong>2. What is RRF used for?</strong></p>
+
+      <p>Generating embeddings</p>
+
+      <p>Combining ranked search results</p>
+
+      <p>Storing movie posters</p>
+
+      <p><strong>3. What should handle exact release-year constraints?</strong></p>
+
+      <p>Embedding similarity alone</p>
+
+      <p>A generative LLM</p>
+
+      <p>Structured metadata filtering</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Keyword Search and Semantic Search</li>
+<li>Combining ranked search results</li>
+<li>Structured metadata filtering</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Highly valuable for production movie discovery and RAG retrieval.</p>
+
+      <p>Key takeaway: Hybrid Search combines the precision of Keyword Search with the meaning-based retrieval of Semantic Search. For Moviu, start with MongoDB Atlas Search + Vector Search + RRF, then add reranking if evaluation shows a meaningful improvement.</p>
+
+      <p>Next recommended topic: 78. Reranking.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

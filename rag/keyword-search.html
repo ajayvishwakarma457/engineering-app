@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Keyword Search | Engineering-App</title>
+  <title>Keyword Search — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,451 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Keyword Search</h1>
+    <article class="prose">
+      <h1>76. Keyword Search — Complete Developer Guide</h1>
+
+      <h2>What is Keyword Search?</h2>
+
+      <p>Keyword Search is a technique that finds information by matching words or phrases in a user&#x27;s query against indexed text, such as movie titles, actor names, descriptions, and genres.</p>
+
+      <p>Unlike Semantic Search, which focuses on meaning, Keyword Search focuses on the actual words and their variations.</p>
+
+      <p>Moviu example: When a user searches for <code>&quot;Interstellar&quot;</code> or <code>&quot;Christopher Nolan&quot;</code>, Keyword Search can quickly find movies containing those terms.</p>
+
+      <h2>1. How Keyword Search works</h2>
+
+      <p>User Search</p>
+
+      <p>&quot;Christopher Nolan movies&quot;</p>
+
+      <p>Query Processing</p>
+
+      <p>Tokenization · Normalization · Analysis</p>
+
+      <p>Inverted Index</p>
+
+      <p>Find documents containing matching terms</p>
+
+      <p>Ranking Algorithm</p>
+
+      <p>BM25 · Field boosts · Phrase matching</p>
+
+      <p>Search Results</p>
+
+      <p>Matching movies and related records</p>
+
+      <h2>2. Important Keyword Search concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Inverted Index</td><td>Maps words to documents containing them</td></tr>
+<tr><td>Tokenization</td><td>Splits text into searchable tokens</td></tr>
+<tr><td>Normalization</td><td>Standardizes case and other text properties</td></tr>
+<tr><td>Stemming</td><td>Reduces words to approximate roots</td></tr>
+<tr><td>Stop Words</td><td>Common words that some analyzers ignore</td></tr>
+<tr><td>BM25</td><td>Relevance-ranking algorithm</td></tr>
+<tr><td>Term Frequency</td><td>How frequently a term occurs</td></tr>
+<tr><td>Document Frequency</td><td>How many documents contain a term</td></tr>
+<tr><td>Phrase Search</td><td>Matches words appearing together in order</td></tr>
+<tr><td>Fuzzy Search</td><td>Handles small spelling differences</td></tr>
+<tr><td>Autocomplete</td><td>Suggests results while typing</td></tr>
+<tr><td>Field Boosting</td><td>Gives selected fields more ranking importance</td></tr>
+<tr><td>Synonyms</td><td>Maps related words to improve matching</td></tr>
+<tr><td>Highlighting</td><td>Marks matching terms in results</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Understanding an Inverted Index</h2>
+
+      <p>Suppose your movie collection contains these records:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Movie</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td>Interstellar</td><td>Space exploration and astronauts</td></tr>
+<tr><td>The Martian</td><td>Astronaut survival on Mars</td></tr>
+<tr><td>Gravity</td><td>Astronauts surviving in space</td></tr>
+</tbody>
+</table></div>
+
+      <p>The search engine creates a mapping similar to:</p>
+
+      <p>Simplified inverted index</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Term</th><th scope="col">Matching documents</th></tr></thead>
+<tbody>
+<tr><td>space</td><td>Interstellar, Gravity</td></tr>
+<tr><td>astronaut</td><td>Interstellar, The Martian, Gravity</td></tr>
+<tr><td>mars</td><td>The Martian</td></tr>
+<tr><td>survival</td><td>The Martian, Gravity</td></tr>
+</tbody>
+</table></div>
+
+      <p>Illustrative mapping. Actual matches depend on tokenization, stemming, and the configured analyzer.</p>
+
+      <p>Instead of reading every movie description, the search engine looks up the query terms in its index.</p>
+
+      <h2>4. Types of Keyword Search</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Purpose</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Exact Match</td><td>Match a specific value</td><td><code>Interstellar</code></td></tr>
+<tr><td>Full-Text Search</td><td>Search across text fields</td><td><code>space exploration</code></td></tr>
+<tr><td>Phrase Search</td><td>Match words in a particular order</td><td><code>&quot;dark knight&quot;</code></td></tr>
+<tr><td>Prefix Search</td><td>Match the beginning of terms</td><td><code>inter</code></td></tr>
+<tr><td>Autocomplete</td><td>Suggest while typing</td><td><code>interst...</code></td></tr>
+<tr><td>Fuzzy Search</td><td>Handle typos</td><td><code>Intersteler</code></td></tr>
+<tr><td>Wildcard Search</td><td>Match text patterns</td><td><code>inter*</code></td></tr>
+<tr><td>Boolean Search</td><td>Combine conditions</td><td><code>space AND astronaut</code></td></tr>
+<tr><td>Field-Weighted Search</td><td>Prioritize important fields</td><td>Title over description</td></tr>
+<tr><td>Synonym Search</td><td>Match configured equivalent terms</td><td><code>film</code> ↔ <code>movie</code></td></tr>
+</tbody>
+</table></div>
+
+      <h2>5. Interactive Keyword Search Simulator</h2>
+
+      <p>This example shows two results from a small fictional movie catalog.</p>
+
+      <p>Search movies</p>
+
+      <p>Search mode</p>
+
+      <p>All searchable fields</p>
+
+      <p>Movie title only</p>
+
+      <p>Results</p>
+
+      <p>2 matches</p>
+
+      <p>Interstellar</p>
+
+      <p>Rank 1</p>
+
+      <p>Christopher Nolan</p>
+
+      <p>Astronauts explore space to save humanity.</p>
+
+      <p>Gravity</p>
+
+      <p>Rank 2</p>
+
+      <p>Alfonso Cuarón</p>
+
+      <p>Astronauts face danger in space.</p>
+
+      <p>This demonstration uses case-insensitive substring matching and simple field weights, not a real inverted index or BM25.</p>
+
+      <h2>6. Keyword Search vs Semantic Search</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Keyword Search</th><th scope="col">Semantic Search</th></tr></thead>
+<tbody>
+<tr><td>Main approach</td><td>Match query terms</td><td>Match meaning</td></tr>
+<tr><td>Exact movie titles</td><td>Excellent</td><td>Less reliable</td></tr>
+<tr><td>Actor names</td><td>Excellent</td><td>Less reliable</td></tr>
+<tr><td>Synonyms</td><td>Requires configuration</td><td>Often handled naturally</td></tr>
+<tr><td>Natural-language discovery</td><td>Limited</td><td>Strong</td></tr>
+<tr><td>Typo tolerance</td><td>With fuzzy matching</td><td>Model-dependent</td></tr>
+<tr><td>Infrastructure</td><td>Text search index</td><td>Embedding model + vector index</td></tr>
+<tr><td>Best for Moviu</td><td>Titles, actors, genres</td><td>Storylines, themes, recommendations</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, both approaches are useful.</p>
+
+      <h2>7. Implement Keyword Search using MongoDB Atlas</h2>
+
+      <p>Because you already use MongoDB Atlas, Atlas Search is a natural option.</p>
+
+      <h3>Step 1 — Example movie document</h3>
+
+      <pre><code>{
+  &quot;title&quot;: &quot;Interstellar&quot;,
+  &quot;director&quot;: &quot;Christopher Nolan&quot;,
+  &quot;genres&quot;: [&quot;Science Fiction&quot;, &quot;Drama&quot;],
+  &quot;overview&quot;: &quot;Astronauts explore space to save humanity.&quot;,
+  &quot;releaseYear&quot;: 2014
+}</code></pre>
+
+      <h3>Step 2 — Create an Atlas Search index</h3>
+
+      <p>In MongoDB Atlas, create a Search index for your movie collection.</p>
+
+      <p>A simple index definition:</p>
+
+      <pre><code>{
+  &quot;mappings&quot;: {
+    &quot;dynamic&quot;: false,
+    &quot;fields&quot;: {
+      &quot;title&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      },
+      &quot;director&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      },
+      &quot;overview&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      },
+      &quot;genres&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      }
+    }
+  }
+}</code></pre>
+
+      <p>Name it:</p>
+
+      <p><code>movie_keyword_index</code></p>
+
+      <h3>Step 3 — Search using Node.js and TypeScript</h3>
+
+      <pre><code>async function keywordSearch(query: string) {
+  return Movie.aggregate([
+    {
+      $search: {
+        index: &quot;movie_keyword_index&quot;,
+        text: {
+          query,
+          path: [
+            &quot;title&quot;,
+            &quot;director&quot;,
+            &quot;overview&quot;,
+            &quot;genres&quot;
+          ]
+        }
+      }
+    },
+    {
+      $limit: 10
+    },
+    {
+      $project: {
+        title: 1,
+        director: 1,
+        overview: 1,
+        score: {
+          $meta: &quot;searchScore&quot;
+        }
+      }
+    }
+  ]);
+}</code></pre>
+
+      <p>The <code>$search</code> stage uses the Atlas Search index rather than scanning documents using regular expressions.</p>
+
+      <h2>8. Field Boosting — Important for Moviu</h2>
+
+      <p>A title match should often rank higher than a description match.</p>
+
+      <p>For example, when a user searches for <code>&quot;Interstellar&quot;</code>, the movie named Interstellar should rank above a different movie whose description happens to mention it.</p>
+
+      <pre><code>const results = await Movie.aggregate([
+  {
+    $search: {
+      index: &quot;movie_keyword_index&quot;,
+      compound: {
+        should: [
+          {
+            text: {
+              query,
+              path: &quot;title&quot;,
+              score: {
+                boost: { value: 5 }
+              }
+            }
+          },
+          {
+            text: {
+              query,
+              path: &quot;director&quot;,
+              score: {
+                boost: { value: 3 }
+              }
+            }
+          },
+          {
+            text: {
+              query,
+              path: &quot;overview&quot;,
+              score: {
+                boost: { value: 1 }
+              }
+            }
+          }
+        ],
+        minimumShouldMatch: 1
+      }
+    }
+  },
+  { $limit: 10 }
+]);</code></pre>
+
+      <p>These boost values are starting points. Tune them using real user search behavior.</p>
+
+      <h2>9. Fuzzy Search — Handling spelling mistakes</h2>
+
+      <p>Users may type:</p>
+
+      <ul>
+<li><code>Intersteler</code> instead of <code>Interstellar</code>.</li>
+<li><code>Christoper Nolan</code> instead of <code>Christopher Nolan</code>.</li>
+<li><code>Avngers</code> instead of <code>Avengers</code>.</li>
+</ul>
+
+      <p>Atlas Search supports fuzzy matching.</p>
+
+      <pre><code>{
+  $search: {
+    index: &quot;movie_keyword_index&quot;,
+    text: {
+      query: &quot;Intersteler&quot;,
+      path: &quot;title&quot;,
+      fuzzy: {
+        maxEdits: 2,
+        prefixLength: 2
+      }
+    }
+  }
+}</code></pre>
+
+      <p>Fuzzy matching can help with typos, but overly permissive matching may introduce irrelevant results.</p>
+
+      <h2>10. Autocomplete Search</h2>
+
+      <p>Autocomplete is useful when users type only part of a movie title.</p>
+
+      <p>For example:</p>
+
+      <p><code>Int</code> → <code>Interstellar</code></p>
+
+      <p>Atlas Search provides an <code>autocomplete</code> operator, but you must configure the indexed field using an autocomplete-compatible mapping.</p>
+
+      <pre><code>{
+  $search: {
+    index: &quot;movie_autocomplete_index&quot;,
+    autocomplete: {
+      query: &quot;Inter&quot;,
+      path: &quot;title&quot;,
+      tokenOrder: &quot;sequential&quot;
+    }
+  }
+}</code></pre>
+
+      <p>Use a separate autocomplete mapping or index as appropriate. A regular <code>string</code> mapping alone is not sufficient for this operator.</p>
+
+      <h2>11. BM25 — How Keyword Results Are Ranked</h2>
+
+      <p>BM25 is a widely used text-relevance scoring algorithm.</p>
+
+      <p>It considers factors such as:</p>
+
+      <ul>
+<li>How often a query term appears in a document.</li>
+<li>How rare the term is across the collection.</li>
+<li>Document length.</li>
+<li>Configured ranking parameters.</li>
+</ul>
+
+      <p>For example, a movie whose title contains <code>&quot;Interstellar&quot;</code> may rank higher than a long article mentioning the word only once, especially when title boosting is configured.</p>
+
+      <p>BM25 scores are relevance scores, not percentages or probabilities.</p>
+
+      <h2>12. Production Keyword Search Architecture</h2>
+
+      <p>Moviu React Native Search Screen</p>
+
+      <p>AWS ALB → Node.js API on ECS</p>
+
+      <p>Authentication · Validation · Rate limiting</p>
+
+      <p>Search Service</p>
+
+      <p>Normalize query · Apply filters · Select strategy</p>
+
+      <p>MongoDB Atlas Search</p>
+
+      <p>Inverted index · Text matching · Ranking</p>
+
+      <p>Ranking + Pagination + Metadata</p>
+
+      <p>Movie Search Results</p>
+
+      <h2>13. Production best practices</h2>
+
+      <ul>
+<li>Use an indexed search engine rather than broad unindexed regex queries.</li>
+<li>Prioritize movie titles and actor names with field boosting.</li>
+<li>Configure autocomplete for typeahead search.</li>
+<li>Add fuzzy matching for common spelling errors.</li>
+<li>Support language-specific analyzers where needed.</li>
+<li>Normalize and validate search queries.</li>
+<li>Debounce search input in React Native.</li>
+<li>Limit result counts and paginate.</li>
+<li>Monitor search latency and zero-result rates.</li>
+<li>Track click-through rates and search relevance.</li>
+<li>Use caching for frequently repeated queries.</li>
+<li>Enforce access permissions and visibility filters.</li>
+</ul>
+
+      <h2>14. Common mistakes</h2>
+
+      <ul>
+<li>Using <code>$regex</code> across millions of movie records without appropriate indexes.</li>
+<li>Treating all searchable fields as equally important.</li>
+<li>Ignoring misspellings.</li>
+<li>Not configuring autocomplete indexes correctly.</li>
+<li>Assuming keyword search understands meaning.</li>
+<li>Ignoring multilingual search requirements.</li>
+<li>Returning unlimited results.</li>
+<li>Not measuring relevance quality.</li>
+<li>Treating search scores as confidence percentages.</li>
+<li>Using keyword search alone for complex natural-language queries.</li>
+</ul>
+
+      <h2>15. Quick knowledge check</h2>
+
+      <p><strong>1. What is an inverted index?</strong></p>
+
+      <p>A mapping from terms to matching documents</p>
+
+      <p>A list of embedding vectors</p>
+
+      <p>An AI model</p>
+
+      <p><strong>2. What is BM25 used for?</strong></p>
+
+      <p>Image generation</p>
+
+      <p>Ranking text search results</p>
+
+      <p>Creating embeddings</p>
+
+      <p><strong>3. Which search approach is best for exact titles plus storyline discovery?</strong></p>
+
+      <p>Only regex search</p>
+
+      <p>Only semantic search</p>
+
+      <p>Hybrid keyword and semantic search</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>A mapping from terms to matching documents</li>
+<li>Ranking text search results</li>
+<li>Hybrid keyword and semantic search</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for production search systems.</p>
+
+      <p>Key takeaway: Keyword Search is ideal for exact movie titles, actor names, and text matching. For Moviu, combine MongoDB Atlas Search, field boosting, autocomplete, fuzzy matching, and relevance monitoring.</p>
+
+      <p>Next recommended topic: 77. Hybrid Search.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

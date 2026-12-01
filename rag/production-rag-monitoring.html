@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Production RAG Monitoring | Engineering-App</title>
+  <title>Production RAG Monitoring — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,578 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Production RAG Monitoring</h1>
+    <article class="prose">
+      <h1>84. Production RAG Monitoring — Complete Developer Guide</h1>
+
+      <h2>What is Production RAG Monitoring?</h2>
+
+      <p>Production RAG Monitoring is the process of continuously tracking the performance, accuracy, reliability, cost, and security of a RAG application after deployment.</p>
+
+      <p>It helps developers identify problems such as incorrect answers, irrelevant retrieval, hallucinations, slow responses, and unexpected AI costs.</p>
+
+      <p>Moviu example: Suppose 10,000 users are searching for movies using AI. Your monitoring system should help you answer:</p>
+
+      <ul>
+<li>Are users getting relevant movie recommendations?</li>
+<li>Is MongoDB Atlas Vector Search responding quickly?</li>
+<li>Is the LLM generating answers supported by retrieved data?</li>
+<li>Are OpenAI API costs increasing unexpectedly?</li>
+<li>Are users experiencing timeouts or errors?</li>
+<li>Did a recent deployment reduce answer quality?</li>
+</ul>
+
+      <h2>1. Production RAG Monitoring architecture</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>User asks an AI question</p>
+
+      <p>AWS ALB → Node.js API on ECS</p>
+
+      <p>Request ID · Authentication · Rate limiting</p>
+
+      <p>RAG Pipeline</p>
+
+      <p>Query Rewrite → Retrieval → Reranking → LLM</p>
+
+      <p>Observability Instrumentation</p>
+
+      <p>Metrics · Logs · Traces · Quality Evaluations</p>
+
+      <p>Monitoring</p>
+
+      <p>CloudWatch / Prometheus</p>
+
+      <p>AI Tracing</p>
+
+      <p>LangSmith / Phoenix</p>
+
+      <p>Dashboards + Alerts + Incident Response</p>
+
+      <h2>2. The six pillars of RAG Monitoring</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Pillar</th><th scope="col">What to monitor</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Retrieval Quality</td><td>Relevance and missing evidence</td><td>Recall@K, NDCG@K</td></tr>
+<tr><td>Answer Quality</td><td>Correctness and faithfulness</td><td>Unsupported claims</td></tr>
+<tr><td>Performance</td><td>Latency and throughput</td><td>p95 response time</td></tr>
+<tr><td>Reliability</td><td>Errors, failures, timeouts</td><td>LLM API error rate</td></tr>
+<tr><td>Cost</td><td>Token and infrastructure usage</td><td>Cost per AI request</td></tr>
+<tr><td>Security</td><td>Unauthorized access and data leakage</td><td>Cross-user retrieval incidents</td></tr>
+</tbody>
+</table></div>
+
+      <p>Important: Traditional API monitoring covers performance and reliability, but RAG monitoring must also track answer quality and evidence quality.</p>
+
+      <h2>3. Essential production metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>RAG Request Count</td><td>Total AI requests</td><td>P0</td></tr>
+<tr><td>RAG Success Rate</td><td>Successfully completed requests</td><td>P0</td></tr>
+<tr><td>p95 End-to-End Latency</td><td>Response time for 95% of requests</td><td>P0</td></tr>
+<tr><td>Retrieval Latency</td><td>Time spent searching documents</td><td>P0</td></tr>
+<tr><td>LLM Latency</td><td>Time spent generating responses</td><td>P0</td></tr>
+<tr><td>Token Usage</td><td>Input and output tokens</td><td>P0</td></tr>
+<tr><td>Cost per Request</td><td>Estimated AI cost</td><td>P0</td></tr>
+<tr><td>Retrieval Empty Rate</td><td>Searches returning no documents</td><td>P0</td></tr>
+<tr><td>Faithfulness</td><td>Answer support from context</td><td>P1</td></tr>
+<tr><td>Citation Support Rate</td><td>Valid, supporting citations</td><td>P1</td></tr>
+<tr><td>Recall@K</td><td>Retrieval coverage on labeled datasets</td><td>P1</td></tr>
+<tr><td>Cache Hit Rate</td><td>Reused responses or embeddings</td><td>P1</td></tr>
+<tr><td>Reranking Latency</td><td>Additional ranking overhead</td><td>P1</td></tr>
+<tr><td>Prompt Injection Detection</td><td>Suspicious input or document behavior</td><td>P1</td></tr>
+</tbody>
+</table></div>
+
+      <p>Some metrics, such as Recall@K and factual correctness, require labeled datasets or sampled evaluations. They cannot be reliably calculated from ordinary request logs alone.</p>
+
+      <h2>4. Interactive RAG Monitoring Dashboard</h2>
+
+      <p>Explore how a production dashboard can highlight system performance.</p>
+
+      <p>Example production conditions</p>
+
+      <p>Healthy</p>
+
+      <p>Slow LLM</p>
+
+      <p>Retrieval Issue</p>
+
+      <p>Cost Spike</p>
+
+      <p>RAG System Status</p>
+
+      <p>Healthy</p>
+
+      <p>Daily Requests</p>
+
+      <p><strong>12,000</strong></p>
+
+      <p>Success Rate</p>
+
+      <p><strong>99.7%</strong></p>
+
+      <p>p95 Latency</p>
+
+      <p><strong>1,450 ms</strong></p>
+
+      <p>Retrieval Latency</p>
+
+      <p><strong>180 ms</strong></p>
+
+      <p>LLM Latency</p>
+
+      <p><strong>950 ms</strong></p>
+
+      <p>Cost / Request</p>
+
+      <p><strong>$0.0040</strong></p>
+
+      <p>Empty Retrieval</p>
+
+      <p><strong>1.2%</strong></p>
+
+      <p>Sampled Faithfulness</p>
+
+      <p><strong>96.2%</strong></p>
+
+      <p>Diagnostic recommendation</p>
+
+      <p>System metrics are within the illustrative monitoring thresholds.</p>
+
+      <p>Simulated metrics and example alert thresholds, not live Moviu production data.</p>
+
+      <h2>5. Metrics vs Logs vs Traces</h2>
+
+      <p>These are the three foundational observability signals.</p>
+
+      <p>Metrics</p>
+
+      <p>Aggregated numerical measurements</p>
+
+      <p>Latency, cost, errors</p>
+
+      <p>Logs</p>
+
+      <p>Detailed event records</p>
+
+      <p>Errors, warnings, metadata</p>
+
+      <p>Traces</p>
+
+      <p>Request journey across services</p>
+
+      <p>Retrieval → LLM</p>
+
+      <p>Example:</p>
+
+      <ul>
+<li>Metric: p95 latency increased to 6 seconds.</li>
+<li>Log: LLM provider returned a timeout.</li>
+<li>Trace: Retrieval took 200 ms, while LLM generation took 5.2 seconds.</li>
+</ul>
+
+      <p>Together, these help identify the actual bottleneck.</p>
+
+      <h2>6. Distributed Tracing for RAG</h2>
+
+      <p>A production RAG request often includes several stages.</p>
+
+      <p>Illustrative request trace — 1,450 ms total</p>
+
+      <p>Authentication</p>
+
+      <p>35 ms</p>
+
+      <p>Query Rewrite</p>
+
+      <p>120 ms</p>
+
+      <p>Embedding</p>
+
+      <p>110 ms</p>
+
+      <p>Vector Retrieval</p>
+
+      <p>180 ms</p>
+
+      <p>Reranking</p>
+
+      <p>90 ms</p>
+
+      <p>LLM Generation</p>
+
+      <p>900 ms</p>
+
+      <p>Response Formatting</p>
+
+      <p>15 ms</p>
+
+      <p>Sequential illustrative trace. Real systems may execute stages concurrently; use actual span timing rather than summing overlapping durations.</p>
+
+      <p>For tracing, each request should have a trace ID and individual spans for key operations.</p>
+
+      <p>Useful span attributes include:</p>
+
+      <pre><code>rag.operation = &quot;retrieval&quot;
+rag.retrieved_count = 20
+rag.reranked_count = 5
+rag.model = &quot;configured-model&quot;
+rag.prompt_version = &quot;v3&quot;
+rag.index_version = &quot;v2&quot;</code></pre>
+
+      <p>Avoid storing raw prompts, private movie collections, API keys, or personally identifiable data in telemetry unless explicitly needed and appropriately protected.</p>
+
+      <h2>7. Implement monitoring in Node.js + TypeScript</h2>
+
+      <p>For Moviu, you can use OpenTelemetry for distributed tracing and Prometheus-compatible metrics for application monitoring.</p>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install @opentelemetry/api prom-client</code></pre>
+
+      <p>For automatic instrumentation and trace export, you&#x27;ll also need the appropriate OpenTelemetry Node SDK, instrumentations, and exporter packages.</p>
+
+      <h3>Step 2 — Create RAG metrics</h3>
+
+      <pre><code>import client from &quot;prom-client&quot;;
+
+const registry = new client.Registry();
+
+client.collectDefaultMetrics({
+  register: registry
+});
+
+export const ragRequests = new client.Counter({
+  name: &quot;rag_requests_total&quot;,
+  help: &quot;Total RAG requests&quot;,
+  labelNames: [&quot;status&quot;],
+  registers: [registry]
+});
+
+export const ragLatency = new client.Histogram({
+  name: &quot;rag_request_duration_seconds&quot;,
+  help: &quot;End-to-end RAG request duration&quot;,
+  labelNames: [&quot;route&quot;],
+  buckets: [0.1, 0.25, 0.5, 1, 2, 5, 10],
+  registers: [registry]
+});
+
+export const ragTokens = new client.Counter({
+  name: &quot;rag_tokens_total&quot;,
+  help: &quot;Total model tokens&quot;,
+  labelNames: [&quot;direction&quot;, &quot;model&quot;],
+  registers: [registry]
+});
+
+export { registry };</code></pre>
+
+      <p>Why a histogram? Histograms support latency distributions and percentile estimates when scraped and aggregated correctly.</p>
+
+      <p>Do not use high-cardinality values such as user IDs, request IDs, or raw queries as metric labels.</p>
+
+      <h3>Step 3 — Instrument your RAG endpoint</h3>
+
+      <pre><code>import type { Request, Response } from &quot;express&quot;;
+
+app.post(&quot;/api/ai/search&quot;, async (
+  req: Request,
+  res: Response
+) =&gt; {
+  const endTimer = ragLatency
+    .labels(&quot;/api/ai/search&quot;)
+    .startTimer();
+
+  try {
+    const query = String(req.body.query || &quot;&quot;);
+
+    if (!query.trim() || query.length &gt; 500) {
+      ragRequests.inc({ status: &quot;invalid&quot; });
+
+      return res.status(400).json({
+        error: &quot;Invalid query&quot;
+      });
+    }
+
+    const result = await answerMovieQuestion(query);
+
+    ragRequests.inc({ status: &quot;success&quot; });
+
+    return res.json(result);
+  } catch (error) {
+    ragRequests.inc({ status: &quot;error&quot; });
+
+    console.error(&quot;RAG request failed&quot;, {
+      error: error instanceof Error
+        ? error.message
+        : &quot;Unknown error&quot;
+    });
+
+    return res.status(500).json({
+      error: &quot;AI search failed&quot;
+    });
+  } finally {
+    endTimer();
+  }
+});</code></pre>
+
+      <p>This captures request counts and end-to-end latency. Add stage-level timers around query rewriting, embedding generation, retrieval, reranking, and LLM calls.</p>
+
+      <h3>Step 4 — Expose metrics</h3>
+
+      <pre><code>app.get(&quot;/metrics&quot;, async (_req, res) =&gt; {
+  res.set(
+    &quot;Content-Type&quot;,
+    registry.contentType
+  );
+
+  res.end(await registry.metrics());
+});</code></pre>
+
+      <p>Protect this endpoint using internal networking or authenticated scraping. Do not expose operational metrics publicly without access controls.</p>
+
+      <h2>8. Add OpenTelemetry tracing</h2>
+
+      <p>You can manually create spans around retrieval operations.</p>
+
+      <pre><code>import { trace } from &quot;@opentelemetry/api&quot;;
+
+const tracer = trace.getTracer(&quot;moviu-rag&quot;);
+
+async function tracedRetrieval(query: string) {
+  return tracer.startActiveSpan(
+    &quot;rag.retrieve&quot;,
+    async span =&gt; {
+      try {
+        const results = await retrieveMovieContext(query);
+
+        span.setAttribute(
+          &quot;rag.retrieved_count&quot;,
+          results.length
+        );
+
+        return results;
+      } catch (error) {
+        span.recordException(error as Error);
+        throw error;
+      } finally {
+        span.end();
+      }
+    }
+  );
+}</code></pre>
+
+      <p>This code creates spans, but you must configure the OpenTelemetry SDK and exporter for those spans to be sent to a tracing backend.</p>
+
+      <h2>9. Monitor token usage and AI cost</h2>
+
+      <p>Token consumption is one of the most important operational metrics for AI applications.</p>
+
+      <p>A simplified cost formula is:</p>
+
+      <p><strong>Cost = (Input tokens ÷ 1,000,000) × Input price + (Output tokens ÷ 1,000,000) × Output price</strong></p>
+
+      <p>Where \\(P\_{in}\\) and \\(P\_{out}\\) are the provider&#x27;s prices per million input and output tokens.</p>
+
+      <p>Example with illustrative prices:</p>
+
+      <ul>
+<li>Input tokens: 2,000</li>
+<li>Output tokens: 500</li>
+<li>Input price: $0.50 per million tokens</li>
+<li>Output price: $2.00 per million tokens</li>
+</ul>
+
+      <p><strong>Cost = $0.001 + $0.001 = $0.002</strong></p>
+
+      <p>At 10,000 such requests per day:</p>
+
+      <p><strong>Daily cost = $20</strong></p>
+
+      <p>This excludes embedding, reranking, database, caching, and infrastructure costs.</p>
+
+      <h2>10. Interactive AI Cost Monitoring Calculator</h2>
+
+      <p>Daily RAG requests</p>
+
+      <p>10,000</p>
+
+      <p>Average input tokens / request</p>
+
+      <p>2,000</p>
+
+      <p>Average output tokens / request</p>
+
+      <p>500</p>
+
+      <p>Input cost per million tokens: $0.50</p>
+
+      <p>Output cost per million tokens: $2.00</p>
+
+      <p>Estimated daily LLM cost</p>
+
+      <p><strong>$20.00</strong></p>
+
+      <p>Estimated 30-day LLM cost</p>
+
+      <p><strong>$600.00</strong></p>
+
+      <p>Illustrative rates, not live provider pricing. Actual billing may include cached-token pricing, other model calls, and additional infrastructure costs.</p>
+
+      <h2>11. Monitor retrieval quality in production</h2>
+
+      <p>Quality monitoring requires more than logging search scores.</p>
+
+      <p>Useful signals include:</p>
+
+      <ul>
+<li>Percentage of queries returning zero documents.</li>
+<li>Number of candidates retrieved.</li>
+<li>Reranking score distribution.</li>
+<li>Frequency of insufficient-evidence responses.</li>
+<li>Click-through rate on AI search results.</li>
+<li>Search reformulation rate.</li>
+<li>Sampled faithfulness scores.</li>
+<li>Offline Recall@K against a labeled evaluation set.</li>
+</ul>
+
+      <p>Example: If empty retrieval rises from 2% to 20% after a deployment, investigate the vector index, embedding-model version, metadata filters, and ingestion pipeline.</p>
+
+      <p>An increased empty rate is a diagnostic signal, not proof of a specific root cause.</p>
+
+      <h2>12. Detect hallucinations and unsupported answers</h2>
+
+      <p>You cannot reliably detect hallucinations using latency or token metrics alone.</p>
+
+      <p>A practical monitoring approach:</p>
+
+      <ol>
+<li>Sample eligible RAG requests.</li>
+<li>Store or securely reference the retrieved evidence.</li>
+<li>Extract factual claims from generated answers.</li>
+<li>Check whether the evidence supports those claims.</li>
+<li>Record an unsupported-claim metric.</li>
+<li>Review failures and improve retrieval or prompting.</li>
+</ol>
+
+      <p>For sensitive information, avoid storing raw user prompts and private source text in general-purpose logs. Apply retention policies, redaction, and access controls.</p>
+
+      <h2>13. Production alerts</h2>
+
+      <p>Configure alerts based on your own service-level objectives and historical baselines.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Alert</th><th scope="col">Illustrative trigger</th><th scope="col">Investigation</th></tr></thead>
+<tbody>
+<tr><td>High Latency</td><td>p95 above 4 seconds</td><td>LLM or retrieval bottleneck</td></tr>
+<tr><td>API Error Spike</td><td>Error rate above 2%</td><td>Provider, deployment, infrastructure</td></tr>
+<tr><td>Empty Retrieval Spike</td><td>Above 10%</td><td>Index, ingestion, filters</td></tr>
+<tr><td>Cost Spike</td><td>Cost/request doubles</td><td>Tokens, retries, model changes</td></tr>
+<tr><td>Quality Regression</td><td>Faithfulness drops significantly</td><td>Context, prompt, model</td></tr>
+<tr><td>Retrieval Timeout</td><td>Frequent Atlas timeouts</td><td>Query plan, capacity, connectivity</td></tr>
+<tr><td>Security Incident</td><td>Unauthorized source exposure</td><td>Access-control failure</td></tr>
+</tbody>
+</table></div>
+
+      <p>These are example thresholds, not recommended universal production limits.</p>
+
+      <p>For security incidents involving unauthorized data exposure, prioritize containment and incident response rather than waiting for an aggregate threshold.</p>
+
+      <h2>14. Recommended monitoring tools</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Tool</th><th scope="col">Primary responsibility</th></tr></thead>
+<tbody>
+<tr><td>AWS CloudWatch</td><td>ECS metrics, logs, alarms</td></tr>
+<tr><td>OpenTelemetry</td><td>Distributed traces and instrumentation</td></tr>
+<tr><td>Prometheus</td><td>Time-series metrics</td></tr>
+<tr><td>Grafana</td><td>Monitoring dashboards</td></tr>
+<tr><td>LangSmith</td><td>LLM traces and evaluation</td></tr>
+<tr><td>Arize Phoenix</td><td>LLM observability and evaluation</td></tr>
+<tr><td>Ragas</td><td>Offline RAG quality evaluation</td></tr>
+<tr><td>DeepEval</td><td>LLM evaluation tests</td></tr>
+<tr><td>MongoDB Atlas Monitoring</td><td>Database and search infrastructure health</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, a practical starting combination is CloudWatch + OpenTelemetry + a RAG evaluation dataset. Add a dedicated LLM observability platform when you need detailed prompt-level analysis and quality workflows.</p>
+
+      <h2>15. Monitoring best practices</h2>
+
+      <ul>
+<li>Assign a unique trace ID to each request.</li>
+<li>Track every major RAG pipeline stage.</li>
+<li>Monitor p50, p95, and p99 latency.</li>
+<li>Track actual token usage from provider responses.</li>
+<li>Separate retrieval errors from generation errors.</li>
+<li>Record model, prompt, and index versions.</li>
+<li>Use sampled quality evaluation.</li>
+<li>Alert on meaningful regressions.</li>
+<li>Restrict sensitive telemetry.</li>
+<li>Measure cache hit rate and fallback usage.</li>
+<li>Compare performance before and after deployments.</li>
+<li>Define service-level objectives and review them regularly.</li>
+</ul>
+
+      <h2>16. Common mistakes</h2>
+
+      <ul>
+<li>Monitoring only CPU and memory.</li>
+<li>Ignoring retrieval relevance.</li>
+<li>Logging sensitive prompts without controls.</li>
+<li>Not tracing individual pipeline stages.</li>
+<li>Tracking average latency but not tail latency.</li>
+<li>Ignoring embedding and reranking costs.</li>
+<li>Using user IDs as Prometheus metric labels.</li>
+<li>Treating similarity scores as correctness scores.</li>
+<li>Deploying prompt changes without regression tests.</li>
+<li>Creating too many noisy alerts.</li>
+<li>Assuming successful HTTP responses mean successful AI answers.</li>
+</ul>
+
+      <h2>17. Quick knowledge check</h2>
+
+      <p><strong>1. What makes RAG monitoring different from ordinary API monitoring?</strong></p>
+
+      <p>It also measures retrieval and answer quality</p>
+
+      <p>It eliminates the need for logs</p>
+
+      <p>It requires a GPU</p>
+
+      <p><strong>2. Which signal helps identify where a request is slow?</strong></p>
+
+      <p>A movie poster</p>
+
+      <p>Distributed tracing</p>
+
+      <p>A database collection name</p>
+
+      <p><strong>3. Why should user IDs not be Prometheus metric labels?</strong></p>
+
+      <p>They change embedding dimensions</p>
+
+      <p>They reduce movie relevance</p>
+
+      <p>They create high-cardinality metrics and privacy risks</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>It also measures retrieval and answer quality</li>
+<li>Distributed tracing</li>
+<li>They create high-cardinality metrics and privacy risks</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for operating a production RAG system reliably.</p>
+
+      <p>Key takeaway: Production RAG Monitoring combines metrics, logs, traces, quality evaluations, cost tracking, and alerts. For Moviu, begin with request latency, retrieval failures, token usage, cost per request, and sampled answer-quality checks.</p>
+
+      <p>Next recommended topic: 85. Context Compression.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

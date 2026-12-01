@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Embedding Generation | Engineering-App</title>
+  <title>Embedding Generation — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,465 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Embedding Generation</h1>
+    <article class="prose">
+      <h1>73. Embedding Generation — Complete Developer Guide</h1>
+
+      <h2>What is Embedding Generation?</h2>
+
+      <p>Embedding Generation is the process of converting text, images, or other content into numerical vectors that represent their meaning or characteristics.</p>
+
+      <p>In RAG architecture, embeddings help AI systems find relevant information even when the user&#x27;s question does not contain the exact words stored in the database.</p>
+
+      <p>Moviu example: A user searches for &quot;movies about astronauts saving humanity.&quot; Embeddings help find Interstellar, even if the movie description uses different wording.</p>
+
+      <h2>1. How Embedding Generation works</h2>
+
+      <p>Movie Description</p>
+
+      <p>&quot;Astronauts search for a new home for humanity.&quot;</p>
+
+      <p>Embedding Model</p>
+
+      <p>Converts text into a numerical representation</p>
+
+      <p>Embedding Vector</p>
+
+      <p>[0.124, -0.352, 0.891, 0.043, ...]</p>
+
+      <p>Example values for illustration</p>
+
+      <p>MongoDB Atlas Vector Search</p>
+
+      <p>Store and search similar vectors</p>
+
+      <p>The embedding model generates the vector. The vector database stores or indexes it for similarity search.</p>
+
+      <h2>2. Important Embedding concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Embedding</td><td>Numerical representation of content</td></tr>
+<tr><td>Embedding Model</td><td>AI model that generates vectors</td></tr>
+<tr><td>Vector</td><td>Array of numerical values</td></tr>
+<tr><td>Dimensions</td><td>Number of values in the vector</td></tr>
+<tr><td>Semantic Similarity</td><td>Similarity in meaning</td></tr>
+<tr><td>Cosine Similarity</td><td>Measures the angle between vectors</td></tr>
+<tr><td>Dot Product</td><td>Measures vector alignment and magnitude</td></tr>
+<tr><td>Euclidean Distance</td><td>Measures distance between vectors</td></tr>
+<tr><td>Vector Index</td><td>Data structure for efficient similarity search</td></tr>
+<tr><td>Query Embedding</td><td>Vector generated from a user&#x27;s question</td></tr>
+<tr><td>Document Embedding</td><td>Vector generated from stored content</td></tr>
+<tr><td>Batch Embedding</td><td>Generating vectors for multiple inputs</td></tr>
+<tr><td>Embedding Drift</td><td>Changes in vector behavior due to model or data changes</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Types of Embeddings</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Purpose</th><th scope="col">Moviu example</th></tr></thead>
+<tbody>
+<tr><td>Text Embeddings</td><td>Represent text meaning</td><td>Movie descriptions</td></tr>
+<tr><td>Image Embeddings</td><td>Represent visual content</td><td>Movie posters</td></tr>
+<tr><td>Audio Embeddings</td><td>Represent audio characteristics</td><td>Audio clips</td></tr>
+<tr><td>Video Embeddings</td><td>Represent video content</td><td>Trailers</td></tr>
+<tr><td>Multimodal Embeddings</td><td>Represent different modalities in a compatible space</td><td>Search posters using text</td></tr>
+<tr><td>User Embeddings</td><td>Represent user preferences or behavior</td><td>Personalized recommendations</td></tr>
+<tr><td>Item Embeddings</td><td>Represent catalog items</td><td>Similar movie discovery</td></tr>
+</tbody>
+</table></div>
+
+      <p>Not every embedding model supports every modality. Cross-modal search requires compatible embeddings designed for that purpose.</p>
+
+      <h2>4. Semantic Similarity explained</h2>
+
+      <p>Consider these two sentences:</p>
+
+      <p>Sentence A: &quot;Astronauts explore distant planets.&quot;</p>
+
+      <p>Sentence B: &quot;Space travelers search for worlds beyond Earth.&quot;</p>
+
+      <p>The wording differs, but the meaning is related.</p>
+
+      <p>A suitable embedding model may produce vectors that are close together in vector space.</p>
+
+      <p>Illustrative 2D embedding space</p>
+
+      <p>Conceptual visualization only. Real text embeddings commonly have hundreds or thousands of dimensions.</p>
+
+      <p>Related concepts are often closer together, which enables semantic search.</p>
+
+      <h2>5. Document embeddings vs Query embeddings</h2>
+
+      <p>A production RAG system generally generates two kinds of embeddings.</p>
+
+      <p>Document Embedding</p>
+
+      <p>Generated during ingestion</p>
+
+      <p>Movie overview</p>
+
+      <p>Embedding model</p>
+
+      <p>Stored vector</p>
+
+      <p>Query Embedding</p>
+
+      <p>Generated when a user searches</p>
+
+      <p>User question</p>
+
+      <p>Embedding model</p>
+
+      <p>Search vector</p>
+
+      <p>Both vectors must be compatible, typically generated using the same embedding model and configuration.</p>
+
+      <h2>6. Interactive Semantic Similarity Simulator</h2>
+
+      <p>This example shows illustrative similarity scores for a query about exploring space.</p>
+
+      <p>Example search queries</p>
+
+      <p>Movies about exploring space</p>
+
+      <p>Movies about dreams and the mind</p>
+
+      <p>Surviving alone on another planet</p>
+
+      <p>Illustrative similarity scores</p>
+
+      <p>Interstellar</p>
+
+      <p>96%</p>
+
+      <p>The Martian</p>
+
+      <p>90%</p>
+
+      <p>Gravity</p>
+
+      <p>84%</p>
+
+      <p>Inception</p>
+
+      <p>22%</p>
+
+      <p>These are illustrative values, not real embedding calculations. Similarity scores are not probabilities of correctness.</p>
+
+      <h2>7. Generate embeddings using Node.js + TypeScript</h2>
+
+      <p>For Moviu, you can use the OpenAI API to generate text embeddings.</p>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install openai mongoose dotenv</code></pre>
+
+      <h3>Step 2 — Configure the embedding client</h3>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY
+});</code></pre>
+
+      <p>Keep the API key on the Node.js backend, never inside the React Native application.</p>
+
+      <h3>Step 3 — Generate a single embedding</h3>
+
+      <pre><code>async function generateEmbedding(text: string) {
+  const response = await openai.embeddings.create({
+    model: &quot;text-embedding-3-small&quot;,
+    input: text
+  });
+
+  return response.data[0].embedding;
+}
+
+const vector = await generateEmbedding(
+  &quot;Astronauts explore space to save humanity.&quot;
+);
+
+console.log(&quot;Dimensions:&quot;, vector.length);</code></pre>
+
+      <p>For <code>text-embedding-3-small</code>, the default vector length is 1536 dimensions.</p>
+
+      <h2>8. Batch Embedding Generation</h2>
+
+      <p>Instead of sending each movie description separately, process multiple texts together when appropriate.</p>
+
+      <pre><code>async function generateBatchEmbeddings(
+  texts: string[]
+) {
+  const response = await openai.embeddings.create({
+    model: &quot;text-embedding-3-small&quot;,
+    input: texts
+  });
+
+  return response.data
+    .sort((a, b) =&gt; a.index - b.index)
+    .map(item =&gt; item.embedding);
+}</code></pre>
+
+      <p>Example:</p>
+
+      <pre><code>const texts = [
+  &quot;Interstellar: Astronauts explore distant worlds.&quot;,
+  &quot;The Martian: An astronaut survives on Mars.&quot;,
+  &quot;Inception: A team enters people&#x27;s dreams.&quot;
+];
+
+const embeddings = await generateBatchEmbeddings(texts);</code></pre>
+
+      <p>Batching can reduce request overhead, but you must still respect the provider&#x27;s input limits, rate limits, and pricing rules.</p>
+
+      <h2>9. Store embeddings in MongoDB Atlas</h2>
+
+      <p>Example Mongoose schema:</p>
+
+      <pre><code>import mongoose from &quot;mongoose&quot;;
+
+const MovieEmbeddingSchema = new mongoose.Schema({
+  movieId: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: true,
+    unique: true
+  },
+  content: {
+    type: String,
+    required: true
+  },
+  embedding: {
+    type: [Number],
+    required: true
+  },
+  embeddingModel: {
+    type: String,
+    required: true
+  },
+  updatedAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+
+export const MovieEmbedding = mongoose.model(
+  &quot;MovieEmbedding&quot;,
+  MovieEmbeddingSchema
+);</code></pre>
+
+      <p>Save the vector:</p>
+
+      <pre><code>await MovieEmbedding.updateOne(
+  { movieId },
+  {
+    $set: {
+      content,
+      embedding,
+      embeddingModel: &quot;text-embedding-3-small&quot;,
+      updatedAt: new Date()
+    }
+  },
+  { upsert: true }
+);</code></pre>
+
+      <p>For long documents with multiple chunks, use a unique key such as <code>(documentId, chunkId, embeddingVersion)</code> rather than only <code>movieId</code>.</p>
+
+      <h2>10. Create a MongoDB Atlas Vector Search index</h2>
+
+      <p>For a collection containing 1536-dimensional embeddings, an example vector index definition is:</p>
+
+      <pre><code>{
+  &quot;fields&quot;: [
+    {
+      &quot;type&quot;: &quot;vector&quot;,
+      &quot;path&quot;: &quot;embedding&quot;,
+      &quot;numDimensions&quot;: 1536,
+      &quot;similarity&quot;: &quot;cosine&quot;
+    },
+    {
+      &quot;type&quot;: &quot;filter&quot;,
+      &quot;path&quot;: &quot;embeddingModel&quot;
+    }
+  ]
+}</code></pre>
+
+      <p>The dimensions must match your actual vectors.</p>
+
+      <p>Then query the index:</p>
+
+      <pre><code>const queryVector = await generateEmbedding(
+  &quot;Movies about astronauts exploring space&quot;
+);
+
+const results = await MovieEmbedding.aggregate([
+  {
+    $vectorSearch: {
+      index: &quot;movie_vector_index&quot;,
+      path: &quot;embedding&quot;,
+      queryVector,
+      numCandidates: 100,
+      limit: 5,
+      filter: {
+        embeddingModel: &quot;text-embedding-3-small&quot;
+      }
+    }
+  },
+  {
+    $project: {
+      movieId: 1,
+      content: 1,
+      score: { $meta: &quot;vectorSearchScore&quot; }
+    }
+  }
+]);</code></pre>
+
+      <p>Now Moviu can retrieve semantically related movie records.</p>
+
+      <h2>11. Embedding models and dimensions</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Model</th><th scope="col">Default dimensions</th><th scope="col">Typical use</th></tr></thead>
+<tbody>
+<tr><td>OpenAI <code>text-embedding-3-small</code></td><td>1,536</td><td>Cost-efficient semantic search</td></tr>
+<tr><td>OpenAI <code>text-embedding-3-large</code></td><td>3,072</td><td>Higher-capability text retrieval</td></tr>
+<tr><td>Sentence Transformers <code>all-MiniLM-L6-v2</code></td><td>384</td><td>Lightweight local embeddings</td></tr>
+<tr><td>BGE models</td><td>Varies</td><td>Open-weight retrieval</td></tr>
+<tr><td>E5 models</td><td>Varies</td><td>Semantic search and retrieval</td></tr>
+</tbody>
+</table></div>
+
+      <p>Some models support configurable dimensions. Always verify model-specific requirements, including input formatting and vector normalization.</p>
+
+      <h2>12. Cosine Similarity</h2>
+
+      <p>Cosine similarity compares the direction of two vectors.</p>
+
+      <p><strong>Cosine similarity(A, B) = (A · B) ÷ (‖A‖ × ‖B‖)</strong></p>
+
+      <p>For example:</p>
+
+      <ul>
+<li>Similar meanings may have a high cosine similarity.</li>
+<li>Unrelated meanings may have a lower similarity.</li>
+<li>A score alone does not establish whether a result is factually correct.</li>
+</ul>
+
+      <h3>Interactive similarity calculator</h3>
+
+      <p>Compare two 2D vectors</p>
+
+      <p>Vector A</p>
+
+      <p>X coordinate</p>
+
+      <p>Y coordinate</p>
+
+      <p>[1, 0]</p>
+
+      <p>Vector B</p>
+
+      <p>X coordinate</p>
+
+      <p>Y coordinate</p>
+
+      <p>[1, 1]</p>
+
+      <p>Cosine similarity</p>
+
+      <p><strong>0.707</strong></p>
+
+      <p>Vectors are partly aligned</p>
+
+      <h2>13. Production Embedding Architecture for Moviu</h2>
+
+      <p>MongoDB Movie Data / S3 Documents</p>
+
+      <p>SQS Ingestion Queue</p>
+
+      <p>ECS Embedding Worker</p>
+
+      <p>Clean → Chunk → Hash → Check existing embeddings</p>
+
+      <p>Embedding Model API / Self-Hosted Model</p>
+
+      <p>MongoDB Atlas Vector Index</p>
+
+      <p>RAG Retrieval + Movie Recommendations</p>
+
+      <p>In the user-facing query pipeline, Moviu generates a query embedding and searches the existing index. It should not regenerate all document embeddings for every request.</p>
+
+      <h2>14. Embedding Cost Optimization</h2>
+
+      <ul>
+<li>Generate document embeddings during ingestion, not during every user request.</li>
+<li>Cache embeddings for repeated queries when appropriate.</li>
+<li>Use content hashes to detect unchanged documents.</li>
+<li>Batch embedding requests within provider limits.</li>
+<li>Use smaller models when retrieval quality is sufficient.</li>
+<li>Remove irrelevant content before embedding.</li>
+<li>Avoid embedding duplicate documents.</li>
+<li>Re-embed only changed chunks.</li>
+<li>Track embedding model versions.</li>
+<li>Measure retrieval accuracy before switching models.</li>
+</ul>
+
+      <h2>15. Common mistakes</h2>
+
+      <ul>
+<li>Mixing embeddings from incompatible models.</li>
+<li>Configuring incorrect vector dimensions.</li>
+<li>Regenerating every document embedding on every search.</li>
+<li>Ignoring document permissions.</li>
+<li>Assuming vector similarity means factual correctness.</li>
+<li>Using only vector search for exact movie title matching.</li>
+<li>Not handling embedding API failures.</li>
+<li>Forgetting to reindex updated documents.</li>
+<li>Embedding private data without appropriate controls.</li>
+<li>Switching embedding models without planning a migration.</li>
+</ul>
+
+      <h2>16. Quick knowledge check</h2>
+
+      <p><strong>1. What does an embedding model generate?</strong></p>
+
+      <p>Numerical vectors</p>
+
+      <p>MongoDB collections</p>
+
+      <p>Complete AI answers</p>
+
+      <p><strong>2. When should movie document embeddings normally be generated?</strong></p>
+
+      <p>Every time a user searches</p>
+
+      <p>During ingestion or when content changes</p>
+
+      <p>Only after the LLM responds</p>
+
+      <p><strong>3. What must match between embeddings and a vector index?</strong></p>
+
+      <p>Movie release years</p>
+
+      <p>Document titles</p>
+
+      <p>Vector dimensions and compatible embedding configuration</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Numerical vectors</li>
+<li>During ingestion or when content changes</li>
+<li>Vector dimensions and compatible embedding configuration</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for semantic search and production RAG systems.</p>
+
+      <p>Key takeaway: Embedding Generation transforms movie descriptions, documents, and queries into vectors so Moviu can perform semantic search. Start with a consistent embedding model, MongoDB Atlas Vector Search, incremental ingestion, and retrieval-quality evaluation.</p>
+
+      <p>Next recommended topic: 74. Vector Indexing.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Text Chunking | Engineering-App</title>
+  <title>Text Chunking — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,398 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Text Chunking</h1>
+    <article class="prose">
+      <h1>72. Text Chunking — Complete Developer Guide</h1>
+
+      <h2>What is Text Chunking?</h2>
+
+      <p>Text Chunking is the process of dividing large documents into smaller, meaningful pieces called chunks, so AI systems can efficiently retrieve and process relevant information.</p>
+
+      <p>In RAG architecture, each chunk can be converted into an embedding and stored in a vector database such as MongoDB Atlas.</p>
+
+      <p>Moviu example: Instead of sending an actor&#x27;s entire 20-page biography to an AI model, divide it into sections covering early life, career, movies, and awards. Retrieve only the sections relevant to the user&#x27;s question.</p>
+
+      <h2>1. How Text Chunking works</h2>
+
+      <p>Original Document</p>
+
+      <p>Long movie article / actor biography / reviews</p>
+
+      <p>Text Cleaning + Structure Detection</p>
+
+      <p>Text Chunking Engine</p>
+
+      <p>Split content using size, sentences, or meaning</p>
+
+      <p>Chunk 1</p>
+
+      <p>Early life</p>
+
+      <p>Chunk 2</p>
+
+      <p>Career</p>
+
+      <p>Chunk 3</p>
+
+      <p>Awards</p>
+
+      <p>Embedding Model</p>
+
+      <p>Generate a vector for each chunk</p>
+
+      <p>MongoDB Atlas Vector Search</p>
+
+      <p>Search relevant chunks during RAG queries</p>
+
+      <h2>2. Why Text Chunking is important</h2>
+
+      <p>Without chunking, a large document may contain too much unrelated information.</p>
+
+      <p>For example, if a user asks:</p>
+
+      <blockquote><p>&quot;Which awards did Christopher Nolan win?&quot;</p></blockquote>
+
+      <p>The AI does not necessarily need an entire biography. It needs the relevant awards section, together with sufficient surrounding context and a reliable source.</p>
+
+      <p>Benefits:</p>
+
+      <ul>
+<li>Improves retrieval precision.</li>
+<li>Reduces irrelevant context.</li>
+<li>Helps control token costs.</li>
+<li>Makes long documents easier to search.</li>
+<li>Supports more precise citations.</li>
+<li>Allows document-level metadata and access controls.</li>
+<li>Helps fit retrieved information within the model&#x27;s context window.</li>
+</ul>
+
+      <p>However, chunks that are too small may lose important context, while chunks that are too large may dilute relevance.</p>
+
+      <h2>3. Types of Text Chunking</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Strategy</th><th scope="col">How it works</th><th scope="col">Best use</th></tr></thead>
+<tbody>
+<tr><td>Fixed-Size</td><td>Splits after a set number of characters or tokens</td><td>Simple text</td></tr>
+<tr><td>Recursive</td><td>Splits by paragraphs, sentences, then smaller units</td><td>General documents</td></tr>
+<tr><td>Sentence-Based</td><td>Groups complete sentences</td><td>Articles and reviews</td></tr>
+<tr><td>Paragraph-Based</td><td>Uses paragraph boundaries</td><td>Well-structured text</td></tr>
+<tr><td>Semantic</td><td>Splits when the topic changes</td><td>Complex content</td></tr>
+<tr><td>Token-Based</td><td>Splits using model token counts</td><td>Token-budgeted RAG</td></tr>
+<tr><td>Sliding Window</td><td>Uses overlapping windows</td><td>Continuous narratives</td></tr>
+<tr><td>Parent-Child</td><td>Indexes small chunks linked to larger sections</td><td>Long documents</td></tr>
+<tr><td>Markdown/Header-Based</td><td>Splits by headings</td><td>Documentation</td></tr>
+<tr><td>Document-Level</td><td>Keeps short documents intact</td><td>Short movie descriptions</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, I recommend starting with document-level chunking for short movie overviews and recursive chunking for long articles or biographies.</p>
+
+      <h2>4. Chunk Size and Overlap</h2>
+
+      <p>Two important settings are:</p>
+
+      <ul>
+<li>Chunk Size: Maximum amount of text in each chunk.</li>
+<li>Chunk Overlap: Amount of text repeated between neighboring chunks.</li>
+</ul>
+
+      <p>Consider this example:</p>
+
+      <p>Example: 10 words, chunk size 5, overlap 2</p>
+
+      <p>One Two Three Four Five Six Seven Eight Nine Ten</p>
+
+      <p>Chunk 1</p>
+
+      <p>One Two Three Four Five</p>
+
+      <p>Chunk 2</p>
+
+      <p>Four Five Six Seven Eight</p>
+
+      <p>Chunk 3</p>
+
+      <p>Seven Eight Nine Ten</p>
+
+      <p>Overlapping words help preserve continuity across chunk boundaries.</p>
+
+      <h2>5. Interactive Text Chunking Simulator</h2>
+
+      <p>This example shows how a 60-word document is divided with a chunk size of 20 words and an overlap of 5 words.</p>
+
+      <p>Chunk size (words)</p>
+
+      <p>20</p>
+
+      <p>Chunk overlap (words)</p>
+
+      <p>5</p>
+
+      <p>Total words</p>
+
+      <p><strong>60</strong></p>
+
+      <p>Chunks</p>
+
+      <p><strong>4</strong></p>
+
+      <p>Overlap</p>
+
+      <p><strong>5</strong></p>
+
+      <p>Generated chunks</p>
+
+      <p>Chunk 1</p>
+
+      <p>Words 1–20</p>
+
+      <p>Interstellar is a science fiction film directed by Christopher Nolan. The story follows astronauts who travel through a wormhole searching</p>
+
+      <p>Chunk 2</p>
+
+      <p>Words 16–35</p>
+
+      <p>travel through a wormhole searching for a new home for humanity. Cooper leads a mission to explore potentially habitable planets.</p>
+
+      <p>Chunk 3</p>
+
+      <p>Words 31–50</p>
+
+      <p>to explore potentially habitable planets. The film explores time dilation, gravity, family relationships, and human survival. Its scientific concepts and</p>
+
+      <p>Chunk 4</p>
+
+      <p>Words 46–60</p>
+
+      <p>survival. Its scientific concepts and emotional storytelling made it a widely discussed science fiction movie.</p>
+
+      <p>Word-based demonstration. Production systems commonly use token-aware, sentence-aware, or structure-aware splitting.</p>
+
+      <h2>6. Choosing the right chunk size</h2>
+
+      <p>There is no universally optimal chunk size.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Content type</th><th scope="col">Suggested starting approach</th></tr></thead>
+<tbody>
+<tr><td>Short movie overview</td><td>Keep as one document</td></tr>
+<tr><td>User movie review</td><td>One review, or split if unusually long</td></tr>
+<tr><td>Actor biography</td><td>300–600 tokens per chunk</td></tr>
+<tr><td>Long movie article</td><td>400–800 tokens per chunk</td></tr>
+<tr><td>Technical documentation</td><td>Header-aware, 300–800 tokens</td></tr>
+<tr><td>FAQ</td><td>One question-answer pair per chunk</td></tr>
+<tr><td>Legal or policy documents</td><td>Section-aware with citations</td></tr>
+</tbody>
+</table></div>
+
+      <p>These are starting ranges, not fixed rules. Evaluate retrieval accuracy using real questions before choosing production settings.</p>
+
+      <h2>7. Node.js + TypeScript implementation</h2>
+
+      <h3>Step 1 — Install LangChain text splitters</h3>
+
+      <pre><code>npm install @langchain/textsplitters</code></pre>
+
+      <h3>Step 2 — Recursive text chunking</h3>
+
+      <pre><code>import { RecursiveCharacterTextSplitter }
+  from &quot;@langchain/textsplitters&quot;;
+
+const splitter = new RecursiveCharacterTextSplitter({
+  chunkSize: 500,
+  chunkOverlap: 100
+});
+
+const chunks = await splitter.splitText(
+  `Interstellar is a science fiction movie...
+   The story follows astronauts exploring space...`
+);
+
+console.log(chunks);</code></pre>
+
+      <p>Here, the size settings use characters by default, not tokens.</p>
+
+      <h3>Step 3 — Chunk a movie biography with metadata</h3>
+
+      <pre><code>const documents = await splitter.createDocuments(
+  [actor.biography],
+  [
+    {
+      actorId: String(actor._id),
+      source: &quot;actor_biography&quot;,
+      language: &quot;en&quot;
+    }
+  ]
+);
+
+const chunkRecords = documents.map((doc, index) =&gt; ({
+  actorId: actor._id,
+  chunkIndex: index,
+  content: doc.pageContent,
+  metadata: doc.metadata
+}));</code></pre>
+
+      <h3>Step 4 — Generate embeddings for chunks</h3>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const openai = new OpenAI();
+
+const response = await openai.embeddings.create({
+  model: &quot;text-embedding-3-small&quot;,
+  input: chunkRecords.map(chunk =&gt; chunk.content)
+});
+
+const records = chunkRecords.map((chunk, index) =&gt; ({
+  ...chunk,
+  embedding: response.data[index].embedding,
+  embeddingModel: &quot;text-embedding-3-small&quot;
+}));</code></pre>
+
+      <p>For production, batch within the embedding API&#x27;s request limits and implement retry handling.</p>
+
+      <h3>Step 5 — Save to MongoDB</h3>
+
+      <pre><code>await ActorChunk.insertMany(records);</code></pre>
+
+      <p>For a real ingestion pipeline, use stable chunk identifiers and versioned upserts rather than inserting duplicates every time a biography changes. Also remove obsolete chunks when the source is updated.</p>
+
+      <h2>8. Parent-Child Chunking</h2>
+
+      <p>This is a useful advanced strategy for production RAG systems.</p>
+
+      <p>Parent Document</p>
+
+      <p>Complete actor biography</p>
+
+      <p>Child 1</p>
+
+      <p>Early life</p>
+
+      <p>Child 2</p>
+
+      <p>Film career</p>
+
+      <p>Child 3</p>
+
+      <p>Awards</p>
+
+      <p>Search Child Chunks</p>
+
+      <p>Find the most relevant section</p>
+
+      <p>Retrieve Parent Context</p>
+
+      <p>Provide surrounding information when needed</p>
+
+      <p>This combines the precision of smaller chunks with the context of larger sections.</p>
+
+      <h2>9. Text Chunking and AI Cost</h2>
+
+      <p>Chunk size affects storage, retrieval, and model costs.</p>
+
+      <p>Illustrative chunk counts for a 10,000-token document</p>
+
+      <p>No overlap; actual counts depend on the splitting strategy.</p>
+
+      <p>0153045250 tokens500 tokens1,000 tokens2,000 tokens</p>
+
+      <p>Smaller chunks generally produce more embeddings and vector records. Larger chunks may reduce index size but increase irrelevant context during retrieval.</p>
+
+      <p>Optimization goal: Find the smallest amount of retrieved content that reliably answers the user&#x27;s question.</p>
+
+      <h2>10. Production architecture for Moviu</h2>
+
+      <p>MongoDB / S3 / External APIs</p>
+
+      <p>Movie descriptions, reviews, biographies</p>
+
+      <p>SQS → ECS Ingestion Worker</p>
+
+      <p>Text Chunking Service</p>
+
+      <p>Recursive, semantic, parent-child splitting</p>
+
+      <p>Embedding Service</p>
+
+      <p>MongoDB Atlas Vector Search</p>
+
+      <p>Chunk content + embeddings + metadata</p>
+
+      <p>RAG Retrieval → LLM → Moviu</p>
+
+      <h2>11. Chunking best practices</h2>
+
+      <ul>
+<li>Preserve complete sentences when possible.</li>
+<li>Keep headings attached to their relevant content.</li>
+<li>Store source document IDs and chunk positions.</li>
+<li>Avoid splitting tables in ways that destroy meaning.</li>
+<li>Preserve source page references for citations.</li>
+<li>Use overlap only where it improves retrieval.</li>
+<li>Track chunking strategy and version.</li>
+<li>Rebuild embeddings when chunk content changes.</li>
+<li>Remove obsolete chunks after document updates.</li>
+<li>Filter retrieved chunks by user permissions.</li>
+<li>Measure retrieval accuracy rather than relying only on chunk size.</li>
+</ul>
+
+      <h2>12. Common mistakes</h2>
+
+      <ul>
+<li>Making chunks too small and losing context.</li>
+<li>Making chunks too large and retrieving irrelevant text.</li>
+<li>Applying the same chunk size to every document.</li>
+<li>Using excessive overlap and duplicating information.</li>
+<li>Splitting headings away from their paragraphs.</li>
+<li>Losing metadata during chunk creation.</li>
+<li>Embedding empty or duplicate chunks.</li>
+<li>Ignoring token limits.</li>
+<li>Not testing retrieval quality.</li>
+<li>Reindexing everything after minor changes.</li>
+</ul>
+
+      <h2>13. Quick knowledge check</h2>
+
+      <p><strong>1. What is the purpose of text chunking?</strong></p>
+
+      <p>Divide large text into useful pieces</p>
+
+      <p>Encrypt documents</p>
+
+      <p>Replace MongoDB</p>
+
+      <p><strong>2. What is chunk overlap?</strong></p>
+
+      <p>Deleting repeated text</p>
+
+      <p>Repeating some content across neighboring chunks</p>
+
+      <p>Combining unrelated documents</p>
+
+      <p><strong>3. Which chunking approach works well for short movie descriptions?</strong></p>
+
+      <p>Always split every sentence</p>
+
+      <p>Use the largest possible overlap</p>
+
+      <p>Keep the description as one document when appropriate</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Divide large text into useful pieces</li>
+<li>Repeating some content across neighboring chunks</li>
+<li>Keep the description as one document when appropriate</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for building effective production RAG systems.</p>
+
+      <p>Key takeaway: Text Chunking improves how your AI retrieves and uses knowledge. For Moviu, start with document-level chunks for movie summaries, recursive chunks for biographies, and metadata-preserving retrieval.</p>
+
+      <p>Next recommended topic: 73. Semantic Chunking.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

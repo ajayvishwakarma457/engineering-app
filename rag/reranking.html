@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Reranking | Engineering-App</title>
+  <title>Reranking — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,499 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Reranking</h1>
+    <article class="prose">
+      <h1>78. Reranking — Complete Developer Guide</h1>
+
+      <h2>What is Reranking?</h2>
+
+      <p>Reranking is the process of reordering search results based on how relevant they are to the user&#x27;s actual query.</p>
+
+      <p>It happens after the initial search retrieves candidate documents or movies.</p>
+
+      <p>In a production RAG system:</p>
+
+      <p>Search retrieves candidates → Reranking identifies the best candidates → AI uses the most relevant results.</p>
+
+      <p>Moviu example: A user searches for &quot;movies about astronauts surviving alone on another planet.&quot; Semantic Search retrieves Interstellar, Gravity, and The Martian. A reranker examines the query against each movie description and can place The Martian first because it most closely matches the user&#x27;s intent.</p>
+
+      <h2>1. How Reranking works</h2>
+
+      <p>User Query</p>
+
+      <p>&quot;Astronaut surviving alone on Mars&quot;</p>
+
+      <p>Initial Retrieval</p>
+
+      <p>Keyword Search + Vector Search</p>
+
+      <p>#1</p>
+
+      <p>Interstellar</p>
+
+      <p>#2</p>
+
+      <p>Gravity</p>
+
+      <p>#3</p>
+
+      <p>The Martian</p>
+
+      <p>Reranking Model</p>
+
+      <p>Evaluate query + each candidate&#x27;s content</p>
+
+      <p>#1</p>
+
+      <p>The Martian</p>
+
+      <p>#2</p>
+
+      <p>Interstellar</p>
+
+      <p>#3</p>
+
+      <p>Gravity</p>
+
+      <p>Top Results → Moviu / RAG Context</p>
+
+      <h2>2. Why Reranking is important</h2>
+
+      <p>Vector Search is optimized to quickly retrieve semantically similar content, but similarity alone may not capture every detail of a complex query.</p>
+
+      <p>Consider:</p>
+
+      <blockquote><p>&quot;A movie where an astronaut is stranded on Mars and grows food to survive.&quot;</p></blockquote>
+
+      <p>Initial vector retrieval might identify several space-related movies. A reranker can compare the complete question with each description and prioritize The Martian.</p>
+
+      <p>Benefits:</p>
+
+      <ul>
+<li>Improves search-result ordering.</li>
+<li>Handles detailed natural-language queries.</li>
+<li>Reduces irrelevant context passed to an LLM.</li>
+<li>Can improve RAG answer quality.</li>
+<li>Supports combining keyword and semantic candidates.</li>
+<li>Helps distinguish broadly related results from closely matching results.</li>
+</ul>
+
+      <p>Limitation: Reranking cannot recover a relevant document that the initial retrieval stage failed to include.</p>
+
+      <h2>3. Important Reranking concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>First-Stage Retrieval</td><td>Fast search that collects candidates</td></tr>
+<tr><td>Candidate Pool</td><td>Documents selected for reranking</td></tr>
+<tr><td>Cross-Encoder</td><td>Evaluates a query and document together</td></tr>
+<tr><td>Bi-Encoder</td><td>Encodes queries and documents separately</td></tr>
+<tr><td>Relevance Score</td><td>Model-generated matching score</td></tr>
+<tr><td>Top-K</td><td>Number of final results returned</td></tr>
+<tr><td>RRF</td><td>Combines rankings before optional reranking</td></tr>
+<tr><td>Learning to Rank</td><td>Trains models to order results</td></tr>
+<tr><td>Pairwise Ranking</td><td>Compares two candidate results</td></tr>
+<tr><td>Listwise Ranking</td><td>Evaluates a group of candidates</td></tr>
+<tr><td>NDCG\@K</td><td>Measures ranking quality</td></tr>
+<tr><td>MRR</td><td>Measures position of the first relevant result</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Bi-Encoder vs Cross-Encoder</h2>
+
+      <p>This is one of the most important distinctions.</p>
+
+      <p>Bi-Encoder</p>
+
+      <p>Typically used for initial retrieval</p>
+
+      <p>Query → Encoder</p>
+
+      <p>Document → Encoder</p>
+
+      <p>Vector similarity</p>
+
+      <p>Fast and scalable</p>
+
+      <p>Cross-Encoder</p>
+
+      <p>Typically used for reranking</p>
+
+      <p>Query + Document</p>
+
+      <p>Joint model evaluation</p>
+
+      <p>Relevance score</p>
+
+      <p>More detailed but more expensive</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Bi-Encoder</th><th scope="col">Cross-Encoder</th></tr></thead>
+<tbody>
+<tr><td>Query and document</td><td>Encoded separately</td><td>Processed together</td></tr>
+<tr><td>Speed</td><td>Faster at large-scale retrieval</td><td>Slower per candidate</td></tr>
+<tr><td>Precompute document representation</td><td>Yes</td><td>Generally no</td></tr>
+<tr><td>Typical role</td><td>Retrieve top 20–100</td><td>Rerank top 20–100</td></tr>
+<tr><td>Cost at scale</td><td>Lower</td><td>Higher</td></tr>
+<tr><td>Query-document interaction</td><td>Indirect</td><td>Direct</td></tr>
+</tbody>
+</table></div>
+
+      <h2>5. Types of Reranking</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">How it works</th><th scope="col">Use case</th></tr></thead>
+<tbody>
+<tr><td>Cross-Encoder Reranking</td><td>Jointly evaluates query and document</td><td>General RAG</td></tr>
+<tr><td>LLM-Based Reranking</td><td>Uses an LLM to judge relevance</td><td>Complex questions</td></tr>
+<tr><td>Rule-Based Reranking</td><td>Applies explicit ranking rules</td><td>Business priorities</td></tr>
+<tr><td>Learning-to-Rank</td><td>Uses trained ranking models</td><td>Large search platforms</td></tr>
+<tr><td>Pairwise Reranking</td><td>Compares candidate pairs</td><td>Preference-based ranking</td></tr>
+<tr><td>Listwise Reranking</td><td>Ranks candidates as a group</td><td>Complex result ordering</td></tr>
+<tr><td>Personalized Reranking</td><td>Incorporates user preferences</td><td>Movie recommendations</td></tr>
+<tr><td>Diversity-Aware Reranking</td><td>Reduces repetitive results</td><td>Movie discovery feeds</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, cross-encoder reranking with optional business rules is a practical starting point.</p>
+
+      <h2>6. Interactive Reranking Simulator</h2>
+
+      <p>This example compares the initial and reranked results for a movie query.</p>
+
+      <p>Example queries</p>
+
+      <p>An astronaut stranded on Mars trying to survive</p>
+
+      <p>A science-fiction movie about dreams</p>
+
+      <p>A space mission involving time dilation and family</p>
+
+      <p>Before and after reranking</p>
+
+      <p>#1</p>
+
+      <p>Interstellar</p>
+
+      <p>#2</p>
+
+      <p>Gravity</p>
+
+      <p>#3</p>
+
+      <p>The Martian</p>
+
+      <p>#4</p>
+
+      <p>Inception</p>
+
+      <p>Apply reranking Illustrative rankings and scores, not actual model output. Relevance scores are not probabilities.</p>
+
+      <h2>7. Where Reranking fits in RAG</h2>
+
+      <p>A production RAG pipeline may look like this:</p>
+
+      <p>User Question</p>
+
+      <p>Natural-language search</p>
+
+      <p>Query Embedding</p>
+
+      <p>Convert question to vector</p>
+
+      <p>Hybrid Retrieval</p>
+
+      <p>Retrieve top 40 candidates</p>
+
+      <p>Reranking</p>
+
+      <p>Evaluate relevance and select top 5</p>
+
+      <p>Context Builder</p>
+
+      <p>Assemble relevant evidence</p>
+
+      <p>LLM Generation</p>
+
+      <p>Generate grounded answer</p>
+
+      <p>Why retrieve 40 and rerank to 5? The first-stage retriever casts a wider net. The reranker then selects a smaller, more relevant set for the LLM. The right numbers depend on your evaluation results.</p>
+
+      <h2>8. Node.js + TypeScript implementation</h2>
+
+      <p>You can use a hosted reranking service or a self-hosted cross-encoder.</p>
+
+      <p>Below is a provider-independent implementation so you can plug in the service you choose.</p>
+
+      <h3>Step 1 — Define candidate types</h3>
+
+      <pre><code>type Candidate = {
+  movieId: string;
+  title: string;
+  content: string;
+  retrievalScore: number;
+};
+
+type RerankResult = {
+  index: number;
+  relevanceScore: number;
+};
+
+interface Reranker {
+  rerank(
+    query: string,
+    documents: string[]
+  ): Promise&lt;RerankResult[]&gt;;
+}</code></pre>
+
+      <h3>Step 2 — Build the reranking service</h3>
+
+      <pre><code>async function rerankMovies(
+  query: string,
+  candidates: Candidate[],
+  reranker: Reranker,
+  topK = 5
+) {
+  if (candidates.length === 0) return [];
+
+  const documents = candidates.map(movie =&gt;
+    [
+      `Title: ${movie.title}`,
+      `Description: ${movie.content}`
+    ].join(&quot;\n&quot;)
+  );
+
+  const results = await reranker.rerank(
+    query,
+    documents
+  );
+
+  const seen = new Set&lt;number&gt;();
+
+  return results
+    .filter(result =&gt; {
+      if (
+        !Number.isInteger(result.index) ||
+        result.index &lt; 0 ||
+        result.index &gt;= candidates.length ||
+        !Number.isFinite(result.relevanceScore) ||
+        seen.has(result.index)
+      ) {
+        return false;
+      }
+
+      seen.add(result.index);
+      return true;
+    })
+    .sort((a, b) =&gt; b.relevanceScore - a.relevanceScore)
+    .slice(0, topK)
+    .map(result =&gt; ({
+      ...candidates[result.index],
+      rerankScore: result.relevanceScore
+    }));
+}</code></pre>
+
+      <p>The code maps reranker results back to the original movie records using their candidate indexes.</p>
+
+      <h3>Step 3 — Connect Hybrid Search with Reranking</h3>
+
+      <pre><code>async function searchMoviesWithReranking(
+  query: string,
+  reranker: Reranker
+) {
+  // Fetch more candidates than the final result count.
+  const candidates = await hybridSearch(query);
+
+  return rerankMovies(
+    query,
+    candidates,
+    reranker,
+    5
+  );
+}</code></pre>
+
+      <p>For this example, <code>hybridSearch()</code> should return candidate records containing their text content, not only IDs and titles.</p>
+
+      <p>Also, configure first-stage retrieval to return enough candidates; a search function already limited to 10 cannot provide a 40-document reranking pool.</p>
+
+      <h2>9. Hosted vs Self-Hosted Rerankers</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Approach</th><th scope="col">Advantages</th><th scope="col">Trade-offs</th></tr></thead>
+<tbody>
+<tr><td>Hosted Reranking API</td><td>Easy integration, no model infrastructure</td><td>API cost, external data transfer</td></tr>
+<tr><td>Self-Hosted Cross-Encoder</td><td>More deployment control</td><td>Model serving and scaling</td></tr>
+<tr><td>LLM-Based Reranking</td><td>Flexible relevance judgments</td><td>Potentially expensive and slower</td></tr>
+<tr><td>Rule-Based Reranking</td><td>Cheap and predictable</td><td>Limited semantic understanding</td></tr>
+</tbody>
+</table></div>
+
+      <p>Examples of reranking technologies include Cohere Rerank, BGE reranker models, and cross-encoder models available through Hugging Face.</p>
+
+      <p>For a cost-conscious application, first benchmark a hosted reranker on a small candidate pool before deciding whether self-hosting is worthwhile.</p>
+
+      <h2>10. Personalized Reranking for Moviu</h2>
+
+      <p>Reranking can consider more than semantic relevance.</p>
+
+      <p>For example, suppose a user prefers Bengali and Hindi movies, follows certain actors, and often watches science-fiction content.</p>
+
+      <p>You can combine query relevance with user-preference signals.</p>
+
+      <p>An illustrative formula:</p>
+
+      <p><strong>Final score = 0.70R + 0.20P + 0.10Q</strong></p>
+
+      <p>Where:</p>
+
+      <ul>
+<li>\\(R\\) = normalized reranker relevance.</li>
+<li>\\(P\\) = user preference score.</li>
+<li>\\(Q\\) = quality or popularity score.</li>
+</ul>
+
+      <p>These weights are examples only and require testing.</p>
+
+      <p>Important: Normalize scores before combining them. Enforce permissions, language restrictions, and content eligibility separately rather than allowing a high ranking score to override them.</p>
+
+      <h2>11. Interactive Reranking Cost Calculator</h2>
+
+      <p>Reranking more candidates generally requires more computation.</p>
+
+      <p>Searches per day</p>
+
+      <p>10,000</p>
+
+      <p>Candidates reranked per search</p>
+
+      <p>30</p>
+
+      <p>Assumed cost per 1,000 query-document pairs (USD)</p>
+
+      <p>$0.25</p>
+
+      <p>$1.00</p>
+
+      <p>$2.00</p>
+
+      <p>Pairs / day</p>
+
+      <p><strong>300,000</strong></p>
+
+      <p>Estimated daily cost</p>
+
+      <p><strong>$300.00</strong></p>
+
+      <p>Illustrative pricing assumptions, not actual provider quotes. Some services bill by tokens, requests, or other units.</p>
+
+      <h2>12. AWS Production Architecture</h2>
+
+      <p>Moviu React Native</p>
+
+      <p>AWS ALB → Node.js ECS Service</p>
+
+      <p>Hybrid Search</p>
+
+      <p>MongoDB Atlas Search + Vector Search</p>
+
+      <p>Reranking Service</p>
+
+      <p>Hosted API or dedicated model-serving infrastructure</p>
+
+      <p>Top-K Selection + Metadata Enrichment</p>
+
+      <p>Search Results or RAG Answer</p>
+
+      <p>For production, keep the reranker behind your backend rather than calling it directly from the React Native app.</p>
+
+      <h2>13. Performance optimization</h2>
+
+      <ul>
+<li>Retrieve a limited but sufficiently broad candidate pool.</li>
+<li>Rerank only when query complexity justifies it.</li>
+<li>Cache frequent reranked results.</li>
+<li>Set strict reranker timeouts.</li>
+<li>Fall back to the initial search ranking when reranking fails.</li>
+<li>Keep document text concise while preserving useful context.</li>
+<li>Avoid reranking duplicate candidates.</li>
+<li>Benchmark different candidate-pool sizes.</li>
+<li>Monitor p50, p95, and p99 latency.</li>
+<li>Compare ranking quality against the additional cost.</li>
+</ul>
+
+      <h2>14. How to evaluate Reranking</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>NDCG\@10</td><td>Measures ordering quality</td></tr>
+<tr><td>MRR</td><td>Measures first relevant result position</td></tr>
+<tr><td>Precision\@5</td><td>Measures relevance among top five</td></tr>
+<tr><td>Recall\@K</td><td>Checks whether retrieval found relevant candidates</td></tr>
+<tr><td>p95 Latency</td><td>Measures user-facing speed</td></tr>
+<tr><td>Cost per Query</td><td>Tracks inference expense</td></tr>
+<tr><td>Click-Through Rate</td><td>Measures user engagement</td></tr>
+<tr><td>Zero-Click Rate</td><td>Helps identify unsatisfying results</td></tr>
+</tbody>
+</table></div>
+
+      <p>The most important comparison is before vs after reranking, evaluated on the same representative queries.</p>
+
+      <h2>15. Common mistakes</h2>
+
+      <ul>
+<li>Reranking too many candidates.</li>
+<li>Using reranking without measuring its benefit.</li>
+<li>Assuming reranking can fix missing documents.</li>
+<li>Comparing raw scores from incompatible models.</li>
+<li>Sending sensitive data to external services without appropriate controls.</li>
+<li>Not validating reranker response indexes.</li>
+<li>Failing to enforce access restrictions.</li>
+<li>Ignoring latency and API costs.</li>
+<li>Using a powerful reranker for simple exact-title searches.</li>
+<li>Not providing a fallback when the reranker is unavailable.</li>
+</ul>
+
+      <h2>16. Quick knowledge check</h2>
+
+      <p><strong>1. What is the primary purpose of Reranking?</strong></p>
+
+      <p>Improve the order of retrieved results</p>
+
+      <p>Generate embeddings</p>
+
+      <p>Create database indexes</p>
+
+      <p><strong>2. Which model architecture is commonly used for Reranking?</strong></p>
+
+      <p>Bi-Encoder only</p>
+
+      <p>Cross-Encoder</p>
+
+      <p>Database replication</p>
+
+      <p><strong>3. Can Reranking recover a relevant document that was never retrieved?</strong></p>
+
+      <p>Always</p>
+
+      <p>Only when Redis is enabled</p>
+
+      <p>No, not without additional retrieval</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Improve the order of retrieved results</li>
+<li>Cross-Encoder</li>
+<li>No, not without additional retrieval</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Valuable after your initial Hybrid Search pipeline is working.</p>
+
+      <p>Key takeaway: Reranking improves the quality of already-retrieved results. For Moviu, begin with Hybrid Search → RRF → optional Cross-Encoder Reranking, and enable reranking where it measurably improves relevance.</p>
+
+      <p>Next recommended topic: 79. Context Retrieval.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

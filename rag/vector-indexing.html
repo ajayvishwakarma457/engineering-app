@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Vector Indexing | Engineering-App</title>
+  <title>Vector Indexing — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,436 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Vector Indexing</h1>
+    <article class="prose">
+      <h1>74. Vector Indexing — Complete Developer Guide</h1>
+
+      <h2>What is Vector Indexing?</h2>
+
+      <p>Vector Indexing is the process of organizing embedding vectors in a specialized search index so that a database can quickly find similar vectors without comparing every stored vector individually.</p>
+
+      <p>In RAG architecture, vector indexing makes semantic search faster and more scalable.</p>
+
+      <p>Moviu example: Suppose your MongoDB database contains 1 million movie descriptions. Instead of checking every movie embedding for each user search, a vector index helps retrieve the most relevant movies efficiently.</p>
+
+      <h2>1. How Vector Indexing works</h2>
+
+      <p>Movie Descriptions</p>
+
+      <p>Interstellar · The Martian · Gravity · Inception</p>
+
+      <p>Embedding Model</p>
+
+      <p>Convert movie descriptions into vectors</p>
+
+      <p>Vector Index</p>
+
+      <p>Organize vectors for efficient similarity search</p>
+
+      <p>User Query Embedding</p>
+
+      <p>&quot;Movies about astronauts exploring space&quot;</p>
+
+      <p>Top-K Similar Movies</p>
+
+      <p>Interstellar · The Martian · Gravity</p>
+
+      <p>Technically, the index is built from document vectors before the user searches. The query embedding is then compared against that existing index.</p>
+
+      <h2>2. Why do we need Vector Indexing?</h2>
+
+      <p>Imagine you have 1,000,000 movie embeddings.</p>
+
+      <p>Without an approximate nearest-neighbor index, an exact search may need to evaluate all 1,000,000 vectors for every query.</p>
+
+      <p>A vector index can reduce search work by navigating a specialized data structure to identify promising candidates.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Without Vector Index</th><th scope="col">With Vector Index</th></tr></thead>
+<tbody>
+<tr><td>Often scans all vectors</td><td>Searches indexed candidates</td></tr>
+<tr><td>Can become expensive at scale</td><td>Designed for large-scale retrieval</td></tr>
+<tr><td>Exact comparison is straightforward</td><td>Often uses approximate search</td></tr>
+<tr><td>Minimal index-building overhead</td><td>Requires index storage and maintenance</td></tr>
+<tr><td>Useful for small datasets</td><td>Useful for large semantic-search workloads</td></tr>
+</tbody>
+</table></div>
+
+      <p>Important: Approximate vector indexes trade some recall for speed and efficiency. They do not guarantee finding the exact nearest neighbors every time.</p>
+
+      <h2>3. Important Vector Indexing concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Vector Index</td><td>Search structure for embeddings</td></tr>
+<tr><td>Nearest Neighbor</td><td>Vector closest to a query</td></tr>
+<tr><td>KNN</td><td>K-nearest-neighbor search</td></tr>
+<tr><td>ANN</td><td>Approximate nearest-neighbor search</td></tr>
+<tr><td>HNSW</td><td>Graph-based ANN indexing algorithm</td></tr>
+<tr><td>IVF</td><td>Groups vectors into searchable clusters</td></tr>
+<tr><td>PQ</td><td>Compresses vectors to reduce storage</td></tr>
+<tr><td>Dimensions</td><td>Number of elements in each vector</td></tr>
+<tr><td>Cosine Similarity</td><td>Measures similarity by vector direction</td></tr>
+<tr><td>Euclidean Distance</td><td>Measures geometric distance</td></tr>
+<tr><td>Dot Product</td><td>Measures vector alignment and magnitude</td></tr>
+<tr><td>Top-K</td><td>Number of results requested</td></tr>
+<tr><td>Recall\@K</td><td>Measures how many true relevant neighbors are retrieved</td></tr>
+<tr><td>Metadata Filtering</td><td>Restricts results by fields such as genre or language</td></tr>
+<tr><td>Index Freshness</td><td>How quickly updated vectors become searchable</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Types of Vector Indexing algorithms</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Algorithm</th><th scope="col">How it works</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Flat / Exact KNN</td><td>Compares vectors directly</td><td>Exact nearest-neighbor results</td></tr>
+<tr><td>HNSW</td><td>Navigates a multi-layer proximity graph</td><td>Fast ANN retrieval</td></tr>
+<tr><td>IVF</td><td>Partitions vectors into clusters</td><td>Reduces search scope</td></tr>
+<tr><td>IVF-PQ</td><td>Uses clustering and vector compression</td><td>Lower memory requirements</td></tr>
+<tr><td>LSH</td><td>Hashes similar vectors into related buckets</td><td>Efficient candidate discovery in some settings</td></tr>
+<tr><td>DiskANN</td><td>Uses disk-aware graph indexing</td><td>Supports large indexes with less RAM</td></tr>
+<tr><td>ScaNN</td><td>Optimized approximate similarity search</td><td>Efficient large-scale retrieval</td></tr>
+</tbody>
+</table></div>
+
+      <p>Different databases expose different algorithms and configuration options. You generally choose the indexing capabilities supported by your database rather than implementing these algorithms yourself.</p>
+
+      <h2>5. Understanding HNSW</h2>
+
+      <p>HNSW stands for Hierarchical Navigable Small World.</p>
+
+      <p>It organizes vectors into a graph with connections between nearby vectors. Search navigates this graph to find vectors close to the query.</p>
+
+      <p>Simplified HNSW graph</p>
+
+      <p>Conceptual graph, not an exact representation of a real HNSW index.</p>
+
+      <p>HNSW searches higher graph layers to quickly reach a promising region, then explores finer connections to find close neighbors.</p>
+
+      <h3>Important HNSW parameters</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>M</code></td><td>Controls graph connectivity</td></tr>
+<tr><td><code>efConstruction</code></td><td>Controls indexing effort and quality</td></tr>
+<tr><td><code>efSearch</code></td><td>Controls search exploration in implementations exposing it</td></tr>
+</tbody>
+</table></div>
+
+      <p>Larger values can improve recall but may increase memory usage, index-building time, or query latency.</p>
+
+      <h2>6. Interactive Vector Search Simulator</h2>
+
+      <p>This example shows illustrative scores for HNSW.</p>
+
+      <p>Indexing strategies</p>
+
+      <p>Exact KNN</p>
+
+      <p>HNSW</p>
+
+      <p>IVF</p>
+
+      <p>IVF-PQ</p>
+
+      <p>Illustrative recall</p>
+
+      <p>96/100</p>
+
+      <p>Illustrative speed</p>
+
+      <p>90/100</p>
+
+      <p>Relative memory requirement</p>
+
+      <p>85/100</p>
+
+      <p>Graph-based approximate search. Typically offers strong recall and fast queries, with additional index memory.</p>
+
+      <p>Illustrative scores only. Actual performance depends on dataset size, dimensionality, index parameters, hardware, and filtering.</p>
+
+      <h2>7. Vector Indexing in MongoDB Atlas</h2>
+
+      <p>For Moviu, MongoDB Atlas Vector Search is a practical option because your movie records already live in MongoDB.</p>
+
+      <h3>Step 1 — Example movie embedding document</h3>
+
+      <pre><code>{
+  &quot;movieId&quot;: &quot;movie_101&quot;,
+  &quot;title&quot;: &quot;Interstellar&quot;,
+  &quot;genre&quot;: &quot;Science Fiction&quot;,
+  &quot;releaseYear&quot;: 2014,
+  &quot;embeddingModel&quot;: &quot;text-embedding-3-small&quot;,
+  &quot;embedding&quot;: [0.12, -0.34, 0.56]
+}</code></pre>
+
+      <p>The embedding above is shortened for illustration. A default <code>text-embedding-3-small</code> embedding contains 1,536 values.</p>
+
+      <h3>Step 2 — Create a Vector Search index</h3>
+
+      <p>In MongoDB Atlas, open your collection&#x27;s Search / Vector Search indexing interface and create a vector search index.</p>
+
+      <p>Example definition:</p>
+
+      <pre><code>{
+  &quot;fields&quot;: [
+    {
+      &quot;type&quot;: &quot;vector&quot;,
+      &quot;path&quot;: &quot;embedding&quot;,
+      &quot;numDimensions&quot;: 1536,
+      &quot;similarity&quot;: &quot;cosine&quot;
+    },
+    {
+      &quot;type&quot;: &quot;filter&quot;,
+      &quot;path&quot;: &quot;genre&quot;
+    },
+    {
+      &quot;type&quot;: &quot;filter&quot;,
+      &quot;path&quot;: &quot;releaseYear&quot;
+    },
+    {
+      &quot;type&quot;: &quot;filter&quot;,
+      &quot;path&quot;: &quot;embeddingModel&quot;
+    }
+  ]
+}</code></pre>
+
+      <p>Name the index:</p>
+
+      <p><code>movie_vector_index</code></p>
+
+      <p>The dimension count must match the embeddings you store.</p>
+
+      <h2>8. Query the Vector Index using Node.js</h2>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const openai = new OpenAI();
+
+async function searchMovies(query: string) {
+  const response = await openai.embeddings.create({
+    model: &quot;text-embedding-3-small&quot;,
+    input: query
+  });
+
+  const queryVector = response.data[0].embedding;
+
+  return MovieEmbedding.aggregate([
+    {
+      $vectorSearch: {
+        index: &quot;movie_vector_index&quot;,
+        path: &quot;embedding&quot;,
+        queryVector,
+        numCandidates: 100,
+        limit: 10,
+        filter: {
+          genre: &quot;Science Fiction&quot;,
+          embeddingModel: &quot;text-embedding-3-small&quot;
+        }
+      }
+    },
+    {
+      $project: {
+        movieId: 1,
+        title: 1,
+        releaseYear: 1,
+        score: {
+          $meta: &quot;vectorSearchScore&quot;
+        }
+      }
+    }
+  ]);
+}</code></pre>
+
+      <p>This performs semantic search while restricting results to science-fiction movies indexed with the compatible embedding model.</p>
+
+      <p>The <code>genre</code> filter assumes that field is present in the indexed collection and configured as a filter.</p>
+
+      <h2>9. Understanding <code>numCandidates</code> and <code>limit</code></h2>
+
+      <p>These are important MongoDB Vector Search settings.</p>
+
+      <pre><code>$vectorSearch: {
+  index: &quot;movie_vector_index&quot;,
+  path: &quot;embedding&quot;,
+  queryVector,
+  numCandidates: 100,
+  limit: 10
+}</code></pre>
+
+      <ul>
+<li><code>limit: 10</code> means return at most 10 results.</li>
+<li><code>numCandidates: 100</code> means consider a broader approximate candidate pool before selecting the final results.</li>
+</ul>
+
+      <p>Increasing <code>numCandidates</code> can improve recall but may increase query latency and resource usage.</p>
+
+      <p>A useful starting point for ANN search is testing candidate counts around 10–20 times the result limit, then benchmarking with real Moviu queries.</p>
+
+      <h2>10. Vector Index vs Traditional MongoDB Index</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">B-tree Index</th><th scope="col">Text Search Index</th><th scope="col">Vector Index</th></tr></thead>
+<tbody>
+<tr><td>Exact lookup</td><td>Excellent</td><td>Not primary purpose</td><td>Not primary purpose</td></tr>
+<tr><td>Range filtering</td><td>Excellent</td><td>Limited</td><td>Via metadata filters</td></tr>
+<tr><td>Keyword matching</td><td>Limited</td><td>Good</td><td>Indirect</td></tr>
+<tr><td>Semantic similarity</td><td>No</td><td>Limited</td><td>Yes</td></tr>
+<tr><td>Movie title lookup</td><td>Excellent</td><td>Good</td><td>Less reliable</td></tr>
+<tr><td>Search by storyline meaning</td><td>No</td><td>Limited</td><td>Good</td></tr>
+</tbody>
+</table></div>
+
+      <p>Example:</p>
+
+      <ul>
+<li>Search <code>movieId = 123</code> → use a regular MongoDB index.</li>
+<li>Search <code>&quot;Interstellar&quot;</code> → use exact or keyword search.</li>
+<li>Search <code>&quot;movies where people travel through space to save humanity&quot;</code> → use vector search.</li>
+<li>Search by both storyline and exact movie title → consider hybrid search.</li>
+</ul>
+
+      <h2>11. Vector Index Storage and Memory</h2>
+
+      <p>Vector indexes require storage for embeddings and indexing structures.</p>
+
+      <p>For 1 million vectors with 1,536 dimensions stored as 32-bit floating-point values:</p>
+
+      <p><strong>1,000,000 × 1,536 × 4 bytes = 6.144 GB</strong></p>
+
+      <p>That is approximately 6.14 GB of raw vector values, excluding index overhead, metadata, database storage representation, replication, and other operational costs.</p>
+
+      <p>Interactive raw vector size calculator</p>
+
+      <p>Number of vectors</p>
+
+      <p>1,000,000</p>
+
+      <p>Vector dimensions</p>
+
+      <p>384</p>
+
+      <p>768</p>
+
+      <p>1,536</p>
+
+      <p>3,072</p>
+
+      <p>Bytes per vector element</p>
+
+      <p>4 (float32)</p>
+
+      <p>2 (float16)</p>
+
+      <p>1 (int8)</p>
+
+      <p>Raw vector data size</p>
+
+      <p><strong>6.14 GB</strong></p>
+
+      <p>This is a mathematical storage estimate, not an Atlas billing estimate. Actual database and index storage can be significantly different.</p>
+
+      <h2>12. Production Vector Search Architecture — Moviu</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>AWS ALB → Node.js API on ECS</p>
+
+      <p>Authentication, query validation, rate limiting</p>
+
+      <p>Redis Cache</p>
+
+      <p>Optional query embedding and result cache</p>
+
+      <p>Embedding Service</p>
+
+      <p>Generate query embedding</p>
+
+      <p>MongoDB Atlas Vector Search</p>
+
+      <p>ANN search + metadata filtering</p>
+
+      <p>Reranking / Context Builder</p>
+
+      <p>LLM Response → Moviu</p>
+
+      <p>Separately, your ingestion workers generate document embeddings and maintain the vector index as movie data changes.</p>
+
+      <h2>13. Vector Indexing optimization strategies</h2>
+
+      <ul>
+<li>Use a consistent embedding model and dimensions.</li>
+<li>Choose the right similarity metric.</li>
+<li>Apply metadata filters to reduce irrelevant results.</li>
+<li>Tune <code>numCandidates</code> and <code>limit</code>.</li>
+<li>Avoid embedding unnecessary content.</li>
+<li>Cache repeated query embeddings.</li>
+<li>Use hybrid search for exact titles and semantic descriptions.</li>
+<li>Reindex changed content rather than all documents.</li>
+<li>Monitor vector index freshness.</li>
+<li>Benchmark latency and Recall\@K.</li>
+<li>Use index quantization or compression when supported and beneficial.</li>
+<li>Plan index migration before changing embedding models.</li>
+</ul>
+
+      <h2>14. Common mistakes</h2>
+
+      <ul>
+<li>Creating a vector index with incorrect dimensions.</li>
+<li>Mixing embeddings from incompatible models.</li>
+<li>Assuming ANN always returns exact nearest neighbors.</li>
+<li>Setting <code>numCandidates</code> too low.</li>
+<li>Returning too many irrelevant chunks.</li>
+<li>Ignoring access-control filters.</li>
+<li>Using vector search for simple exact lookups.</li>
+<li>Forgetting to update vectors when source data changes.</li>
+<li>Comparing similarity scores across different models without calibration.</li>
+<li>Estimating infrastructure cost using raw vector size alone.</li>
+</ul>
+
+      <h2>15. Quick knowledge check</h2>
+
+      <p><strong>1. What is the main purpose of Vector Indexing?</strong></p>
+
+      <p>Speed up similarity search</p>
+
+      <p>Generate AI responses</p>
+
+      <p>Replace embedding models</p>
+
+      <p><strong>2. What does HNSW use for approximate search?</strong></p>
+
+      <p>SQL joins</p>
+
+      <p>A navigable graph</p>
+
+      <p>Regular expressions</p>
+
+      <p><strong>3. What happens when numCandidates is increased?</strong></p>
+
+      <p>Vectors are deleted</p>
+
+      <p>Dimensions automatically change</p>
+
+      <p>Recall may improve, but latency may increase</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Speed up similarity search</li>
+<li>A navigable graph</li>
+<li>Recall may improve, but latency may increase</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for scalable semantic search and production RAG systems.</p>
+
+      <p>Key takeaway: Vector Indexing makes embedding-based search efficient at scale. For Moviu, start with MongoDB Atlas Vector Search, HNSW-based ANN concepts, metadata filtering, candidate tuning, and retrieval-quality monitoring.</p>
+
+      <p>Next recommended topic: 75. Similarity Search.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

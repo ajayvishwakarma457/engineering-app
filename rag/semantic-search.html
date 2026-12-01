@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Semantic Search | Engineering-App</title>
+  <title>Semantic Search — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,377 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Semantic Search</h1>
+    <article class="prose">
+      <h1>75. Semantic Search — Complete Developer Guide</h1>
+
+      <h2>What is Semantic Search?</h2>
+
+      <p>Semantic Search is a search technique that understands the meaning and intent behind a user&#x27;s query instead of relying only on matching exact keywords.</p>
+
+      <p>For example, in your Moviu application, a user searches for &quot;movies about astronauts trying to save humanity&quot;. Semantic Search can find Interstellar, even when the movie description does not contain those exact words.</p>
+
+      <h2>1. How Semantic Search works</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>&quot;Movies about surviving on Mars&quot;</p>
+
+      <p>Node.js Search API</p>
+
+      <p>Validate query and apply user filters</p>
+
+      <p>Embedding Model</p>
+
+      <p>Convert the query into a vector</p>
+
+      <p>MongoDB Atlas Vector Search</p>
+
+      <p>Compare query vector with indexed movie vectors</p>
+
+      <p>Ranking + Filtering</p>
+
+      <p>Select relevant, accessible movies</p>
+
+      <p>Search Results</p>
+
+      <p>The Martian · Interstellar · Gravity</p>
+
+      <p>Important: Semantic Search does not require an LLM to generate an answer. The search results can be displayed directly in your React Native application.</p>
+
+      <h2>2. Semantic Search vs Keyword Search</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Keyword Search</th><th scope="col">Semantic Search</th></tr></thead>
+<tbody>
+<tr><td>Matching</td><td>Exact words and terms</td><td>Meaning and context</td></tr>
+<tr><td>Synonyms</td><td>Limited unless configured</td><td>Often recognized</td></tr>
+<tr><td>Natural-language queries</td><td>Limited</td><td>Strong</td></tr>
+<tr><td>Exact movie titles</td><td>Excellent</td><td>Less reliable</td></tr>
+<tr><td>Storyline discovery</td><td>Limited</td><td>Excellent</td></tr>
+<tr><td>Main technology</td><td>Text indexes</td><td>Embeddings + vector indexes</td></tr>
+<tr><td>Typical cost</td><td>Lower</td><td>Additional embedding and vector-search cost</td></tr>
+</tbody>
+</table></div>
+
+      <p>Example:</p>
+
+      <p>User searches: &quot;A person trapped on another planet trying to survive.&quot;</p>
+
+      <p>Keyword search might miss The Martian if the stored description uses different wording. Semantic Search can identify the relationship between survival, isolation, and another planet.</p>
+
+      <h2>3. Important Semantic Search concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Query Embedding</td><td>Numerical vector of the user&#x27;s search</td></tr>
+<tr><td>Document Embedding</td><td>Vector representing stored movie content</td></tr>
+<tr><td>Semantic Similarity</td><td>How closely two pieces of content relate in meaning</td></tr>
+<tr><td>Vector Search</td><td>Retrieves similar embeddings</td></tr>
+<tr><td>Cosine Similarity</td><td>Measures similarity based on vector direction</td></tr>
+<tr><td>Top-K</td><td>Maximum number of results returned</td></tr>
+<tr><td>ANN</td><td>Approximate nearest-neighbor retrieval</td></tr>
+<tr><td>Metadata Filtering</td><td>Filters by genre, language, year, permissions</td></tr>
+<tr><td>Hybrid Search</td><td>Combines keyword and semantic search</td></tr>
+<tr><td>Reranking</td><td>Improves ordering of retrieved results</td></tr>
+<tr><td>Recall\@K</td><td>Measures how many relevant results were retrieved</td></tr>
+<tr><td>Precision\@K</td><td>Measures how many returned results are relevant</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Interactive Semantic Search Simulator</h2>
+
+      <p>This example shows an illustrative ranking for a query about surviving on another planet.</p>
+
+      <p>Example search queries</p>
+
+      <p>Movies about surviving on another planet</p>
+
+      <p>Movies involving dreams and altered reality</p>
+
+      <p>Astronauts exploring space to save humanity</p>
+
+      <p>Illustrative search results</p>
+
+      <p><strong>1. The Martian</strong></p>
+
+      <p>97%</p>
+
+      <p><strong>2. Interstellar</strong></p>
+
+      <p>83%</p>
+
+      <p><strong>3. Gravity</strong></p>
+
+      <p>39%</p>
+
+      <p><strong>4. Inception</strong></p>
+
+      <p>12%</p>
+
+      <p>These scores are illustrative rankings, not actual embedding similarity scores or probabilities.</p>
+
+      <h2>5. Semantic Search implementation in Moviu</h2>
+
+      <p>Since you use Node.js, TypeScript, and MongoDB Atlas, you can build Semantic Search using your existing backend.</p>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install openai mongoose dotenv</code></pre>
+
+      <h3>Step 2 — Generate movie embeddings</h3>
+
+      <p>During ingestion, convert movie descriptions into vectors:</p>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const openai = new OpenAI();
+
+async function generateEmbedding(text: string) {
+  const response = await openai.embeddings.create({
+    model: &quot;text-embedding-3-small&quot;,
+    input: text
+  });
+
+  return response.data[0].embedding;
+}</code></pre>
+
+      <h3>Step 3 — Store the movie embedding</h3>
+
+      <pre><code>async function indexMovie(movie: any) {
+  const content = [
+    movie.title,
+    movie.overview,
+    movie.genres.join(&quot;, &quot;)
+  ].join(&quot;\n&quot;);
+
+  const embedding = await generateEmbedding(content);
+
+  await MovieEmbedding.updateOne(
+    { movieId: movie._id },
+    {
+      $set: {
+        movieId: movie._id,
+        title: movie.title,
+        content,
+        genres: movie.genres,
+        releaseYear: movie.releaseYear,
+        embedding,
+        embeddingModel: &quot;text-embedding-3-small&quot;
+      }
+    },
+    { upsert: true }
+  );
+}</code></pre>
+
+      <p>Create an Atlas Vector Search index on <code>embedding</code> with 1536 dimensions and <code>cosine</code> similarity. Add filter mappings for any fields you intend to filter.</p>
+
+      <h3>Step 4 — Implement Semantic Search</h3>
+
+      <pre><code>async function semanticSearch(query: string) {
+  const queryVector = await generateEmbedding(query);
+
+  return MovieEmbedding.aggregate([
+    {
+      $vectorSearch: {
+        index: &quot;movie_vector_index&quot;,
+        path: &quot;embedding&quot;,
+        queryVector,
+        numCandidates: 100,
+        limit: 10,
+        filter: {
+          embeddingModel: &quot;text-embedding-3-small&quot;
+        }
+      }
+    },
+    {
+      $project: {
+        movieId: 1,
+        title: 1,
+        releaseYear: 1,
+        score: {
+          $meta: &quot;vectorSearchScore&quot;
+        }
+      }
+    }
+  ]);
+}</code></pre>
+
+      <p>This returns the closest indexed movie vectors to the user&#x27;s query.</p>
+
+      <h3>Step 5 — Create an Express API</h3>
+
+      <pre><code>import express from &quot;express&quot;;
+
+const router = express.Router();
+
+router.get(&quot;/movies/semantic-search&quot;, async (req, res) =&gt; {
+  try {
+    const query = String(req.query.q ?? &quot;&quot;).trim();
+
+    if (!query || query.length &gt; 500) {
+      return res.status(400).json({
+        message: &quot;Invalid search query&quot;
+      });
+    }
+
+    const movies = await semanticSearch(query);
+
+    return res.json({
+      success: true,
+      data: movies
+    });
+  } catch (error) {
+    console.error(&quot;Semantic search failed&quot;, error);
+
+    return res.status(500).json({
+      success: false,
+      message: &quot;Search unavailable&quot;
+    });
+  }
+});
+
+export default router;</code></pre>
+
+      <p>Add authentication, rate limiting, timeouts, and access-control filters as appropriate for production.</p>
+
+      <h2>6. Hybrid Search — Recommended for Moviu</h2>
+
+      <p>Semantic Search is excellent for understanding storylines, but it is not always best for exact names.</p>
+
+      <p>Consider these queries:</p>
+
+      <ul>
+<li>&quot;Interstellar&quot; — exact title search.</li>
+<li>&quot;Shah Rukh Khan&quot; — actor-name search.</li>
+<li>&quot;Movies about time travel and space exploration&quot; — semantic search.</li>
+<li>&quot;Christopher Nolan space movies after 2010&quot; — a combination of exact constraints and semantic meaning.</li>
+</ul>
+
+      <p>Hybrid Search combines keyword retrieval with vector retrieval, often using rank fusion or reranking.</p>
+
+      <p>User Search Query</p>
+
+      <p>Keyword Search</p>
+
+      <p>Titles, actors, exact terms</p>
+
+      <p>Vector Search</p>
+
+      <p>Meaning, storyline, context</p>
+
+      <p>Rank Fusion / Reranking</p>
+
+      <p>Combine and reorder results</p>
+
+      <p>Final Movie Search Results</p>
+
+      <h2>7. Semantic Search vs RAG</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Semantic Search</th><th scope="col">RAG</th></tr></thead>
+<tbody>
+<tr><td>Retrieves relevant information</td><td>Retrieves information and generates an answer</td></tr>
+<tr><td>Can work without a generative LLM</td><td>Typically uses an LLM</td></tr>
+<tr><td>Returns movie records or documents</td><td>Returns a grounded natural-language response</td></tr>
+<tr><td>Useful for search and discovery</td><td>Useful for AI assistants and question answering</td></tr>
+<tr><td>Generally cheaper than retrieval plus generation</td><td>Adds generation cost and latency</td></tr>
+</tbody>
+</table></div>
+
+      <p>Example: Semantic Search returns Interstellar, Gravity, and The Martian. RAG can use those retrieved records to explain which movie best matches the user&#x27;s preferences.</p>
+
+      <h2>8. Production optimization strategies</h2>
+
+      <ul>
+<li>Precompute movie embeddings during ingestion.</li>
+<li>Cache repeated query embeddings.</li>
+<li>Use keyword search for exact titles and actor names.</li>
+<li>Apply metadata filters for genres, language, and release year.</li>
+<li>Tune <code>numCandidates</code> and <code>limit</code>.</li>
+<li>Use reranking when first-stage retrieval quality is insufficient.</li>
+<li>Keep movie embeddings updated when descriptions change.</li>
+<li>Track embedding model versions.</li>
+<li>Apply authorization filters before returning private records.</li>
+<li>Measure Recall\@K, Precision\@K, and search latency.</li>
+<li>Avoid sending every search query to a generative LLM.</li>
+</ul>
+
+      <h2>9. Production architecture on AWS</h2>
+
+      <p>Moviu React Native</p>
+
+      <p>AWS ALB → Node.js API on ECS</p>
+
+      <p>Redis</p>
+
+      <p>Optional query and result caching</p>
+
+      <p>Search Orchestrator</p>
+
+      <p>Keyword + Embeddings + Filters</p>
+
+      <p>MongoDB Atlas Search + Vector Search</p>
+
+      <p>Ranking + Movie Metadata Enrichment</p>
+
+      <p>Movie Results → Moviu</p>
+
+      <h2>10. Common mistakes</h2>
+
+      <ul>
+<li>Using Semantic Search for every exact lookup.</li>
+<li>Mixing incompatible embedding models.</li>
+<li>Forgetting to update vectors after movie metadata changes.</li>
+<li>Returning similarity scores as if they were confidence probabilities.</li>
+<li>Ignoring language and genre filters.</li>
+<li>Not evaluating search results against real user queries.</li>
+<li>Retrieving too many irrelevant movies.</li>
+<li>Calling an LLM unnecessarily for simple search.</li>
+<li>Not handling zero-result queries.</li>
+<li>Failing to enforce permissions for private content.</li>
+</ul>
+
+      <h2>11. Quick knowledge check</h2>
+
+      <p><strong>1. What does Semantic Search primarily understand?</strong></p>
+
+      <p>Meaning and intent</p>
+
+      <p>Only exact keywords</p>
+
+      <p>Only document filenames</p>
+
+      <p><strong>2. Which search is generally best for an exact movie title?</strong></p>
+
+      <p>Only vector search</p>
+
+      <p>Exact or keyword search</p>
+
+      <p>Random retrieval</p>
+
+      <p><strong>3. What is Hybrid Search?</strong></p>
+
+      <p>Using two embedding models only</p>
+
+      <p>Generating two AI answers</p>
+
+      <p>Combining keyword and semantic retrieval</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Meaning and intent</li>
+<li>Exact or keyword search</li>
+<li>Combining keyword and semantic retrieval</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for modern search, recommendation systems, and production RAG applications.</p>
+
+      <p>Key takeaway: Semantic Search allows Moviu users to discover movies by meaning rather than exact words. For production, combine MongoDB Atlas Vector Search, keyword search, metadata filtering, caching, and relevance evaluation.</p>
+
+      <p>Next recommended topic: 76. Hybrid Search.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

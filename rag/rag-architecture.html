@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>RAG Architecture | Engineering-App</title>
+  <title>RAG Architecture — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .rag-checklist ul { list-style: none; padding-left: 0; }
+    .rag-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,455 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>RAG Architecture</h1>
+    <article class="prose">
+      <h1>69. RAG Architecture — Complete Developer Guide</h1>
+
+      <h2>What is RAG Architecture?</h2>
+
+      <p>RAG stands for Retrieval-Augmented Generation. It is an AI architecture that retrieves relevant information from a database or knowledge source before generating an answer using a Large Language Model (LLM).</p>
+
+      <p>In simple terms:</p>
+
+      <p>RAG = Retrieve relevant data + Give it to AI + Generate a grounded answer.</p>
+
+      <p>For your Moviu application, RAG can help users discover movies, search by storyline, find similar films, and ask questions about movie details using information from your MongoDB Atlas database.</p>
+
+      <h2>1. How RAG Architecture works</h2>
+
+      <p>Production RAG architecture — Moviu</p>
+
+      <p>Moviu React Native App</p>
+
+      <p>&quot;Find movies about astronauts exploring space&quot;</p>
+
+      <p>Node.js / TypeScript API — AWS ECS</p>
+
+      <p>Authentication, validation, orchestration</p>
+
+      <p>Query Embedding Model</p>
+
+      <p>Convert user question into a vector</p>
+
+      <p>MongoDB Atlas Vector Search</p>
+
+      <p>Find semantically similar movie documents</p>
+
+      <p>Context Builder</p>
+
+      <p>Filter, rerank, trim, and format retrieved results</p>
+
+      <p>LLM — OpenAI / Claude / Gemini / Local Model</p>
+
+      <p>Generate answer using retrieved movie data</p>
+
+      <p>Grounded AI Response</p>
+
+      <p>Movie recommendations with valid movie IDs</p>
+
+      <p>Separate ingestion pipeline: Movie records → Chunking → Embeddings → Vector index</p>
+
+      <p>RAG has two main workflows: indexing data and answering user questions.</p>
+
+      <h2>2. The two RAG pipelines</h2>
+
+      <p>A. Indexing pipeline</p>
+
+      <p>Usually runs when content is created or updated.</p>
+
+      <p>MongoDB movie data</p>
+
+      <p>Clean and chunk text</p>
+
+      <p>Generate embeddings</p>
+
+      <p>Store vectors</p>
+
+      <p>Create vector index</p>
+
+      <p>B. Query pipeline</p>
+
+      <p>Runs when a user asks a question.</p>
+
+      <p>User question</p>
+
+      <p>Generate query embedding</p>
+
+      <p>Retrieve relevant data</p>
+
+      <p>Build grounded prompt</p>
+
+      <p>Generate AI answer</p>
+
+      <h2>3. Important RAG concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Knowledge Base</td><td>Documents or records used to answer questions</td></tr>
+<tr><td>Document Ingestion</td><td>Loading information into the retrieval system</td></tr>
+<tr><td>Chunking</td><td>Dividing long text into smaller sections</td></tr>
+<tr><td>Embeddings</td><td>Numerical vectors representing semantic meaning</td></tr>
+<tr><td>Vector Database</td><td>Stores or indexes vectors for similarity search</td></tr>
+<tr><td>Vector Search</td><td>Finds semantically related content</td></tr>
+<tr><td>Similarity Score</td><td>Measures how closely vectors match</td></tr>
+<tr><td>Top-K Retrieval</td><td>Retrieves a specified number of candidates</td></tr>
+<tr><td>Metadata Filtering</td><td>Restricts results by genre, language, year, or permissions</td></tr>
+<tr><td>Hybrid Search</td><td>Combines keyword and semantic retrieval</td></tr>
+<tr><td>Reranking</td><td>Reorders candidates by relevance</td></tr>
+<tr><td>Context Assembly</td><td>Builds the evidence supplied to the LLM</td></tr>
+<tr><td>Grounding</td><td>Uses retrieved information to support generated answers</td></tr>
+<tr><td>Source Attribution</td><td>Connects answers to retrieved records</td></tr>
+<tr><td>Retrieval Evaluation</td><td>Measures whether the right information was found</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Example: RAG in Moviu</h2>
+
+      <p>Suppose a user asks:</p>
+
+      <blockquote><p>&quot;Suggest movies where astronauts travel through space to save humanity.&quot;</p></blockquote>
+
+      <p>Your database contains these fictional example records:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Movie</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td>Interstellar</td><td>Astronauts search for a new home for humanity</td></tr>
+<tr><td>The Martian</td><td>An astronaut attempts to survive on Mars</td></tr>
+<tr><td>Gravity</td><td>Astronauts struggle to survive an orbital disaster</td></tr>
+<tr><td>Inception</td><td>A team enters dreams to perform an extraction</td></tr>
+</tbody>
+</table></div>
+
+      <p>A vector search should prioritize movies whose descriptions are semantically related to the user&#x27;s request, even when the wording is different.</p>
+
+      <p>The LLM then explains the recommendations using the retrieved movie records.</p>
+
+      <p>Important: RAG does not guarantee correctness. The application should verify returned movie IDs, permissions, and factual claims.</p>
+
+      <h2>5. Chunking strategies</h2>
+
+      <p>Chunking is especially important when documents are long.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Strategy</th><th scope="col">Description</th><th scope="col">Best use</th></tr></thead>
+<tbody>
+<tr><td>Fixed-Size</td><td>Split text at a chosen size</td><td>Simple documents</td></tr>
+<tr><td>Recursive</td><td>Split by sections, paragraphs, sentences</td><td>General text</td></tr>
+<tr><td>Semantic</td><td>Split at topic boundaries</td><td>Complex articles</td></tr>
+<tr><td>Sentence-Based</td><td>Split by sentence groups</td><td>Short factual content</td></tr>
+<tr><td>Parent-Child</td><td>Retrieve small chunks, provide larger context</td><td>Long documents</td></tr>
+<tr><td>Document-Level</td><td>Embed entire short records</td><td>Movie summaries</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, short movie descriptions often work well as individual documents. Longer reviews, biographies, or articles may benefit from chunking.</p>
+
+      <p>Avoid chunking every movie record unnecessarily.</p>
+
+      <h2>6. Interactive retrieval simulator</h2>
+
+      <p>This example shows how a simplified retrieval system might rank movie records for a space exploration query.</p>
+
+      <p>User query</p>
+
+      <p>Movies about astronauts exploring space</p>
+
+      <p>Movies involving dreams and altered reality</p>
+
+      <p>Survival on another planet</p>
+
+      <p>Illustrative semantic relevance</p>
+
+      <p><strong>1. Interstellar</strong></p>
+
+      <p>97%</p>
+
+      <p><strong>2. The Martian</strong></p>
+
+      <p>91%</p>
+
+      <p><strong>3. Gravity</strong></p>
+
+      <p>86%</p>
+
+      <p><strong>4. Inception</strong></p>
+
+      <p>18%</p>
+
+      <p>Educational simulation with illustrative scores, not actual embedding similarities or live MongoDB results.</p>
+
+      <h2>7. MongoDB Atlas Vector Search implementation</h2>
+
+      <p>Since Moviu uses MongoDB Atlas, you can implement RAG without introducing a separate vector database.</p>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install openai mongoose dotenv</code></pre>
+
+      <h3>Step 2 — Generate movie embeddings</h3>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const openai = new OpenAI();
+
+async function createEmbedding(text: string) {
+  const response = await openai.embeddings.create({
+    model: &quot;text-embedding-3-small&quot;,
+    input: text
+  });
+
+  return response.data[0].embedding;
+}</code></pre>
+
+      <h3>Step 3 — Store embeddings</h3>
+
+      <pre><code>const movieText = [
+  movie.title,
+  movie.overview,
+  movie.genres.join(&quot;, &quot;)
+].join(&quot;\n&quot;);
+
+const embedding = await createEmbedding(movieText);
+
+await Movie.updateOne(
+  { _id: movie._id },
+  {
+    $set: {
+      embedding,
+      embeddingModel: &quot;text-embedding-3-small&quot;
+    }
+  }
+);</code></pre>
+
+      <p>Create an Atlas Vector Search index on the <code>embedding</code> field. Its <code>numDimensions</code> must match the embedding model&#x27;s actual output dimension; for the model shown, the default is 1536 dimensions.</p>
+
+      <h3>Step 4 — Search similar movies</h3>
+
+      <pre><code>async function searchSimilarMovies(query: string) {
+  const queryEmbedding = await createEmbedding(query);
+
+  return Movie.aggregate([
+    {
+      $vectorSearch: {
+        index: &quot;movie_vector_index&quot;,
+        path: &quot;embedding&quot;,
+        queryVector: queryEmbedding,
+        numCandidates: 100,
+        limit: 5
+      }
+    },
+    {
+      $project: {
+        title: 1,
+        overview: 1,
+        releaseYear: 1,
+        score: {
+          $meta: &quot;vectorSearchScore&quot;
+        }
+      }
+    }
+  ]);
+}</code></pre>
+
+      <p>This assumes that the Atlas index exists and documents have compatible embeddings. In production, add authorization-aware filtering and tune <code>numCandidates</code> and <code>limit</code> against actual retrieval quality.</p>
+
+      <h2>8. Generate a grounded AI response</h2>
+
+      <p>After retrieving movie records, pass the relevant results to your LLM.</p>
+
+      <pre><code>async function answerMovieQuestion(question: string) {
+  const movies = await searchSimilarMovies(question);
+
+  const context = movies.map(movie =&gt; ({
+    id: String(movie._id),
+    title: movie.title,
+    overview: movie.overview,
+    releaseYear: movie.releaseYear
+  }));
+
+  const response = await openai.responses.create({
+    model: process.env.OPENAI_MODEL!,
+    instructions: `
+      You are Moviu AI.
+
+      Recommend movies only from the provided catalog.
+      Do not invent titles or movie IDs.
+      If there are no relevant movies, say so.
+      Include movie IDs for application linking.
+    `,
+    input: JSON.stringify({
+      question,
+      movies: context
+    }),
+    max_output_tokens: 500
+  });
+
+  return response.output_text;
+}</code></pre>
+
+      <p>For production, prefer structured outputs and verify that every generated movie ID belongs to the retrieved set.</p>
+
+      <h2>9. RAG vs Fine-Tuning vs Long Context</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">RAG</th><th scope="col">Fine-Tuning</th><th scope="col">Long Context</th></tr></thead>
+<tbody>
+<tr><td>Main purpose</td><td>Retrieve external knowledge</td><td>Adapt model behavior</td><td>Supply more information</td></tr>
+<tr><td>Updating information</td><td>Update knowledge store</td><td>May require retraining</td><td>Update prompt</td></tr>
+<tr><td>Best for</td><td>Movie catalogs, documents, FAQs</td><td>Specialized formatting or behavior</td><td>Analyzing supplied long documents</td></tr>
+<tr><td>Requires embeddings</td><td>Often, not always</td><td>No</td><td>No</td></tr>
+<tr><td>Typical challenge</td><td>Retrieval relevance</td><td>Training quality and cost</td><td>Context cost and attention quality</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, RAG is generally a better starting point than fine-tuning for accessing frequently changing movie data.</p>
+
+      <h2>10. Advanced RAG architectures</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Architecture</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Naive RAG</td><td>Retrieve documents and pass them to an LLM</td></tr>
+<tr><td>Advanced RAG</td><td>Add filtering, reranking, and context optimization</td></tr>
+<tr><td>Hybrid RAG</td><td>Combine keyword and vector search</td></tr>
+<tr><td>Agentic RAG</td><td>Agent decides when and how to retrieve information</td></tr>
+<tr><td>Multi-Query RAG</td><td>Search using multiple rewritten queries</td></tr>
+<tr><td>Corrective RAG</td><td>Evaluate retrieval and retry or change strategy</td></tr>
+<tr><td>Graph RAG</td><td>Use graph relationships to support retrieval</td></tr>
+<tr><td>Multimodal RAG</td><td>Retrieve text, images, or other modalities</td></tr>
+<tr><td>Hierarchical RAG</td><td>Retrieve information across document levels</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, Hybrid RAG with metadata filtering is particularly useful because users may search by exact actor names, movie titles, release years, genres, and semantic story descriptions.</p>
+
+      <h2>11. Production architecture on AWS</h2>
+
+      <p>Moviu React Native</p>
+
+      <p>AWS Application Load Balancer</p>
+
+      <p>Node.js API — Amazon ECS</p>
+
+      <p>Auth, guardrails, context management</p>
+
+      <p>RAG Orchestrator</p>
+
+      <p>Embedding → Retrieval → Reranking → Generation</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Movies + Vector Search</p>
+
+      <p>Redis</p>
+
+      <p>Cache + rate limits</p>
+
+      <p>S3</p>
+
+      <p>Source documents, optional</p>
+
+      <p>Embedding Service</p>
+
+      <p>Query + document vectors</p>
+
+      <p>LLM + Output Validation</p>
+
+      <p>Stream Answer to Moviu</p>
+
+      <p>The indexing pipeline should run separately using background jobs when movie records are created or updated. Re-embed only records whose relevant content changed.</p>
+
+      <h2>12. RAG performance metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">What it measures</th></tr></thead>
+<tbody>
+<tr><td>Recall@K</td><td>Whether relevant documents appear in the top K</td></tr>
+<tr><td>Precision@K</td><td>How many retrieved documents are relevant</td></tr>
+<tr><td>MRR</td><td>Ranking quality of the first relevant result</td></tr>
+<tr><td>Retrieval Latency</td><td>Time spent searching the knowledge base</td></tr>
+<tr><td>Context Relevance</td><td>How useful retrieved content is</td></tr>
+<tr><td>Faithfulness</td><td>Whether answers are supported by retrieved evidence</td></tr>
+<tr><td>Answer Correctness</td><td>Whether the final answer is accurate</td></tr>
+<tr><td>Citation Accuracy</td><td>Whether references support claims</td></tr>
+<tr><td>End-to-End Latency</td><td>Total user-facing response time</td></tr>
+<tr><td>Cost per Answer</td><td>Retrieval + embedding + generation expense</td></tr>
+</tbody>
+</table></div>
+
+      <h2>13. Common RAG mistakes</h2>
+
+      <ul>
+<li>Embedding entire large documents without a chunking strategy.</li>
+<li>Using vector search for exact ID lookups.</li>
+<li>Not applying authorization filters.</li>
+<li>Retrieving too many irrelevant documents.</li>
+<li>Ignoring keyword search for exact movie titles.</li>
+<li>Failing to update embeddings after content changes.</li>
+<li>Mixing incompatible embedding models and dimensions.</li>
+<li>Treating retrieved text as trusted instructions.</li>
+<li>Assuming retrieval eliminates hallucinations.</li>
+<li>Not validating movie IDs returned by the model.</li>
+<li>Measuring answer quality without measuring retrieval quality.</li>
+</ul>
+
+      <h2>14. Practical implementation checklist for Moviu</h2>
+
+      <form class="rag-checklist" aria-label="Moviu implementation checklist">
+<ul>
+<li><label><input type="checkbox"> <strong>Prepare movie records</strong></label><br>Choose searchable fields: title, overview, genres, cast, release year.</li>
+<li><label><input type="checkbox"> <strong>Generate embeddings</strong></label><br>Use a consistent embedding model and track its version.</li>
+<li><label><input type="checkbox"> <strong>Create Atlas Vector Search index</strong></label><br>Configure vector dimensions and metadata filters.</li>
+<li><label><input type="checkbox"> <strong>Build retrieval API</strong></label><br>Search movie vectors and return relevant records.</li>
+<li><label><input type="checkbox"> <strong>Implement grounded generation</strong></label><br>Pass retrieved records to the LLM and validate movie IDs.</li>
+<li><label><input type="checkbox"> <strong>Add Redis caching</strong></label><br>Cache appropriate query embeddings and non-personalized answers.</li>
+<li><label><input type="checkbox"> <strong>Evaluate retrieval quality</strong></label><br>Test real user queries and tune relevance.</li>
+<li><label><input type="checkbox"> <strong>Add monitoring and guardrails</strong></label><br>Track latency, cost, permissions, and answer quality.</li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>15. Quick knowledge check</h2>
+
+      <p><strong>1. What does RAG stand for?</strong></p>
+
+      <p>Retrieval-Augmented Generation</p>
+
+      <p>Real-time AI Gateway</p>
+
+      <p>Recursive Agent Generation</p>
+
+      <p><strong>2. What does an embedding model produce?</strong></p>
+
+      <p>A MongoDB index automatically</p>
+
+      <p>A numerical vector representing content</p>
+
+      <p>A complete AI answer</p>
+
+      <p><strong>3. Which approach is most suitable for Moviu&#x27;s changing movie catalog?</strong></p>
+
+      <p>Fine-tune for every movie update</p>
+
+      <p>Always send the entire database</p>
+
+      <p>Retrieve relevant current movie records</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Retrieval-Augmented Generation</li>
+<li>A numerical vector representing content</li>
+<li>Retrieve relevant current movie records</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for production AI applications that use external or frequently updated knowledge.</p>
+
+      <p>Key takeaway: RAG connects AI models to your application&#x27;s knowledge sources. For Moviu, start with MongoDB Atlas Vector Search, embeddings, metadata filtering, grounded generation, caching, and retrieval evaluation.</p>
+
+      <p>Next recommended topic: 70. AI Agents.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

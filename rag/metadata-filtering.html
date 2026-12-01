@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Metadata Filtering | Engineering-App</title>
+  <title>Metadata Filtering — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,503 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Metadata Filtering</h1>
+    <article class="prose">
+      <h1>79. Metadata Filtering — Complete Developer Guide</h1>
+
+      <h2>What is Metadata Filtering?</h2>
+
+      <p>Metadata Filtering is the process of restricting search results using structured information such as genre, language, release year, rating, user ID, or content visibility.</p>
+
+      <p>In RAG and Vector Search, it helps retrieve documents that are both semantically relevant and satisfy specific conditions.</p>
+
+      <p>Moviu example: A user searches for &quot;space exploration movies released after 2015 in English.&quot;</p>
+
+      <ul>
+<li>Semantic Search understands &quot;space exploration.&quot;</li>
+<li>Metadata Filtering checks <code>releaseYear &gt; 2015</code> and <code>language = English</code>.</li>
+<li>Only movies satisfying those conditions are eligible for the results.</li>
+</ul>
+
+      <h2>1. How Metadata Filtering works</h2>
+
+      <p>Moviu Search Query</p>
+
+      <p>&quot;Space movies after 2015 in English&quot;</p>
+
+      <p>Query Understanding</p>
+
+      <p>Semantic query: &quot;space movies&quot;</p>
+
+      <p>Filters: year greater than 2015, English</p>
+
+      <p>Vector Search + Metadata Filters</p>
+
+      <p>MongoDB Atlas Vector Search</p>
+
+      <p>Relevant, Eligible Candidates</p>
+
+      <p>Only matching movies can be returned</p>
+
+      <p>Final Search Results</p>
+
+      <p>Movies matching meaning + filters</p>
+
+      <h2>2. Why Metadata Filtering is important</h2>
+
+      <p>Imagine your database contains 1 million movies.</p>
+
+      <p>A user wants:</p>
+
+      <blockquote><p>&quot;Hindi comedy movies released after 2020.&quot;</p></blockquote>
+
+      <p>Without metadata filtering, vector search may return comedy movies from different languages and years because they are semantically related.</p>
+
+      <p>With filtering, you can enforce:</p>
+
+      <pre><code>{
+  genres: &quot;Comedy&quot;,
+  language: &quot;Hindi&quot;,
+  releaseYear: { $gt: 2020 }
+}</code></pre>
+
+      <p>Benefits:</p>
+
+      <ul>
+<li>Improves result precision.</li>
+<li>Enforces exact constraints.</li>
+<li>Reduces irrelevant search results.</li>
+<li>Supports personalized discovery.</li>
+<li>Helps control search cost.</li>
+<li>Enables permission-aware retrieval.</li>
+<li>Works with Semantic Search, Keyword Search, Hybrid Search, and RAG.</li>
+</ul>
+
+      <h2>3. Types of Metadata Filtering</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Filter type</th><th scope="col">Example</th><th scope="col">Use case</th></tr></thead>
+<tbody>
+<tr><td>Exact Match</td><td><code>language = &quot;Hindi&quot;</code></td><td>Language selection</td></tr>
+<tr><td>Range</td><td><code>releaseYear &gt;= 2020</code></td><td>Release date</td></tr>
+<tr><td>Multiple Values</td><td><code>genre IN [&quot;Drama&quot;, &quot;Comedy&quot;]</code></td><td>Genre preferences</td></tr>
+<tr><td>Boolean</td><td><code>isPublished = true</code></td><td>Content visibility</td></tr>
+<tr><td>User-Based</td><td><code>userId = currentUserId</code></td><td>Personal collections</td></tr>
+<tr><td>Tenant-Based</td><td><code>tenantId = organizationId</code></td><td>Multi-tenant applications</td></tr>
+<tr><td>Date-Based</td><td><code>createdAt &gt;= date</code></td><td>Recent content</td></tr>
+<tr><td>Category</td><td><code>contentType = &quot;movie&quot;</code></td><td>Movies vs shows</td></tr>
+<tr><td>Geographic</td><td><code>region = &quot;IN&quot;</code></td><td>Regional availability</td></tr>
+<tr><td>Version-Based</td><td><code>embeddingVersion = &quot;v2&quot;</code></td><td>Index compatibility</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Metadata vs Embeddings</h2>
+
+      <p>Metadata and embeddings solve different problems.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metadata</th><th scope="col">Embeddings</th></tr></thead>
+<tbody>
+<tr><td>Structured fields</td><td>Numerical vectors</td></tr>
+<tr><td>Exact conditions</td><td>Semantic similarity</td></tr>
+<tr><td>Genre, language, year</td><td>Storyline, theme, meaning</td></tr>
+<tr><td>Deterministic filtering</td><td>Approximate retrieval</td></tr>
+<tr><td>Easy to inspect</td><td>Harder to interpret</td></tr>
+<tr><td>Used for eligibility</td><td>Used for relevance</td></tr>
+</tbody>
+</table></div>
+
+      <p>For example:</p>
+
+      <pre><code>{
+  &quot;title&quot;: &quot;Interstellar&quot;,
+  &quot;releaseYear&quot;: 2014,
+  &quot;language&quot;: &quot;English&quot;,
+  &quot;genres&quot;: [&quot;Science Fiction&quot;, &quot;Drama&quot;],
+  &quot;embedding&quot;: [0.12, -0.34, 0.56]
+}</code></pre>
+
+      <p>The year, language, and genres are metadata. The embedding represents the content semantically.</p>
+
+      <h2>5. Interactive Metadata Filtering Simulator</h2>
+
+      <p>This example shows which movies remain eligible with a minimum release year of 2010.</p>
+
+      <p>Language: All</p>
+
+      <p>Genre: All</p>
+
+      <p>Released from</p>
+
+      <p>2010</p>
+
+      <p>Matching movies</p>
+
+      <p>5 of 6</p>
+
+      <p>Interstellar</p>
+
+      <p>2014</p>
+
+      <p>English · Sci-Fi</p>
+
+      <p>Space exploration and time dilation</p>
+
+      <p>The Martian</p>
+
+      <p>2015</p>
+
+      <p>English · Sci-Fi</p>
+
+      <p>Survival on Mars</p>
+
+      <p>Dune</p>
+
+      <p>2021</p>
+
+      <p>English · Sci-Fi</p>
+
+      <p>Conflict on a desert planet</p>
+
+      <p>Stree 2</p>
+
+      <p>2024</p>
+
+      <p>Hindi · Comedy</p>
+
+      <p>Supernatural comedy adventure</p>
+
+      <p>Kalki 2898 AD</p>
+
+      <p>2024</p>
+
+      <p>Telugu · Sci-Fi</p>
+
+      <p>Futuristic mythological science fiction</p>
+
+      <p>Reset filtersIllustrative catalog. This simulator demonstrates structured filtering, not actual vector similarity ranking.</p>
+
+      <h2>6. Pre-Filtering vs Post-Filtering</h2>
+
+      <p>This is an important production concept.</p>
+
+      <p>Pre-Filtering</p>
+
+      <p>Apply eligible filters</p>
+
+      <p>Vector retrieval</p>
+
+      <p>Top-K results</p>
+
+      <p>Searches within the eligible subset, subject to database implementation.</p>
+
+      <p>Post-Filtering</p>
+
+      <p>Vector retrieval</p>
+
+      <p>Apply filters</p>
+
+      <p>Remaining results</p>
+
+      <p>May return fewer than K results if many retrieved candidates are removed.</p>
+
+      <p>Example: You retrieve 10 movies and then remove 8 that are not in Hindi. Post-filtering leaves only 2 results, even if more eligible movies exist elsewhere in the database.</p>
+
+      <p>For Atlas Vector Search, use supported filters inside <code>$vectorSearch</code> where possible.</p>
+
+      <h2>7. Metadata Filtering with MongoDB Atlas</h2>
+
+      <h3>Step 1 — Example document</h3>
+
+      <pre><code>{
+  &quot;movieId&quot;: &quot;movie_101&quot;,
+  &quot;title&quot;: &quot;Interstellar&quot;,
+  &quot;genres&quot;: [&quot;Science Fiction&quot;, &quot;Drama&quot;],
+  &quot;language&quot;: &quot;English&quot;,
+  &quot;releaseYear&quot;: 2014,
+  &quot;isPublished&quot;: true,
+  &quot;embeddingModel&quot;: &quot;text-embedding-3-small&quot;,
+  &quot;embedding&quot;: [0.12, -0.34, 0.56]
+}</code></pre>
+
+      <p>The embedding is shortened for illustration.</p>
+
+      <h3>Step 2 — Create a Vector Search index</h3>
+
+      <pre><code>{
+  &quot;fields&quot;: [
+    {
+      &quot;type&quot;: &quot;vector&quot;,
+      &quot;path&quot;: &quot;embedding&quot;,
+      &quot;numDimensions&quot;: 1536,
+      &quot;similarity&quot;: &quot;cosine&quot;
+    },
+    {
+      &quot;type&quot;: &quot;filter&quot;,
+      &quot;path&quot;: &quot;genres&quot;
+    },
+    {
+      &quot;type&quot;: &quot;filter&quot;,
+      &quot;path&quot;: &quot;language&quot;
+    },
+    {
+      &quot;type&quot;: &quot;filter&quot;,
+      &quot;path&quot;: &quot;releaseYear&quot;
+    },
+    {
+      &quot;type&quot;: &quot;filter&quot;,
+      &quot;path&quot;: &quot;isPublished&quot;
+    },
+    {
+      &quot;type&quot;: &quot;filter&quot;,
+      &quot;path&quot;: &quot;embeddingModel&quot;
+    }
+  ]
+}</code></pre>
+
+      <p>Index name: <code>movie_vector_index</code></p>
+
+      <p>Important: A field used in <code>$vectorSearch.filter</code> must have a compatible filter mapping. The embedding&#x27;s dimensions must match the index definition.</p>
+
+      <h2>8. Production Node.js + TypeScript implementation</h2>
+
+      <h3>Step 1 — Define filter input</h3>
+
+      <pre><code>type MovieSearchFilters = {
+  genres?: string[];
+  language?: string;
+  minYear?: number;
+  maxYear?: number;
+};</code></pre>
+
+      <h3>Step 2 — Build a safe filter</h3>
+
+      <pre><code>function buildMovieFilter(
+  filters: MovieSearchFilters
+) {
+  const conditions: Record&lt;string, unknown&gt;[] = [
+    { isPublished: true },
+    { embeddingModel: &quot;text-embedding-3-small&quot; }
+  ];
+
+  if (filters.language) {
+    conditions.push({
+      language: filters.language
+    });
+  }
+
+  if (filters.genres?.length) {
+    conditions.push({
+      genres: { $in: filters.genres }
+    });
+  }
+
+  const year: Record&lt;string, number&gt; = {};
+
+  if (filters.minYear !== undefined) {
+    year.$gte = filters.minYear;
+  }
+
+  if (filters.maxYear !== undefined) {
+    year.$lte = filters.maxYear;
+  }
+
+  if (Object.keys(year).length) {
+    conditions.push({
+      releaseYear: year
+    });
+  }
+
+  return { $and: conditions };
+}</code></pre>
+
+      <p>Only pass validated values and supported operators into the filter. For production, validate year ranges and restrict allowable genres and languages.</p>
+
+      <h3>Step 3 — Search with metadata filters</h3>
+
+      <pre><code>async function searchMovies(
+  query: string,
+  filters: MovieSearchFilters
+) {
+  const queryVector = await generateEmbedding(query);
+
+  const mongoFilter = buildMovieFilter(filters);
+
+  return MovieEmbedding.aggregate([
+    {
+      $vectorSearch: {
+        index: &quot;movie_vector_index&quot;,
+        path: &quot;embedding&quot;,
+        queryVector,
+        numCandidates: 200,
+        limit: 10,
+        filter: mongoFilter
+      }
+    },
+    {
+      $project: {
+        movieId: 1,
+        title: 1,
+        genres: 1,
+        language: 1,
+        releaseYear: 1,
+        score: {
+          $meta: &quot;vectorSearchScore&quot;
+        }
+      }
+    }
+  ]);
+}</code></pre>
+
+      <p><code>generateEmbedding()</code> is the embedding function from the previous lessons.</p>
+
+      <p>The result contains semantically relevant movies that satisfy the specified filters.</p>
+
+      <h2>9. Security: Metadata Filtering for private data</h2>
+
+      <p>Metadata Filtering is also useful for access control.</p>
+
+      <p>Suppose Moviu users create private movie collections.</p>
+
+      <p>Each collection might contain:</p>
+
+      <pre><code>{
+  &quot;collectionId&quot;: &quot;collection_123&quot;,
+  &quot;ownerId&quot;: &quot;user_456&quot;,
+  &quot;visibility&quot;: &quot;private&quot;,
+  &quot;title&quot;: &quot;My Favorite Movies&quot;
+}</code></pre>
+
+      <p>A search query must not expose another user&#x27;s private collections.</p>
+
+      <p>A simplified authorization filter could be:</p>
+
+      <pre><code>{
+  $or: [
+    { visibility: &quot;public&quot; },
+    {
+      ownerId: authenticatedUserId
+    }
+  ]
+}</code></pre>
+
+      <p>Critical: The <code>authenticatedUserId</code> must come from verified server-side authentication, not from an untrusted request parameter.</p>
+
+      <p>In production, authorization must be enforced consistently across retrieval, reranking, and document hydration. Do not assume a vector index alone provides complete security.</p>
+
+      <h2>10. Metadata Filtering in Hybrid Search</h2>
+
+      <p>For Hybrid Search, the same eligibility rules must apply to both retrieval methods.</p>
+
+      <p>Query + Structured Filters</p>
+
+      <p>Keyword Search</p>
+
+      <p>Atlas Search + filters</p>
+
+      <p>Vector Search</p>
+
+      <p>Vector Search + filters</p>
+
+      <p>RRF Fusion + Optional Reranking</p>
+
+      <p>Eligible, Relevant Movies</p>
+
+      <p>If keyword search filters for English movies but vector search does not, the combined results can violate the user&#x27;s requested constraints.</p>
+
+      <h2>11. Metadata Filtering in RAG</h2>
+
+      <p>Consider an AI question:</p>
+
+      <blockquote><p>&quot;Summarize my private movie reviews written in 2026.&quot;</p></blockquote>
+
+      <p>A safe retrieval pipeline should:</p>
+
+      <ol>
+<li>Authenticate the user.</li>
+<li>Restrict records to that user&#x27;s permitted reviews.</li>
+<li>Filter by the required date range.</li>
+<li>Retrieve relevant review chunks.</li>
+<li>Rerank the eligible chunks.</li>
+<li>Generate an answer grounded in those chunks.</li>
+</ol>
+
+      <p>The LLM should never be responsible for deciding which private documents a user is authorized to read.</p>
+
+      <h2>12. Performance optimization</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Strategy</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Pre-filter supported metadata</td><td>Improves result eligibility</td></tr>
+<tr><td>Index frequently filtered fields</td><td>Enables efficient filtering</td></tr>
+<tr><td>Avoid unnecessary filters</td><td>Reduces query complexity</td></tr>
+<tr><td>Normalize metadata values</td><td>Prevents inconsistent matches</td></tr>
+<tr><td>Use stable language and genre codes</td><td>Simplifies filtering</td></tr>
+<tr><td>Tune <code>numCandidates</code></td><td>Balances recall and latency</td></tr>
+<tr><td>Monitor selective filters</td><td>Detects low-result queries</td></tr>
+<tr><td>Cache common filtered queries</td><td>Reduces repeated work</td></tr>
+<tr><td>Validate query constraints</td><td>Prevents malformed queries</td></tr>
+<tr><td>Track index freshness</td><td>Avoids outdated search results</td></tr>
+</tbody>
+</table></div>
+
+      <p>Highly selective filters may affect ANN performance. Benchmark with representative data rather than assuming filtering always makes every query faster.</p>
+
+      <h2>13. Common mistakes</h2>
+
+      <ul>
+<li>Applying filters only after retrieving a small Top-K.</li>
+<li>Forgetting to add filter fields to the vector index.</li>
+<li>Trusting client-provided user IDs for authorization.</li>
+<li>Mixing inconsistent language or genre values.</li>
+<li>Using embeddings to enforce exact numerical conditions.</li>
+<li>Forgetting to apply filters in both branches of Hybrid Search.</li>
+<li>Treating filters as a substitute for database authorization.</li>
+<li>Ignoring null or missing metadata.</li>
+<li>Allowing unrestricted filter operators from client input.</li>
+<li>Failing to evaluate recall under selective filters.</li>
+</ul>
+
+      <h2>14. Quick knowledge check</h2>
+
+      <p><strong>1. What is Metadata Filtering mainly used for?</strong></p>
+
+      <p>Restricting results using structured conditions</p>
+
+      <p>Generating embeddings</p>
+
+      <p>Training an LLM</p>
+
+      <p><strong>2. What is a possible problem with Post-Filtering?</strong></p>
+
+      <p>It changes vector dimensions</p>
+
+      <p>It can return fewer than K eligible results</p>
+
+      <p>It automatically deletes documents</p>
+
+      <p><strong>3. Where should an authenticated user ID come from?</strong></p>
+
+      <p>An arbitrary client query parameter</p>
+
+      <p>The LLM&#x27;s response</p>
+
+      <p>Verified server-side authentication</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Restricting results using structured conditions</li>
+<li>It can return fewer than K eligible results</li>
+<li>Verified server-side authentication</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for production Vector Search, Hybrid Search, and secure RAG applications.</p>
+
+      <p>Key takeaway: Semantic Search determines what is relevant, while Metadata Filtering determines what is eligible. For Moviu, use MongoDB Atlas Vector Search filters for genre, language, year, visibility, and embedding model, and enforce permissions consistently.</p>
+
+      <p>Next recommended topic: 80. Context Retrieval.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
