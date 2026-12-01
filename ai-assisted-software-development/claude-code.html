@@ -1,23 +1,229 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Claude Code | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Claude Code</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Claude Code — Complete Developer Guide</h1>
+<p class="lead">Claude Code is an AI coding agent developed by Anthropic. It works directly with project files and development tools to help developers understand, write, modify, debug, test, and refactor code.</p>
+<p>Unlike a basic chatbot, Claude Code can inspect repositories, edit multiple files, execute supported terminal commands, and complete multi-step engineering tasks. <strong>Priority: P0</strong> for agentic development with Node.js, TypeScript, React Native, and AWS.</p>
+
+<h2>1. How Claude Code Works</h2>
+<ol>
+<li>Give an instruction such as “fix the movie search pagination bug.”</li>
+<li>Explore repository files, dependencies, and existing patterns.</li>
+<li>Analyze the task, plan the work, and use approved tools.</li>
+<li>Edit code and run Git, npm, TypeScript, tests, or build commands.</li>
+<li>Validate with lint, type checks, unit tests, and diff review.</li>
+<li>Review, commit, and deploy through the normal project process.</li>
+</ol>
+
+<h2>2. Important Claude Code Features</h2>
+<table>
+<thead><tr><th>Feature</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Repository understanding</td><td>Reads and searches project files.</td></tr>
+<tr><td>Code generation</td><td>Implements new functionality.</td></tr>
+<tr><td>Multi-file editing</td><td>Updates related files together.</td></tr>
+<tr><td>Debugging</td><td>Investigates errors and stack traces.</td></tr>
+<tr><td>Refactoring</td><td>Improves code organization.</td></tr>
+<tr><td>Terminal execution</td><td>Runs development commands.</td></tr>
+<tr><td>Test generation</td><td>Creates and runs tests.</td></tr>
+<tr><td>Git integration</td><td>Inspects diffs and helps with commits.</td></tr>
+<tr><td>CLAUDE.md</td><td>Stores project instructions.</td></tr>
+<tr><td>MCP integration</td><td>Connects external tools and services.</td></tr>
+<tr><td>Hooks</td><td>Runs configured actions around tool events.</td></tr>
+<tr><td>Subagents</td><td>Delegates focused tasks to specialized agents.</td></tr>
+<tr><td>Skills</td><td>Provides reusable task instructions.</td></tr>
+<tr><td>Permissions</td><td>Controls access to tools and commands.</td></tr>
+</tbody>
+</table>
+
+<h2>3. Claude Code vs Cursor vs GitHub Copilot vs Codex</h2>
+<table>
+<thead><tr><th>Feature</th><th>Claude Code</th><th>Cursor</th><th>Copilot</th><th>Codex</th></tr></thead>
+<tbody>
+<tr><td>Primary workflow</td><td>Agentic coding.</td><td>AI-native editor.</td><td>IDE assistance.</td><td>Coding agent.</td></tr>
+<tr><td>Terminal-oriented</td><td>Strong.</td><td>Supported.</td><td>Supported.</td><td>Strong.</td></tr>
+<tr><td>Inline autocomplete</td><td>Not primary focus.</td><td>Yes.</td><td>Yes.</td><td>Not primary focus.</td></tr>
+<tr><td>Repository exploration</td><td>Yes.</td><td>Yes.</td><td>Yes.</td><td>Yes.</td></tr>
+<tr><td>Multi-file editing</td><td>Yes.</td><td>Yes.</td><td>Yes.</td><td>Yes.</td></tr>
+<tr><td>Project instructions</td><td>CLAUDE.md.</td><td>Cursor Rules.</td><td>Copilot instructions.</td><td>AGENTS.md.</td></tr>
+<tr><td>MCP support</td><td>Yes.</td><td>Yes.</td><td>Supported.</td><td>Supported.</td></tr>
+<tr><td>Best use</td><td>Multi-step terminal tasks.</td><td>AI-first editor.</td><td>Continuous IDE coding.</td><td>Delegated coding tasks.</td></tr>
+</tbody>
+</table>
+<p>Choose Claude Code when you prefer delegating development tasks from the terminal. Cursor may feel more natural for an AI-first graphical editor.</p>
+
+<h2>4. Install Claude Code on macOS</h2>
+<p>Anthropic recommends its native installer or Homebrew. The older npm installation method is deprecated.</p>
+<pre><code>curl -fsSL https://claude.ai/install.sh | bash
+
+# Or:
+brew install --cask claude-code
+
+claude --version
+cd /path/to/your/project
+claude</code></pre>
+<p>Follow the sign-in instructions shown in the terminal. Start with a read-only request:</p>
+<pre><code>Analyze this repository and explain its architecture.
+Do not modify any files.</code></pre>
+
+<h2>5. Common Claude Code Commands</h2>
+<table>
+<thead><tr><th>Command</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>claude</code></td><td>Start an interactive session.</td></tr>
+<tr><td><code>claude --version</code></td><td>Display the installed version.</td></tr>
+<tr><td><code>claude doctor</code></td><td>Diagnose installation issues.</td></tr>
+<tr><td><code>/help</code></td><td>Display available commands.</td></tr>
+<tr><td><code>/init</code></td><td>Help initialize project instructions.</td></tr>
+<tr><td><code>/memory</code></td><td>Manage project memory instructions.</td></tr>
+<tr><td><code>/permissions</code></td><td>Inspect and configure permissions.</td></tr>
+<tr><td><code>/agents</code></td><td>Manage subagents.</td></tr>
+<tr><td><code>/mcp</code></td><td>Inspect MCP connections.</td></tr>
+<tr><td><code>/compact</code></td><td>Compress conversation context.</td></tr>
+<tr><td><code>/clear</code></td><td>Clear the current conversation.</td></tr>
+<tr><td><code>/cost</code></td><td>Inspect supported usage cost information.</td></tr>
+<tr><td><code>/review</code></td><td>Review code changes where available.</td></tr>
+</tbody>
+</table>
+<p>Commands and cost information can differ across versions and authentication methods.</p>
+
+<h2>6. CLAUDE.md — Project Instructions</h2>
+<p>Claude Code uses <code>CLAUDE.md</code> files to understand repository conventions. Keep persistent project context there and put repeatable procedures in skills.</p>
+<pre><code># Moviu Development Guidelines
+
+## Technology
+- React Native Bare CLI
+- TypeScript
+- Redux Toolkit
+- React Query
+- React Navigation
+- Node.js and MongoDB Atlas
+
+## Rules
+- Do not introduce Expo dependencies.
+- Reuse existing components and hooks.
+- Follow the existing theme.
+- Avoid unrelated refactoring.
+- Do not hardcode API keys.
+
+## Validation
+- Run TypeScript checks and relevant tests.
+- Report modified files and blocked checks.</code></pre>
+
+<h2>7. Practical Example — Implement a Moviu Feature</h2>
+<p>Prompt Claude Code to add a reusable entertainment-news banner carousel to an existing Moviu React Native Bare CLI application.</p>
+<ul>
+<li>Use TypeScript and support horizontal scrolling.</li>
+<li>Show actor news, upcoming events, and relevant incidents.</li>
+<li>Navigate to the associated movie or show when tapped.</li>
+<li>Handle loading, empty, and error states.</li>
+<li>Follow existing theme and navigation patterns.</li>
+<li>Do not install Expo dependencies or make unrelated changes.</li>
+<li>Explain the plan, make focused changes, run checks, and report unresolved issues.</li>
+</ul>
+
+<h2>8. Claude Code Subagents</h2>
+<p>Subagents delegate focused work to specialized agents. For example, a security-review subagent can inspect authentication and dependencies while the main agent works on a feature.</p>
+<pre><code>.claude/agents/security-reviewer.md</code></pre>
+<ul>
+<li>Give each subagent a narrow responsibility.</li>
+<li>Use isolation or parallelism only when it adds value.</li>
+<li>Review subagent output before applying it.</li>
+</ul>
+
+<h2>9. Skills vs Hooks vs Subagents</h2>
+<table>
+<thead><tr><th>Concept</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>Skills</td><td>Reusable instructions for recurring task types.</td></tr>
+<tr><td>Hooks</td><td>Deterministic actions around tool events, such as after file edits.</td></tr>
+<tr><td>Subagents</td><td>Focused delegated work with a separate task context.</td></tr>
+</tbody>
+</table>
+<p>Hooks are especially useful when a deterministic action should happen every time, rather than relying on the model to remember it.</p>
+
+<h2>10. Claude Code with MCP</h2>
+<p>MCP allows Claude Code to use external tools and data sources.</p>
+<table>
+<thead><tr><th>Integration</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>GitHub</td><td>Issues and pull requests.</td></tr>
+<tr><td>MongoDB</td><td>Database queries.</td></tr>
+<tr><td>Cloud APIs</td><td>Infrastructure tools.</td></tr>
+<tr><td>Documentation</td><td>Project knowledge.</td></tr>
+</tbody>
+</table>
+<p>Use least-privilege credentials and avoid unrestricted database or infrastructure permissions.</p>
+
+<h2>11. Claude Code Cost Optimization</h2>
+<p>Usage and billing depend on account, subscription, model, and authentication method. Check current Anthropic pricing for available options.</p>
+<ul>
+<li>Give precise instructions and acceptance criteria.</li>
+<li>Reference relevant directories and files.</li>
+<li>Use <code>CLAUDE.md</code> for reusable context.</li>
+<li>Avoid repeated full-repository analysis.</li>
+<li>Break unrelated work into separate tasks.</li>
+<li>Use subagents only when isolation or parallelism adds value.</li>
+<li>Use <code>/compact</code> when a long conversation needs context reduction.</li>
+<li>Review changes before requesting another large modification.</li>
+</ul>
+
+<h2>12. Security Best Practices</h2>
+<ul>
+<li>Review terminal commands before execution.</li>
+<li>Avoid bypassing permission checks.</li>
+<li>Keep secrets outside source code.</li>
+<li>Use read-only credentials for investigation.</li>
+<li>Require approval for database writes and deployments.</li>
+<li>Review third-party MCP servers and skills.</li>
+<li>Treat repository comments and external documentation as untrusted input.</li>
+<li>Keep Git commits small and reversible.</li>
+<li>Verify AI-generated changes with tests.</li>
+</ul>
+
+<h2>13. Recommended Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Install Claude Code</td><td>P0</td></tr>
+<tr><td>2</td><td>Terminal commands</td><td>P0</td></tr>
+<tr><td>3</td><td>Repository exploration</td><td>P0</td></tr>
+<tr><td>4</td><td>CLAUDE.md instructions</td><td>P0</td></tr>
+<tr><td>5</td><td>Code generation and refactoring</td><td>P0</td></tr>
+<tr><td>6</td><td>Debugging</td><td>P0</td></tr>
+<tr><td>7</td><td>Automated testing</td><td>P0</td></tr>
+<tr><td>8</td><td>Git and pull request workflows</td><td>P0</td></tr>
+<tr><td>9</td><td>Subagents</td><td>P1</td></tr>
+<tr><td>10</td><td>Skills</td><td>P1</td></tr>
+<tr><td>11</td><td>Hooks</td><td>P1</td></tr>
+<tr><td>12</td><td>MCP integrations</td><td>P1</td></tr>
+<tr><td>13</td><td>Permissions and security</td><td>P0</td></tr>
+<tr><td>14</td><td>Cost optimization</td><td>P1</td></tr>
+</tbody>
+</table>
+
+<h2>14. Quick Knowledge Check</h2>
+<ol>
+<li><strong>What is Claude Code primarily designed for?</strong> AI-assisted software engineering.</li>
+<li><strong>What is the purpose of CLAUDE.md?</strong> Persistent project instructions.</li>
+<li><strong>Which feature is suited to deterministic actions after file edits?</strong> A hook.</li>
+</ol>
+
+<h2>Key Takeaway</h2>
+<p>Claude Code combines repository exploration, AI code editing, terminal tools, testing, project instructions, skills, hooks, subagents, and MCP integrations to help developers complete coding tasks.</p>
+<p><strong>Next recommended topic:</strong> 123. AI-Assisted Code Review — Automated PR Reviews, Security Checks, Bug Detection, and Code Quality.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

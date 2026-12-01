@@ -1,23 +1,254 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AI-Assisted Architecture | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-Assisted Architecture | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>AI-Assisted Architecture</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>AI-Assisted Architecture — Complete Developer Guide</h1>
+<p class="lead">AI-Assisted Architecture uses artificial intelligence to help engineers design, evaluate, compare, optimize, and document software system architectures.</p>
+<p>AI can propose architectures, compare trade-offs, identify risks, and simulate scenarios. Architecture decisions must still be validated with real requirements, measurements, and engineering judgment. <strong>Priority: P0</strong> for senior developers, tech leads, and software architects.</p>
+
+<h2>1. How AI-Assisted Architecture Works</h2>
+<ol>
+<li>Collect business and technical requirements, budget, security, and availability goals.</li>
+<li>Separate functional requirements from non-functional requirements and constraints.</li>
+<li>Ask AI to design, compare, estimate, and review options.</li>
+<li>Document services, databases, caching, queues, and cloud resources.</li>
+<li>Validate capacity, failure modes, security, cost, and operations.</li>
+<li>Approve an implementation plan, ADRs, monitoring, and recovery procedures.</li>
+</ol>
+
+<h2>2. Types of AI-Assisted Architecture</h2>
+<table>
+<thead><tr><th>Type</th><th>What AI helps with</th></tr></thead>
+<tbody>
+<tr><td>System architecture</td><td>Overall application structure.</td></tr>
+<tr><td>Backend architecture</td><td>APIs, services, and business logic.</td></tr>
+<tr><td>Frontend architecture</td><td>Components, navigation, and state management.</td></tr>
+<tr><td>Microservices architecture</td><td>Service boundaries and communication.</td></tr>
+<tr><td>Cloud architecture</td><td>AWS infrastructure and deployment.</td></tr>
+<tr><td>Database architecture</td><td>Schemas, indexes, replication, and sharding.</td></tr>
+<tr><td>Event-driven architecture</td><td>Kafka, SQS, and EventBridge.</td></tr>
+<tr><td>Distributed systems</td><td>Consistency, fault tolerance, and scalability.</td></tr>
+<tr><td>Security architecture</td><td>IAM, authentication, and authorization.</td></tr>
+<tr><td>AI architecture</td><td>RAG, agents, and model serving.</td></tr>
+<tr><td>Observability architecture</td><td>Logs, metrics, traces, and alerts.</td></tr>
+<tr><td>Disaster recovery</td><td>Backups, failover, RTO, and RPO.</td></tr>
+<tr><td>Cost optimization</td><td>Resource sizing and service selection.</td></tr>
+<tr><td>Architecture modernization</td><td>Monolith-to-microservices planning.</td></tr>
+</tbody>
+</table>
+
+<h2>3. Traditional Architecture vs AI-Assisted Architecture</h2>
+<table>
+<thead><tr><th>Traditional</th><th>AI-assisted</th></tr></thead>
+<tbody>
+<tr><td>Architect researches options.</td><td>AI proposes options.</td></tr>
+<tr><td>Technology comparisons are manual.</td><td>AI structures trade-off comparisons.</td></tr>
+<tr><td>Capacity is estimated manually.</td><td>AI helps calculate scenarios.</td></tr>
+<tr><td>Diagrams are created manually.</td><td>AI drafts diagrams.</td></tr>
+<tr><td>Failure modes are reviewed manually.</td><td>AI suggests failure scenarios.</td></tr>
+<tr><td>Humans make final decisions.</td><td>Humans still make final decisions.</td></tr>
+</tbody>
+</table>
+<p>AI is most useful as an architecture reviewer and design collaborator, not as an unquestioned authority.</p>
+
+<h2>4. Practical Example — Moviu Production Architecture</h2>
+<p>Example requirements:</p>
+<ul>
+<li>10,000 concurrent connected users.</li>
+<li>React Native mobile application.</li>
+<li>Node.js and TypeScript backend.</li>
+<li>MongoDB Atlas for application data.</li>
+<li>Redis for caching.</li>
+<li>AWS infrastructure with controlled cost.</li>
+<li>Movie search, reviews, collections, chat, and notifications.</li>
+<li>High availability.</li>
+</ul>
+<pre><code>React Native mobile app
+  → AWS Application Load Balancer
+  → ECS Fargate Node.js API tasks
+  → MongoDB Atlas for persistent data
+  → Redis for caching</code></pre>
+<p>This is a proposed architecture, not a verified deployment inventory.</p>
+
+<h2>5. AI-Assisted Capacity Planning</h2>
+<p>Concurrent users are not the same as requests per second.</p>
+<table>
+<thead><tr><th>Assumption</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Concurrent users</td><td>10,000</td></tr>
+<tr><td>Average request rate</td><td>1 request per user every 20 seconds</td></tr>
+<tr><td>Healthy API tasks</td><td>2</td></tr>
+<tr><td>Average response time</td><td>100 ms</td></tr>
+</tbody>
+</table>
+<pre><code>Total RPS = 10,000 / 20 = 500
+RPS per task = 500 / 2 = 250</code></pre>
+<p>If one task fails, the remaining task may receive about 500 RPS. Using Little's Law, 500 RPS × 0.1 seconds gives an estimated 50 average in-flight requests. These are workload estimates, not measured server capacities. Load testing is required to determine real ECS, database, and network limits.</p>
+
+<h2>6. Architecture Patterns AI Should Understand</h2>
+<table>
+<thead><tr><th>Pattern</th><th>Use case</th></tr></thead>
+<tbody>
+<tr><td>Monolithic architecture</td><td>Smaller applications and simple deployment.</td></tr>
+<tr><td>Modular monolith</td><td>Clear modules with one deployment.</td></tr>
+<tr><td>Microservices</td><td>Independently deployable business services.</td></tr>
+<tr><td>Event-driven architecture</td><td>Asynchronous processing.</td></tr>
+<tr><td>CQRS</td><td>Separate read and write models when justified.</td></tr>
+<tr><td>API Gateway</td><td>Central API entry and policy enforcement.</td></tr>
+<tr><td>Circuit breaker</td><td>Limit repeated calls to failing dependencies.</td></tr>
+<tr><td>Bulkhead</td><td>Isolate failures between workloads.</td></tr>
+<tr><td>Saga</td><td>Coordinate distributed business transactions.</td></tr>
+<tr><td>Cache-aside</td><td>Improve repeated database reads.</td></tr>
+<tr><td>Pub/Sub</td><td>Distribute events to subscribers.</td></tr>
+<tr><td>Hexagonal architecture</td><td>Separate business logic from infrastructure.</td></tr>
+</tbody>
+</table>
+<p>Recommend patterns from actual requirements. Do not automatically choose microservices or Kubernetes for every application.</p>
+
+<h2>7. AI-Assisted Architecture Decision Records</h2>
+<p>An ADR documents why a technical decision was made.</p>
+<pre><code>ADR-001: Container Orchestration
+
+Context: A Node.js API needs deployment, scaling, monitoring,
+and manageable operational overhead.
+
+Options: Amazon ECS Fargate or Amazon EKS.
+
+Decision: Prefer ECS Fargate initially when Kubernetes-specific
+capabilities are not required.
+
+Rationale: Lower operational complexity and managed container execution.
+
+Trade-offs: Less Kubernetes portability.
+
+Revisit when: Workload complexity or Kubernetes requirements change.</code></pre>
+<p>AI can draft ADRs, but engineers must verify assumptions and approve the decision.</p>
+
+<h2>8. AI-Assisted Architecture Review</h2>
+<table>
+<thead><tr><th>Dimension</th><th>Questions</th></tr></thead>
+<tbody>
+<tr><td>Scalability</td><td>Can the system handle traffic growth?</td></tr>
+<tr><td>Availability</td><td>What happens if an API task fails?</td></tr>
+<tr><td>Reliability</td><td>Are retries, timeouts, and recovery designed?</td></tr>
+<tr><td>Security</td><td>Are access controls and secrets protected?</td></tr>
+<tr><td>Performance</td><td>Where are latency bottlenecks?</td></tr>
+<tr><td>Data consistency</td><td>Are concurrent updates handled correctly?</td></tr>
+<tr><td>Observability</td><td>Can engineers diagnose production failures?</td></tr>
+<tr><td>Maintainability</td><td>Can developers change modules safely?</td></tr>
+<tr><td>Cost</td><td>Is the architecture affordable at expected load?</td></tr>
+<tr><td>Disaster recovery</td><td>How are backups and recovery managed?</td></tr>
+</tbody>
+</table>
+
+<h2>9. AI-Assisted Architecture with Codex</h2>
+<pre><code>Act as a senior software architect and review my existing application.
+
+Technology:
+Node.js, TypeScript, React Native Bare CLI
+MongoDB Atlas, Redis, Docker, AWS ECS Fargate, Terraform
+
+Requirements:
+- Inspect existing architecture and configuration.
+- Identify actual services and dependencies.
+- Evaluate scalability, reliability, security, and performance.
+- Identify bottlenecks and single points of failure.
+- Estimate capacity with stated assumptions.
+- Compare at least two realistic architecture options.
+- Recommend cost-conscious improvements.
+- Create a diagram and ADRs.
+- Propose a phased implementation roadmap.
+- Identify conclusions requiring load testing or measurements.
+- Do not modify infrastructure or deploy without approval.</code></pre>
+
+<h2>10. AI-Assisted Architecture with AWS</h2>
+<ul>
+<li>VPCs, public and private subnets.</li>
+<li>Application Load Balancers.</li>
+<li>ECS services and task definitions.</li>
+<li>ECR repositories.</li>
+<li>IAM roles and policies.</li>
+<li>CloudWatch alarms.</li>
+<li>SQS queues and dead-letter queues.</li>
+<li>Secrets Manager.</li>
+<li>Autoscaling policies.</li>
+<li>Terraform modules.</li>
+</ul>
+<p>AWS Infrastructure Composer can help assemble and inspect infrastructure diagrams and infrastructure-as-code resources. Always review AI-generated Terraform with <code>terraform fmt</code>, <code>terraform validate</code>, and <code>terraform plan</code>. Pay special attention to IAM, public exposure, secrets, and destructive changes.</p>
+
+<h2>11. Common AI Architecture Mistakes</h2>
+<table>
+<thead><tr><th>Mistake</th><th>Why it is a problem</th></tr></thead>
+<tbody>
+<tr><td>Choosing microservices too early</td><td>Unnecessary operational complexity.</td></tr>
+<tr><td>Assuming concurrency equals RPS</td><td>Incorrect capacity estimates.</td></tr>
+<tr><td>Ignoring database limits</td><td>Scaling API tasks may not help.</td></tr>
+<tr><td>Overusing caching</td><td>Stale data and invalidation complexity.</td></tr>
+<tr><td>Ignoring failure scenarios</td><td>Single points of failure remain.</td></tr>
+<tr><td>Recommending expensive infrastructure</td><td>Costs exceed business needs.</td></tr>
+<tr><td>Inventing workload assumptions</td><td>Misleading capacity plans.</td></tr>
+<tr><td>Missing observability</td><td>Production debugging becomes difficult.</td></tr>
+<tr><td>Ignoring security boundaries</td><td>Unauthorized access risks.</td></tr>
+<tr><td>Treating diagrams as implementation</td><td>Actual infrastructure may differ.</td></tr>
+</tbody>
+</table>
+
+<h2>12. AI-Assisted Architecture Best Practices</h2>
+<ul>
+<li>Start with business requirements.</li>
+<li>Define measurable non-functional requirements.</li>
+<li>Document assumptions and constraints.</li>
+<li>Compare multiple design alternatives.</li>
+<li>Estimate traffic and storage requirements.</li>
+<li>Identify bottlenecks and failure modes.</li>
+<li>Prefer the simplest architecture that meets requirements.</li>
+<li>Validate with load testing and production metrics.</li>
+<li>Record major decisions in ADRs.</li>
+<li>Review architecture as requirements evolve.</li>
+</ul>
+
+<h2>13. Recommended Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>AI-Assisted Architecture fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Requirements analysis</td><td>P0</td></tr>
+<tr><td>3</td><td>Non-functional requirements</td><td>P0</td></tr>
+<tr><td>4</td><td>System design patterns</td><td>P0</td></tr>
+<tr><td>5</td><td>Capacity planning</td><td>P0</td></tr>
+<tr><td>6</td><td>Scalability and load balancing</td><td>P0</td></tr>
+<tr><td>7</td><td>Database architecture</td><td>P0</td></tr>
+<tr><td>8</td><td>Caching and queues</td><td>P0</td></tr>
+<tr><td>9</td><td>Distributed systems</td><td>P0</td></tr>
+<tr><td>10</td><td>AWS architecture</td><td>P0</td></tr>
+<tr><td>11</td><td>Security architecture</td><td>P0</td></tr>
+<tr><td>12</td><td>Architecture decision records</td><td>P1</td></tr>
+<tr><td>13</td><td>Cost optimization</td><td>P0</td></tr>
+<tr><td>14</td><td>Architecture review and simulation</td><td>P0</td></tr>
+</tbody>
+</table>
+
+<h2>14. Quick Knowledge Check</h2>
+<ol>
+<li><strong>What is AI's main role in software architecture?</strong> Assist with designing and evaluating architecture.</li>
+<li><strong>Does 10,000 concurrent users automatically mean 10,000 RPS?</strong> No.</li>
+<li><strong>What suits a small application needing clear module boundaries?</strong> A modular monolith.</li>
+</ol>
+
+<h2>Key Takeaway</h2>
+<p>AI-Assisted Architecture combines requirements analysis, system design, capacity estimation, technology comparisons, failure-mode analysis, cost optimization, and engineering validation to help developers design reliable, scalable systems.</p>
+<p><strong>Next recommended topic:</strong> 130. AI-Powered DevOps — AI-Assisted CI/CD, Infrastructure Automation, Deployment Analysis, and Incident Response.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

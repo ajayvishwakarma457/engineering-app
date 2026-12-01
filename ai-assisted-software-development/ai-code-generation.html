@@ -1,23 +1,184 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AI Code Generation | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Code Generation | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>AI Code Generation</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>AI Code Generation — Complete Developer Guide</h1>
+<p class="lead">AI Code Generation uses artificial intelligence to generate source code from natural-language instructions, existing code, technical requirements, or design specifications.</p>
+<p>For example, an AI coding agent can create a Node.js REST API with TypeScript, Express, MongoDB, JWT authentication, validation, error handling, and tests. Generated code still requires developer review and testing. <strong>Priority: P0</strong> for modern software developers.</p>
+
+<h2>1. How AI Code Generation Works</h2>
+<ol>
+<li><strong>Requirements:</strong> describe a feature, bug fix, API, or architecture.</li>
+<li><strong>Context collection:</strong> provide repository files, framework patterns, and project instructions.</li>
+<li><strong>AI model or agent:</strong> understands, plans, generates, and edits.</li>
+<li><strong>Generated code:</strong> may include components, APIs, services, tests, or infrastructure.</li>
+<li><strong>Validation:</strong> run TypeScript, lint, tests, security checks, and review.</li>
+<li><strong>Developer approval:</strong> inspect the diff before merge or deployment.</li>
+</ol>
+
+<h2>2. Types of AI Code Generation</h2>
+<table>
+<thead><tr><th>Type</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Code completion</td><td>Suggest the next line or function.</td></tr>
+<tr><td>Text-to-code</td><td>Convert instructions into code.</td></tr>
+<tr><td>Code-to-code</td><td>Convert JavaScript into TypeScript.</td></tr>
+<tr><td>UI generation</td><td>Create React Native components.</td></tr>
+<tr><td>API generation</td><td>Build Express REST endpoints.</td></tr>
+<tr><td>Database generation</td><td>Create schemas and queries.</td></tr>
+<tr><td>Test generation</td><td>Generate Jest or Vitest tests.</td></tr>
+<tr><td>Refactoring</td><td>Improve existing code structure.</td></tr>
+<tr><td>Bug fixing</td><td>Generate a correction for a defect.</td></tr>
+<tr><td>Documentation</td><td>Generate JSDoc and README content.</td></tr>
+<tr><td>Infrastructure code</td><td>Generate Dockerfiles and Terraform.</td></tr>
+<tr><td>Migration generation</td><td>Create database migration scripts.</td></tr>
+<tr><td>Agentic generation</td><td>Plan, edit, execute, and verify multi-file changes.</td></tr>
+</tbody>
+</table>
+
+<h2>3. Popular AI Code Generation Tools</h2>
+<table>
+<thead><tr><th>Tool</th><th>Useful for</th></tr></thead>
+<tbody>
+<tr><td>OpenAI Codex</td><td>Delegating coding tasks, repository changes, testing, and debugging.</td></tr>
+<tr><td>GitHub Copilot</td><td>Inline suggestions, IDE chat, and agent-assisted coding.</td></tr>
+<tr><td>Cursor</td><td>AI-native editing with codebase context and multi-file agents.</td></tr>
+<tr><td>Claude Code</td><td>Terminal-oriented implementation, debugging, and workflows.</td></tr>
+</tbody>
+</table>
+
+<h2>4. Traditional Development vs AI Code Generation</h2>
+<table>
+<thead><tr><th>Traditional development</th><th>AI-assisted development</th></tr></thead>
+<tbody>
+<tr><td>Developer writes most code manually.</td><td>AI generates an initial implementation.</td></tr>
+<tr><td>Developer searches documentation.</td><td>AI explains APIs and patterns.</td></tr>
+<tr><td>Tests are written manually.</td><td>AI drafts test cases.</td></tr>
+<tr><td>Refactoring is done manually.</td><td>AI proposes multi-file changes.</td></tr>
+<tr><td>Developer investigates bugs.</td><td>AI assists with root-cause analysis.</td></tr>
+<tr><td>Developer remains responsible.</td><td>Developer remains responsible.</td></tr>
+</tbody>
+</table>
+<p>AI reduces repetitive work but does not remove the need to understand architecture, correctness, performance, or security.</p>
+
+<h2>5. Practical Example — Generate a Node.js API</h2>
+<p>Suppose you want an endpoint that fetches movies from MongoDB.</p>
+<ol>
+<li>Write the feature request or bug report.</li>
+<li>Ask the agent to inspect existing routes, services, models, and tests.</li>
+<li>Generate or modify code on a feature branch.</li>
+<li>Run automated lint, type, test, and security checks.</li>
+<li>Review the pull request before controlled deployment.</li>
+</ol>
+<pre><code>npx tsc --noEmit
+npm run lint
+npm test
+git diff --check</code></pre>
+<p>Use the actual scripts and tooling configured in your project.</p>
+
+<h2>6. AI Code Generation with Existing Projects</h2>
+<ul>
+<li>Give the agent relevant file paths and repository instructions.</li>
+<li>Ask it to understand existing patterns before editing.</li>
+<li>Preserve public contracts and existing navigation behavior.</li>
+<li>Make small, reviewable changes instead of broad rewrites.</li>
+<li>Ask for tests and verification as part of the task.</li>
+</ul>
+
+<h2>7. AI Code Generation in CI/CD</h2>
+<p>A safe workflow is:</p>
+<pre><code>Requirements → AI-assisted change → Feature branch
+→ Automated checks → Pull request → Human review
+→ GitHub Actions → Controlled deployment</code></pre>
+<p>AI can help create workflows and code, but CI/CD systems execute the checks and deployment policies.</p>
+
+<h2>8. Risks of AI-Generated Code</h2>
+<table>
+<thead><tr><th>Risk</th><th>Example</th><th>Prevention</th></tr></thead>
+<tbody>
+<tr><td>Hallucinated APIs</td><td>Uses a nonexistent library method.</td><td>Verify documentation and installed versions.</td></tr>
+<tr><td>Security vulnerabilities</td><td>Missing authorization checks.</td><td>Security review and tests.</td></tr>
+<tr><td>Incorrect logic</td><td>Wrong business rules.</td><td>Unit and integration tests.</td></tr>
+<tr><td>Performance problems</td><td>Inefficient MongoDB queries.</td><td>Profiling and query analysis.</td></tr>
+<tr><td>Outdated dependencies</td><td>Deprecated library usage.</td><td>Verify versions and advisories.</td></tr>
+<tr><td>Excessive changes</td><td>Rewrites unrelated modules.</td><td>Keep the task narrow.</td></tr>
+<tr><td>Missing edge cases</td><td>Fails on empty input.</td><td>Boundary testing.</td></tr>
+<tr><td>Secret exposure</td><td>Hardcoded API keys.</td><td>Secret scanning and secure configuration.</td></tr>
+</tbody>
+</table>
+<p>Never assume code is correct simply because it compiles.</p>
+
+<h2>9. AI Code Generation Best Practices</h2>
+<ul>
+<li>Start with a clearly defined task.</li>
+<li>Ask the agent to inspect existing code before editing.</li>
+<li>Generate smaller, reviewable changes.</li>
+<li>Require tests for business logic.</li>
+<li>Use strict TypeScript types and runtime validation.</li>
+<li>Check authentication and authorization.</li>
+<li>Review database queries and indexes.</li>
+<li>Run security and dependency checks.</li>
+<li>Measure performance for optimization tasks.</li>
+<li>Require human approval for production changes.</li>
+</ul>
+
+<h2>10. How to Reduce AI Coding Costs</h2>
+<table>
+<thead><tr><th>Strategy</th><th>Benefit</th></tr></thead>
+<tbody>
+<tr><td>Scope prompts to specific files</td><td>Less unnecessary context.</td></tr>
+<tr><td>Store repository instructions</td><td>Fewer repeated explanations.</td></tr>
+<tr><td>Separate unrelated tasks</td><td>More focused responses.</td></tr>
+<tr><td>Use autocomplete for trivial code</td><td>Avoid unnecessary agent runs.</td></tr>
+<tr><td>Provide errors and reproduction steps</td><td>Faster debugging.</td></tr>
+<tr><td>Review changes before follow-up prompts</td><td>Reduces rework.</td></tr>
+<tr><td>Choose suitable model and effort</td><td>Balances speed, cost, and quality.</td></tr>
+<tr><td>Avoid repository-wide scans</td><td>Reduces processing overhead.</td></tr>
+</tbody>
+</table>
+
+<h2>11. Recommended Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>AI Code Generation fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Prompt engineering for code</td><td>P0</td></tr>
+<tr><td>3</td><td>Code completion</td><td>P0</td></tr>
+<tr><td>4</td><td>Text-to-code generation</td><td>P0</td></tr>
+<tr><td>5</td><td>React Native UI generation</td><td>P0</td></tr>
+<tr><td>6</td><td>Node.js API generation</td><td>P0</td></tr>
+<tr><td>7</td><td>MongoDB query generation</td><td>P0</td></tr>
+<tr><td>8</td><td>Test generation</td><td>P0</td></tr>
+<tr><td>9</td><td>Debugging and refactoring</td><td>P0</td></tr>
+<tr><td>10</td><td>Repository context and instructions</td><td>P0</td></tr>
+<tr><td>11</td><td>Agentic coding workflows</td><td>P1</td></tr>
+<tr><td>12</td><td>Automated code review</td><td>P0</td></tr>
+<tr><td>13</td><td>CI/CD integration</td><td>P1</td></tr>
+<tr><td>14</td><td>Security and cost optimization</td><td>P0</td></tr>
+</tbody>
+</table>
+
+<h2>12. Quick Knowledge Check</h2>
+<ol>
+<li><strong>What is the main purpose of AI Code Generation?</strong> Generate code from instructions and context.</li>
+<li><strong>What should developers do before accepting generated code?</strong> Review and test the changes.</li>
+<li><strong>Which prompt produces better results?</strong> One with context, constraints, and acceptance criteria.</li>
+</ol>
+
+<h2>Key Takeaway</h2>
+<p>AI Code Generation combines natural-language requirements, repository context, AI models, coding tools, automated tests, and developer review to accelerate software development.</p>
+<p><strong>Next recommended topic:</strong> 124. AI-Assisted Debugging — Root Cause Analysis, Error Investigation, Automated Fixes, and Regression Testing.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

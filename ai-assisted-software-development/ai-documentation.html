@@ -1,23 +1,241 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AI Documentation | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Documentation | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>AI Documentation</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>AI Documentation — Complete Developer Guide</h1>
+<p class="lead">AI Documentation uses artificial intelligence to create, update, explain, and maintain technical documentation from source code, APIs, architecture, configurations, and developer instructions.</p>
+<p>AI can analyze a Node.js application and generate a README, API reference, setup instructions, architecture diagrams, and deployment guides. <strong>Priority: P0</strong> for production development and team collaboration.</p>
+
+<h2>1. How AI Documentation Works</h2>
+<ol>
+<li>Inspect source code, APIs, configurations, tests, and project instructions.</li>
+<li>Analyze routes, dependencies, architecture, and environment variable names.</li>
+<li>Extract and structure verified information.</li>
+<li>Generate README files, OpenAPI specifications, architecture guides, runbooks, or changelogs.</li>
+<li>Verify commands, routes, examples, security, and API contracts.</li>
+<li>Publish and maintain documentation in the repository, portal, or knowledge base.</li>
+</ol>
+<p>Generate from verified project behavior. Do not invent endpoints, environment variables, commands, or infrastructure.</p>
+
+<h2>2. Types of AI Documentation</h2>
+<table>
+<thead><tr><th>Type</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>README documentation</td><td>Project overview and setup.</td></tr>
+<tr><td>API documentation</td><td>Endpoints, parameters, and responses.</td></tr>
+<tr><td>Code documentation</td><td>JSDoc, TSDoc, and comments.</td></tr>
+<tr><td>Architecture documentation</td><td>Components and system interactions.</td></tr>
+<tr><td>Database documentation</td><td>Schemas, indexes, and relationships.</td></tr>
+<tr><td>Deployment documentation</td><td>Docker, AWS, and Terraform instructions.</td></tr>
+<tr><td>Developer onboarding</td><td>Setup and contribution guides.</td></tr>
+<tr><td>Testing documentation</td><td>Test commands and strategies.</td></tr>
+<tr><td>Security documentation</td><td>Authentication and permissions.</td></tr>
+<tr><td>Troubleshooting guides</td><td>Common errors and solutions.</td></tr>
+<tr><td>Runbooks</td><td>Incident response procedures.</td></tr>
+<tr><td>ADRs</td><td>Architecture decision records.</td></tr>
+<tr><td>Changelogs</td><td>Changes between releases.</td></tr>
+<tr><td>User documentation</td><td>Feature usage instructions.</td></tr>
+</tbody>
+</table>
+
+<h2>3. Popular AI Documentation Tools</h2>
+<table>
+<thead><tr><th>Tool</th><th>Useful for</th></tr></thead>
+<tbody>
+<tr><td>OpenAI Codex</td><td>Inspecting repositories and drafting documentation alongside code changes.</td></tr>
+<tr><td>GitHub Copilot</td><td>Generating code explanations, comments, and project documentation.</td></tr>
+<tr><td>Mintlify</td><td>Building and publishing developer documentation sites.</td></tr>
+<tr><td>Swagger</td><td>Generating API reference documentation from OpenAPI specifications.</td></tr>
+</tbody>
+</table>
+<p>Swagger and OpenAPI are primarily specification-driven; they are not substitutes for verifying the implementation.</p>
+
+<h2>4. Manual Documentation vs AI Documentation</h2>
+<table>
+<thead><tr><th>Manual documentation</th><th>AI-assisted documentation</th></tr></thead>
+<tbody>
+<tr><td>Developer writes content.</td><td>AI drafts content.</td></tr>
+<tr><td>Developer explores source code.</td><td>AI helps inspect source code.</td></tr>
+<tr><td>API examples are written manually.</td><td>AI proposes request and response examples.</td></tr>
+<tr><td>Architecture is explained manually.</td><td>AI can draft diagrams.</td></tr>
+<tr><td>Updates require manual effort.</td><td>AI can suggest updates from changes.</td></tr>
+<tr><td>Human verifies accuracy.</td><td>Human still verifies accuracy.</td></tr>
+</tbody>
+</table>
+<p>The main advantage is reducing repetitive documentation work, not removing technical review.</p>
+
+<h2>5. Practical Example — Generate a README</h2>
+<pre><code># Movie API
+
+Node.js REST API for managing movies.
+
+## Tech Stack
+- Node.js
+- TypeScript
+- Express
+- MongoDB
+- Redis
+
+## Development
+npm install
+npm run dev
+
+## Testing
+npm test</code></pre>
+<p>This is illustrative. Check commands and environment variable names against the actual repository before publishing. Document names without exposing their values.</p>
+<pre><code>Analyze my existing repository and generate accurate technical documentation.
+
+Requirements:
+- Inspect the project structure and package.json.
+- Identify the actual technology stack.
+- Document installation and development commands.
+- Document existing environment variable names without values.
+- Explain the application architecture.
+- Document implemented API endpoints.
+- Describe testing and deployment workflows supported by files.
+- Add verified or clearly labeled troubleshooting guidance.
+- Do not invent missing commands, routes, or infrastructure.
+- Report documentation files created or modified.
+- Prefer updating existing documentation over duplicates.</code></pre>
+
+<h2>6. AI API Documentation with OpenAPI</h2>
+<p>OpenAPI is a standard format for describing HTTP APIs.</p>
+<pre><code>openapi: 3.0.3
+info:
+  title: Movie API
+  version: 1.0.0
+paths:
+  /api/movies:
+    get:
+      summary: Get movies
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Movie list returned successfully</code></pre>
+<p>AI can draft OpenAPI definitions, but validate them against actual routes, request schemas, and responses. Swagger UI, Redoc, and OpenAPI validators can help.</p>
+
+<h2>7. AI Code Documentation with TSDoc</h2>
+<pre><code>/**
+ * Calculates the total price for a quantity of items.
+ *
+ * @param price - Price per item.
+ * @param quantity - Number of items.
+ * @returns Total price before taxes or discounts.
+ */
+function calculateTotal(
+  price: number,
+  quantity: number
+): number {
+  return price * quantity;
+}</code></pre>
+<p>Good comments explain contracts, assumptions, and non-obvious behavior rather than merely repeating what the code says.</p>
+
+<h2>8. AI Architecture Documentation</h2>
+<pre><code>React Native Application
+  → AWS Application Load Balancer
+  → Node.js API on ECS Fargate
+  → MongoDB Atlas
+  → Redis cache</code></pre>
+<p>AI can generate Mermaid, PlantUML, or other diagrams. Clearly label example architecture as illustrative unless the deployed inventory has been verified.</p>
+
+<h2>9. AI Documentation with Codex</h2>
+<ul>
+<li>Inspect the project structure and package configuration.</li>
+<li>Identify the actual technology stack.</li>
+<li>Document existing commands without guessing.</li>
+<li>Document API endpoints from implemented routes.</li>
+<li>Explain architecture using verified dependencies and configuration.</li>
+<li>Include troubleshooting only when verified or clearly labeled.</li>
+<li>Prefer updating existing documentation instead of creating duplicates.</li>
+</ul>
+
+<h2>10. Automated Documentation Updates in CI/CD</h2>
+<ol>
+<li>A developer changes code, an endpoint, a feature, or configuration.</li>
+<li>A pull request starts a documentation workflow.</li>
+<li>The workflow detects impacted README, API, and changelog files.</li>
+<li>AI drafts documentation updates.</li>
+<li>Automation checks links, examples, and API contracts.</li>
+<li>A human reviews accuracy before merge and publication.</li>
+</ol>
+<p>Keeping documentation changes in the same pull request reduces stale documentation.</p>
+
+<h2>11. AI Documentation Best Practices</h2>
+<ul>
+<li>Generate documentation from actual source code.</li>
+<li>Treat comments as useful context, not unquestionable truth.</li>
+<li>Verify commands before publishing.</li>
+<li>Validate API request and response examples.</li>
+<li>Never expose secrets or environment variable values.</li>
+<li>Distinguish implemented features from planned features.</li>
+<li>Keep architecture diagrams consistent with deployment configuration.</li>
+<li>Use consistent terminology.</li>
+<li>Prefer concise, task-oriented instructions.</li>
+<li>Update documentation when related code changes.</li>
+</ul>
+
+<h2>12. AI Documentation Metrics</h2>
+<table>
+<thead><tr><th>Metric</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>Documentation coverage</td><td>Important features that are documented.</td></tr>
+<tr><td>Freshness</td><td>How recently documentation was verified.</td></tr>
+<tr><td>Accuracy</td><td>Whether documentation matches behavior.</td></tr>
+<tr><td>Broken-link rate</td><td>Invalid documentation links.</td></tr>
+<tr><td>API contract consistency</td><td>Agreement between docs and implementation.</td></tr>
+<tr><td>Developer onboarding time</td><td>Time needed to set up the project.</td></tr>
+<tr><td>Search success rate</td><td>Whether developers find needed answers.</td></tr>
+<tr><td>Documentation review time</td><td>Time required to verify updates.</td></tr>
+</tbody>
+</table>
+
+<h2>13. Recommended Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>AI Documentation fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>README generation</td><td>P0</td></tr>
+<tr><td>3</td><td>TSDoc and JSDoc</td><td>P0</td></tr>
+<tr><td>4</td><td>API documentation</td><td>P0</td></tr>
+<tr><td>5</td><td>OpenAPI and Swagger</td><td>P0</td></tr>
+<tr><td>6</td><td>Architecture diagrams</td><td>P0</td></tr>
+<tr><td>7</td><td>Database documentation</td><td>P0</td></tr>
+<tr><td>8</td><td>Deployment guides</td><td>P0</td></tr>
+<tr><td>9</td><td>Troubleshooting runbooks</td><td>P0</td></tr>
+<tr><td>10</td><td>ADR generation</td><td>P1</td></tr>
+<tr><td>11</td><td>Automated changelogs</td><td>P1</td></tr>
+<tr><td>12</td><td>Documentation CI/CD</td><td>P1</td></tr>
+<tr><td>13</td><td>Developer knowledge bases</td><td>P1</td></tr>
+<tr><td>14</td><td>Documentation accuracy evaluation</td><td>P0</td></tr>
+</tbody>
+</table>
+
+<h2>14. Quick Knowledge Check</h2>
+<ol>
+<li><strong>What is the primary purpose of AI Documentation?</strong> Generate and maintain technical documentation.</li>
+<li><strong>What is OpenAPI primarily used for?</strong> Describing HTTP API contracts.</li>
+<li><strong>What should AI avoid?</strong> Inventing endpoints or commands not supported by the project.</li>
+</ol>
+
+<h2>Key Takeaway</h2>
+<p>AI Documentation combines repository analysis, source-code understanding, structured writing, API specifications, architecture diagrams, and verification to keep technical documentation accurate and maintainable.</p>
+<p><strong>Next recommended topic:</strong> 129. AI-Powered DevOps — AI-Assisted CI/CD, Infrastructure Automation, Deployment Analysis, and Incident Response.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

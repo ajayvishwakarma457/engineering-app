@@ -1,23 +1,246 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AI Debugging | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Debugging | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>AI Debugging</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>AI Debugging — Complete Developer Guide</h1>
+<p class="lead">AI Debugging uses artificial intelligence to identify bugs, analyze errors, investigate root causes, recommend fixes, and generate regression tests.</p>
+<p>If a React Native application crashes while opening Discover, an AI agent can inspect logs, trace related components, identify a possible cause, and propose a fix. <strong>Priority: P0</strong> for modern software development.</p>
+
+<h2>1. How AI Debugging Works</h2>
+<ol>
+<li>Collect the complete error, stack trace, source code, environment, and reproduction steps.</li>
+<li>Use the AI agent to analyze evidence and form hypotheses.</li>
+<li>Reproduce the failure where possible.</li>
+<li>Verify the actual root cause instead of guessing from the error message.</li>
+<li>Apply the smallest safe fix and add a regression test.</li>
+<li>Run checks and monitor the result after release.</li>
+</ol>
+<p>The key principle is that AI should help establish evidence for a root cause, not simply guess a fix.</p>
+
+<h2>2. Types of AI Debugging</h2>
+<table>
+<thead><tr><th>Type</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Syntax debugging</td><td>Invalid JavaScript syntax.</td></tr>
+<tr><td>Runtime debugging</td><td>Cannot read properties of undefined.</td></tr>
+<tr><td>Logic debugging</td><td>Incorrect calculation.</td></tr>
+<tr><td>API debugging</td><td>HTTP 500 or unexpected response.</td></tr>
+<tr><td>Database debugging</td><td>Slow MongoDB queries.</td></tr>
+<tr><td>Performance debugging</td><td>High CPU or slow rendering.</td></tr>
+<tr><td>Memory debugging</td><td>Memory leaks and crashes.</td></tr>
+<tr><td>Concurrency debugging</td><td>Race conditions and shared state.</td></tr>
+<tr><td>Authentication debugging</td><td>Invalid JWT or login failures.</td></tr>
+<tr><td>Network debugging</td><td>Timeouts and connection failures.</td></tr>
+<tr><td>React Native debugging</td><td>Hermes errors and UI crashes.</td></tr>
+<tr><td>Infrastructure debugging</td><td>Docker or ECS failures.</td></tr>
+<tr><td>CI/CD debugging</td><td>Failed builds or deployments.</td></tr>
+<tr><td>Production debugging</td><td>Errors occurring only in production.</td></tr>
+</tbody>
+</table>
+
+<h2>3. Traditional Debugging vs AI Debugging</h2>
+<table>
+<thead><tr><th>Traditional debugging</th><th>AI-assisted debugging</th></tr></thead>
+<tbody>
+<tr><td>Developer reads logs manually.</td><td>AI summarizes logs.</td></tr>
+<tr><td>Developer searches for causes.</td><td>AI proposes hypotheses.</td></tr>
+<tr><td>Developer traces source code.</td><td>AI explores relevant files.</td></tr>
+<tr><td>Developer writes fixes.</td><td>AI generates candidate fixes.</td></tr>
+<tr><td>Developer writes regression tests.</td><td>AI drafts test cases.</td></tr>
+<tr><td>Developer verifies results.</td><td>Developer still verifies results.</td></tr>
+</tbody>
+</table>
+<p>AI can accelerate investigation, but it cannot guarantee that a proposed root cause is correct.</p>
+
+<h2>4. Popular AI Debugging Tools</h2>
+<table>
+<thead><tr><th>Tool</th><th>Useful for</th></tr></thead>
+<tbody>
+<tr><td>OpenAI Codex</td><td>Investigating repository code, proposing fixes, and running supported tests.</td></tr>
+<tr><td>Cursor</td><td>Debugging application code in an AI-native development environment.</td></tr>
+<tr><td>Claude Code</td><td>Analyzing code, terminal output, and test failures.</td></tr>
+<tr><td>Sentry</td><td>Capturing exceptions, stack traces, and diagnostic context.</td></tr>
+</tbody>
+</table>
+
+<h2>5. Practical Example — Node.js Runtime Error</h2>
+<pre><code>function getUserName(user: any) {
+  return user.profile.name;
+}
+
+getUserName({
+  id: 1,
+  profile: null,
+});</code></pre>
+<p>This produces an error similar to <code>TypeError: Cannot read properties of null (reading 'name')</code>. The cause is that <code>profile</code> can be null while the function assumes it is always an object.</p>
+<pre><code>type User = {
+  id: number;
+  profile: { name: string } | null;
+};
+
+function getUserName(user: User): string {
+  return user.profile?.name ?? "Unknown User";
+}</code></pre>
+<p>This fix is appropriate only if displaying “Unknown User” matches the business requirements. Otherwise, use explicit validation or return an error.</p>
+
+<h2>6. AI Debugging in React Native</h2>
+<table>
+<thead><tr><th>Problem</th><th>Investigation</th></tr></thead>
+<tbody>
+<tr><td>Hermes runtime error</td><td>JavaScript stack trace and source maps.</td></tr>
+<tr><td>Navigation crash</td><td>Route params and component lifecycle.</td></tr>
+<tr><td>Blank screen</td><td>Rendering errors and data state.</td></tr>
+<tr><td>Low JS FPS</td><td>JS thread profiling.</td></tr>
+<tr><td>Low UI FPS</td><td>UI thread and rendering workload.</td></tr>
+<tr><td>Memory growth</td><td>Heap snapshots and retained references.</td></tr>
+<tr><td>API failure</td><td>Network requests and server logs.</td></tr>
+<tr><td>Native crash</td><td>Android Logcat or Xcode crash logs.</td></tr>
+<tr><td>Infinite rerenders</td><td>State updates and effect dependencies.</td></tr>
+</tbody>
+</table>
+<pre><code>// Unsafe when movie can be absent
+&lt;Text&gt;{movie.title}&lt;/Text&gt;
+
+// Safer while loading or when the API returns no movie
+if (!movie) {
+  return &lt;LoadingState /&gt;;
+}
+
+return &lt;Text&gt;{movie.title}&lt;/Text&gt;;</code></pre>
+
+<h2>7. AI Debugging with MongoDB</h2>
+<pre><code>const movies = await Movie.find({
+  genre: "Action",
+}).sort({
+  createdAt: -1,
+});</code></pre>
+<p>Do not immediately add an index. Inspect the actual query plan first:</p>
+<pre><code>db.movies.find({
+  genre: "Action",
+}).sort({
+  createdAt: -1,
+}).explain("executionStats")</code></pre>
+<p>Review <code>totalDocsExamined</code>, <code>totalKeysExamined</code>, <code>nReturned</code>, the winning plan, sort behavior, and execution time. A compound index such as <code>{ genre: 1, createdAt: -1 }</code> might help, but confirm it against real workload data.</p>
+
+<h2>8. AI Debugging in Production — AWS Architecture</h2>
+<ul>
+<li>Collect CloudWatch logs, metrics, traces, and crash reports.</li>
+<li>Correlate errors with deployments, request IDs, and infrastructure changes.</li>
+<li>Use AI to summarize evidence and propose hypotheses.</li>
+<li>Reproduce in a safe environment and confirm the root cause.</li>
+<li>Apply controlled fixes through normal CI/CD approvals.</li>
+<li>Monitor error rate, latency, crashes, and recovery after release.</li>
+</ul>
+<p>AI can investigate incidents, but production fixes must still pass tests and deployment controls.</p>
+
+<h2>9. Use AI Debugging with Codex</h2>
+<pre><code>Investigate and fix this bug in my existing application.
+
+Error:
+[Paste the exact error and stack trace]
+
+Environment:
+React Native Bare CLI / Node.js
+TypeScript
+Existing project architecture
+
+Instructions:
+- Inspect relevant source files.
+- Reproduce the issue if possible.
+- Identify the root cause using evidence.
+- Distinguish confirmed facts from hypotheses.
+- Propose the smallest safe fix.
+- Add a regression test.
+- Run relevant checks.
+- Summarize the cause, files, and test results.
+- Do not make unrelated changes or modify production data.</code></pre>
+
+<h2>10. Debugging vs Logging vs Monitoring vs Observability</h2>
+<table>
+<thead><tr><th>Concept</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>Logging</td><td>Records events and errors.</td></tr>
+<tr><td>Monitoring</td><td>Tracks system health and alerts.</td></tr>
+<tr><td>Tracing</td><td>Follows requests across services.</td></tr>
+<tr><td>Profiling</td><td>Measures CPU, memory, and performance.</td></tr>
+<tr><td>Debugging</td><td>Investigates and fixes problems.</td></tr>
+<tr><td>AI debugging</td><td>Uses AI to assist investigation and resolution.</td></tr>
+</tbody>
+</table>
+<p>All of these practices work together in production systems.</p>
+
+<h2>11. Production Debugging Best Practices</h2>
+<ul>
+<li>Collect complete errors, stack traces, reproduction steps, and environment details.</li>
+<li>Check whether the issue started after a deployment.</li>
+<li>Correlate logs using request or trace IDs.</li>
+<li>Verify hypotheses before applying fixes.</li>
+<li>Prefer minimal, reversible changes.</li>
+<li>Add regression tests.</li>
+<li>Avoid sharing secrets or personal data with AI tools.</li>
+<li>Never let an AI agent run destructive production commands without authorization.</li>
+<li>Monitor error rates after deploying a fix.</li>
+</ul>
+
+<h2>12. AI Debugging Metrics</h2>
+<table>
+<thead><tr><th>Metric</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>MTTR</td><td>Mean time to recovery.</td></tr>
+<tr><td>MTTD</td><td>Mean time to detect.</td></tr>
+<tr><td>Error rate</td><td>Failed requests or operations.</td></tr>
+<tr><td>Crash-free sessions</td><td>Sessions without application crashes.</td></tr>
+<tr><td>Regression rate</td><td>Bugs reintroduced after fixes.</td></tr>
+<tr><td>Root-cause accuracy</td><td>Correctly identified causes.</td></tr>
+<tr><td>Fix success rate</td><td>Fixes verified to resolve issues.</td></tr>
+<tr><td>False diagnosis rate</td><td>Incorrect AI diagnoses.</td></tr>
+<tr><td>P95 latency</td><td>Response-time performance.</td></tr>
+<tr><td>Cost per investigation</td><td>AI and engineering cost.</td></tr>
+</tbody>
+</table>
+
+<h2>13. Recommended Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>AI Debugging fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Reading stack traces</td><td>P0</td></tr>
+<tr><td>3</td><td>Node.js runtime debugging</td><td>P0</td></tr>
+<tr><td>4</td><td>React Native debugging</td><td>P0</td></tr>
+<tr><td>5</td><td>Hermes debugging</td><td>P0</td></tr>
+<tr><td>6</td><td>API and network debugging</td><td>P0</td></tr>
+<tr><td>7</td><td>MongoDB query debugging</td><td>P0</td></tr>
+<tr><td>8</td><td>Redis debugging</td><td>P1</td></tr>
+<tr><td>9</td><td>Memory-leak investigation</td><td>P0</td></tr>
+<tr><td>10</td><td>Performance profiling</td><td>P0</td></tr>
+<tr><td>11</td><td>Docker and AWS debugging</td><td>P1</td></tr>
+<tr><td>12</td><td>AI coding-agent debugging</td><td>P0</td></tr>
+<tr><td>13</td><td>Regression test generation</td><td>P0</td></tr>
+<tr><td>14</td><td>Production incident analysis</td><td>P1</td></tr>
+</tbody>
+</table>
+
+<h2>14. Quick Knowledge Check</h2>
+<ol>
+<li><strong>What is the main goal of AI Debugging?</strong> Identify and resolve software problems using AI assistance.</li>
+<li><strong>What should happen before accepting an AI-generated fix?</strong> Verify the root cause and test the fix.</li>
+<li><strong>Why are regression tests important?</strong> They help prevent a previously fixed bug from returning.</li>
+</ol>
+
+<h2>Key Takeaway</h2>
+<p>AI Debugging combines error logs, stack traces, repository context, AI reasoning, root-cause verification, code fixes, regression tests, and monitoring to help developers resolve software problems faster and more reliably.</p>
+<p><strong>Next recommended topic:</strong> 126. AI Test Generation — Automated Unit Tests, Integration Tests, E2E Testing, and Regression Coverage.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

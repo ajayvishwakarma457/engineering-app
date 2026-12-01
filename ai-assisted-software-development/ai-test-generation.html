@@ -1,23 +1,249 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AI Test Generation | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Test Generation | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>AI Test Generation</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>AI Test Generation — Complete Developer Guide</h1>
+<p class="lead">AI Test Generation uses artificial intelligence to create test cases, test scripts, mock data, and testing scenarios from source code, requirements, or user behavior.</p>
+<p>An AI coding agent can analyze a Node.js login API and generate tests for successful login, invalid passwords, missing fields, expired tokens, and database failures. <strong>Priority: P0</strong> for production software development.</p>
+
+<h2>1. How AI Test Generation Works</h2>
+<ol>
+<li>Provide source code, requirements, business rules, and existing tests.</li>
+<li>Analyze framework conventions, dependencies, and edge cases.</li>
+<li>Identify scenarios, generate assertions, and create mocks.</li>
+<li>Generate unit, integration, API, E2E, or regression tests.</li>
+<li>Run the tests with Jest, Vitest, Playwright, Detox, or the configured runner.</li>
+<li>Review assertions, fix failures, evaluate coverage, and validate requirements.</li>
+</ol>
+<p>AI generates test code, but the test runner executes it and reports whether it passes or fails.</p>
+
+<h2>2. Types of AI Test Generation</h2>
+<table>
+<thead><tr><th>Type</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>Unit tests</td><td>Test individual functions or components.</td></tr>
+<tr><td>Integration tests</td><td>Verify interactions between modules.</td></tr>
+<tr><td>API tests</td><td>Validate HTTP endpoints.</td></tr>
+<tr><td>E2E tests</td><td>Test complete user journeys.</td></tr>
+<tr><td>Regression tests</td><td>Prevent fixed bugs from returning.</td></tr>
+<tr><td>Component tests</td><td>Verify React or React Native components.</td></tr>
+<tr><td>Snapshot tests</td><td>Detect unexpected output changes.</td></tr>
+<tr><td>Security tests</td><td>Check authentication and authorization boundaries.</td></tr>
+<tr><td>Performance tests</td><td>Evaluate behavior under load.</td></tr>
+<tr><td>Contract tests</td><td>Verify API request and response compatibility.</td></tr>
+<tr><td>Property-based tests</td><td>Check invariants across generated inputs.</td></tr>
+<tr><td>Mutation tests</td><td>Measure whether tests detect intentional changes.</td></tr>
+<tr><td>Edge-case tests</td><td>Test null, empty, invalid, and boundary inputs.</td></tr>
+</tbody>
+</table>
+
+<h2>3. Popular AI Test Generation Tools</h2>
+<table>
+<thead><tr><th>Tool</th><th>Useful for</th></tr></thead>
+<tbody>
+<tr><td>OpenAI Codex</td><td>Inspecting code, generating tests, executing them, and investigating failures.</td></tr>
+<tr><td>GitHub Copilot</td><td>Generating tests and assertions in supported IDE workflows.</td></tr>
+<tr><td>Cursor</td><td>Generating and updating tests using project context.</td></tr>
+<tr><td>Claude Code</td><td>Creating tests, running commands, and iterating on failures.</td></tr>
+</tbody>
+</table>
+
+<h2>4. Traditional Testing vs AI Test Generation</h2>
+<table>
+<thead><tr><th>Traditional testing</th><th>AI-assisted testing</th></tr></thead>
+<tbody>
+<tr><td>Developer writes test cases.</td><td>AI drafts test cases.</td></tr>
+<tr><td>Developer identifies edge cases.</td><td>AI suggests additional scenarios.</td></tr>
+<tr><td>Developer writes mocks.</td><td>AI can generate mocks.</td></tr>
+<tr><td>Developer creates assertions.</td><td>AI proposes assertions.</td></tr>
+<tr><td>Developer investigates failures.</td><td>AI helps analyze failure output.</td></tr>
+<tr><td>Developer validates requirements.</td><td>Developer still validates requirements.</td></tr>
+</tbody>
+</table>
+<p>AI-generated tests can be wrong, incomplete, or overly coupled to implementation details. Test quality matters more than test count.</p>
+
+<h2>5. Practical Example — Unit Test Generation</h2>
+<pre><code>export function calculateDiscount(
+  price: number,
+  discountPercent: number
+): number {
+  if (price &lt; 0) throw new Error("Invalid price");
+  if (discountPercent &lt; 0 || discountPercent &gt; 100) {
+    throw new Error("Invalid discount");
+  }
+  return price - (price * discountPercent) / 100;
+}</code></pre>
+<pre><code>import { describe, expect, it } from "vitest";
+import { calculateDiscount } from "./calculateDiscount";
+
+describe("calculateDiscount", () =&gt; {
+  it("calculates a 10% discount", () =&gt; {
+    expect(calculateDiscount(1000, 10)).toBe(900);
+  });
+
+  it("handles 0% and 100% discounts", () =&gt; {
+    expect(calculateDiscount(1000, 0)).toBe(1000);
+    expect(calculateDiscount(1000, 100)).toBe(0);
+  });
+
+  it("rejects invalid values", () =&gt; {
+    expect(() =&gt; calculateDiscount(-100, 10))
+      .toThrow("Invalid price");
+    expect(() =&gt; calculateDiscount(100, 120))
+      .toThrow("Invalid discount");
+  });
+});</code></pre>
+<p>Also decide how the application should handle non-finite values such as <code>NaN</code> and <code>Infinity</code>, and how monetary values should be rounded.</p>
+
+<h2>6. AI Test Generation for Node.js APIs</h2>
+<ul>
+<li>Successful requests.</li>
+<li>Invalid input.</li>
+<li>Missing authentication.</li>
+<li>Insufficient authorization.</li>
+<li>Resource not found.</li>
+<li>Duplicate requests.</li>
+<li>Database failures.</li>
+<li>Pagination and filtering.</li>
+<li>Unexpected exceptions and rate limiting.</li>
+</ul>
+<pre><code>import request from "supertest";
+import { app } from "../app";
+
+describe("GET /health", () =&gt; {
+  it("returns healthy status", async () =&gt; {
+    const response = await request(app).get("/health");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: "ok" });
+  });
+});</code></pre>
+<p>This assumes the Express application exports <code>app</code> without automatically starting a server and that Jest or a compatible runner is configured.</p>
+
+<h2>7. AI Test Generation for React Native</h2>
+<table>
+<thead><tr><th>Feature</th><th>Test scenarios</th></tr></thead>
+<tbody>
+<tr><td>Login</td><td>Valid and invalid credentials.</td></tr>
+<tr><td>Movie Search</td><td>Loading, results, empty, and errors.</td></tr>
+<tr><td>Discover Banners</td><td>Carousel rendering and navigation.</td></tr>
+<tr><td>Collections</td><td>Create, update, and delete.</td></tr>
+<tr><td>Reviews</td><td>Validation and submission.</td></tr>
+<tr><td>Comments</td><td>Add, expand, and collapse.</td></tr>
+<tr><td>Chat</td><td>Message rendering and unread state.</td></tr>
+<tr><td>Notifications</td><td>Empty state and navigation.</td></tr>
+<tr><td>Profile</td><td>Input validation and saving.</td></tr>
+<tr><td>Error boundary</td><td>Fallback UI after rendering failure.</td></tr>
+</tbody>
+</table>
+<p>Jest and React Native Testing Library are useful for component tests. Detox or another compatible mobile E2E framework can test device-level flows.</p>
+
+<h2>8. AI Test Generation Architecture for Production</h2>
+<ol>
+<li>A pull request supplies changed code and requirements.</li>
+<li>An AI test-generation agent analyzes behavior and missing cases.</li>
+<li>Generated unit, integration, API, and E2E files are reviewed.</li>
+<li>CI runs Jest, Vitest, Playwright, Detox, or the project runner.</li>
+<li>Coverage and test quality are evaluated.</li>
+<li>Developers verify assertions and approve the changes.</li>
+</ol>
+
+<h2>9. AI Test Generation with Codex</h2>
+<pre><code>Generate tests for my existing application.
+
+Technology:
+- Node.js / React Native Bare CLI
+- TypeScript
+- Existing test framework
+
+Requirements:
+- Inspect the implementation and existing tests.
+- Identify critical business rules.
+- Generate happy-path, negative, edge-case, and regression tests.
+- Use existing testing conventions.
+- Mock external dependencies where appropriate.
+- Do not change production behavior to make tests pass.
+- Run tests and investigate failures.
+- Report coverage, changed files, and remaining gaps.
+- Prioritize meaningful assertions over test count.</code></pre>
+
+<h2>10. AI Test Generation vs Test Coverage</h2>
+<p>Coverage tells you which code was executed, not whether tests verify correct behavior.</p>
+<table>
+<thead><tr><th>Coverage measure</th><th>Illustrative result</th></tr></thead>
+<tbody>
+<tr><td>Statements</td><td>92%</td></tr>
+<tr><td>Branches</td><td>68%</td></tr>
+<tr><td>Functions</td><td>88%</td></tr>
+<tr><td>Lines</td><td>91%</td></tr>
+</tbody>
+</table>
+<p>These are example values. A project with 95% statement coverage can still have serious bugs if assertions are weak or important scenarios are missing.</p>
+
+<h2>11. Mutation Testing</h2>
+<p>Mutation testing introduces intentional code defects and checks whether the test suite detects them.</p>
+<pre><code>if (age &gt;= 18) // original
+if (age &gt; 18)  // mutation</code></pre>
+<p>A strong suite should catch the boundary error for age 18. Stryker is a commonly used mutation-testing tool for JavaScript and TypeScript.</p>
+
+<h2>12. Common Problems with AI-Generated Tests</h2>
+<table>
+<thead><tr><th>Problem</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>Weak assertions</td><td>Tests pass without verifying behavior.</td></tr>
+<tr><td>Excessive mocking</td><td>Real integration defects remain hidden.</td></tr>
+<tr><td>Happy-path-only tests</td><td>Edge cases go untested.</td></tr>
+<tr><td>Brittle snapshots</td><td>Tests fail on harmless UI changes.</td></tr>
+<tr><td>Incorrect expected results</td><td>Tests encode AI assumptions.</td></tr>
+<tr><td>Flaky timing tests</td><td>CI results become unreliable.</td></tr>
+<tr><td>Implementation-detail testing</td><td>Refactoring breaks tests unnecessarily.</td></tr>
+<tr><td>Missing cleanup</td><td>Tests interfere with each other.</td></tr>
+<tr><td>Production data usage</td><td>Creates security and data-integrity risks.</td></tr>
+</tbody>
+</table>
+
+<h2>13. Recommended Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>AI Test Generation fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Unit test generation</td><td>P0</td></tr>
+<tr><td>3</td><td>Integration test generation</td><td>P0</td></tr>
+<tr><td>4</td><td>API testing</td><td>P0</td></tr>
+<tr><td>5</td><td>React Native component testing</td><td>P0</td></tr>
+<tr><td>6</td><td>E2E test generation</td><td>P1</td></tr>
+<tr><td>7</td><td>Regression test generation</td><td>P0</td></tr>
+<tr><td>8</td><td>Mock-data generation</td><td>P0</td></tr>
+<tr><td>9</td><td>Boundary and edge-case testing</td><td>P0</td></tr>
+<tr><td>10</td><td>Property-based testing</td><td>P1</td></tr>
+<tr><td>11</td><td>Mutation testing</td><td>P1</td></tr>
+<tr><td>12</td><td>Coverage analysis</td><td>P0</td></tr>
+<tr><td>13</td><td>GitHub Actions integration</td><td>P1</td></tr>
+<tr><td>14</td><td>Test-quality evaluation</td><td>P0</td></tr>
+</tbody>
+</table>
+
+<h2>14. Quick Knowledge Check</h2>
+<ol>
+<li><strong>What is the purpose of AI Test Generation?</strong> Automatically create tests from code and requirements.</li>
+<li><strong>Does 100% code coverage guarantee a bug-free application?</strong> No.</li>
+<li><strong>What does mutation testing measure?</strong> Whether tests detect intentional code changes.</li>
+</ol>
+
+<h2>Key Takeaway</h2>
+<p>AI Test Generation combines source-code analysis, requirements, test-case design, test scripts, automated execution, coverage analysis, and developer verification to improve software reliability.</p>
+<p><strong>Next recommended topic:</strong> 127. AI Documentation Generation — Automated API Documentation, README Files, Architecture Guides, and Developer Knowledge Bases.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

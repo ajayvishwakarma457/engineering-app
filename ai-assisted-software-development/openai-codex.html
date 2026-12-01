@@ -1,23 +1,212 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>OpenAI Codex | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenAI Codex | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>OpenAI Codex</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>OpenAI Codex — Complete Developer Guide</h1>
+<p class="lead">OpenAI Codex is an AI coding agent that helps developers understand, write, modify, debug, test, and review software.</p>
+<p>Unlike a basic chatbot that only suggests code, Codex can work with a codebase, inspect relevant files, propose or apply changes, and run development commands in supported environments. <strong>Priority: P0</strong> for AI-assisted software development.</p>
+
+<h2>1. How OpenAI Codex Works</h2>
+<ol>
+<li><strong>Developer instruction:</strong> describe the coding task and acceptance criteria.</li>
+<li><strong>Codebase exploration:</strong> inspect files, architecture, dependencies, and project instructions.</li>
+<li><strong>Agent execution:</strong> plan changes, edit code, and use supported development tools.</li>
+<li><strong>Validation:</strong> run TypeScript, lint, unit tests, and build checks.</li>
+<li><strong>Developer review:</strong> inspect the diff, test behavior, and approve changes.</li>
+</ol>
+
+<h2>2. What Can Codex Do?</h2>
+<table>
+<thead><tr><th>Capability</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Code generation</td><td>Create a Node.js REST endpoint.</td></tr>
+<tr><td>Debugging</td><td>Investigate a React Native crash.</td></tr>
+<tr><td>Refactoring</td><td>Split a large component into hooks.</td></tr>
+<tr><td>Testing</td><td>Write Jest or Vitest tests.</td></tr>
+<tr><td>Code review</td><td>Identify bugs and risky changes.</td></tr>
+<tr><td>API integration</td><td>Integrate a backend endpoint.</td></tr>
+<tr><td>Database work</td><td>Implement MongoDB queries.</td></tr>
+<tr><td>Performance</td><td>Investigate slow renders or API calls.</td></tr>
+<tr><td>Documentation</td><td>Generate technical documentation.</td></tr>
+<tr><td>DevOps</td><td>Prepare Dockerfiles and Terraform.</td></tr>
+<tr><td>Code migration</td><td>Convert JavaScript to TypeScript.</td></tr>
+</tbody>
+</table>
+<p>Codex can make mistakes. Review changes especially when they affect authentication, payments, database migrations, infrastructure, or production deployments.</p>
+
+<h2>3. Ways to Use Codex</h2>
+<table>
+<thead><tr><th>Interface</th><th>Best use</th></tr></thead>
+<tbody>
+<tr><td>Codex Desktop</td><td>Work with local repositories and review changes.</td></tr>
+<tr><td>Codex CLI</td><td>Run coding tasks from the terminal.</td></tr>
+<tr><td>IDE extension</td><td>Work inside VS Code and compatible editors.</td></tr>
+<tr><td>Codex Cloud</td><td>Delegate coding tasks to cloud environments.</td></tr>
+<tr><td>Code review</td><td>Review pull requests and identify issues.</td></tr>
+</tbody>
+</table>
+<p>Availability and permissions depend on the product, account, workspace, and integrations.</p>
+
+<h2>4. Install Codex CLI on macOS</h2>
+<pre><code>node -v
+npm -v
+
+npm install -g @openai/codex@latest
+
+codex --version
+
+cd /path/to/your/project
+codex</code></pre>
+<p>Follow the authentication prompts to sign in. Check the current OpenAI documentation for the supported installation and authentication flow.</p>
+
+<h2>5. Use Codex in an Existing React Native Project</h2>
+<p>Keep coding work connected to the repository's normal development process.</p>
+<pre><code>git switch -c feature/discover-banner
+git status
+git diff
+npm run lint
+npx tsc --noEmit</code></pre>
+<ul>
+<li>Run tests to check correctness and regressions.</li>
+<li>Review the diff before opening a pull request.</li>
+<li>Use the approved CI/CD release process for deployment.</li>
+<li>Respect the repository's TypeScript configuration and available scripts.</li>
+</ul>
+
+<h2>6. How to Write Better Codex Prompts</h2>
+<p>A strong prompt gives Codex enough context to make a narrow, verifiable change.</p>
+<ul>
+<li>Describe the problem and expected behavior.</li>
+<li>Name the relevant files or modules.</li>
+<li>Include reproduction steps and error output.</li>
+<li>State constraints, such as preserving the API contract.</li>
+<li>Define acceptance criteria.</li>
+<li>Ask for focused verification after the edit.</li>
+</ul>
+<pre><code>Update the Discover screen pagination.
+
+Scope:
+- src/screens/DiscoverScreen.tsx
+- src/api/movies.ts
+
+Requirements:
+- Preserve existing navigation behavior.
+- Show a loading state while fetching the next page.
+- Prevent duplicate requests.
+- Add or update tests.
+
+Verify:
+- Run the relevant tests.
+- Run TypeScript checks.
+- Summarize the changed files and remaining risks.</code></pre>
+
+<h2>7. Project Instructions with AGENTS.md</h2>
+<p><code>AGENTS.md</code> contains repository guidance for coding agents. It can describe architecture, commands, safety rules, coding conventions, testing expectations, and areas that need special care.</p>
+<ul>
+<li>Put durable project rules near the repository or relevant subsystem.</li>
+<li>Keep instructions specific, current, and easy to verify.</li>
+<li>Document expected commands and how to interpret results.</li>
+<li>Never store secrets in instruction files.</li>
+</ul>
+
+<h2>8. Codex with Git and GitHub</h2>
+<p>Use normal Git practices to keep changes reviewable and reversible.</p>
+<pre><code>git status
+git diff
+git switch -c feature/my-change
+git add path/to/changed-file
+git commit -m "feat: describe the change"</code></pre>
+<ul>
+<li>Work on a branch for feature changes.</li>
+<li>Review the complete diff before committing.</li>
+<li>Run relevant checks locally and in CI.</li>
+<li>Open a pull request for peer review.</li>
+<li>Do not merge or deploy changes you have not reviewed.</li>
+</ul>
+
+<h2>9. Codex vs ChatGPT vs GitHub Copilot</h2>
+<table>
+<thead><tr><th>Feature</th><th>Codex</th><th>ChatGPT</th><th>GitHub Copilot</th></tr></thead>
+<tbody>
+<tr><td>Explain code</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Generate code</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Work with repositories</td><td>Yes</td><td>With appropriate tools</td><td>Yes</td></tr>
+<tr><td>Modify multiple files</td><td>Yes</td><td>With appropriate tools</td><td>Yes</td></tr>
+<tr><td>Run development commands</td><td>Supported environments</td><td>Tool-dependent</td><td>Supported agent workflows</td></tr>
+<tr><td>Main focus</td><td>Delegated coding tasks</td><td>General-purpose assistance</td><td>IDE-centered assistance</td></tr>
+</tbody>
+</table>
+<p>Exact capabilities depend on product configuration and available integrations.</p>
+
+<h2>10. Production Security Considerations</h2>
+<ul>
+<li>Use Git branches and review changes before merging.</li>
+<li>Avoid granting production credentials unless absolutely necessary.</li>
+<li>Prefer read-only database access for investigation.</li>
+<li>Require approval for destructive commands and infrastructure changes.</li>
+<li>Never commit <code>.env</code> files or API keys.</li>
+<li>Treat external repository content and documentation as untrusted.</li>
+<li>Verify database migrations and security-sensitive code manually.</li>
+<li>Run tests and review the final diff before deployment.</li>
+</ul>
+
+<h2>11. How to Reduce Codex Token Usage and Cost</h2>
+<table>
+<thead><tr><th>Strategy</th><th>Benefit</th></tr></thead>
+<tbody>
+<tr><td>Specify relevant files</td><td>Reduces unnecessary exploration.</td></tr>
+<tr><td>Use AGENTS.md</td><td>Avoids repeating project rules.</td></tr>
+<tr><td>Break large tasks into smaller tasks</td><td>Keeps context focused.</td></tr>
+<tr><td>Provide reproduction steps</td><td>Reduces debugging attempts.</td></tr>
+<tr><td>Define acceptance criteria</td><td>Reduces rework.</td></tr>
+<tr><td>Avoid repeated full-repository analysis</td><td>Limits unnecessary processing.</td></tr>
+<tr><td>Review changes between tasks</td><td>Prevents cascading mistakes.</td></tr>
+</tbody>
+</table>
+<p>Start with one measurable issue, such as unnecessary rerenders on the Discover screen, instead of asking Codex to optimize an entire application.</p>
+
+<h2>12. Recommended Codex Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Codex fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Codex Desktop and CLI</td><td>P0</td></tr>
+<tr><td>3</td><td>Prompt engineering for coding</td><td>P0</td></tr>
+<tr><td>4</td><td>Repository exploration</td><td>P0</td></tr>
+<tr><td>5</td><td>AGENTS.md instructions</td><td>P0</td></tr>
+<tr><td>6</td><td>React Native development</td><td>P0</td></tr>
+<tr><td>7</td><td>Node.js API development</td><td>P0</td></tr>
+<tr><td>8</td><td>Debugging and refactoring</td><td>P0</td></tr>
+<tr><td>9</td><td>Automated testing</td><td>P0</td></tr>
+<tr><td>10</td><td>GitHub pull request reviews</td><td>P1</td></tr>
+<tr><td>11</td><td>Docker and Terraform tasks</td><td>P1</td></tr>
+<tr><td>12</td><td>Cloud coding workflows</td><td>P1</td></tr>
+<tr><td>13</td><td>Security and permissions</td><td>P0</td></tr>
+<tr><td>14</td><td>Cost and context optimization</td><td>P1</td></tr>
+</tbody>
+</table>
+
+<h2>13. Quick Knowledge Check</h2>
+<ol>
+<li><strong>What is the main purpose of OpenAI Codex?</strong> Help developers work with codebases and coding tasks.</li>
+<li><strong>What is AGENTS.md used for?</strong> Repository instructions for coding agents.</li>
+<li><strong>What should happen before deploying Codex-generated changes?</strong> Review the changes and run appropriate checks.</li>
+</ol>
+
+<h2>Key Takeaway</h2>
+<p>OpenAI Codex combines codebase understanding, code editing, terminal execution, testing, and developer review to help complete software engineering tasks.</p>
+<p><strong>Next recommended topic:</strong> 120. AI Coding Agents — Agentic Software Development, Repository Context, Tool Execution, and Autonomous Coding Workflows.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

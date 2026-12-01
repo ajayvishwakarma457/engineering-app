@@ -1,23 +1,184 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Cursor | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cursor AI | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Cursor</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Cursor AI — Complete Developer Guide</h1>
+<p class="lead">Cursor is an AI-powered code editor built on the VS Code codebase. It helps developers write, understand, debug, refactor, and test software with integrated AI.</p>
+<p>Its agents can inspect repository files, modify multiple files, and run supported development commands. <strong>Priority: P0</strong> for AI-assisted development with Node.js, TypeScript, and React Native.</p>
+
+<h2>1. How Cursor Works</h2>
+<ol>
+<li>Give Cursor an instruction such as “implement movie search with pagination.”</li>
+<li>Cursor gathers relevant files, dependencies, and existing patterns.</li>
+<li>The AI agent understands the task and proposes a plan.</li>
+<li>It edits components, APIs, tests, or configuration as approved.</li>
+<li>Validation uses TypeScript, ESLint, tests, and Git diff review.</li>
+<li>The developer reviews, commits, and deploys the changes.</li>
+</ol>
+
+<h2>2. Important Cursor Features</h2>
+<table>
+<thead><tr><th>Feature</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td>Tab Completion</td><td>Predicts and suggests code edits.</td></tr>
+<tr><td>Agent</td><td>Handles multi-step coding tasks.</td></tr>
+<tr><td>Ask Mode</td><td>Explains code without necessarily editing it.</td></tr>
+<tr><td>Inline Edit</td><td>Modifies selected code using instructions.</td></tr>
+<tr><td>Codebase Search</td><td>Finds relevant project code.</td></tr>
+<tr><td>Rules</td><td>Provides project-specific coding instructions.</td></tr>
+<tr><td>Terminal Integration</td><td>Runs development commands.</td></tr>
+<tr><td>MCP Integration</td><td>Connects supported external tools.</td></tr>
+<tr><td>Checkpoints and History</td><td>Helps review or recover previous edits.</td></tr>
+<tr><td>Background Agents</td><td>Delegates supported tasks to remote environments.</td></tr>
+</tbody>
+</table>
+<p>Feature availability can vary by version and subscription.</p>
+
+<h2>3. Cursor vs GitHub Copilot vs OpenAI Codex</h2>
+<table>
+<thead><tr><th>Feature</th><th>Cursor</th><th>GitHub Copilot</th><th>OpenAI Codex</th></tr></thead>
+<tbody>
+<tr><td>Main product</td><td>AI-native editor.</td><td>AI assistant and agents.</td><td>AI coding agent.</td></tr>
+<tr><td>Inline completion</td><td>Yes.</td><td>Yes.</td><td>Not primary focus.</td></tr>
+<tr><td>Codebase understanding</td><td>Yes.</td><td>Yes.</td><td>Yes.</td></tr>
+<tr><td>Multi-file editing</td><td>Yes.</td><td>Yes.</td><td>Yes.</td></tr>
+<tr><td>Agent workflows</td><td>Yes.</td><td>Yes.</td><td>Yes.</td></tr>
+<tr><td>Terminal execution</td><td>Supported.</td><td>Supported.</td><td>Supported.</td></tr>
+<tr><td>Editor</td><td>Dedicated editor.</td><td>Supported IDEs.</td><td>CLI, desktop, IDE, and cloud.</td></tr>
+<tr><td>Best fit</td><td>AI-first editing workflow.</td><td>Existing IDE workflow.</td><td>Delegated coding tasks.</td></tr>
+</tbody>
+</table>
+<p>Cursor is a good choice when AI capabilities should be deeply integrated into everyday code editing.</p>
+
+<h2>4. Install Cursor on macOS</h2>
+<ol>
+<li>Open <a href="https://cursor.com">cursor.com</a> and download the macOS application.</li>
+<li>Install Cursor, launch it, and sign in.</li>
+<li>Use <strong>File → Open Folder</strong> to select an existing React Native or Node.js repository.</li>
+<li>Open the Agent panel to inspect code, explain a feature, or implement a change.</li>
+</ol>
+<p>You do not need to create a new project when opening an existing repository.</p>
+
+<h2>5. Cursor Modes Explained</h2>
+<table>
+<thead><tr><th>Mode</th><th>Purpose</th><th>Edits files?</th></tr></thead>
+<tbody>
+<tr><td>Ask</td><td>Understand code and architecture.</td><td>No.</td></tr>
+<tr><td>Plan</td><td>Design an approach before implementation.</td><td>After approval.</td></tr>
+<tr><td>Agent</td><td>Implement features and fix bugs.</td><td>Yes.</td></tr>
+<tr><td>Debug</td><td>Investigate bugs using runtime evidence.</td><td>Yes.</td></tr>
+</tbody>
+</table>
+
+<h2>6. Practical Example — Moviu React Native App</h2>
+<p>Cursor can implement a Discover banner carousel, update navigation, integrate an API, and generate tests while following the repository's existing patterns.</p>
+<pre><code>Implement a Discover banner carousel.
+
+Requirements:
+- Inspect the existing navigation and screen components.
+- Use TypeScript and existing styling patterns.
+- Handle loading, empty, and error states.
+- Keep the change focused.
+- Add or update tests.
+- Run TypeScript and relevant test checks.
+- Summarize changed files and remaining risks.</code></pre>
+
+<h2>7. Cursor Rules — Project Instructions</h2>
+<p>Cursor Rules provide reusable project-specific instructions. Use them to describe architecture, naming, coding standards, testing commands, and security boundaries.</p>
+<ul>
+<li>Keep rules specific and current.</li>
+<li>Explain how to run and verify the project.</li>
+<li>Preserve public contracts unless a change is requested.</li>
+<li>Never store API keys, credentials, or other secrets in rules.</li>
+<li>Use rules to keep repeated agent work consistent.</li>
+</ul>
+
+<h2>8. Cursor MCP Integration</h2>
+<p>MCP integrations can connect Cursor to supported external tools and services such as database queries, AWS tools, infrastructure data, or other APIs.</p>
+<ul>
+<li>Enable only tools needed for the task.</li>
+<li>Prefer read-only access for database investigation.</li>
+<li>Review tool permissions and external data handling.</li>
+<li>Require approval for destructive commands and infrastructure changes.</li>
+</ul>
+
+<h2>9. Cursor with Git and CI/CD</h2>
+<p>A safe production workflow is:</p>
+<pre><code>Cursor Agent → Feature Branch → Review Diff → Automated Tests
+→ Pull Request → GitHub Actions → Deployment</code></pre>
+<pre><code>git switch -c feature/movie-search
+git status
+git diff
+npm run lint
+npx tsc --noEmit</code></pre>
+<p>For React Native changes, also test on the appropriate iOS and Android environments.</p>
+
+<h2>10. Cursor Pricing and Cost Optimization</h2>
+<p>Cursor's published plans and usage allowances can change. Check the official pricing page before choosing a plan.</p>
+<ul>
+<li>Scope tasks to relevant components and files.</li>
+<li>Use Ask for questions that do not require code changes.</li>
+<li>Use Plan before large implementations.</li>
+<li>Avoid repeatedly requesting full-repository analysis.</li>
+<li>Choose model and effort settings appropriate to task complexity.</li>
+<li>Review agent output before requesting another large rewrite.</li>
+<li>Monitor usage and spending limits in account settings.</li>
+</ul>
+
+<h2>11. Cursor Production Best Practices</h2>
+<ul>
+<li>Keep all work in Git.</li>
+<li>Review file changes before committing.</li>
+<li>Avoid exposing production secrets to agents.</li>
+<li>Use test environments for risky operations.</li>
+<li>Run TypeScript, lint, unit, and integration tests.</li>
+<li>Review third-party MCP tools and their permissions.</li>
+<li>Do not trust generated code without validating behavior.</li>
+<li>Prefer small, focused tasks over unrestricted repository rewrites.</li>
+</ul>
+
+<h2>12. Recommended Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Install Cursor</td><td>P0</td></tr>
+<tr><td>2</td><td>Tab Completion</td><td>P0</td></tr>
+<tr><td>3</td><td>Ask Mode</td><td>P0</td></tr>
+<tr><td>4</td><td>Plan Mode</td><td>P0</td></tr>
+<tr><td>5</td><td>Agent Mode</td><td>P0</td></tr>
+<tr><td>6</td><td>Debug Mode</td><td>P0</td></tr>
+<tr><td>7</td><td>Cursor Rules</td><td>P0</td></tr>
+<tr><td>8</td><td>React Native development</td><td>P0</td></tr>
+<tr><td>9</td><td>Node.js and MongoDB development</td><td>P0</td></tr>
+<tr><td>10</td><td>Testing and refactoring</td><td>P0</td></tr>
+<tr><td>11</td><td>MCP integration</td><td>P1</td></tr>
+<tr><td>12</td><td>GitHub and CI/CD</td><td>P1</td></tr>
+<tr><td>13</td><td>Background Agents</td><td>P1</td></tr>
+<tr><td>14</td><td>Security and cost optimization</td><td>P1</td></tr>
+</tbody>
+</table>
+
+<h2>13. Quick Knowledge Check</h2>
+<ol>
+<li><strong>What is Cursor primarily?</strong> An AI-powered code editor and coding agent.</li>
+<li><strong>Which mode understands code without editing it?</strong> Ask.</li>
+<li><strong>What is the purpose of Cursor Rules?</strong> Reusable project-specific instructions.</li>
+</ol>
+
+<h2>Key Takeaway</h2>
+<p>Cursor combines AI code completion, repository understanding, planning, multi-file editing, debugging, terminal tools, and project rules in one development environment.</p>
+<p><strong>Next recommended topic:</strong> 122. Claude Code — Terminal-Based AI Coding Agents, Tool Use, Repository Automation, and Developer Workflows.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

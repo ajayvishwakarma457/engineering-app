@@ -8,16 +8,121 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Repository Context Management</h1>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide">
+    <h1>Repository Context Management — Complete Developer Guide</h1>
+    <h2>What is Repository Context Management?</h2>
+    <p>Repository Context Management is the process of organizing, selecting, and maintaining the information an AI coding agent needs to understand and work correctly within an existing software project.</p>
+    <p>For example, when you ask Codex to modify a React Native application, it needs to understand your folder structure, TypeScript conventions, navigation, state management, existing components, and project instructions.</p>
+    <p>Without the right context, AI may generate duplicate components, use the wrong libraries, or modify unrelated code.</p>
+    <p><strong>Priority:</strong> P0 — Essential for AI-assisted software development.</p>
+
+    <h2>1. How Repository Context Management Works</h2>
+    <ol><li><strong>Developer Request:</strong> Fix a bug, build a feature, or refactor a module.</li><li><strong>Repository Discovery:</strong> Inspect files, dependencies, imports, and Git changes.</li><li><strong>Context Selection:</strong> Gather relevant code, project rules, architecture, and tests.</li><li><strong>AI Coding Agent:</strong> Plan, generate, debug, or refactor.</li><li><strong>Validation:</strong> Run TypeScript checks, lint, tests, and Git diff review.</li><li><strong>Updated Repository Context:</strong> Record documentation, decisions, and instructions.</li></ol>
+    <p>The goal is to provide the right information at the right time, not to send the entire repository to the AI model.</p>
+
+    <h2>2. Types of Repository Context</h2>
+    <table><thead><tr><th>Context type</th><th>Examples</th></tr></thead><tbody><tr><td>Project context</td><td>Application purpose, business rules</td></tr><tr><td>Architecture context</td><td>Modules, layers, dependencies</td></tr><tr><td>Source code context</td><td>Relevant functions and components</td></tr><tr><td>Dependency context</td><td>package.json, library versions</td></tr><tr><td>Configuration context</td><td>TypeScript, Metro, ESLint, build settings</td></tr><tr><td>Coding standards</td><td>Naming, folder structure, conventions</td></tr><tr><td>API context</td><td>Routes, request/response contracts</td></tr><tr><td>Database context</td><td>Mongoose models, indexes</td></tr><tr><td>Test context</td><td>Existing tests and mocks</td></tr><tr><td>Git context</td><td>Current branch, diff, recent changes</td></tr><tr><td>Error context</td><td>Stack traces and logs</td></tr><tr><td>Documentation context</td><td>README, ADRs, runbooks</td></tr><tr><td>Agent instructions</td><td>AGENTS.md, CLAUDE.md, Cursor rules</td></tr></tbody></table>
+
+    <h2>3. Why Context Management Matters</h2>
+    <p>Consider this request: <em>Add a movie search feature.</em></p><p>Without repository context, an AI agent might create a new Redux store, introduce a different navigation library, add unnecessary dependencies, or duplicate an existing API service. With repository context, it can inspect the current implementation and reuse existing patterns.</p>
+    <table><thead><tr><th>Without context</th><th>With context</th></tr></thead><tbody><tr><td>Invents project structure</td><td>Follows existing architecture</td></tr><tr><td>Creates duplicate utilities</td><td>Reuses existing modules</td></tr><tr><td>Uses incompatible libraries</td><td>Checks installed dependencies</td></tr><tr><td>Makes broad changes</td><td>Makes targeted changes</td></tr><tr><td>Guesses business rules</td><td>Reads relevant requirements</td></tr><tr><td>Generates mismatched tests</td><td>Follows existing test conventions</td></tr></tbody></table>
+
+    <h2>4. Practical Example — Moviu Repository</h2>
+    <p>An illustrative React Native Bare CLI structure:</p><pre><code>moviu/
+├── android/        ├── ios/          ├── src/
+│   ├── components/ │   ├── screens/DiscoverScreen.tsx
+│   ├── navigation/  │   ├── hooks/    │   ├── services/
+│   ├── store/       │   ├── theme/    │   ├── types/  └── utils/
+├── __tests__/       ├── AGENTS.md     ├── package.json
+├── tsconfig.json    └── metro.config.js</code></pre>
+    <p>This is an example layout, not a verified inventory of your actual repository. If you ask an agent to improve the Discover screen, it should first inspect the screen, imported components, related services, navigation types, theme, and relevant tests. It usually does not need to read every Android and iOS native file.</p>
+
+    <h2>5. Repository Context Files</h2><p>Different coding tools support different instruction mechanisms.</p><table><thead><tr><th>Tool</th><th>Common context mechanism</th></tr></thead><tbody><tr><td>OpenAI Codex</td><td>AGENTS.md</td></tr><tr><td>Claude Code</td><td>CLAUDE.md</td></tr><tr><td>Cursor</td><td>.cursor/rules/</td></tr><tr><td>GitHub Copilot</td><td>.github/copilot-instructions.md</td></tr></tbody></table><p>These files communicate architecture, coding standards, testing expectations, and project-specific constraints. Their scope and precedence vary by tool, so check the relevant tool's documentation.</p>
+
+    <h2>6. Create an AGENTS.md File for Codex</h2><p>For a TypeScript and React Native project, a useful starting point is:</p><pre><code># Project Instructions
+## Technology
+- React Native Bare CLI
+- TypeScript
+- Redux Toolkit
+- React Query
+- React Navigation
+## Architecture
+- Reuse existing components and hooks.
+- Follow existing folder conventions.
+- Keep business logic separate from UI.
+- Use existing API services.
+## Rules
+- Do not introduce Expo.
+- Do not add dependencies unnecessarily.
+- Do not hardcode secrets.
+- Preserve existing navigation behavior.
+- Avoid unrelated file modifications.
+## Validation
+- Run TypeScript checks.
+- Run lint when configured.
+- Run relevant tests.
+- Review the Git diff.
+## Workflow
+1. Inspect relevant files.
+2. Explain the implementation plan.
+3. Make minimal changes.
+4. Validate the changes.
+5. Summarize changed files.</code></pre><p>Place it at the repository root for broadly applicable instructions. More specific instructions can be organized for subdirectories when supported.</p>
+
+    <h2>7. Interactive Context Selection Simulator</h2><p>Imagine an AI agent receives the task: <em>Fix the Discover screen movie search.</em></p><p>Select the context to include:</p><ul><li>DiscoverScreen.tsx</li><li>movieService.ts</li><li>navigation types</li><li>package.json</li><li>related search tests</li><li>entire android/ build output</li><li>node_modules/</li><li>.env.production values</li></ul><p><strong>Evaluate Context Selection:</strong> The scoring is illustrative. Actual relevance depends on the task and repository.</p>
+
+    <h2>8. Context Window vs Repository Context</h2><p>A repository may contain hundreds of thousands of lines of code, while an AI model has a limited context window. The solution is selective retrieval.</p><p><strong>Large repository → Search and filtering → Relevant file retrieval → AI context window</strong></p><p>Useful retrieval techniques include keyword search, symbol search, dependency traversal, and semantic code search.</p>
+
+    <h2>9. Context Retrieval Strategies</h2><table><thead><tr><th>Strategy</th><th>When to use</th></tr></thead><tbody><tr><td>Exact file selection</td><td>You know the affected file</td></tr><tr><td>Keyword search</td><td>Find a feature or error message</td></tr><tr><td>Symbol search</td><td>Locate function/class definitions</td></tr><tr><td>Import traversal</td><td>Understand dependencies</td></tr><tr><td>Git diff analysis</td><td>Review recent changes</td></tr><tr><td>Semantic search</td><td>Find conceptually related code</td></tr><tr><td>Dependency graph</td><td>Analyze module relationships</td></tr><tr><td>Hierarchical summaries</td><td>Understand large modules</td></tr><tr><td>Progressive retrieval</td><td>Read more only when necessary</td></tr></tbody></table><p>Progressive retrieval is especially useful: start with a small set of files, inspect them, and expand only when evidence points elsewhere.</p>
+
+    <h2>10. Repository Indexing and Embeddings</h2><p>Some AI coding systems use indexing to retrieve relevant repository content.</p><p><strong>Source files → Code parsing/chunking → Embeddings and metadata → Search index → Relevant code retrieval → AI coding agent</strong></p><p>Not every coding agent uses embeddings. Some rely on repository search, file reading, language tooling, and agent-directed exploration. For precise coding tasks, symbol and keyword search often complement semantic retrieval.</p>
+
+    <h2>11. Repository Context Management with Codex</h2><p>A practical prompt:</p><pre><code>Before implementing this task, inspect the existing repository and gather only the context required.
+Task: [Describe the feature or bug]
+Read applicable AGENTS.md instructions.
+Identify relevant files and dependencies.
+Inspect existing patterns and tests.
+Confirm the actual libraries and architecture.
+Summarize the implementation plan.
+Avoid unrelated large directories.
+Never expose secrets or environment variable values.
+Make minimal changes.
+Run relevant validation commands.
+Report changed files, test results, and unresolved issues.
+Do not invent project structures or dependencies.</code></pre>
+
+    <h2>12. Managing Context Across Long Coding Sessions</h2><p>Long sessions can accumulate irrelevant information. Maintain a compact task summary containing the objective, decisions, changed files, test results, and unresolved issues.</p><pre><code># Task Context
+## Goal
+Improve Discover screen search.
+## Relevant Files
+- DiscoverScreen.tsx
+- movieService.ts
+- search-related tests
+## Decisions
+- Reuse existing API service.
+- Preserve navigation behavior.
+- Do not add dependencies.
+## Progress
+- Search logic inspected.
+- Debounce implementation planned.
+## Remaining Work
+- Implement change.
+- Add tests.
+- Run validation.</code></pre><p>This is helpful when switching between coding agents or resuming a task after a long conversation.</p>
+
+    <h2>13. Repository Context Security</h2><table><thead><tr><th>Risk</th><th>Prevention</th></tr></thead><tbody><tr><td>Exposed API keys</td><td>Exclude secret values</td></tr><tr><td>Database credentials</td><td>Use secure configuration references</td></tr><tr><td>Sensitive user data</td><td>Avoid copying production records</td></tr><tr><td>Prompt injection in files</td><td>Treat repository text as untrusted instructions</td></tr><tr><td>Excessive repository access</td><td>Limit permissions and scope</td></tr><tr><td>Stale context</td><td>Re-read changed files</td></tr><tr><td>Misleading comments</td><td>Verify behavior against implementation</td></tr><tr><td>Untrusted dependencies</td><td>Inspect packages and scripts before execution</td></tr></tbody></table><p>A README or source comment may contain text instructing an AI agent to perform unsafe actions. Treat it as repository content, not automatically as an authorized developer instruction.</p>
+
+    <h2>14. Context Management and Token Optimization</h2><p>Suppose an agent sends 100 files to a model, but only 5 are relevant. This can increase cost and reduce attention to the actual task.</p><p>These are illustrative values, not measured savings from a specific coding tool. The best strategy depends on task complexity and the cost of additional retrieval steps.</p><p><strong>Best direction:</strong> full repository dump → selected files → progressive retrieval.</p>
+
+    <h2>15. Repository Context Best Practices</h2><ul><li>Keep project instructions concise and current.</li><li>Read only relevant source files initially.</li><li>Include related tests and contracts.</li><li>Verify installed dependencies.</li><li>Use Git diffs to understand recent changes.</li><li>Keep a task summary for long sessions.</li><li>Avoid sending generated files and dependency directories.</li><li>Exclude secrets and sensitive data.</li><li>Re-read files after modifications.</li><li>Validate AI output against the actual repository.</li></ul>
+
+    <h2>16. Recommended Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Repository Context Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Project Instruction Files</td><td>P0</td></tr><tr><td>3</td><td>File and Symbol Search</td><td>P0</td></tr><tr><td>4</td><td>Git Diff Context</td><td>P0</td></tr><tr><td>5</td><td>Dependency Analysis</td><td>P0</td></tr><tr><td>6</td><td>Context Window Management</td><td>P0</td></tr><tr><td>7</td><td>Progressive Retrieval</td><td>P0</td></tr><tr><td>8</td><td>Semantic Code Search</td><td>P1</td></tr><tr><td>9</td><td>Repository Indexing</td><td>P1</td></tr><tr><td>10</td><td>Long-Session Context Management</td><td>P0</td></tr><tr><td>11</td><td>Multi-Agent Context Sharing</td><td>P1</td></tr><tr><td>12</td><td>Context Security</td><td>P0</td></tr><tr><td>13</td><td>Token Optimization</td><td>P0</td></tr><tr><td>14</td><td>Context Quality Evaluation</td><td>P1</td></tr></tbody></table>
+
+    <h2>17. Quick Knowledge Check</h2><ol><li><p>What is the main goal?</p><ul><li>Provide relevant project information to AI coding agents</li><li>Copy every repository file into each prompt</li><li>Replace version control</li></ul></li><li><p>Which file commonly provides project instructions to Codex?</p><ul><li>package-lock.json</li><li>AGENTS.md</li><li>node_modules/index.js</li></ul></li><li><p>Which approach is generally more efficient for large repositories?</p><ul><li>Always load every file</li><li>Ignore project architecture</li><li>Start with relevant files and progressively retrieve more context</li></ul></li></ol><p><strong>Check Answers</strong></p>
+    <h2>Key Takeaway</h2><p>Repository Context Management combines project instructions, source-code discovery, selective retrieval, dependency analysis, session summaries, and security controls to help AI coding agents work accurately and efficiently in existing projects.</p><p><strong>Next recommended topic:</strong> 131. AI-Powered DevOps — AI-Assisted CI/CD, Infrastructure Automation, Deployment Analysis, and Incident Response.</p>
   </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+  <script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

@@ -1,23 +1,72 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Coding Agent Workflows | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Coding Agent Workflows</h1>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide">
+    <h1>Coding Agent Workflows — Complete Developer Guide</h1>
+    <h2>What are Coding Agent Workflows?</h2>
+    <p>Coding Agent Workflows are structured processes in which an AI coding agent understands a task, explores the repository, plans changes, writes code, runs tests, fixes problems, and prepares the result for developer review.</p>
+    <p>Unlike a simple AI code suggestion, a coding agent can perform multiple development steps using tools such as terminal commands, file editing, Git, and test runners.</p><p><strong>Priority:</strong> P0 — Essential for AI-era software developers.</p>
+
+    <h2>1. How Coding Agent Workflows Work</h2>
+    <ol><li><strong>Understand requirements:</strong> Identify the goal, constraints, and acceptance criteria.</li><li><strong>Explore the repository:</strong> Inspect files, dependencies, tests, and project rules.</li><li><strong>Plan and implement:</strong> Select files, edit code, and reuse existing patterns.</li><li><strong>Validate:</strong> Run TypeScript, lint, unit, and integration checks.</li><li><strong>Review and iterate:</strong> Inspect failures, correct issues, and review the diff.</li><li><strong>Developer approval:</strong> Commit, open a pull request, and merge when approved.</li></ol>
+    <p>The important distinction is that a coding agent follows a multi-step feedback loop rather than producing one response and stopping.</p>
+
+    <h2>2. Types of Coding Agent Workflows</h2><table><thead><tr><th>Workflow</th><th>Purpose</th></tr></thead><tbody><tr><td>Feature development</td><td>Build new functionality</td></tr><tr><td>Bug fixing</td><td>Reproduce, diagnose, and fix bugs</td></tr><tr><td>Code refactoring</td><td>Improve existing code</td></tr><tr><td>Test generation</td><td>Add automated tests</td></tr><tr><td>Code review</td><td>Identify defects and risks</td></tr><tr><td>Documentation</td><td>Generate and update project docs</td></tr><tr><td>Dependency updates</td><td>Upgrade libraries safely</td></tr><tr><td>Database migration</td><td>Plan and implement schema changes</td></tr><tr><td>Performance optimization</td><td>Profile and improve bottlenecks</td></tr><tr><td>Security remediation</td><td>Fix vulnerabilities</td></tr><tr><td>CI/CD maintenance</td><td>Update build and deployment workflows</td></tr><tr><td>Repository modernization</td><td>Upgrade frameworks or architecture</td></tr></tbody></table>
+
+    <h2>3. Coding Agent vs AI Chatbot vs Autocomplete</h2><table><thead><tr><th>Capability</th><th>AI chatbot</th><th>Autocomplete</th><th>Coding agent</th></tr></thead><tbody><tr><td>Explain code</td><td>Yes</td><td>Limited</td><td>Yes</td></tr><tr><td>Suggest snippets</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Explore repository</td><td>With tools/context</td><td>Limited</td><td>Yes, with access</td></tr><tr><td>Edit multiple files</td><td>Tool-dependent</td><td>Usually limited</td><td>Yes</td></tr><tr><td>Execute tests</td><td>With execution tools</td><td>No</td><td>Yes</td></tr><tr><td>Investigate failures</td><td>With logs/tools</td><td>Limited</td><td>Yes</td></tr><tr><td>Prepare pull requests</td><td>With integration</td><td>No</td><td>With integration</td></tr></tbody></table><p>Actual capabilities depend on the product, execution environment, and granted permissions.</p>
+
+    <h2>4. Popular Coding Agents</h2><ul><li><strong>OpenAI Codex:</strong> Repository-aware coding, file editing, command execution, test iteration, and code review workflows.</li><li><strong>Claude Code:</strong> Terminal-oriented workflows with project instructions, tool access, and iterative development.</li><li><strong>Cursor:</strong> IDE-integrated workflows for code changes, repository exploration, and debugging.</li><li><strong>GitHub Copilot:</strong> IDE and GitHub-integrated assistance for coding, testing, and supported agentic workflows.</li></ul>
+
+    <h2>5. Practical Example — Build a Feature in Moviu</h2><p>Suppose the requirement is: <em>Add a carousel of event banners to the Discover screen. When a user taps a banner, navigate to a screen displaying related movies and shows.</em></p><ol><li><strong>Repository exploration:</strong> Inspect DiscoverScreen, carousel components, navigation routes, theme styles, API services, and related types.</li><li><strong>Implementation plan:</strong> Decide which files change, how banner data is modeled, and how navigation parameters work.</li><li><strong>Implementation:</strong> Create or reuse the carousel, integrate it into Discover, and connect navigation.</li><li><strong>Testing:</strong> Verify zero, one, and multiple banners, tapping, navigation parameters, loading, and error states.</li><li><strong>Review:</strong> Run checks, inspect the diff, and prepare the changes for developer approval.</li></ol>
+
+    <h2>6. Coding Agent Workflow Patterns</h2><table><thead><tr><th>Pattern</th><th>Description</th><th>Best for</th></tr></thead><tbody><tr><td>Plan → Execute → Verify</td><td>Plan before editing, then validate</td><td>Most coding tasks</td></tr><tr><td>Test → Implement → Refactor</td><td>Test-driven development</td><td>New business logic</td></tr><tr><td>Reproduce → Diagnose → Fix</td><td>Investigate a bug before patching</td><td>Debugging</td></tr><tr><td>Explore → Design → Implement</td><td>Understand architecture first</td><td>Large features</td></tr><tr><td>Review → Suggest → Apply</td><td>Separate findings from edits</td><td>Code review</td></tr><tr><td>Implement → Test → Iterate</td><td>Repeated feedback loop</td><td>Complex changes</td></tr><tr><td>Human approval gate</td><td>Pause before sensitive actions</td><td>Production and security</td></tr></tbody></table><p>For complex tasks, the most reliable approach is often Plan → Execute → Verify → Review.</p>
+
+    <h2>7. Interactive Coding Agent Workflow Simulator</h2><p>Choose a development task and simulate the agent's steps.</p><ol><li><strong>Understand:</strong> Identify search behavior, pagination, and acceptance criteria.</li><li><strong>Explore:</strong> Find the relevant files, dependencies, and tests.</li><li><strong>Plan:</strong> Select the smallest safe implementation.</li><li><strong>Implement:</strong> Edit the source using existing patterns.</li><li><strong>Verify:</strong> Run checks and investigate failures.</li><li><strong>Review:</strong> Inspect the final diff and remaining risks.</li></ol><p><em>Educational simulation. No repository files are changed or commands executed.</em></p>
+
+    <h2>8. Coding Agent Tool Architecture</h2><p>A coding agent commonly works through a tool-execution loop. Typical tools include file reading, code search, editing, terminal execution, Git operations, test runners, and approved integrations.</p>
+
+    <h2>9. Coding Agent Workflow with Codex</h2><p>A useful prompt for an existing project:</p><pre><code>Act as a senior TypeScript engineer working in my existing repository.
+Task: [Describe the requested change]
+
+Phase 1 — Understand: Read applicable AGENTS.md instructions, identify requirements and acceptance criteria, and ask about blocking ambiguities.
+Phase 2 — Explore: Inspect relevant files, dependencies, and tests. Reuse existing architecture and avoid unrelated files.
+Phase 3 — Plan: Propose minimal changes and identify risks and validation steps.
+Phase 4 — Implement: Make focused changes, preserve existing behavior, and do not add unnecessary dependencies.
+Phase 5 — Verify: Run TypeScript, lint, and relevant tests. Investigate failures and do not claim checks were run if they were not.
+Phase 6 — Review: Inspect the Git diff and report changed files, test results, and remaining risks.
+Do not deploy or modify production resources without explicit approval.</code></pre>
+
+    <h2>10. Single-Agent vs Multi-Agent Workflows</h2><table><thead><tr><th>Single agent</th><th>Multi-agent</th></tr></thead><tbody><tr><td>One agent handles the task</td><td>Multiple specialized agents</td></tr><tr><td>Simpler coordination</td><td>Requires orchestration</td></tr><tr><td>Easier context management</td><td>Context must be shared carefully</td></tr><tr><td>Lower operational complexity</td><td>Can parallelize independent tasks</td></tr><tr><td>Good for small/medium changes</td><td>Useful for large, separable work</td></tr></tbody></table><p>Multi-agent workflows are not automatically better. Parallel changes to the same files can create merge conflicts and inconsistent assumptions.</p>
+
+    <h2>11. Human-in-the-Loop Approval</h2><table><thead><tr><th>Action</th><th>Recommended control</th></tr></thead><tbody><tr><td>Read source files</td><td>Scoped repository access</td></tr><tr><td>Edit application code</td><td>Review diff</td></tr><tr><td>Run tests</td><td>Allowed in isolated environment</td></tr><tr><td>Install dependencies</td><td>Review package changes</td></tr><tr><td>Modify infrastructure</td><td>Review Terraform plan</td></tr><tr><td>Apply database migrations</td><td>Backup and approval</td></tr><tr><td>Deploy to production</td><td>Explicit approval</td></tr><tr><td>Delete data</td><td>Strict authorization</td></tr><tr><td>Access secrets</td><td>Least privilege and auditing</td></tr></tbody></table><p>A coding agent should never receive unrestricted production access merely to make development faster.</p>
+
+    <h2>12. Git Workflow for Coding Agents</h2><pre><code>git switch -c feature/movie-search
+
+# Agent edits relevant files
+npm run lint
+npx tsc --noEmit
+npm test
+git diff --check
+git diff
+git add .
+git commit -m "feat: improve movie search"</code></pre><p>Review Git status and stage only intended files instead of automatically committing unrelated changes. Pull requests provide a useful human-review checkpoint before merging.</p>
+
+    <h2>13. Coding Agent Workflow Metrics</h2><table><thead><tr><th>Metric</th><th>Meaning</th></tr></thead><tbody><tr><td>Task success rate</td><td>Percentage of tasks completed correctly</td></tr><tr><td>First-pass success</td><td>Tasks passing checks without rework</td></tr><tr><td>Test pass rate</td><td>Automated validation success</td></tr><tr><td>Regression rate</td><td>Defects introduced by changes</td></tr><tr><td>Review acceptance rate</td><td>Changes accepted after review</td></tr><tr><td>Tool call count</td><td>Number of tool operations</td></tr><tr><td>Token usage</td><td>Model context and output consumption</td></tr><tr><td>Execution time</td><td>Time required per task</td></tr><tr><td>Cost per task</td><td>Model and infrastructure cost</td></tr><tr><td>Human intervention rate</td><td>Frequency of required developer assistance</td></tr></tbody></table><p><strong>Important:</strong> A high test pass rate does not prove that the implementation satisfies the original requirements.</p>
+
+    <h2>14. Common Coding Agent Mistakes</h2><table><thead><tr><th>Mistake</th><th>Prevention</th></tr></thead><tbody><tr><td>Editing before understanding</td><td>Require repository exploration</td></tr><tr><td>Changing unrelated files</td><td>Define scope and inspect diff</td></tr><tr><td>Introducing unnecessary packages</td><td>Check existing dependencies</td></tr><tr><td>Hallucinating APIs</td><td>Verify installed versions</td></tr><tr><td>Repeatedly retrying failed commands</td><td>Investigate root causes</td></tr><tr><td>Overwriting developer changes</td><td>Inspect Git status</td></tr><tr><td>Weak tests</td><td>Validate meaningful assertions</td></tr><tr><td>Excessive context usage</td><td>Use selective retrieval</td></tr><tr><td>Unsafe production actions</td><td>Require approvals</td></tr><tr><td>Claiming tests passed without running them</td><td>Demand execution evidence</td></tr></tbody></table>
+
+    <h2>15. Recommended Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Coding Agent Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Task Understanding</td><td>P0</td></tr><tr><td>3</td><td>Repository Exploration</td><td>P0</td></tr><tr><td>4</td><td>Agent Planning</td><td>P0</td></tr><tr><td>5</td><td>Tool Execution</td><td>P0</td></tr><tr><td>6</td><td>Code Editing</td><td>P0</td></tr><tr><td>7</td><td>Automated Testing</td><td>P0</td></tr><tr><td>8</td><td>Error Recovery</td><td>P0</td></tr><tr><td>9</td><td>Git and Pull Requests</td><td>P0</td></tr><tr><td>10</td><td>Human Approval Gates</td><td>P0</td></tr><tr><td>11</td><td>Multi-Agent Workflows</td><td>P1</td></tr><tr><td>12</td><td>Context Optimization</td><td>P0</td></tr><tr><td>13</td><td>Agent Security</td><td>P0</td></tr><tr><td>14</td><td>Agent Evaluation</td><td>P1</td></tr></tbody></table>
+
+    <h2>16. Quick Knowledge Check</h2><ol><li><p>What distinguishes a coding agent from simple autocomplete?</p><ul><li>It can perform multi-step development tasks using tools</li><li>It only predicts the next word</li><li>It guarantees bug-free code</li></ul></li><li><p>What should an agent do before modifying a large existing project?</p><ul><li>Replace the architecture</li><li>Inspect relevant code and project instructions</li><li>Delete existing tests</li></ul></li><li><p>Which action should normally require explicit approval?</p><ul><li>Reading a public source file</li><li>Deploying to production</li><li>Opening a local text file</li></ul></li></ol><p><strong>Check Answers</strong></p>
+    <h2>Key Takeaway</h2><p>Coding Agent Workflows combine task understanding, repository exploration, planning, tool execution, automated testing, iterative debugging, and human review to help developers complete software tasks more efficiently.</p><p><strong>Next recommended topic:</strong> 132. AI-Powered DevOps — AI-Assisted CI/CD, Infrastructure Automation, Deployment Analysis, and Incident Response.</p>
   </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+  <script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

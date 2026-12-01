@@ -1,23 +1,239 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AI Refactoring | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Refactoring | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>AI Refactoring</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>AI Refactoring — Complete Developer Guide</h1>
+<p class="lead">AI Refactoring uses artificial intelligence to improve existing code so it is cleaner, more readable, maintainable, reusable, and potentially more efficient without intentionally changing its external behavior.</p>
+<p>For example, AI can analyze a large React Native component and suggest splitting it into smaller components, custom hooks, and reusable utilities. <strong>Priority: P0</strong> for maintaining large production applications.</p>
+
+<h2>1. How AI Refactoring Works</h2>
+<ol>
+<li>Analyze existing code for complexity, duplication, dependencies, and code smells.</li>
+<li>Establish baseline tests and behavior.</li>
+<li>Plan structural changes that preserve intended behavior.</li>
+<li>Extract, simplify, rename, or restructure code incrementally.</li>
+<li>Run type checks, lint, tests, and performance checks.</li>
+<li>Review the diff and merge only after developer verification.</li>
+</ol>
+<p>The key rule is: refactor the implementation while preserving behavior. Performance optimization and business-rule changes should be separate, explicitly scoped tasks.</p>
+
+<h2>2. Types of AI Refactoring</h2>
+<table>
+<thead><tr><th>Type</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>Extract function</td><td>Split a large function into smaller functions.</td></tr>
+<tr><td>Extract component</td><td>Split complex React components.</td></tr>
+<tr><td>Extract custom hook</td><td>Reuse React stateful logic.</td></tr>
+<tr><td>Remove duplication</td><td>Consolidate repeated logic.</td></tr>
+<tr><td>Rename variables</td><td>Improve naming and readability.</td></tr>
+<tr><td>Simplify conditionals</td><td>Reduce nested if statements.</td></tr>
+<tr><td>Improve type safety</td><td>Replace unnecessary <code>any</code> types.</td></tr>
+<tr><td>Dependency cleanup</td><td>Remove unnecessary dependencies.</td></tr>
+<tr><td>Service extraction</td><td>Move business logic out of controllers.</td></tr>
+<tr><td>Error-handling cleanup</td><td>Standardize error handling.</td></tr>
+<tr><td>Database refactoring</td><td>Improve query organization.</td></tr>
+<tr><td>Async refactoring</td><td>Simplify promises and async flows.</td></tr>
+<tr><td>Architecture refactoring</td><td>Improve module boundaries.</td></tr>
+<tr><td>Test refactoring</td><td>Reduce duplicate test setup.</td></tr>
+</tbody>
+</table>
+
+<h2>3. AI Refactoring vs AI Code Generation vs AI Debugging</h2>
+<table>
+<thead><tr><th>Concept</th><th>Main goal</th></tr></thead>
+<tbody>
+<tr><td>AI Code Generation</td><td>Create new code or features.</td></tr>
+<tr><td>AI Refactoring</td><td>Improve existing code without changing intended behavior.</td></tr>
+<tr><td>AI Debugging</td><td>Find and fix incorrect behavior.</td></tr>
+<tr><td>AI Code Review</td><td>Identify risks and improvement opportunities.</td></tr>
+<tr><td>AI Test Generation</td><td>Generate tests to verify behavior.</td></tr>
+</tbody>
+</table>
+<p>A refactoring agent should not add features or change API contracts unless explicitly requested.</p>
+
+<h2>4. Practical Example — Refactor Node.js Code</h2>
+<pre><code>async function getMovies(req: any, res: any) {
+  try {
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 10;
+    const movies = await Movie.find({})
+      .skip((page - 1) * limit)
+      .limit(limit);
+    res.json(movies);
+  } catch (error) {
+    res.status(500).json({ message: "Something went wrong" });
+  }
+}</code></pre>
+<p>Problems include broad <code>any</code> types, mixed HTTP and database responsibilities, and no explicit pagination bounds.</p>
+<pre><code>type Pagination = {
+  page: number;
+  limit: number;
+};
+
+function parsePagination(query: Request["query"]): Pagination {
+  const page = Number(query.page ?? 1);
+  const limit = Number(query.limit ?? 10);
+
+  if (!Number.isInteger(page) || !Number.isInteger(limit) ||
+      page &lt; 1 || limit &lt; 1 || limit &gt; 100) {
+    throw new Error("Invalid pagination");
+  }
+
+  return { page, limit };
+}
+
+async function findMovies({ page, limit }: Pagination) {
+  return Movie.find({})
+    .skip((page - 1) * limit)
+    .limit(limit)
+    .lean();
+}</code></pre>
+<p>The refactored version separates responsibilities and clarifies types. Tightening validation and changing error propagation can change behavior, so those changes require API agreement and regression tests.</p>
+
+<h2>5. AI Refactoring for React Native</h2>
+<p>A large screen may handle UI rendering, API calls, state, filtering, navigation, and error handling in one file. A possible structure is:</p>
+<pre><code>src/
+  screens/DiscoverScreen.tsx
+  components/DiscoverBannerCarousel.tsx
+  components/MovieList.tsx
+  components/EmptyState.tsx
+  hooks/useDiscoverMovies.ts
+  services/discoverService.ts
+  types/discover.types.ts</code></pre>
+<p>This is an example, not a requirement. Follow the application's established conventions and refactor only when the structure improves maintainability.</p>
+
+<h2>6. AI Refactoring for Node.js Architecture</h2>
+<pre><code>HTTP Request
+  → Route and middleware
+  → Controller: request and response handling
+  → Service: business rules
+  → Repository or Model: database access
+  → MongoDB</code></pre>
+<p>Separating layers can make testing easier, but adding layers to a small application can introduce unnecessary complexity. Refactor when the structure solves a real problem.</p>
+
+<h2>7. AI Refactoring with Codex, Cursor, or Claude Code</h2>
+<pre><code>Refactor the selected module in my existing project.
+
+Goal:
+Improve readability, maintainability, and type safety
+without changing external behavior.
+
+Requirements:
+- Inspect the implementation and related tests.
+- Identify duplication, large functions, and complexity.
+- Follow existing architecture and naming conventions.
+- Preserve API contracts, navigation, and business rules.
+- Make small, reviewable changes.
+- Run TypeScript, lint, and relevant tests.
+- Report changed files and remaining risks.
+- Do not make unrelated feature changes.</code></pre>
+
+<h2>8. Safe AI Refactoring Workflow</h2>
+<ol>
+<li><strong>Select module:</strong> identify measurable maintenance problems.</li>
+<li><strong>Baseline tests:</strong> capture existing behavior.</li>
+<li><strong>AI analysis:</strong> identify smells and dependencies.</li>
+<li><strong>Refactor incrementally:</strong> make small focused changes.</li>
+<li><strong>Validate:</strong> run TypeScript, lint, tests, and performance checks.</li>
+<li><strong>Review Git diff:</strong> verify intended behavior is preserved.</li>
+<li><strong>Merge:</strong> use the normal review and deployment process.</li>
+</ol>
+<pre><code>git switch -c refactor/discover-screen
+npm run lint
+npx tsc --noEmit
+npm test
+git diff
+git diff --check</code></pre>
+
+<h2>9. AI Refactoring Metrics</h2>
+<table>
+<thead><tr><th>Metric</th><th>What it measures</th></tr></thead>
+<tbody>
+<tr><td>Cyclomatic complexity</td><td>Independent control-flow paths.</td></tr>
+<tr><td>Cognitive complexity</td><td>Difficulty of understanding code.</td></tr>
+<tr><td>Code duplication</td><td>Repeated implementation.</td></tr>
+<tr><td>Function length</td><td>Size of individual functions.</td></tr>
+<tr><td>File size</td><td>Potentially oversized modules.</td></tr>
+<tr><td>Dependency coupling</td><td>How tightly modules depend on each other.</td></tr>
+<tr><td>Test coverage</td><td>Code exercised by tests.</td></tr>
+<tr><td>Mutation score</td><td>Strength of test assertions.</td></tr>
+<tr><td>Build time</td><td>Impact on compilation.</td></tr>
+<tr><td>Runtime performance</td><td>Whether performance changed.</td></tr>
+</tbody>
+</table>
+<p>Lower complexity is generally desirable, but metric improvement does not prove that behavior was preserved.</p>
+
+<h2>10. Common Risks of AI Refactoring</h2>
+<table>
+<thead><tr><th>Risk</th><th>Prevention</th></tr></thead>
+<tbody>
+<tr><td>Changes business logic</td><td>Add characterization tests.</td></tr>
+<tr><td>Breaks API contracts</td><td>Use contract and integration tests.</td></tr>
+<tr><td>Introduces regressions</td><td>Run regression tests.</td></tr>
+<tr><td>Overengineering</td><td>Keep changes proportional.</td></tr>
+<tr><td>Removes necessary code</td><td>Review dependencies and usage.</td></tr>
+<tr><td>Breaks React hook rules</td><td>Use lint and component tests.</td></tr>
+<tr><td>Changes async behavior</td><td>Use concurrency and integration tests.</td></tr>
+<tr><td>Performance regressions</td><td>Profile before and after.</td></tr>
+<tr><td>Changes database behavior</td><td>Verify queries and transactions.</td></tr>
+<tr><td>Creates massive diffs</td><td>Refactor incrementally.</td></tr>
+</tbody>
+</table>
+
+<h2>11. When Should You Refactor?</h2>
+<ul>
+<li>A component is difficult to understand or modify.</li>
+<li>Multiple modules contain duplicated business logic.</li>
+<li>Tests are hard to write because responsibilities are mixed.</li>
+<li>Small changes frequently cause regressions.</li>
+<li>Dependencies are unnecessarily coupled.</li>
+<li>Type safety is poor.</li>
+<li>The code is difficult for new developers to maintain.</li>
+</ul>
+<p>Avoid refactoring simply because an AI tool suggests a different coding style.</p>
+
+<h2>12. Recommended Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>AI Refactoring fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Code smells</td><td>P0</td></tr>
+<tr><td>3</td><td>Extract function</td><td>P0</td></tr>
+<tr><td>4</td><td>Extract component</td><td>P0</td></tr>
+<tr><td>5</td><td>Extract custom hook</td><td>P0</td></tr>
+<tr><td>6</td><td>Remove duplication</td><td>P0</td></tr>
+<tr><td>7</td><td>Improve type safety</td><td>P0</td></tr>
+<tr><td>8</td><td>Simplify async code</td><td>P0</td></tr>
+<tr><td>9</td><td>Node.js service refactoring</td><td>P0</td></tr>
+<tr><td>10</td><td>React Native architecture refactoring</td><td>P0</td></tr>
+<tr><td>11</td><td>Database refactoring</td><td>P1</td></tr>
+<tr><td>12</td><td>Characterization and regression tests</td><td>P0</td></tr>
+<tr><td>13</td><td>Automated refactoring with agents</td><td>P1</td></tr>
+<tr><td>14</td><td>Refactoring metrics and evaluation</td><td>P1</td></tr>
+</tbody>
+</table>
+
+<h2>13. Quick Knowledge Check</h2>
+<ol>
+<li><strong>What is the primary goal of refactoring?</strong> Improve code structure while preserving intended behavior.</li>
+<li><strong>What should happen before a risky refactor?</strong> Establish baseline tests and behavior.</li>
+<li><strong>What is a common refactoring technique?</strong> Extract duplicated logic into a reusable function.</li>
+</ol>
+
+<h2>Key Takeaway</h2>
+<p>AI Refactoring combines code analysis, structural improvements, automated editing, regression testing, and developer review to make software easier to maintain while preserving intended behavior.</p>
+<p><strong>Next recommended topic:</strong> 128. AI Documentation Generation — Automated README Files, API Documentation, Architecture Guides, and Developer Knowledge Bases.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>
