@@ -1,23 +1,52 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Caching Strategies | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caching Strategies | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Caching Strategies</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Caching Strategies — Complete Developer Guide</h1>
+<p>Caching stores frequently accessed data closer to the application so reads are faster, backend load is lower, and systems can handle more traffic.</p>
+<p><strong>Priority:</strong> P0 — Essential for backend performance, scalability, and system design.</p>
+<h2>1. How Caching Works</h2><p>An application checks a cache using a stable key. On a hit, it returns the cached value. On a miss, it reads the source of truth, stores a suitable representation with an expiration policy, and returns the result.</p>
+<h2>2. Types of Caching Strategies</h2><table><thead><tr><th>Strategy</th><th>Read behavior</th><th>Write behavior</th></tr></thead><tbody><tr><td>Cache-aside</td><td>Application loads the cache after a miss</td><td>Application updates or invalidates the cache</td></tr><tr><td>Write-through</td><td>Reads come from cache</td><td>Cache synchronously writes to the database</td></tr><tr><td>Write-behind</td><td>Reads come from cache</td><td>Cache persists changes asynchronously</td></tr><tr><td>Read-through</td><td>Cache loads data from the source automatically</td><td>Application writes through the cache interface</td></tr></tbody></table>
+<h2>3. Visual Comparison</h2><pre><code>Cache-aside:  App -> Cache -> miss -> Database -> Cache -> App
+Write-through: App -> Cache -> Database
+Write-behind:  App -> Cache -> later Database
+Read-through: App -> Cache -> loader -> Database</code></pre>
+<h2>4. Which Strategy Should You Use?</h2><ul><li>Start with cache-aside for most read-heavy APIs.</li><li>Use write-through when cache freshness and synchronous persistence matter.</li><li>Use write-behind only when delayed persistence is safe and durable queueing is understood.</li><li>Use read-through when the cache platform supports the desired loader model.</li></ul>
+<h2>5. Node.js and Redis Example</h2><pre><code>import Redis from "ioredis";
+
+const redis = new Redis(process.env.REDIS_URL);
+
+async function getMovie(id) {
+  const key = `movie:${id}`;
+  const cached = await redis.get(key);
+  if (cached) return JSON.parse(cached);
+
+  const movie = await loadMovieFromDatabase(id);
+  await redis.set(key, JSON.stringify(movie), "EX", 300);
+  return movie;
+}</code></pre><p>Reuse the Redis connection, handle failures, bound response size, and never make the cache the only durable copy.</p>
+<h2>6. Cache Invalidation</h2><p>Invalidate or update a key after a successful write. Common techniques include explicit deletion, write-through updates, short TTLs, versioned keys, event-driven invalidation, and namespace changes.</p>
+<h2>7. Cache Eviction Policies</h2><table><thead><tr><th>Policy</th><th>Behavior</th></tr></thead><tbody><tr><td>LRU</td><td>Evict least recently used keys</td></tr><tr><td>LFU</td><td>Evict least frequently used keys</td></tr><tr><td>TTL-based</td><td>Remove expired entries</td></tr><tr><td>Random</td><td>Remove arbitrary entries when appropriate</td></tr></tbody></table>
+<h2>8. Cache Performance</h2><p>Measure hit ratio, miss ratio, latency, memory usage, evictions, expired keys, origin load, and stale-data incidents. A high hit ratio is useful only when cached responses are correct and fresh enough.</p>
+<h2>9. Advanced Caching Problems</h2><ul><li><strong>Cache stampede:</strong> many requests miss or refresh the same key together.</li><li><strong>Hot key:</strong> one key receives disproportionate traffic.</li><li><strong>Penetration:</strong> repeated requests for missing or invalid data.</li><li><strong>Stale data:</strong> cache outlives the acceptable freshness window.</li><li><strong>Invalidation race:</strong> an old response overwrites a newer value.</li></ul>
+<h2>10. Multi-Level Caching</h2><p>Use browser or CDN caching, an in-process cache, Redis or another shared cache, and a database in layers. Define ownership, TTL, invalidation, privacy, and fallback behavior for each layer.</p>
+<h2>11. Caching and Scalability</h2><p>Caching reduces database reads and latency, but increases consistency and memory-management complexity. Scale cache capacity, shard when needed, protect hot keys, and keep a durable fallback.</p>
+<h2>12. Preventing Stampedes</h2><ul><li>Use request coalescing or single-flight loading.</li><li>Add jitter to TTLs so keys do not expire simultaneously.</li><li>Refresh popular keys before expiry.</li><li>Use stale-while-revalidate where acceptable.</li><li>Apply locks carefully with bounded timeouts.</li></ul>
+<h2>13. Monitoring Cache Performance</h2><ul><li>Hit ratio and miss ratio</li><li>Cache read and write latency</li><li>Memory utilization and evictions</li><li>Hot-key concentration</li><li>Database load before and after caching</li><li>Stale or invalidation errors</li><li>Redis connection and replication health</li></ul>
+<h2>14. Caching Strategy Practice</h2><ol><li>Repeated movie-detail reads: start with cache-aside and a bounded TTL.</li><li>Inventory accuracy after purchase: prioritize write ordering and invalidation correctness.</li><li>Many requests hit a key as it expires: this is a cache stampede.</li></ol>
+<h2>15. Common Caching Mistakes</h2><ul><li>No expiration or invalidation strategy</li><li>Caching private data without tenant-aware keys</li><li>Using unbounded values or unlimited memory</li><li>Creating a cache connection per request</li><li>Ignoring stale-data and race conditions</li><li>Assuming cache availability equals database durability</li><li>Scaling the cache without monitoring origin behavior</li></ul>
+<h2>16. Review Caching with Codex</h2><p>Give an AI coding agent access patterns, freshness requirements, key design, failure behavior, workload metrics, and privacy constraints. Ask it to propose TTLs, invalidation, stampede protection, tests, monitoring, and a rollback plan.</p>
+<h2>17. Caching Strategies Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Cache hits, misses, keys, and TTL</td><td>P0</td></tr><tr><td>2</td><td>Cache-aside, write-through, and write-behind</td><td>P0</td></tr><tr><td>3</td><td>Redis and Node.js integration</td><td>P0</td></tr><tr><td>4</td><td>Invalidation and consistency</td><td>P0</td></tr><tr><td>5</td><td>Eviction and memory management</td><td>P0</td></tr><tr><td>6</td><td>Stampedes, hot keys, and penetration</td><td>P0</td></tr><tr><td>7</td><td>Multi-level caching and scalability</td><td>P0</td></tr><tr><td>8</td><td>Monitoring, privacy, and cost</td><td>P0</td></tr></tbody></table>
+<h2>18. Knowledge Check</h2><ol><li>Repeated movie reads? Use cache-aside as a reasonable starting point.</li><li>Inventory after purchases? Make write ordering and invalidation correct.</li><li>Many requests hit a key as it expires? Cache stampede.</li></ol>
+<h2>Key Takeaway</h2><p>Caching improves latency and capacity when keys, TTLs, invalidation, eviction, privacy, and failure behavior are designed deliberately. It accelerates a durable source of truth; it does not replace one.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

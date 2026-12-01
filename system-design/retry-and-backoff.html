@@ -1,23 +1,270 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Retry and Backoff | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retry and Backoff | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Retry and Backoff</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Retry and Backoff — Complete Developer Guide</h1>
+<p class="lead">Retry and Backoff is a fault-tolerance technique where an application retries a failed operation after waiting for a calculated delay instead of retrying immediately.</p>
+<p><strong>Priority: P0.</strong> It is essential for Node.js, microservices, distributed systems, message queues, and production reliability.</p>
+
+<h2>What is Retry and Backoff?</h2>
+<p>If an API receives a temporary HTTP 503 response, it may wait briefly and retry. If the dependency remains unavailable, the operation stops after a configured number of attempts. The important principle is to retry temporary failures, not permanent failures.</p>
+<p>A network timeout may succeed on the next attempt, but an invalid API key will not be fixed by retrying.</p>
+
+<h2>1. How Retry and Backoff Works</h2>
+<ol>
+<li>Send the initial request.</li>
+<li>Classify the failure as retryable or permanent.</li>
+<li>Stop immediately for permanent errors or when the retry budget is exhausted.</li>
+<li>Calculate a bounded delay.</li>
+<li>Add jitter when many clients may retry together.</li>
+<li>Retry until the operation succeeds, the deadline expires, or the attempt limit is reached.</li>
+</ol>
+
+<h2>2. Types of Retry Strategies</h2>
+<table>
+<thead><tr><th>Strategy</th><th>Behavior</th><th>Best use</th></tr></thead>
+<tbody>
+<tr><td>Immediate retry</td><td>Retries without waiting.</td><td>Rare, extremely short transient issues.</td></tr>
+<tr><td>Fixed delay</td><td>Waits the same duration each time.</td><td>Simple controlled workloads.</td></tr>
+<tr><td>Linear backoff</td><td>Increases delay by a fixed amount.</td><td>Moderate retry traffic.</td></tr>
+<tr><td>Exponential backoff</td><td>Multiplies the delay after each failure.</td><td>Distributed systems.</td></tr>
+<tr><td>Exponential backoff with jitter</td><td>Adds randomness to exponential delays.</td><td>Production APIs and microservices.</td></tr>
+<tr><td>Server-directed retry</td><td>Honors <code>Retry-After</code> where appropriate.</td><td>Rate-limited APIs.</td></tr>
+<tr><td>Decorrelated jitter</td><td>Randomizes delay based on the previous delay.</td><td>Large distributed workloads.</td></tr>
+</tbody>
+</table>
+<p><strong>Recommended default:</strong> capped exponential backoff with jitter, a maximum attempt count, and an overall deadline.</p>
+
+<h2>3. Comparing Backoff Strategies</h2>
+<p>With a base delay of one second and a maximum delay of eight seconds:</p>
+<ul>
+<li>Fixed delay: 1s, 1s, 1s, 1s.</li>
+<li>Linear backoff: 1s, 2s, 3s, 4s.</li>
+<li>Exponential backoff: 1s, 2s, 4s, 8s.</li>
+</ul>
+<p>Exponential delays should be capped. Jitter is randomized and spreads requests across time.</p>
+
+<h2>4. Exponential Backoff Formula</h2>
+<p>For retry number <code>n</code>, starting at zero:</p>
+<pre><code>D_n = min(D_max, D_base × 2^n)
+D_jitter = U(0, D_n)</code></pre>
+<ul>
+<li><code>D_base</code>: initial delay.</li>
+<li><code>D_max</code>: maximum permitted delay.</li>
+<li><code>n</code>: zero-based retry number.</li>
+<li><code>U(0, D_n)</code>: a uniformly random delay between zero and the calculated cap.</li>
+</ul>
+
+<h2>5. Why Jitter Matters</h2>
+<p>If 10,000 clients receive a 503 at the same time and all wait exactly two seconds, they retry together and create another traffic spike. Jitter randomizes each delay, spreading retry requests over time and reducing synchronization.</p>
+
+<h2>6. Which HTTP Errors Should Be Retried?</h2>
+<table>
+<thead><tr><th>Error</th><th>Retry?</th><th>Explanation</th></tr></thead>
+<tbody>
+<tr><td>408 Request Timeout</td><td>Usually</td><td>Temporary timeout, subject to operation safety.</td></tr>
+<tr><td>429 Too Many Requests</td><td>Usually</td><td>Respect <code>Retry-After</code>.</td></tr>
+<tr><td>500 Internal Server Error</td><td>Sometimes</td><td>Depends on the operation and service contract.</td></tr>
+<tr><td>502 Bad Gateway</td><td>Usually</td><td>Often a temporary upstream failure.</td></tr>
+<tr><td>503 Service Unavailable</td><td>Usually</td><td>Temporary service unavailability.</td></tr>
+<tr><td>504 Gateway Timeout</td><td>Usually</td><td>Upstream timeout.</td></tr>
+<tr><td>400 Bad Request</td><td>No</td><td>Invalid request.</td></tr>
+<tr><td>401 Unauthorized</td><td>No</td><td>Authentication issue.</td></tr>
+<tr><td>403 Forbidden</td><td>No</td><td>Authorization issue.</td></tr>
+<tr><td>404 Not Found</td><td>Usually no</td><td>Resource usually does not exist.</td></tr>
+<tr><td>Network timeout</td><td>Sometimes</td><td>The operation may already have succeeded.</td></tr>
+</tbody>
+</table>
+<p><strong>Critical:</strong> Retrying a payment or another state-changing request can duplicate the operation. Use idempotency keys or an API-supported deduplication mechanism.</p>
+
+<h2>7. Node.js + TypeScript Implementation</h2>
+<pre><code>type RetryOptions = {
+  maxAttempts: number;
+  baseDelayMs: number;
+  maxDelayMs: number;
+  shouldRetry: (error: unknown) =&gt; boolean;
+};
+
+const sleep = (ms: number) =&gt;
+  new Promise&lt;void&gt;((resolve) =&gt; setTimeout(resolve, ms));
+
+async function retryWithBackoff&lt;T&gt;(
+  operation: () =&gt; Promise&lt;T&gt;,
+  options: RetryOptions
+): Promise&lt;T&gt; {
+  const { maxAttempts, baseDelayMs, maxDelayMs, shouldRetry } = options;
+
+  if (!Number.isInteger(maxAttempts) || maxAttempts &lt; 1 ||
+      baseDelayMs &lt; 0 || maxDelayMs &lt; baseDelayMs) {
+    throw new Error("Invalid retry configuration");
+  }
+
+  for (let attempt = 1; attempt &lt;= maxAttempts; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (attempt === maxAttempts || !shouldRetry(error)) throw error;
+      const cap = Math.min(maxDelayMs, baseDelayMs * 2 ** (attempt - 1));
+      await sleep(Math.random() * cap);
+    }
+  }
+
+  throw new Error("Unexpected retry state");
+}</code></pre>
+<p>For production, add an overall deadline, cancellation, metrics, tracing, and support for server-directed retry delays.</p>
+
+<h2>8. Using Retry with an External API</h2>
+<pre><code>class HttpError extends Error {
+  constructor(public status: number) {
+    super(`HTTP ${status}`);
+  }
+}
+
+async function fetchTrendingMovies() {
+  const response = await fetch(
+    "https://api.example.com/trending",
+    { signal: AbortSignal.timeout(2000) }
+  );
+
+  if (!response.ok) throw new HttpError(response.status);
+  return response.json();
+}
+
+const movies = await retryWithBackoff(fetchTrendingMovies, {
+  maxAttempts: 3,
+  baseDelayMs: 500,
+  maxDelayMs: 4000,
+  shouldRetry: (error) =&gt; {
+    if (error instanceof HttpError) {
+      return [408, 429, 500, 502, 503, 504].includes(error.status);
+    }
+    return error instanceof Error &&
+      ["TimeoutError", "TypeError"].includes(error.name);
+  },
+});</code></pre>
+<p>This example retries a read-only API call at most three total attempts. Network errors require more precise classification in production.</p>
+
+<h2>9. Retry with Circuit Breaker</h2>
+<p>Retries and circuit breakers should work together. Use a bounded retry budget inside a circuit breaker, then fail fast when the dependency is in a sustained outage.</p>
+<ul>
+<li>Attempt the request only when the circuit allows it.</li>
+<li>Retry only classified transient failures.</li>
+<li>Use backoff and jitter between attempts.</li>
+<li>Return a fallback or error when the budget is exhausted.</li>
+</ul>
+<p>Avoid excessive nested retries across API gateways, services, SDKs, and database clients. Three retries at each of three layers can multiply downstream requests dramatically.</p>
+
+<h2>10. Retry in Message Queues</h2>
+<table>
+<thead><tr><th>Technology</th><th>Retry approach</th></tr></thead>
+<tbody>
+<tr><td>BullMQ</td><td>Built-in attempts and backoff.</td></tr>
+<tr><td>RabbitMQ</td><td>Retry queues, TTL, and dead-letter exchanges.</td></tr>
+<tr><td>Amazon SQS</td><td>Visibility timeout and redrive policy.</td></tr>
+<tr><td>Apache Kafka</td><td>Consumer-controlled retries and retry topics.</td></tr>
+</tbody>
+</table>
+<pre><code>await notificationQueue.add("send-notification", {
+  userId: "user_101",
+  movieId: "movie_501",
+}, {
+  attempts: 5,
+  backoff: {
+    type: "exponential",
+    delay: 1000,
+  },
+});</code></pre>
+<p>After repeated failures, inspect failed jobs and configure retention and cleanup policies.</p>
+
+<h2>11. Retry Storms</h2>
+<p>A retry storm occurs when many clients repeatedly retry a failing dependency, creating more traffic while the service is least able to handle it.</p>
+<p>For example, 1,000 incoming requests per second with up to three total attempts can produce as many as 3,000 attempts per second when every attempt fails.</p>
+<p><strong>Mitigations:</strong> jitter, retry budgets, concurrency limits, circuit breakers, backpressure, and load shedding.</p>
+
+<h2>12. Production Retry Best Practices</h2>
+<table>
+<thead><tr><th>Practice</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>Maximum attempts</td><td>Prevents infinite retries.</td></tr>
+<tr><td>Overall deadline</td><td>Limits total operation time.</td></tr>
+<tr><td>Exponential backoff</td><td>Reduces pressure on failing services.</td></tr>
+<tr><td>Jitter</td><td>Avoids synchronized retries.</td></tr>
+<tr><td>Idempotency</td><td>Prevents duplicate side effects.</td></tr>
+<tr><td>Error classification</td><td>Avoids retrying permanent errors.</td></tr>
+<tr><td>Retry budget</td><td>Limits amplified traffic.</td></tr>
+<tr><td>Retry-After support</td><td>Respects server rate limits.</td></tr>
+<tr><td>Observability</td><td>Tracks failures and recovery.</td></tr>
+<tr><td>Circuit breaker</td><td>Stops retries during sustained outages.</td></tr>
+</tbody>
+</table>
+
+<h2>13. Retry and Backoff on AWS</h2>
+<p>AWS SDKs already include configurable retry mechanisms for many AWS service calls. Avoid blindly adding application retries on top of SDK retries.</p>
+<ul>
+<li>Use SDK retry settings intentionally and document ownership of retries.</li>
+<li>Amazon SQS provides redelivery and dead-letter queue handling for asynchronous workloads.</li>
+<li>ECS workers should implement application-level processing and failure policies.</li>
+<li>Use CloudWatch metrics and logs to monitor retry counts, latency, and failed operations.</li>
+</ul>
+
+<h2>14. Common Production Mistakes</h2>
+<ul>
+<li>Retrying every error instead of only transient failures.</li>
+<li>Using infinite retries or no delay.</li>
+<li>Omitting jitter in a distributed workload.</li>
+<li>Retrying payments without idempotency protection.</li>
+<li>Ignoring <code>Retry-After</code>.</li>
+<li>Having no overall deadline.</li>
+<li>Retrying independently at every service layer.</li>
+<li>Failing to monitor retry counts and outcomes.</li>
+<li>Retrying during sustained outages instead of opening a circuit.</li>
+</ul>
+
+<h2>15. Interactive Knowledge Check</h2>
+<ol>
+<li><strong>What is the primary purpose of exponential backoff?</strong> Increase the delay between retries.</li>
+<li><strong>Why is jitter important?</strong> It spreads retry traffic over time.</li>
+<li><strong>Which HTTP status commonly indicates rate limiting?</strong> 429.</li>
+<li><strong>What is essential when retrying a payment request?</strong> Idempotency protection.</li>
+</ol>
+
+<h2>16. Retry and Backoff Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Retry fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Transient vs permanent failures</td><td>P0</td></tr>
+<tr><td>3</td><td>Fixed delay</td><td>P0</td></tr>
+<tr><td>4</td><td>Linear backoff</td><td>P0</td></tr>
+<tr><td>5</td><td>Exponential backoff</td><td>P0</td></tr>
+<tr><td>6</td><td>Jitter strategies</td><td>P0</td></tr>
+<tr><td>7</td><td>Retry limits</td><td>P0</td></tr>
+<tr><td>8</td><td>Timeouts and deadlines</td><td>P0</td></tr>
+<tr><td>9</td><td>Idempotency</td><td>P0</td></tr>
+<tr><td>10</td><td>HTTP retry policies</td><td>P0</td></tr>
+<tr><td>11</td><td>Circuit breaker integration</td><td>P0</td></tr>
+<tr><td>12</td><td>Retry budgets</td><td>P0</td></tr>
+<tr><td>13</td><td>Message queue retries</td><td>P0</td></tr>
+<tr><td>14</td><td>Dead-letter queues</td><td>P0</td></tr>
+<tr><td>15</td><td>Monitoring and testing</td><td>P0</td></tr>
+<tr><td>16</td><td>Production retry design</td><td>P0</td></tr>
+</tbody>
+</table>
+
+<h2>Key Takeaway</h2>
+<p>Retry and Backoff improves resilience against temporary failures. The production-ready approach is bounded retries, exponential backoff, jitter, idempotency, and an overall deadline.</p>
+<p><strong>Next recommended topic:</strong> 150. Bulkhead Pattern — Resource Isolation, Concurrency Limits, and Cascading Failure Prevention.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

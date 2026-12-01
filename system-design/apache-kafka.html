@@ -1,23 +1,47 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Apache Kafka | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apache Kafka | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Apache Kafka</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Apache Kafka — Complete Developer Guide</h1>
+<p>Apache Kafka is a distributed event-streaming platform for publishing, storing, processing, and replaying high-volume streams of records.</p>
+<p><strong>Priority:</strong> P0 — Essential for event-driven architecture, microservices, and large-scale distributed systems.</p>
+<h2>1. How Apache Kafka Works</h2><p>Producers append records to topic partitions. Kafka stores records for a retention period, while consumers track offsets and read records independently. Brokers replicate partitions for fault tolerance.</p>
+<h2>2. Core Kafka Concepts</h2><table><thead><tr><th>Concept</th><th>Purpose</th></tr></thead><tbody><tr><td>Broker</td><td>Kafka server that stores and serves records</td></tr><tr><td>Cluster</td><td>Collection of brokers</td></tr><tr><td>Topic</td><td>Named stream of records</td></tr><tr><td>Partition</td><td>Ordered append-only log within a topic</td></tr><tr><td>Offset</td><td>Record position within a partition</td></tr><tr><td>Producer</td><td>Publishes records</td></tr><tr><td>Consumer</td><td>Reads records</td></tr><tr><td>Consumer group</td><td>Shares partitions among consumers</td></tr><tr><td>Replication</td><td>Copies partitions across brokers</td></tr></tbody></table>
+<h2>3. Topics, Partitions, and Offsets</h2><p>A topic is split into partitions for parallelism. Records in one partition are ordered by offset. A message key controls partition selection and is important when events for the same entity must remain ordered.</p>
+<h2>4. Kafka Consumer Groups</h2><p>Within one consumer group, each partition is assigned to one active consumer at a time. If a topic has three partitions and a group has five consumers, at most three consumers actively own partitions; the others wait for reassignment.</p>
+<h2>5. Kafka vs RabbitMQ vs SQS vs BullMQ</h2><table><thead><tr><th>Technology</th><th>Best fit</th></tr></thead><tbody><tr><td>Kafka</td><td>Replayable high-throughput streams and consumer groups</td></tr><tr><td>RabbitMQ</td><td>Broker routing, acknowledgements, and protocols</td></tr><tr><td>Amazon SQS</td><td>Managed durable AWS queues</td></tr><tr><td>BullMQ</td><td>Node.js jobs backed by Redis</td></tr></tbody></table>
+<h2>6. Node.js and TypeScript Example</h2><pre><code>await producer.send({
+  topic: "movie-events",
+  messages: [{
+    key: movieId,
+    value: JSON.stringify({
+      id: eventId,
+      type: "review.created",
+      version: 1,
+      data: review
+    })
+  }]
+});</code></pre><p>Use schema validation, stable event types, correlation IDs, and keys that match ordering requirements.</p>
+<h2>7. Message Delivery Guarantees</h2><table><thead><tr><th>Setting</th><th>Meaning</th></tr></thead><tbody><tr><td>At-most-once</td><td>May lose records but avoids repeated processing</td></tr><tr><td>At-least-once</td><td>Retries reduce loss but duplicates are possible</td></tr><tr><td>Exactly-once semantics</td><td>Can coordinate Kafka processing and commits within supported boundaries; external effects still need idempotency</td></tr></tbody></table>
+<h2>8. Replication and Fault Tolerance</h2><p>Kafka replicates partitions across brokers. The leader handles writes and reads while followers replicate. Configure replication factor, in-sync replicas, acknowledgements, and minimum in-sync replicas according to durability requirements.</p>
+<h2>9. Retention vs Compaction</h2><table><thead><tr><th>Policy</th><th>Behavior</th></tr></thead><tbody><tr><td>Time or size retention</td><td>Deletes older records after a configured limit</td></tr><tr><td>Log compaction</td><td>Retains the latest record for each key</td></tr><tr><td>Both</td><td>Combines history limits with latest-state retention</td></tr></tbody></table>
+<h2>10. Partitioning Design</h2><p>Choose a partition count based on throughput, consumer parallelism, and future growth. Avoid hot keys, keep ordering scope explicit, and remember that increasing partitions can change key-to-partition mapping.</p>
+<h2>11. Consumer Lag</h2><p>Consumer lag is the difference between the latest available offset and a consumer's committed offset. High lag can indicate slow processing, insufficient consumers, downstream bottlenecks, rebalances, or broker problems.</p>
+<h2>12. Kafka in AWS Production</h2><p>Amazon MSK provides managed Kafka infrastructure. Plan brokers, subnets, security groups, storage, encryption, IAM or SASL authentication, multi-AZ replication, client connectivity, backups, upgrades, and monitoring.</p>
+<h2>13. Monitoring Metrics</h2><ul><li>Consumer lag and records consumed</li><li>Bytes and records in/out</li><li>Request latency and error rate</li><li>Under-replicated and offline partitions</li><li>Broker CPU, memory, disk, and network</li><li>Rebalances and failed fetch or produce requests</li><li>Log retention and storage growth</li></ul>
+<h2>14. Common Kafka Problems</h2><ul><li>Too few partitions for required parallelism</li><li>Hot keys creating uneven load</li><li>Consumers committing offsets before processing succeeds</li><li>No schema compatibility or versioning</li><li>Unbounded retries and poison records</li><li>Ignoring lag and storage growth</li><li>Non-idempotent external side effects</li><li>Publishing directly after a database write without an outbox</li></ul>
+<h2>15. Kafka Architecture Practice</h2><ol><li>Ordering is guaranteed within a partition, not globally by default.</li><li>Five consumers with three partitions means at most three active owners in that group.</li><li>Retention and offsets let consumers reread historical events.</li><li>Use a transactional outbox when a database write must be paired with an event publish.</li></ol>
+<h2>16. Review with Codex</h2><p>Give an AI coding agent traffic, partition keys, ordering, retention, consumer groups, schemas, delivery guarantees, external side effects, and failure behavior. Ask it to design partitioning, idempotency, outbox handling, lag alerts, and recovery procedures.</p>
+<h2>17. Kafka Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Topics, brokers, partitions, and offsets</td><td>P0</td></tr><tr><td>2</td><td>Producers, keys, and schemas</td><td>P0</td></tr><tr><td>3</td><td>Consumer groups and rebalancing</td><td>P0</td></tr><tr><td>4</td><td>Delivery guarantees and commits</td><td>P0</td></tr><tr><td>5</td><td>Replication and fault tolerance</td><td>P0</td></tr><tr><td>6</td><td>Retention, compaction, and replay</td><td>P0</td></tr><tr><td>7</td><td>Kafka Streams, MSK, and monitoring</td><td>P0</td></tr><tr><td>8</td><td>Lag, scaling, security, and operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Kafka provides durable, partitioned, replayable event streams. Production Kafka requires deliberate partition keys, consumer groups, schemas, offsets, replication, retention, idempotent side effects, lag monitoring, and operational capacity planning.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

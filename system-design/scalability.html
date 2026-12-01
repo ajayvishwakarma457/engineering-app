@@ -1,23 +1,43 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Scalability | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scalability | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Scalability</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Scalability — Complete Developer Guide</h1>
+<p>Scalability is a system's ability to handle increasing traffic, data, users, and workload while maintaining acceptable performance, reliability, and cost.</p>
+<p><strong>Priority:</strong> P0 — Essential for system design, backend development, and cloud architecture.</p>
+<h2>1. How Scalability Works</h2><p>Measure the current bottleneck, estimate future demand, increase capacity at the constrained layer, and verify the result with realistic load tests. Scaling one layer does not solve a different layer's bottleneck.</p>
+<h2>2. Types of Scalability</h2><table><thead><tr><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td>Vertical scaling</td><td>Increase resources of one machine or service</td></tr><tr><td>Horizontal scaling</td><td>Add more instances or replicas</td></tr><tr><td>Diagonal scaling</td><td>Combine larger instances with more replicas</td></tr></tbody></table>
+<h2>3. Vertical vs Horizontal Scaling</h2><table><thead><tr><th>Approach</th><th>Benefits</th><th>Limits</th></tr></thead><tbody><tr><td>Vertical</td><td>Simple, often preserves application assumptions</td><td>Hardware ceiling and possible restart or downtime</td></tr><tr><td>Horizontal</td><td>Higher capacity, fault isolation, and elasticity</td><td>Requires statelessness, coordination, and distributed-system design</td></tr></tbody></table>
+<h2>4. Scaling a Node.js API on AWS</h2><p>Place stateless Node.js instances behind an Application Load Balancer. Store durable data in a database, sessions in shared storage or tokens, repeated reads in Redis, and slow work in SQS workers or Lambda.</p><pre><code>Clients
+  -> CloudFront / API Gateway / ALB
+  -> Multiple Node.js instances
+  -> Redis + Database
+  -> SQS workers for asynchronous jobs</code></pre>
+<h2>5. Capacity Planning</h2><p>Estimate average and peak requests per second, request duration, concurrency, payload size, database operations, storage growth, and retention.</p><pre><code>Concurrency ≈ requests per second × average duration
+Peak RPS = average RPS × peak multiplier
+Storage growth = daily growth × retention period</code></pre>
+<h2>6. Scalability at Different Layers</h2><table><thead><tr><th>Layer</th><th>Scaling techniques</th></tr></thead><tbody><tr><td>Edge and API</td><td>CDN, caching, rate limits, load balancing</td></tr><tr><td>Application</td><td>Replicas, autoscaling, stateless services</td></tr><tr><td>Data</td><td>Indexes, replicas, partitioning, sharding</td></tr><tr><td>Async work</td><td>Queues, workers, batching, backpressure</td></tr><tr><td>Storage</td><td>Lifecycle rules, partitioning, object storage</td></tr></tbody></table>
+<h2>7. Stateless vs Stateful Applications</h2><p>Stateless instances can be added or removed without losing user state. Keep sessions, files, locks, and durable state in shared systems such as databases, object storage, caches, or managed session stores.</p>
+<h2>8. Database Scalability</h2><ul><li>Measure query latency, CPU, memory, connections, locks, and I/O.</li><li>Add indexes based on real query plans.</li><li>Use read replicas for read-heavy workloads.</li><li>Partition or shard when a single node is insufficient.</li><li>Use connection pooling and bounded concurrency.</li><li>Choose a NoSQL model around access patterns when appropriate.</li></ul>
+<h2>9. Redis and Caching</h2><p>Cache expensive or repeated reads with stable keys and TTLs. Monitor hit ratio, evictions, memory, stale-data risk, and invalidation. Caching improves capacity but does not replace a durable source of truth.</p>
+<h2>10. Queue-Based Scalability</h2><p>Queues absorb bursts and decouple producers from consumers. Scale workers using queue depth and message age, use visibility timeouts and DLQs, and make processing idempotent.</p>
+<h2>11. Autoscaling on AWS</h2><p>Autoscale ECS, EC2, EKS, Lambda concurrency, databases, and workers from meaningful signals such as CPU, memory, request rate, latency, queue depth, or oldest-message age. Set minimums, maximums, cooldowns, and safe downstream limits.</p>
+<h2>12. Load Testing Scalability</h2><ol><li>Define realistic traffic and user journeys.</li><li>Load test in an isolated environment.</li><li>Ramp traffic gradually and include peak bursts.</li><li>Observe latency percentiles, errors, saturation, queues, and costs.</li><li>Identify the bottleneck and change one variable.</li><li>Repeat until targets and failure behavior are understood.</li></ol>
+<h2>13. Scalability Metrics</h2><ul><li>Requests per second and throughput</li><li>p50, p95, and p99 latency</li><li>Error and timeout rate</li><li>CPU, memory, network, and I/O saturation</li><li>Database connections, locks, and query latency</li><li>Cache hit ratio and evictions</li><li>Queue depth and oldest-message age</li><li>Cost per request or business transaction</li></ul>
+<h2>14. Scalability Decision Framework</h2><p>First determine whether the bottleneck is compute, memory, network, database, storage, locking, or an external dependency. Then choose vertical scaling, horizontal replicas, caching, partitioning, asynchronous processing, or architectural change based on measured evidence.</p>
+<h2>15. Common Scalability Mistakes</h2><ul><li>Adding API servers while the database remains the bottleneck</li><li>Storing sessions or files on local instance disks</li><li>Scaling without backpressure or downstream limits</li><li>Using unbounded database connections</li><li>Ignoring p95 and p99 latency</li><li>Load testing only average traffic</li><li>Optimizing theoretical scale before measuring actual demand</li><li>Forgetting cost, availability, and operational complexity</li></ul>
+<h2>16. Scalability with Codex</h2><p>Give an AI coding agent measured traffic, latency, error, resource, and database evidence. Ask it to identify bottlenecks, state assumptions, propose reversible changes, add tests and observability, and avoid changing infrastructure without explicit approval.</p>
+<h2>17. Scalability Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Throughput, latency, concurrency, and capacity</td><td>P0</td></tr><tr><td>2</td><td>Vertical and horizontal scaling</td><td>P0</td></tr><tr><td>3</td><td>Stateless services and load balancing</td><td>P0</td></tr><tr><td>4</td><td>Caching and Redis</td><td>P0</td></tr><tr><td>5</td><td>Database indexing, replicas, and partitioning</td><td>P0</td></tr><tr><td>6</td><td>Queues, workers, and backpressure</td><td>P0</td></tr><tr><td>7</td><td>Autoscaling and load testing</td><td>P0</td></tr><tr><td>8</td><td>Metrics, cost, and production trade-offs</td><td>P0</td></tr></tbody></table>
+<h2>18. Knowledge Check</h2><ol><li>What does horizontal scaling mean? Adding more instances or replicas.</li><li>What if MongoDB is the bottleneck and API servers are added? The database bottleneck remains.</li><li>Why are stateless APIs easier to scale? Any healthy instance can handle a request without local session state.</li></ol>
+<h2>Key Takeaway</h2><p>Scalability is evidence-driven capacity growth across every system layer. Strong designs measure bottlenecks, keep services stateless, use caches and queues deliberately, scale databases carefully, apply autoscaling, test realistic loads, and balance performance with reliability and cost.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

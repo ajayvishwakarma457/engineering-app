@@ -1,23 +1,198 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Database Partitioning | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Database Partitioning | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Database Partitioning</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Database Partitioning — Complete Developer Guide</h1>
+<p class="lead">Database partitioning divides a large table or collection into smaller, manageable pieces called partitions. It can improve data management, query performance for suitable workloads, and scalability.</p>
+<p>For example, 100 million movie reviews can be partitioned by date, movie ID, user ID, or another workload-appropriate key. <strong>Priority: P0</strong> for PostgreSQL, MongoDB, high-volume applications, and system design.</p>
+
+<h2>1. How Database Partitioning Works</h2>
+<p>The application continues using one logical table while the database routes records to smaller physical or logical partitions. When a query includes the partition key, the database may skip irrelevant partitions. This is called partition pruning.</p>
+
+<h2>2. Types of Database Partitioning</h2>
+<table>
+<thead><tr><th>Type</th><th>Explanation</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Horizontal</td><td>Divides rows into subsets.</td><td>Reviews grouped by year.</td></tr>
+<tr><td>Vertical</td><td>Divides columns into separate structures.</td><td>User profile vs preferences.</td></tr>
+<tr><td>Range</td><td>Divides records using ordered ranges.</td><td>Orders by month.</td></tr>
+<tr><td>List</td><td>Divides records using defined values.</td><td>Users by country.</td></tr>
+<tr><td>Hash</td><td>Distributes records using a hash.</td><td>Users by hashed ID.</td></tr>
+<tr><td>Composite</td><td>Combines partitioning methods.</td><td>Range by month, then hash by user.</td></tr>
+</tbody>
+</table>
+<p>Horizontal partitioning keeps the same columns in different row groups. Vertical partitioning stores different column groups separately and is generally a schema-design technique.</p>
+
+<h2>3. Range Partitioning</h2>
+<p>Range partitioning uses an ordered key such as a date or number. It is useful for transaction history, logs, audit records, time-series data, and monthly reporting.</p>
+<pre><code>Partition 2024: created_at &lt; 2025-01-01
+Partition 2025: 2025-01-01 &lt;= created_at &lt; 2026-01-01
+Partition 2026: 2026-01-01 &lt;= created_at &lt; 2027-01-01</code></pre>
+<p>Time-based queries can scan only the relevant partitions, but the newest partition may become a write hotspot.</p>
+
+<h2>4. List Partitioning</h2>
+<p>List partitioning places records into partitions based on specific values such as country, region, or tenant category. It can be useful for country-based data management, but categories may create uneven partition sizes.</p>
+
+<h2>5. Hash Partitioning</h2>
+<p>Hash partitioning uses a hash function to distribute records across partitions. It can balance writes when the key has good cardinality, but range and locality-based queries may need to examine multiple partitions.</p>
+
+<h2>6. PostgreSQL Partitioning Example</h2>
+<pre><code>CREATE TABLE reviews (
+  id BIGINT GENERATED ALWAYS AS IDENTITY,
+  movie_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  rating INTEGER NOT NULL,
+  created_at DATE NOT NULL
+) PARTITION BY RANGE (created_at);
+
+CREATE TABLE reviews_2025
+PARTITION OF reviews
+FOR VALUES FROM ('2025-01-01') TO ('2026-01-01');
+
+CREATE TABLE reviews_2026
+PARTITION OF reviews
+FOR VALUES FROM ('2026-01-01') TO ('2027-01-01');
+
+INSERT INTO reviews (movie_id, user_id, rating, created_at)
+VALUES (101, 501, 5, '2026-10-22');
+
+SELECT *
+FROM reviews
+WHERE created_at &gt;= '2026-10-01'
+  AND created_at &lt; '2026-11-01';</code></pre>
+<p>PostgreSQL routes the inserted row to <code>reviews_2026</code> and can prune irrelevant yearly partitions for the date-filtered query.</p>
+<pre><code>EXPLAIN (ANALYZE, BUFFERS)
+SELECT *
+FROM reviews
+WHERE created_at &gt;= '2026-10-01'
+  AND created_at &lt; '2026-11-01';</code></pre>
+<p>Inspect which partitions were scanned and compare execution time and buffer usage. A primary key or unique constraint on a partitioned table generally must include every partition-key column.</p>
+
+<h2>7. PostgreSQL Partition Pruning</h2>
+<p>Consider 100 million records across ten yearly partitions. A query filtering by <code>created_at</code> for one year may scan only the relevant partition. Queries that omit the partition key may scan many or all partitions.</p>
+
+<h2>8. Database Partitioning vs Sharding</h2>
+<table>
+<thead><tr><th>Feature</th><th>Partitioning</th><th>Sharding</th></tr></thead>
+<tbody>
+<tr><td>Primary idea</td><td>Divide data into partitions.</td><td>Distribute data across shards.</td></tr>
+<tr><td>One database server</td><td>Yes.</td><td>Typically multiple data-bearing nodes.</td></tr>
+<tr><td>Query routing</td><td>Partition pruning or routing.</td><td>Shard targeting or routing.</td></tr>
+<tr><td>Example</td><td>PostgreSQL monthly partitions.</td><td>MongoDB sharded cluster.</td></tr>
+</tbody>
+</table>
+<p>Partitioning describes how data is divided. Sharding commonly means distributing those divisions across separate database nodes.</p>
+
+<h2>9. MongoDB Sharding</h2>
+<p>MongoDB distributes a sharded collection across shards using a shard key.</p>
+<pre><code>sh.shardCollection(
+  "moviu.reviews",
+  { userId: "hashed" }
+);</code></pre>
+<p>A hashed <code>userId</code> can distribute writes, but queries using only <code>movieId</code> may contact multiple shards. Choose a shard key using query patterns, data distribution, indexing, uniqueness, and operational constraints.</p>
+
+<h2>10. Choosing the Right Partition Key</h2>
+<table>
+<thead><tr><th>Key</th><th>Advantage</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>createdAt</td><td>Efficient time-based pruning.</td><td>Recent partition may become hot.</td></tr>
+<tr><td>userId</td><td>Good for user-scoped access.</td><td>Movie-wide queries may span partitions.</td></tr>
+<tr><td>movieId</td><td>Efficient movie-scoped reads.</td><td>Popular movies may create hotspots.</td></tr>
+<tr><td>country</td><td>Geographic grouping.</td><td>Uneven distribution.</td></tr>
+<tr><td>Hashed ID</td><td>More balanced distribution.</td><td>Poor range locality.</td></tr>
+<tr><td>Composite key</td><td>Supports complex routing.</td><td>More design complexity.</td></tr>
+</tbody>
+</table>
+<p>The correct key depends on whether most requests are for a movie, a user, or a time range. Align the key with real query workloads.</p>
+
+<h2>11. Partitioning and Indexing</h2>
+<p>Partitioning reduces or organizes the data units considered; indexing locates records efficiently within those units. A partitioned table still needs carefully designed indexes.</p>
+<pre><code>CREATE INDEX idx_reviews_movie_created
+ON reviews (movie_id, created_at DESC);</code></pre>
+<p>Under PostgreSQL's partitioned-index model, corresponding indexes are created on the partitions.</p>
+
+<h2>12. Partitioning vs Replication</h2>
+<table>
+<thead><tr><th>Partitioning</th><th>Replication</th></tr></thead>
+<tbody>
+<tr><td>Splits data into subsets.</td><td>Copies data across nodes.</td></tr>
+<tr><td>Distributes storage and workload.</td><td>Improves availability and read scaling.</td></tr>
+<tr><td>Requires a routing strategy.</td><td>Requires a synchronization strategy.</td></tr>
+</tbody>
+</table>
+<p>A production database can use both partitioning and replication.</p>
+
+<h2>13. Database Partitioning on AWS</h2>
+<ul>
+<li>Amazon RDS for PostgreSQL supports declarative partitioning inside the database.</li>
+<li>Amazon Aurora PostgreSQL can combine partitioning with replication and managed storage.</li>
+<li>MongoDB Atlas supports sharding when distributed data is justified.</li>
+<li>Use CloudWatch, database metrics, and query plans to observe partition growth, hotspots, and pruning.</li>
+<li>Automate future partition creation, archival, migration, and validation.</li>
+</ul>
+
+<h2>14. Common Production Problems</h2>
+<table>
+<thead><tr><th>Problem</th><th>Recommended solution</th></tr></thead>
+<tbody>
+<tr><td>Too many small partitions</td><td>Choose practical partition sizes.</td></tr>
+<tr><td>Queries scan all partitions</td><td>Include partition-key filters.</td></tr>
+<tr><td>Uneven partition sizes</td><td>Reevaluate the key and boundaries.</td></tr>
+<tr><td>Hot partition</td><td>Improve distribution or workload design.</td></tr>
+<tr><td>Slow cross-partition queries</td><td>Review query patterns and indexes.</td></tr>
+<tr><td>Missing future partitions</td><td>Automate partition creation.</td></tr>
+<tr><td>Difficult unique constraints</td><td>Design keys with partition rules.</td></tr>
+<tr><td>Expensive migration</td><td>Use phased backfills and cutovers.</td></tr>
+<tr><td>Shard-key mismatch</td><td>Analyze actual query patterns.</td></tr>
+<tr><td>Operational complexity</td><td>Benchmark before introducing partitioning.</td></tr>
+</tbody>
+</table>
+
+<h2>15. Interactive Knowledge Check</h2>
+<ol>
+<li><strong>What is horizontal partitioning?</strong> Dividing rows into subsets.</li>
+<li><strong>Which type is natural for monthly transaction data?</strong> Range partitioning.</li>
+<li><strong>What is partition pruning?</strong> Skipping irrelevant partitions.</li>
+<li><strong>What is the difference between sharding and single-server partitioning?</strong> Sharding distributes data across nodes.</li>
+</ol>
+
+<h2>16. Database Partitioning Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Partitioning fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Horizontal partitioning</td><td>P0</td></tr>
+<tr><td>3</td><td>Vertical partitioning</td><td>P1</td></tr>
+<tr><td>4</td><td>Range partitioning</td><td>P0</td></tr>
+<tr><td>5</td><td>List partitioning</td><td>P1</td></tr>
+<tr><td>6</td><td>Hash partitioning</td><td>P0</td></tr>
+<tr><td>7</td><td>Composite partitioning</td><td>P1</td></tr>
+<tr><td>8</td><td>Partition-key selection</td><td>P0</td></tr>
+<tr><td>9</td><td>Partition pruning</td><td>P0</td></tr>
+<tr><td>10</td><td>PostgreSQL partitioning</td><td>P0</td></tr>
+<tr><td>11</td><td>MongoDB sharding</td><td>P0</td></tr>
+<tr><td>12</td><td>Partitioning vs replication</td><td>P0</td></tr>
+<tr><td>13</td><td>Partition indexing</td><td>P0</td></tr>
+<tr><td>14</td><td>Partition maintenance</td><td>P0</td></tr>
+<tr><td>15</td><td>Migration and rebalancing</td><td>P1</td></tr>
+<tr><td>16</td><td>Production partitioning design</td><td>P0</td></tr>
+</tbody>
+</table>
+
+<h2>Key Takeaway</h2>
+<p>Database partitioning divides large datasets into smaller logical or physical pieces. Success depends on selecting the right partition key, aligning queries with that key, and managing partition growth.</p>
+<p><strong>Next recommended topic:</strong> 152. Database Sharding — Shard Keys, Consistent Hashing, Rebalancing, Hotspots, and Distributed Queries.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

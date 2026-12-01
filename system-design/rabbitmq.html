@@ -1,23 +1,51 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>RabbitMQ | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RabbitMQ | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>RabbitMQ</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>RabbitMQ — Complete Developer Guide</h1>
+<p>RabbitMQ is an open-source message broker that routes messages from producers to queues through exchanges and bindings. It supports acknowledgements, routing keys, retries, dead-lettering, and multiple protocols.</p>
+<p><strong>Priority:</strong> P0 — Important for Node.js, microservices, background jobs, and distributed systems.</p>
+<h2>1. How RabbitMQ Works</h2><ol><li>Producer publishes a message to an exchange.</li><li>Exchange evaluates bindings and routing keys.</li><li>RabbitMQ places the message in matching queues.</li><li>Consumer receives and processes it.</li><li>Consumer acknowledges success or rejects the message.</li></ol>
+<h2>2. Core RabbitMQ Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Broker</td><td>Server that accepts, routes, and stores messages</td></tr><tr><td>Exchange</td><td>Routes messages to queues</td></tr><tr><td>Queue</td><td>Buffers messages for consumers</td></tr><tr><td>Binding</td><td>Connects an exchange to a queue</td></tr><tr><td>Routing key</td><td>Message routing value</td></tr><tr><td>Consumer</td><td>Reads messages</td></tr><tr><td>Acknowledgement</td><td>Confirms processing</td></tr><tr><td>Dead-letter exchange</td><td>Routes rejected or expired messages</td></tr></tbody></table>
+<h2>3. RabbitMQ Exchange Types</h2><table><thead><tr><th>Exchange</th><th>Routing behavior</th></tr></thead><tbody><tr><td>Direct</td><td>Exact routing-key match</td></tr><tr><td>Fanout</td><td>Broadcasts to every bound queue</td></tr><tr><td>Topic</td><td>Pattern matching with routing keys</td></tr><tr><td>Headers</td><td>Matches message headers</td></tr></tbody></table>
+<h2>4. RabbitMQ vs Apache Kafka</h2><table><thead><tr><th>RabbitMQ</th><th>Kafka</th></tr></thead><tbody><tr><td>Broker routing and queue semantics</td><td>Partitioned durable event streams</td></tr><tr><td>Messages are usually acknowledged and removed</td><td>Records remain for retention and replay</td></tr><tr><td>Flexible protocols and routing</td><td>High throughput and consumer groups</td></tr></tbody></table>
+<h2>5. RabbitMQ vs BullMQ vs SQS</h2><table><thead><tr><th>Technology</th><th>Best fit</th></tr></thead><tbody><tr><td>RabbitMQ</td><td>Advanced broker routing and acknowledgement workflows</td></tr><tr><td>BullMQ</td><td>Node.js jobs backed by Redis</td></tr><tr><td>Amazon SQS</td><td>Managed durable AWS queues</td></tr></tbody></table>
+<h2>6. Node.js Example</h2><pre><code>import amqp from "amqplib";
+
+const connection = await amqp.connect(process.env.AMQP_URL);
+const channel = await connection.createChannel();
+
+await channel.assertQueue("emails", { durable: true });
+channel.prefetch(10);
+
+channel.consume("emails", async (message) => {
+  if (!message) return;
+  try {
+    await sendEmail(JSON.parse(message.content.toString()));
+    channel.ack(message);
+  } catch (error) {
+    channel.nack(message, false, true);
+  }
+});</code></pre>
+<h2>7. Message Acknowledgment</h2><p>With manual acknowledgements, the consumer calls <code>ack</code> only after successful processing. Use <code>nack</code> or rejection for failures, and choose requeue behavior deliberately to avoid endless retry loops.</p>
+<h2>8. Dead-Letter Queues and Retries</h2><p>Route rejected, expired, or repeatedly failed messages to a dead-letter exchange and queue. Use delayed retries, backoff, maximum attempts, and operator replay after the underlying issue is fixed.</p>
+<h2>9. Quorum Queues</h2><p>Quorum queues use replicated logs and a consensus-based design for stronger durability and availability. Choose them for critical workloads while accounting for resource and operational cost.</p>
+<h2>10. Routing Design</h2><p>Use direct exchanges for exact destinations, fanout for broadcasts, topic exchanges for event categories, and headers when routing depends on multiple attributes. Keep routing keys and schemas documented.</p>
+<h2>11. RabbitMQ on AWS</h2><p>Amazon MQ for RabbitMQ provides managed brokers. Plan broker sizing, subnets, security groups, TLS, credentials, clustering or replication, backups, maintenance, client reconnects, and monitoring.</p>
+<h2>12. Monitoring Metrics</h2><ul><li>Queue depth and message age</li><li>Publish, deliver, and acknowledge rates</li><li>Consumer count and unacked messages</li><li>Redeliveries and rejected messages</li><li>Connection and channel count</li><li>Memory, disk, CPU, and broker alarms</li><li>Dead-letter queue depth</li></ul>
+<h2>13. Common Production Problems</h2><ul><li>Acknowledging before work completes</li><li>Unbounded prefetch and consumer memory usage</li><li>Requeueing poison messages forever</li><li>No dead-letter exchange or retry policy</li><li>Non-durable queues or messages for critical work</li><li>Ignoring connection recovery and network partitions</li><li>No idempotency for duplicate deliveries</li><li>Using RabbitMQ as a replayable event log without the right design</li></ul>
+<h2>14. Architecture Practice</h2><ol><li>The exchange routes messages to queues.</li><li>A fanout exchange broadcasts to all bound queues.</li><li>After successful manual processing, the consumer acknowledges the message.</li><li>Use durable exchanges, queues, and messages with publisher confirms to reduce loss risk.</li></ol>
+<h2>15. Review with Codex</h2><p>Give an AI coding agent routing keys, queue topology, throughput, acknowledgement mode, retry and DLQ policy, ordering requirements, durability, and failure behavior. Ask for a safe consumer, tests, metrics, and recovery runbook.</p>
+<h2>16. RabbitMQ Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Producers, exchanges, queues, and consumers</td><td>P0</td></tr><tr><td>2</td><td>Direct, fanout, topic, and headers exchanges</td><td>P0</td></tr><tr><td>3</td><td>Bindings, routing keys, and schemas</td><td>P0</td></tr><tr><td>4</td><td>Acknowledgements and prefetch</td><td>P0</td></tr><tr><td>5</td><td>Retries, dead-lettering, and quorum queues</td><td>P0</td></tr><tr><td>6</td><td>Node.js integration and reconnects</td><td>P0</td></tr><tr><td>7</td><td>Amazon MQ, security, and monitoring</td><td>P0</td></tr><tr><td>8</td><td>Capacity, durability, and production operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>RabbitMQ provides flexible broker routing and reliable queue semantics. Production systems need durable messages, publisher confirms, manual acknowledgements, bounded prefetch, idempotent consumers, controlled retries, DLQs, quorum decisions, and monitoring.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

@@ -1,23 +1,55 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Load Balancing | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Load Balancing | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Load Balancing</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Load Balancing — Complete Developer Guide</h1>
+<p>Load balancing distributes client traffic across healthy servers or services to improve availability, capacity, performance, and fault isolation.</p>
+<p><strong>Priority:</strong> P0 — Essential for backend development, system design, AWS infrastructure, and production scalability.</p>
+<h2>1. How Load Balancing Works</h2><ol><li>Client sends a request to a load-balancer endpoint.</li><li>Load balancer evaluates listeners, routes, and target health.</li><li>A healthy target is selected using the configured algorithm.</li><li>The target processes the request and returns a response.</li><li>Health checks remove failing targets and restore recovered targets.</li></ol>
+<h2>2. Types of Load Balancing</h2><table><thead><tr><th>Type</th><th>Use</th></tr></thead><tbody><tr><td>Hardware</td><td>Dedicated appliances in traditional infrastructure</td></tr><tr><td>Software</td><td>NGINX, HAProxy, or application-managed routing</td></tr><tr><td>Cloud-managed</td><td>ALB, NLB, and other provider services</td></tr><tr><td>DNS-based</td><td>Route traffic among regions or endpoints</td></tr></tbody></table>
+<h2>3. Layer 4 vs Layer 7</h2><table><thead><tr><th>Layer</th><th>Behavior</th><th>Best fit</th></tr></thead><tbody><tr><td>L4</td><td>Routes TCP or UDP using connection and network data</td><td>High throughput, low latency, non-HTTP protocols</td></tr><tr><td>L7</td><td>Understands HTTP paths, headers, hosts, and cookies</td><td>Web APIs, path routing, authentication, and content-aware routing</td></tr></tbody></table>
+<h2>4. Load Balancing Algorithms</h2><ul><li>Round robin</li><li>Weighted routing</li><li>Least outstanding requests</li><li>Least connections</li><li>Source-IP or consistent hashing</li><li>Latency- or health-aware routing</li></ul><p>Choose an algorithm based on request cost, connection duration, session behavior, and target capacity.</p>
+<h2>5. Production Architecture — AWS ALB and ECS Fargate</h2><p>Place an Application Load Balancer in public subnets and ECS Fargate tasks in private subnets. The ALB listener forwards traffic to target groups, while security groups permit only the required paths between layers.</p><pre><code>Client
+  -> Route 53 / CloudFront
+  -> Application Load Balancer
+  -> Target Group
+  -> ECS Fargate Tasks
+  -> Database / Cache / Queue</code></pre>
+<h2>6. Health Checks</h2><p>Health checks should be fast, authenticated when needed, and representative of readiness. A target that cannot serve real traffic should fail health checks; avoid checks that depend on expensive downstream operations.</p><pre><code>app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});</code></pre>
+<h2>7. Path-Based Routing</h2><p>An ALB can route <code>/api/*</code> to an API service, <code>/admin/*</code> to an admin service, and <code>/assets/*</code> to a static origin. Host-based routing can separate domains or subdomains.</p>
+<h2>8. Sticky Sessions</h2><p>Sticky sessions route a client to the same target for a period. They can help legacy stateful applications but reduce flexibility and fault tolerance. Prefer shared sessions, tokens, or a distributed store for scalable systems.</p>
+<h2>9. Load Balancer vs API Gateway</h2><table><thead><tr><th>Service</th><th>Best fit</th></tr></thead><tbody><tr><td>ALB</td><td>HTTP routing to EC2, ECS, and container targets</td></tr><tr><td>NLB</td><td>Layer 4 traffic, static IP needs, and high throughput</td></tr><tr><td>API Gateway</td><td>Managed API authorization, throttling, transformations, and serverless integrations</td></tr></tbody></table>
+<h2>10. Load Balancing and Autoscaling</h2><p>Autoscaling adds or removes targets while the load balancer distributes requests. Scale from meaningful signals such as request count per target, latency, CPU, memory, queue depth, and downstream capacity.</p>
+<h2>11. Failure Scenarios</h2><table><thead><tr><th>Failure</th><th>Expected behavior</th></tr></thead><tbody><tr><td>One target crashes</td><td>Health check fails and traffic moves to healthy targets</td></tr><tr><td>All targets fail</td><td>Return an error or fallback; alert immediately</td></tr><tr><td>Availability Zone fails</td><td>Route to healthy zones when deployed across zones</td></tr><tr><td>Backend slows</td><td>Use timeouts, circuit breakers, backpressure, and scaling</td></tr></tbody></table>
+<h2>12. Performance Metrics</h2><ul><li>Request count and count per target</li><li>p50, p95, and p99 latency</li><li>HTTP 4xx and 5xx responses</li><li>Target response time</li><li>Healthy and unhealthy target count</li><li>Rejected connections and active connections</li><li>CPU, memory, network, and queue depth</li></ul>
+<h2>13. Terraform Example</h2><pre><code>resource "aws_lb" "api" {
+  name               = "api-alb"
+  load_balancer_type = "application"
+  subnets            = var.public_subnet_ids
+  security_groups    = [aws_security_group.alb.id]
+}
+
+resource "aws_lb_target_group" "api" {
+  name   = "api-targets"
+  port   = 3000
+  protocol = "HTTP"
+  vpc_id = var.vpc_id
+}</code></pre>
+<h2>14. Load Balancing with Codex</h2><p>Give an AI coding agent target capacity, traffic patterns, health endpoints, failure behavior, security boundaries, and measured metrics. Ask for a reversible design, tests, observability, and explicit assumptions before changing routing or infrastructure.</p>
+<h2>15. Common Load Balancing Mistakes</h2><ul><li>Using one target or one Availability Zone in production</li><li>Health checks that always return success</li><li>Routing to targets that cannot reach dependencies</li><li>Relying on sticky sessions for application state</li><li>No timeouts, retries, or circuit breakers</li><li>Scaling on CPU alone when latency or queue depth is the bottleneck</li><li>Ignoring TLS termination, security groups, and access logs</li></ul>
+<h2>16. Knowledge Check</h2><ol><li>What should an ALB do when one ECS task crashes? Mark it unhealthy and route to healthy tasks.</li><li>Which balancer is suited to URL path routing? Application Load Balancer.</li><li>What helps when traffic exceeds task capacity? Autoscaling plus load balancing, with downstream limits.</li></ol>
+<h2>17. Load Balancing Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Load-balancing concepts and algorithms</td><td>P0</td></tr><tr><td>2</td><td>Layer 4 and Layer 7 routing</td><td>P0</td></tr><tr><td>3</td><td>ALB, NLB, and API Gateway</td><td>P0</td></tr><tr><td>4</td><td>Target groups and health checks</td><td>P0</td></tr><tr><td>5</td><td>Path routing and sessions</td><td>P0</td></tr><tr><td>6</td><td>Autoscaling and failure handling</td><td>P0</td></tr><tr><td>7</td><td>Metrics, logs, TLS, and security</td><td>P0</td></tr><tr><td>8</td><td>Terraform and production operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Load balancing improves capacity and availability by routing traffic to healthy targets. Production designs need multi-zone deployment, accurate health checks, appropriate algorithms, autoscaling, timeouts, secure routing, observability, and tested failure behavior.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

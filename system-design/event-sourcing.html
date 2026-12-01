@@ -1,23 +1,58 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Event Sourcing | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event Sourcing | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Event Sourcing</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Event Sourcing — Complete Developer Guide</h1>
+<p>Event Sourcing stores state changes as an append-only sequence of domain events. The current state is reconstructed by replaying those events, making the event stream the source of truth.</p>
+<p><strong>Priority:</strong> P1 — Advanced system design, financial systems, audit trails, and distributed applications.</p>
+<h2>1. How Event Sourcing Works</h2><ol><li>A command requests a business change.</li><li>An aggregate validates the command against current state.</li><li>A domain event is appended to the event store.</li><li>Projections or the aggregate replay events to derive state.</li><li>Consumers publish or process integration events as needed.</li></ol>
+<h2>2. Event Sourcing Architecture</h2><pre><code>Command
+  -> Aggregate -> Event Store (source of truth)
+                    |
+                    -> Replay -> Current Aggregate State
+                    -> Projections -> Read Models
+                    -> Integration Consumers</code></pre>
+<h2>3. Core Concepts</h2><table><thead><tr><th>Concept</th><th>Purpose</th></tr></thead><tbody><tr><td>Event store</td><td>Append-only history of domain events</td></tr><tr><td>Aggregate</td><td>Consistency boundary that applies events</td></tr><tr><td>Event stream</td><td>Events belonging to one aggregate</td></tr><tr><td>Version</td><td>Sequence number of an aggregate stream</td></tr><tr><td>Projection</td><td>Read model derived from events</td></tr><tr><td>Snapshot</td><td>Cached state at a known event version</td></tr><tr><td>Replay</td><td>Rebuilds state or projections from history</td></tr></tbody></table>
+<h2>4. Commands vs Events vs State</h2><table><thead><tr><th>Item</th><th>Meaning</th></tr></thead><tbody><tr><td>Command</td><td>Request to perform an action</td></tr><tr><td>Event</td><td>Immutable fact that an action occurred</td></tr><tr><td>State</td><td>Current result derived from events</td></tr></tbody></table>
+<h2>5. Event Stream Example</h2><pre><code>AccountOpened { accountId, owner }
+MoneyDeposited { accountId, amount }
+MoneyWithdrawn { accountId, amount }
+
+State after replay:
+{ accountId, balance: deposits - withdrawals }</code></pre><p>Events should be immutable, versioned, self-describing, and named in the past tense.</p>
+<h2>6. Node.js and TypeScript Example</h2><pre><code>type Event =
+  | { type: "MovieCreated"; movieId: string; title: string }
+  | { type: "MovieRenamed"; movieId: string; title: string };
+
+function apply(state: MovieState, event: Event): MovieState {
+  if (event.type === "MovieCreated") {
+    return { ...state, id: event.movieId, title: event.title };
+  }
+  return { ...state, title: event.title };
+}
+
+const state = events.reduce(apply, emptyMovieState);</code></pre>
+<h2>7. Event Replay</h2><p>Replay events in order to rebuild an aggregate, create a new projection, migrate a read model, or investigate historical behavior. Replay must be deterministic and safe to run repeatedly.</p>
+<h2>8. Snapshots</h2><p>A snapshot stores derived state at a known stream version. Load the latest snapshot, then replay only newer events. Snapshots improve performance but are an optimization; the event stream remains authoritative.</p>
+<h2>9. Optimistic Concurrency Control</h2><p>When appending, include the expected aggregate version. Reject the write if another command has already appended an event, then reload state and resolve the conflict.</p>
+<h2>10. Event Sourcing with MongoDB</h2><p>Store immutable events in an append-only collection with aggregate ID, version, type, timestamp, correlation ID, and payload. Enforce a unique aggregate/version constraint and use transactions where multiple records must change atomically.</p>
+<h2>11. Event Sourcing vs CQRS</h2><table><thead><tr><th>Event Sourcing</th><th>CQRS</th></tr></thead><tbody><tr><td>Stores events as source of truth</td><td>Separates commands from queries</td></tr><tr><td>Rebuilds state by replay</td><td>May use ordinary current-state storage</td></tr><tr><td>Often uses projections</td><td>May use projections but does not require events</td></tr></tbody></table>
+<h2>12. Event Sourcing vs Event-Driven Architecture</h2><p>Event Sourcing is a persistence strategy. Event-Driven Architecture is a communication style. A system can publish events without storing them as its source of truth, and an event-sourced system can use internal events without exposing every event externally.</p>
+<h2>13. Event Sourcing on AWS</h2><ul><li>DynamoDB, Aurora, or MongoDB for event storage</li><li>Kinesis, MSK, EventBridge, SNS, or SQS for distribution</li><li>Lambda or ECS for projections and consumers</li><li>S3 for archive and long-term event export</li><li>CloudWatch and tracing for replay and lag monitoring</li></ul>
+<h2>14. When Should You Use Event Sourcing?</h2><p>Use it when audit history, temporal queries, replay, complex domain behavior, or multiple read models provide significant value. Avoid it for simple CRUD applications where event history and projection complexity are not needed.</p>
+<h2>15. Production Challenges</h2><ul><li>Schema evolution for immutable historical events</li><li>Large streams and replay duration</li><li>Projection lag and rebuild safety</li><li>Duplicate external deliveries</li><li>Privacy and deletion requirements for historical data</li><li>Operational tooling, backups, and disaster recovery</li><li>Debugging projections across versions</li></ul>
+<h2>16. Knowledge Check</h2><ol><li>What is the source of truth? The append-only event stream.</li><li>What is a snapshot for? Faster reconstruction by reducing replay work.</li><li>What protects concurrent appends? Expected-version optimistic concurrency.</li><li>Does publishing to Kafka automatically mean Event Sourcing? No; persistence of state changes as the source of truth is required.</li></ol>
+<h2>17. Review with Codex</h2><p>Give an AI coding agent aggregate invariants, event schemas, versioning rules, replay requirements, privacy constraints, projection consumers, and concurrency behavior. Ask for deterministic handlers, migration plans, tests, and recovery tooling.</p>
+<h2>18. Event Sourcing Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Commands, aggregates, and domain events</td><td>P0</td></tr><tr><td>2</td><td>Event stores and append-only streams</td><td>P0</td></tr><tr><td>3</td><td>Replay and deterministic state</td><td>P0</td></tr><tr><td>4</td><td>Snapshots and optimistic concurrency</td><td>P0</td></tr><tr><td>5</td><td>Projections and CQRS</td><td>P0</td></tr><tr><td>6</td><td>Event schemas and migrations</td><td>P0</td></tr><tr><td>7</td><td>Distribution, idempotency, and monitoring</td><td>P0</td></tr><tr><td>8</td><td>Privacy, recovery, and production trade-offs</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Event Sourcing makes immutable events the source of truth and derives state through replay. It provides auditability and flexible projections, but requires disciplined event schemas, concurrency control, snapshots, idempotency, privacy design, and operational tooling.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

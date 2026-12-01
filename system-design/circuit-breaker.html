@@ -1,23 +1,184 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Circuit Breaker | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circuit Breaker Pattern | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Circuit Breaker</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Circuit Breaker Pattern — Complete Developer Guide</h1>
+<p class="lead">A circuit breaker prevents repeated calls to an unhealthy dependency. It fails fast, protects your application from cascading failures, and gives the dependency time to recover.</p>
+
+<h2>What is a Circuit Breaker?</h2>
+<p>A circuit breaker is a resilience pattern for remote calls such as HTTP requests, database operations, payment providers, and message brokers. It watches failures and temporarily stops calls when a dependency is unhealthy.</p>
+<p><strong>Priority: P0.</strong> Circuit breakers are essential for microservices, distributed systems, Node.js applications, and production reliability.</p>
+
+<h2>1. How a Circuit Breaker Works</h2>
+<ol>
+<li>Allow calls while the dependency is healthy.</li>
+<li>Count failures and compare them with a configured threshold.</li>
+<li>Open the circuit when the threshold is reached.</li>
+<li>Reject calls immediately while the circuit is open.</li>
+<li>After a cool-down period, allow a small number of test calls.</li>
+<li>Close the circuit after successful probes, or reopen it after another failure.</li>
+</ol>
+
+<h2>2. Three Circuit Breaker States</h2>
+<table>
+<thead><tr><th>State</th><th>Behavior</th><th>Transition</th></tr></thead>
+<tbody>
+<tr><td><strong>CLOSED</strong></td><td>Requests flow normally and failures are measured.</td><td>Moves to OPEN after the failure threshold is reached.</td></tr>
+<tr><td><strong>OPEN</strong></td><td>Requests fail fast without calling the dependency.</td><td>Moves to HALF-OPEN after the recovery timeout.</td></tr>
+<tr><td><strong>HALF-OPEN</strong></td><td>Only a limited number of probe requests are allowed.</td><td>Success closes the circuit; failure opens it again.</td></tr>
+</tbody>
+</table>
+
+<h2>3. Real-World Example — Moviu</h2>
+<p>Imagine Moviu calls separate recommendation, payment, and notification services. If the recommendation service is unavailable, repeatedly waiting for it can consume connection pools and slow every request.</p>
+<ul>
+<li>The breaker records timeouts and server errors.</li>
+<li>After the threshold, it opens and returns a fallback response immediately.</li>
+<li>Users can still browse cached or basic results.</li>
+<li>After the cool-down period, a probe checks whether the service recovered.</li>
+</ul>
+
+<h2>4. Circuit Breaker vs Retry vs Timeout</h2>
+<table>
+<thead><tr><th>Pattern</th><th>Purpose</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>Timeout</td><td>Stops one call from waiting forever.</td><td>Every remote request.</td></tr>
+<tr><td>Retry</td><td>Repeats a transiently failed call.</td><td>Short-lived network or server failures.</td></tr>
+<tr><td>Circuit breaker</td><td>Stops repeated calls to a failing dependency.</td><td>Sustained dependency failures.</td></tr>
+</tbody>
+</table>
+<p>These patterns work together: use a bounded timeout, a small retry budget with backoff, and a circuit breaker to prevent a retry storm.</p>
+
+<h2>5. Practical Node.js + TypeScript Implementation</h2>
+<pre><code>type State = "CLOSED" | "OPEN" | "HALF_OPEN";
+
+class CircuitBreaker {
+  private state: State = "CLOSED";
+  private failures = 0;
+  private openedAt = 0;
+
+  constructor(
+    private readonly threshold = 3,
+    private readonly recoveryMs = 10_000
+  ) {}
+
+  async call&lt;T&gt;(operation: () =&gt; Promise&lt;T&gt;): Promise&lt;T&gt; {
+    if (this.state === "OPEN") {
+      if (Date.now() - this.openedAt &lt; this.recoveryMs) {
+        throw new Error("Circuit is open");
+      }
+      this.state = "HALF_OPEN";
+    }
+
+    try {
+      const result = await operation();
+      this.failures = 0;
+      this.state = "CLOSED";
+      return result;
+    } catch (error) {
+      this.failures += 1;
+      if (this.failures &gt;= this.threshold) {
+        this.state = "OPEN";
+        this.openedAt = Date.now();
+      }
+      throw error;
+    }
+  }
+}</code></pre>
+<p>A production implementation should also enforce per-call timeouts, distinguish retryable errors, limit half-open probes, expose metrics, and avoid counting expected business errors as dependency failures.</p>
+
+<h2>6. Circuit Breaker with Redis Fallback</h2>
+<p>In a multi-instance service, local state is different on every process. Redis can hold shared state such as failure counts, open timestamps, and short-lived locks. Use atomic operations and expiration so stale breaker state does not remain forever.</p>
+<ul>
+<li>Store counters with a time window.</li>
+<li>Use a distributed lock for half-open probes.</li>
+<li>Set TTLs on breaker keys.</li>
+<li>Keep a local fast path when Redis is unavailable.</li>
+</ul>
+
+<h2>7. Circuit Breaker in Microservices</h2>
+<p>Place breakers at outbound dependency boundaries. Each dependency should have its own breaker and threshold because a slow payment service has different behavior from a fast cache or internal service.</p>
+<ul>
+<li>Return a safe fallback where one exists.</li>
+<li>Propagate correlation IDs for diagnosis.</li>
+<li>Record state changes, rejected calls, latency, and recovery probes.</li>
+<li>Do not allow one failing dependency to exhaust all worker, socket, or database resources.</li>
+</ul>
+
+<h2>8. Circuit Breaker on AWS</h2>
+<p>AWS services can provide timeouts, queues, throttling, and routing, but an application-level breaker is still useful for calls from your service to an unhealthy dependency.</p>
+<ul>
+<li><strong>API Gateway and ALB:</strong> route and protect traffic, but do not replace caller-side failure handling.</li>
+<li><strong>Lambda and ECS:</strong> configure bounded timeouts, concurrency limits, and dependency breakers.</li>
+<li><strong>SQS and EventBridge:</strong> buffer asynchronous work and support retries or dead-letter queues.</li>
+<li><strong>Step Functions:</strong> model retries, catches, and controlled recovery workflows.</li>
+</ul>
+
+<h2>9. Circuit Breaker vs Load Balancer</h2>
+<table>
+<thead><tr><th>Concern</th><th>Circuit breaker</th><th>Load balancer</th></tr></thead>
+<tbody>
+<tr><td>Primary goal</td><td>Stop calls to an unhealthy dependency.</td><td>Distribute traffic across available instances.</td></tr>
+<tr><td>Scope</td><td>Caller-to-dependency behavior.</td><td>Traffic routing and instance selection.</td></tr>
+<tr><td>Failure response</td><td>Fail fast or return a fallback.</td><td>Remove or avoid unhealthy targets.</td></tr>
+</tbody>
+</table>
+
+<h2>10. Important Production Configuration</h2>
+<ul>
+<li><strong>Failure threshold:</strong> number or percentage of failures before opening.</li>
+<li><strong>Failure window:</strong> period over which failures are measured.</li>
+<li><strong>Recovery timeout:</strong> time before testing the dependency again.</li>
+<li><strong>Half-open probes:</strong> maximum number of test calls.</li>
+<li><strong>Request timeout:</strong> maximum wait for one operation.</li>
+<li><strong>Retry policy:</strong> bounded retries with exponential backoff and jitter.</li>
+<li><strong>Fallback:</strong> cached, degraded, queued, or user-friendly response.</li>
+<li><strong>Observability:</strong> state, rejection count, latency, errors, and recovery rate.</li>
+</ul>
+
+<h2>11. Common Production Mistakes</h2>
+<ul>
+<li>Using unlimited retries together with a circuit breaker.</li>
+<li>Opening the circuit for validation or business-rule errors.</li>
+<li>Using a single breaker for unrelated dependencies.</li>
+<li>Allowing every instance to probe at the same time.</li>
+<li>Returning an empty response without communicating degraded behavior.</li>
+<li>Failing to alert when a circuit stays open for too long.</li>
+</ul>
+
+<h2>12. Circuit Breaker Knowledge Check</h2>
+<ol>
+<li>What happens when a circuit breaker is <strong>OPEN</strong>? Calls fail fast without reaching the dependency.</li>
+<li>What is the purpose of <strong>HALF-OPEN</strong>? It tests recovery with a limited number of probes.</li>
+<li>Which pattern prevents repeated calls to an unhealthy service? The circuit breaker pattern.</li>
+<li>Which combination is useful for resilient service calls? Timeout, bounded retry with backoff, circuit breaker, and a safe fallback.</li>
+</ol>
+
+<h2>13. Circuit Breaker Learning Roadmap</h2>
+<table>
+<thead><tr><th>Stage</th><th>Focus</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Timeouts, failure classification, and fail-fast behavior.</td></tr>
+<tr><td>2</td><td>Closed, open, and half-open state transitions.</td></tr>
+<tr><td>3</td><td>Retries, backoff, jitter, fallbacks, and bulkheads.</td></tr>
+<tr><td>4</td><td>Shared state, distributed probes, metrics, logs, and alerts.</td></tr>
+<tr><td>5</td><td>Production testing, chaos experiments, and dependency recovery drills.</td></tr>
+</tbody>
+</table>
+
+<h2>Key Takeaway</h2>
+<p>A circuit breaker protects system capacity during dependency failures. Combine it with timeouts, carefully bounded retries, fallbacks, bulkheads, and observability to keep failures isolated and recovery controlled.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

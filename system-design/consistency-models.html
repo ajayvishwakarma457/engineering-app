@@ -1,23 +1,43 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Consistency Models | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consistency Models | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Consistency Models</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Consistency Models — Complete Developer Guide</h1>
+<p>Consistency models define what values reads may observe after data is written and replicated across services or nodes. The right model depends on correctness, latency, availability, and user-experience requirements.</p>
+<p><strong>Priority:</strong> P0 — Essential for distributed systems, database design, microservices, and system architecture.</p>
+<h2>1. How Consistency Models Work</h2><p>A write is accepted by one or more replicas, then reads observe the value according to a consistency contract. Replication delay, network partitions, caches, and concurrent writes influence what a client sees.</p>
+<h2>2. Types of Consistency Models</h2><table><thead><tr><th>Model</th><th>Guarantee</th></tr></thead><tbody><tr><td>Strong consistency</td><td>Reads see the latest completed write</td></tr><tr><td>Eventual consistency</td><td>Replicas converge if updates stop</td></tr><tr><td>Linearizability</td><td>Operations appear to occur atomically in real-time order</td></tr><tr><td>Sequential consistency</td><td>All operations appear in one valid sequence</td></tr><tr><td>Causal consistency</td><td>Causally related operations preserve order</td></tr><tr><td>Session consistency</td><td>Client-focused guarantees such as read-your-writes</td></tr></tbody></table>
+<h2>3. Strong vs Eventual Consistency</h2><table><thead><tr><th>Model</th><th>Useful for</th><th>Trade-off</th></tr></thead><tbody><tr><td>Strong</td><td>Payments, inventory, profile updates, critical state</td><td>More coordination, latency, or reduced availability</td></tr><tr><td>Eventual</td><td>Feeds, analytics, search indexes, recommendations</td><td>Temporary stale or different replica values</td></tr></tbody></table>
+<h2>4. Linearizability</h2><p>Linearizability makes each operation appear to take effect at one instant between its invocation and response. It respects real-time ordering of completed operations and is useful when users require a single current truth.</p>
+<h2>5. Sequential Consistency</h2><p>Sequential consistency preserves one order of operations that is consistent with each client's program order, but that order does not necessarily match real-world completion time.</p>
+<h2>6. Causal Consistency</h2><p>Causal consistency preserves cause-and-effect relationships. A reply should not become visible before the comment it depends on. Unrelated operations may still be observed in different orders.</p>
+<h2>7. Session Consistency Models</h2><ul><li><strong>Read-your-writes:</strong> a client sees its own successful updates.</li><li><strong>Monotonic reads:</strong> later reads do not go backward to older values.</li><li><strong>Monotonic writes:</strong> a client's writes preserve order.</li><li><strong>Writes-follow-reads:</strong> writes are applied after the versions the client observed.</li></ul>
+<h2>8. Movie Application Example</h2><p>After a user updates a profile, read-your-writes is important. A movie feed may tolerate eventual consistency. A reply should preserve causality with the comment. Payment and inventory updates usually need strong conditional writes and idempotency.</p>
+<h2>9. MongoDB Consistency</h2><p>MongoDB read concern, write concern, read preference, replica-set topology, and transactions affect consistency and availability. Choose settings based on the operation rather than applying one mode to every read.</p>
+<h2>10. Node.js and MongoDB Example</h2><pre><code>const result = await db.collection("profiles").findOneAndUpdate(
+  { _id: userId },
+  { $set: { displayName: nextName } },
+  {
+    returnDocument: "after",
+    writeConcern: { w: "majority" },
+    readConcern: { level: "majority" }
+  }
+);</code></pre><p>Use unique constraints, transactions, and appropriate concerns for operations where stale or conflicting values are unsafe.</p>
+<h2>11. Consistency Decision Process</h2><ol><li>Identify the invariant and user-visible consequence of stale data.</li><li>Determine whether reads must reflect the latest completed write.</li><li>Choose read and write guarantees per operation.</li><li>Document replica lag, retries, conflicts, and recovery.</li><li>Test concurrent writes, partitions, and failover.</li></ol>
+<h2>12. Consistency vs Availability vs Latency</h2><p>Stronger consistency often requires coordination, which can increase latency or reduce availability during failures. Use the weakest guarantee that safely satisfies the business requirement, and make exceptions explicit.</p>
+<h2>13. Common Consistency Mistakes</h2><ul><li>Assuming every replica is immediately current</li><li>Using eventual consistency for critical invariants without safeguards</li><li>Ignoring cache invalidation and stale responses</li><li>Retrying writes without idempotency</li><li>Confusing CAP consistency with ACID consistency</li><li>Applying one read concern to every workload</li><li>Failing to test replica lag and network partitions</li></ul>
+<h2>14. Knowledge Check</h2><ol><li>User updates a profile and immediately sees it? Read-your-writes.</li><li>Replicas temporarily differ but converge? Eventual consistency.</li><li>Reply must not appear before its comment? Causal consistency.</li><li>Which model respects real-time completed-operation order? Linearizability.</li></ol>
+<h2>15. Review Consistency with Codex</h2><p>Give an AI coding agent the data invariants, read and write paths, replica topology, stale-data tolerance, failure behavior, and test cases. Ask it to identify unsafe assumptions and propose per-operation consistency settings.</p>
+<h2>16. Consistency Models Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Reads, writes, replicas, and lag</td><td>P0</td></tr><tr><td>2</td><td>Strong and eventual consistency</td><td>P0</td></tr><tr><td>3</td><td>Linearizability and sequential consistency</td><td>P0</td></tr><tr><td>4</td><td>Causal and session guarantees</td><td>P0</td></tr><tr><td>5</td><td>MongoDB concerns and transactions</td><td>P0</td></tr><tr><td>6</td><td>CAP, availability, and latency trade-offs</td><td>P0</td></tr><tr><td>7</td><td>Conflicts, retries, and idempotency</td><td>P0</td></tr><tr><td>8</td><td>Testing and production design</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Consistency is a contract between writes, replicas, and readers. Choose guarantees per business operation, then support them with appropriate database settings, cache behavior, idempotency, observability, and failure testing.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

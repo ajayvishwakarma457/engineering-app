@@ -1,23 +1,37 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Distributed Systems | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Distributed Systems | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Distributed Systems</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Distributed Systems — Complete Developer Guide</h1>
+<p>A distributed system consists of multiple computers or services that coordinate over a network while appearing to users as one system. It must handle latency, partial failure, concurrency, consistency, and independent deployment.</p>
+<p><strong>Priority:</strong> P0 — Essential for senior software engineers, system design, microservices, and cloud architecture.</p>
+<h2>1. How Distributed Systems Work</h2><p>Services communicate through networks, share or replicate state, process requests concurrently, and recover from failures. There is no single perfectly reliable clock or component.</p>
+<h2>2. Monolithic vs Distributed Architecture</h2><table><thead><tr><th>Architecture</th><th>Strength</th><th>Trade-off</th></tr></thead><tbody><tr><td>Monolith</td><td>Simple deployment and local calls</td><td>Scaling and ownership boundaries can become difficult</td></tr><tr><td>Distributed</td><td>Independent scaling, deployment, and failure isolation</td><td>Network, consistency, operations, and debugging complexity</td></tr></tbody></table>
+<h2>3. Important Concepts</h2><table><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td>Node</td><td>Process, service, or machine participating in the system</td></tr><tr><td>Replication</td><td>Multiple copies of data or service capacity</td></tr><tr><td>Partition</td><td>Data or traffic divided across nodes</td></tr><tr><td>Consistency</td><td>Rules for what reads may observe</td></tr><tr><td>Availability</td><td>Ability to respond to requests</td></tr><tr><td>Consensus</td><td>Agreement among nodes</td></tr><tr><td>Leader election</td><td>Selecting a coordinator</td></tr><tr><td>Idempotency</td><td>Safe repeated execution</td></tr></tbody></table>
+<h2>4. Distributed Systems Architecture Patterns</h2><ul><li>Service-oriented and microservice architecture</li><li>Event-driven architecture</li><li>Queue-based worker systems</li><li>Leader-follower replication</li><li>Sharding and partitioning</li><li>Fan-out and pub/sub</li><li>Event sourcing and CQRS</li><li>Multi-Region active-passive or active-active systems</li></ul>
+<h2>5. CAP Theorem</h2><p>When a network partition occurs, a distributed data system must trade off between consistency and availability. CAP does not mean a system chooses only two properties in all situations; it describes behavior during partitions.</p>
+<table><thead><tr><th>Property</th><th>Meaning</th></tr></thead><tbody><tr><td>Consistency</td><td>Reads observe an accepted, well-defined value</td></tr><tr><td>Availability</td><td>Every request receives a non-error response</td></tr><tr><td>Partition tolerance</td><td>System continues despite network splits</td></tr></tbody></table>
+<h2>6. Strong vs Eventual Consistency</h2><table><thead><tr><th>Model</th><th>Use</th><th>Trade-off</th></tr></thead><tbody><tr><td>Strong</td><td>Critical reads and coordinated updates</td><td>More latency or lower availability under failure</td></tr><tr><td>Eventual</td><td>Feeds, caches, replicas, and asynchronous projections</td><td>Readers may temporarily see stale data</td></tr></tbody></table>
+<h2>7. Synchronous vs Asynchronous Communication</h2><p>Synchronous calls are useful when a response is needed immediately but propagate latency and failure. Asynchronous queues and events improve decoupling and burst handling but introduce eventual consistency, retries, and duplicate delivery.</p>
+<h2>8. Idempotency</h2><p>Use idempotency keys, unique constraints, conditional writes, durable operation records, and deduplication to make retries safe. This is essential for payments, orders, notifications, and any operation with external side effects.</p>
+<h2>9. Fault Tolerance and Partial Failures</h2><ul><li>Set connection and request timeouts.</li><li>Retry only transient failures with backoff and jitter.</li><li>Use circuit breakers and bulkheads.</li><li>Provide graceful degradation and fallbacks.</li><li>Use queues and DLQs for recoverable work.</li><li>Replicate across failure domains.</li><li>Test dependency and network failures.</li></ul>
+<h2>10. Circuit Breaker Pattern</h2><p>A circuit breaker opens after repeated failures, fails fast while the dependency is unhealthy, and later probes recovery. Combine it with timeouts, bounded retries, metrics, and a fallback that is safe and explicit.</p>
+<h2>11. Distributed Transactions and Saga</h2><p>A Saga coordinates a business operation as a sequence of local transactions with compensating actions. Use an orchestrator or choreography, durable state, idempotent steps, timeouts, and clear recovery behavior instead of assuming a single cross-service transaction.</p>
+<h2>12. Capacity Planning</h2><p>Estimate request rate, concurrency, payload size, fan-out, queue depth, database operations, replication traffic, and failure overhead. A distributed system must be sized for normal load, peaks, retries, and degraded modes.</p>
+<h2>13. Distributed Observability</h2><ul><li>Propagate correlation and trace IDs.</li><li>Use structured logs with service and version fields.</li><li>Collect metrics for latency, errors, saturation, queues, and business outcomes.</li><li>Use distributed tracing to follow API, cache, and database operations.</li><li>Build dashboards, alerts, and incident runbooks.</li></ul>
+<h2>14. Common Distributed Systems Mistakes</h2><ul><li>Assuming network calls are local and reliable</li><li>Retrying without timeouts, jitter, or idempotency</li><li>Using synchronous calls for all work</li><li>Ignoring duplicate or out-of-order events</li><li>Sharing databases without ownership boundaries</li><li>No correlation IDs or distributed traces</li><li>Designing active-active without conflict resolution</li><li>Ignoring operational cost and deployment complexity</li></ul>
+<h2>15. Distributed Systems Practice</h2><ol><li>Payment timeout with uncertain result: use an idempotency key and query operation status before retrying.</li><li>Notification service unavailable: queue the work, apply retries and a circuit breaker, and use a DLQ.</li><li>Network partition: reason about CAP trade-offs and the selected consistency behavior.</li><li>Slow API → Redis → database request: propagate a trace and correlation ID.</li></ol>
+<h2>16. Review with Codex</h2><p>Give an AI coding agent service boundaries, message contracts, consistency requirements, failure modes, retry rules, idempotency expectations, and observability standards. Ask for a design review with explicit trade-offs and tests before implementation.</p>
+<h2>17. Distributed Systems Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Networking, latency, and partial failure</td><td>P0</td></tr><tr><td>2</td><td>Replication, partitioning, and consensus</td><td>P0</td></tr><tr><td>3</td><td>CAP and consistency models</td><td>P0</td></tr><tr><td>4</td><td>Queues, events, and asynchronous design</td><td>P0</td></tr><tr><td>5</td><td>Idempotency and distributed transactions</td><td>P0</td></tr><tr><td>6</td><td>Timeouts, retries, circuit breakers, and sagas</td><td>P0</td></tr><tr><td>7</td><td>Observability and incident response</td><td>P0</td></tr><tr><td>8</td><td>Multi-Region design, testing, and cost</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Distributed systems trade local simplicity for scale, independence, and fault isolation. Reliable designs treat networks as unreliable, make retries idempotent, choose consistency deliberately, isolate failures, use durable messaging, and make behavior observable.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

@@ -1,23 +1,211 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>High Availability | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>High Availability | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>High Availability</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>High Availability (HA) — Complete Developer Guide</h1>
+<p class="lead">High Availability keeps a service accessible despite component failures by using redundancy, health checks, automatic failover, resilient dependencies, and tested recovery procedures.</p>
+<p><strong>Priority: P0.</strong> HA is essential for production APIs, databases, microservices, and cloud systems.</p>
+
+<h2>1. High Availability Architecture</h2>
+<p>A load balancer can stop routing to an unhealthy API instance after health checks detect the failure while another instance continues serving requests. This does not guarantee zero downtime: detection, in-flight requests, and remaining capacity still affect users.</p>
+
+<h2>2. Key Components of High Availability</h2>
+<table>
+<thead><tr><th>Component</th><th>Purpose</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>Redundancy</td><td>Removes reliance on a single instance.</td><td>P0</td></tr>
+<tr><td>Load balancing</td><td>Distributes requests to healthy instances.</td><td>P0</td></tr>
+<tr><td>Health checks</td><td>Detects unhealthy instances.</td><td>P0</td></tr>
+<tr><td>Automatic failover</td><td>Switches to available resources.</td><td>P0</td></tr>
+<tr><td>Multiple Availability Zones</td><td>Reduces single-AZ failure risk.</td><td>P0</td></tr>
+<tr><td>Database replication</td><td>Maintains available database copies.</td><td>P0</td></tr>
+<tr><td>Auto healing</td><td>Replaces failed application instances.</td><td>P0</td></tr>
+<tr><td>Stateless APIs</td><td>Makes requests easier to route between instances.</td><td>P0</td></tr>
+<tr><td>Monitoring and alerting</td><td>Detects outages and degradation.</td><td>P0</td></tr>
+<tr><td>Disaster recovery</td><td>Restores service after major disruptions.</td><td>P1</td></tr>
+</tbody>
+</table>
+
+<h2>3. High Availability vs Fault Tolerance vs Disaster Recovery</h2>
+<table>
+<thead><tr><th>Concept</th><th>Meaning</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>High availability</td><td>Minimize service downtime.</td><td>Two API instances across AZs.</td></tr>
+<tr><td>Fault tolerance</td><td>Continue operating through specified failures.</td><td>Redundant components mask a failure.</td></tr>
+<tr><td>Disaster recovery</td><td>Restore service after a major outage.</td><td>Restore in another AWS Region.</td></tr>
+<tr><td>Scalability</td><td>Handle increasing workload.</td><td>Scale from 2 to 10 API instances.</td></tr>
+<tr><td>Reliability</td><td>Operate correctly over time.</td><td>Consistent successful requests.</td></tr>
+</tbody>
+</table>
+<p>HA and scalability are related but different. A system can scale to 100 servers and still have a single point of failure in its database.</p>
+
+<h2>4. Availability Levels and Downtime</h2>
+<p><code>Availability = Uptime / (Uptime + Downtime) × 100</code></p>
+<table>
+<thead><tr><th>Availability</th><th>Approximate downtime per year</th></tr></thead>
+<tbody>
+<tr><td>99%</td><td>3 days, 15 hours, 36 minutes</td></tr>
+<tr><td>99.9%</td><td>8 hours, 45 minutes, 36 seconds</td></tr>
+<tr><td>99.95%</td><td>4 hours, 22 minutes, 48 seconds</td></tr>
+<tr><td>99.99%</td><td>52 minutes, 34 seconds</td></tr>
+<tr><td>99.999%</td><td>5 minutes, 15 seconds</td></tr>
+</tbody>
+</table>
+<p>These are mathematical budgets based on a 365-day year, not cloud-provider guarantees.</p>
+
+<h2>5. Active-Active vs Active-Passive</h2>
+<table>
+<thead><tr><th>Feature</th><th>Active-Active</th><th>Active-Passive</th></tr></thead>
+<tbody>
+<tr><td>Traffic</td><td>Multiple active instances serve traffic.</td><td>Usually one active instance.</td></tr>
+<tr><td>Resource utilization</td><td>Higher.</td><td>Standby may be underutilized.</td></tr>
+<tr><td>Failover</td><td>Other instances already serve.</td><td>Promotion or switching is required.</td></tr>
+<tr><td>Complexity</td><td>State synchronization and routing.</td><td>Failover and standby readiness.</td></tr>
+<tr><td>Typical use</td><td>Stateless API replicas.</td><td>Primary/standby databases.</td></tr>
+</tbody>
+</table>
+
+<h2>6. High Availability with AWS ECS</h2>
+<p>A practical Node.js ECS Fargate setup includes:</p>
+<ul>
+<li>ECS desired count of two or more.</li>
+<li>Tasks distributed across at least two Availability Zones.</li>
+<li>An Application Load Balancer and reliable health checks.</li>
+<li>Automatic task replacement.</li>
+<li>Enough spare capacity to tolerate a task or AZ failure.</li>
+</ul>
+<table>
+<thead><tr><th>Desired count</th><th>Behavior</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>ECS replaces a failed task, but requests may fail during replacement.</td></tr>
+<tr><td>2</td><td>One task may continue serving while the other fails.</td></tr>
+<tr><td>3+</td><td>More capacity and redundancy, depending on placement.</td></tr>
+</tbody>
+</table>
+<p>Starting point: two tasks across two AZs for an API that must tolerate one task failure. Verify that one remaining task can handle expected traffic.</p>
+
+<h2>7. Database High Availability</h2>
+<p>Application redundancy is not enough when the database is a single point of failure.</p>
+<ul>
+<li><strong>MongoDB Replica Set:</strong> eligible members can elect a new primary when the current primary fails, provided a majority is available. Writes may pause during election.</li>
+<li><strong>PostgreSQL:</strong> a primary with a standby replica and managed failover is common. Amazon RDS Multi-AZ can provide standby-based failover.</li>
+</ul>
+
+<h2>8. Single Points of Failure (SPOF)</h2>
+<table>
+<thead><tr><th>Component</th><th>Potential SPOF</th><th>HA improvement</th></tr></thead>
+<tbody>
+<tr><td>Node.js API</td><td>One instance.</td><td>Multiple ECS tasks.</td></tr>
+<tr><td>Database</td><td>One database node.</td><td>Replica set or Multi-AZ.</td></tr>
+<tr><td>Redis</td><td>One cache node.</td><td>Managed HA and failover.</td></tr>
+<tr><td>Availability Zone</td><td>All resources in one AZ.</td><td>Multi-AZ placement.</td></tr>
+<tr><td>Message broker</td><td>One broker.</td><td>Replicated broker deployment.</td></tr>
+<tr><td>Deployment pipeline</td><td>All replicas deploy together.</td><td>Rolling or blue-green deployment.</td></tr>
+</tbody>
+</table>
+
+<h2>9. Health Checks</h2>
+<p>Load balancers and orchestrators need separate liveness and readiness signals.</p>
+<pre><code>app.get("/health/live", (_req, res) =&gt; {
+  res.status(200).json({ status: "alive" });
+});
+
+app.get("/health/ready", async (_req, res) =&gt; {
+  const ready = await checkCriticalDependencies();
+  res.status(ready ? 200 : 503).json({
+    status: ready ? "ready" : "not_ready",
+  });
+});</code></pre>
+<p>Liveness answers whether the process is running. Readiness answers whether it should receive traffic. Do not make liveness depend on every downstream service.</p>
+
+<h2>10. RTO and RPO</h2>
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>RTO</td><td>Recovery Time Objective: maximum acceptable time to restore service.</td></tr>
+<tr><td>RPO</td><td>Recovery Point Objective: maximum acceptable amount of lost data measured in time.</td></tr>
+</tbody>
+</table>
+<p>Define RTO and RPO per business capability, then validate them through recovery and failover tests.</p>
+
+<h2>11. High Availability vs Multi-Region</h2>
+<p>Multi-AZ protects against many Availability Zone failures within one Region. Multi-Region can protect against larger regional failures but adds cost and complexity involving replication, consistency, routing, and failover.</p>
+<p>For many applications, Multi-AZ is the practical first step before Multi-Region.</p>
+
+<h2>12. Monitoring High Availability</h2>
+<table>
+<thead><tr><th>Metric</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>Availability and successful request rate</td><td>Measures user-facing uptime.</td></tr>
+<tr><td>HTTP 5xx rate</td><td>Detects server errors.</td></tr>
+<tr><td>P95/P99 latency</td><td>Detects degraded service.</td></tr>
+<tr><td>Healthy ALB targets</td><td>Detects instance failures.</td></tr>
+<tr><td>ECS running task count</td><td>Detects lost capacity.</td></tr>
+<tr><td>CPU and memory</td><td>Identifies saturation.</td></tr>
+<tr><td>Database replica health</td><td>Detects replication and failover issues.</td></tr>
+<tr><td>Queue depth</td><td>Identifies processing backlogs.</td></tr>
+<tr><td>Failover duration</td><td>Measures recovery performance.</td></tr>
+</tbody>
+</table>
+<p>A service can be reachable while still being too slow or error-prone for users.</p>
+
+<h2>13. Common High Availability Mistakes</h2>
+<ul>
+<li>Running only one API instance.</li>
+<li>Placing all instances in one AZ.</li>
+<li>Using a single database node.</li>
+<li>Assuming autoscaling alone provides HA.</li>
+<li>Having no readiness checks or failover tests.</li>
+<li>Deploying every replica at the same time.</li>
+<li>Keeping session data only in process memory.</li>
+<li>Having no spare capacity or alerting.</li>
+</ul>
+
+<h2>14. Interactive Knowledge Check</h2>
+<ol>
+<li><strong>What is the main goal of HA?</strong> Keep services accessible despite failures.</li>
+<li><strong>Why deploy ECS tasks across two AZs?</strong> To reduce single-AZ failure risk.</li>
+<li><strong>What does RTO measure?</strong> Maximum acceptable recovery time.</li>
+<li><strong>Do two API servers guarantee HA?</strong> No; shared dependencies and capacity also matter.</li>
+</ol>
+
+<h2>15. High Availability Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>HA fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Redundancy</td><td>P0</td></tr>
+<tr><td>3</td><td>Active-active architecture</td><td>P0</td></tr>
+<tr><td>4</td><td>Active-passive architecture</td><td>P0</td></tr>
+<tr><td>5</td><td>Load balancer health checks</td><td>P0</td></tr>
+<tr><td>6</td><td>Automatic failover</td><td>P0</td></tr>
+<tr><td>7</td><td>AWS Multi-AZ architecture</td><td>P0</td></tr>
+<tr><td>8</td><td>ECS task redundancy</td><td>P0</td></tr>
+<tr><td>9</td><td>Database replication</td><td>P0</td></tr>
+<tr><td>10</td><td>Redis high availability</td><td>P1</td></tr>
+<tr><td>11</td><td>Single points of failure</td><td>P0</td></tr>
+<tr><td>12</td><td>Availability SLIs and SLOs</td><td>P0</td></tr>
+<tr><td>13</td><td>RTO and RPO</td><td>P0</td></tr>
+<tr><td>14</td><td>Multi-Region architecture</td><td>P1</td></tr>
+<tr><td>15</td><td>Chaos and failover testing</td><td>P0</td></tr>
+<tr><td>16</td><td>Production HA architecture</td><td>P0</td></tr>
+</tbody>
+</table>
+
+<h2>Key Takeaway</h2>
+<p>High Availability is not simply running multiple servers. It requires redundancy, health checks, automatic failover, resilient databases, sufficient spare capacity, and tested recovery procedures.</p>
+<p><strong>Next recommended topic:</strong> 154. Fault Tolerance — Failure Detection, Redundancy, Graceful Degradation, and Self-Healing Systems.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

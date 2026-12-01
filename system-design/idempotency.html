@@ -1,23 +1,195 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Idempotency | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idempotency | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Idempotency</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Idempotency — Complete Developer Guide</h1>
+<p class="lead">Idempotency means executing the same operation multiple times produces the same intended effect as executing it once.</p>
+<p>For example, if a payment request is sent three times, an idempotent payment API charges the customer only once. <strong>Priority: P0</strong> for APIs, payment systems, message queues, microservices, and distributed systems.</p>
+
+<h2>1. How Idempotency Works</h2>
+<ol>
+<li>Attach a stable key to one logical operation.</li>
+<li>Atomically claim the key before starting work.</li>
+<li>Store the request fingerprint and processing state.</li>
+<li>Perform the business operation once.</li>
+<li>Persist the outcome and return it for later retries.</li>
+<li>Reject reuse of the same key with a different payload.</li>
+</ol>
+
+<h2>2. Without vs With Idempotency</h2>
+<table>
+<thead><tr><th>Case</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Without idempotency</td><td>Three repeated payment requests may charge ₹500 three times.</td></tr>
+<tr><td>With idempotency</td><td>The first request charges ₹500; later requests return the stored result.</td></tr>
+</tbody>
+</table>
+<p>The repeated request must not repeat the business operation.</p>
+
+<h2>3. Idempotent vs Non-Idempotent Operations</h2>
+<table>
+<thead><tr><th>Operation</th><th>Idempotent?</th><th>Explanation</th></tr></thead>
+<tbody>
+<tr><td>Set user status to active</td><td>Yes</td><td>Repeating produces the same state.</td></tr>
+<tr><td>Set movie rating to 5</td><td>Yes, if designed accordingly</td><td>The same rating is retained.</td></tr>
+<tr><td>Delete a resource</td><td>Yes, in the intended state</td><td>The resource remains deleted.</td></tr>
+<tr><td>Increment view count</td><td>No</td><td>Every execution increases the count.</td></tr>
+<tr><td>Transfer ₹500</td><td>No by default</td><td>A repeat can transfer money again.</td></tr>
+<tr><td>Create a new order</td><td>No by default</td><td>A repeat may create a duplicate.</td></tr>
+<tr><td>Add a movie to a watchlist</td><td>Can be</td><td>A unique user/movie constraint prevents duplicates.</td></tr>
+</tbody>
+</table>
+<p>Idempotency concerns the operation's effect. Response codes do not necessarily need to be identical for every repetition.</p>
+
+<h2>4. HTTP Methods and Idempotency</h2>
+<table>
+<thead><tr><th>Method</th><th>Idempotent by HTTP semantics?</th></tr></thead>
+<tbody>
+<tr><td>GET</td><td>Yes</td></tr>
+<tr><td>HEAD</td><td>Yes</td></tr>
+<tr><td>PUT</td><td>Yes</td></tr>
+<tr><td>DELETE</td><td>Yes</td></tr>
+<tr><td>OPTIONS</td><td>Yes</td></tr>
+<tr><td>POST</td><td>Not guaranteed</td></tr>
+<tr><td>PATCH</td><td>Not guaranteed</td></tr>
+</tbody>
+</table>
+<p>A POST can be made idempotent with an idempotency key. A PATCH that sets a fixed value may be idempotent, while one that increments a counter is not.</p>
+
+<h2>5. What Is an Idempotency Key?</h2>
+<p>An idempotency key uniquely identifies one logical request so the server can recognize retries.</p>
+<pre><code>POST /api/payments
+Idempotency-Key: payment-order-101
+
+{
+  "orderId": "order_101",
+  "amount": 500
+}</code></pre>
+<p>Retries of this same operation reuse the key. A different operation must use a different key. Scope keys by user, tenant, and operation when necessary, and validate the request fingerprint.</p>
+
+<h2>6. Idempotency with Node.js and MongoDB</h2>
+<p>A dedicated collection with a unique index provides durable coordination.</p>
+<pre><code>const idempotencySchema = new mongoose.Schema({
+  key: { type: String, required: true },
+  userId: { type: String, required: true },
+  requestHash: { type: String, required: true },
+  status: {
+    type: String,
+    enum: ["processing", "completed"],
+    required: true,
+  },
+  response: mongoose.Schema.Types.Mixed,
+  createdAt: { type: Date, default: Date.now },
+});
+
+idempotencySchema.index(
+  { userId: 1, key: 1 },
+  { unique: true }
+);</code></pre>
+<p>Claim a request atomically with an upsert, distinguish a newly inserted record from an existing record, compare request hashes, and handle duplicate-key races.</p>
+<p>The idempotency record and the business operation must be coordinated reliably. A crash after charging a customer but before storing the result can otherwise create a duplicate charge. For payments, use the provider's idempotency mechanism as well as your own durable record, then add recovery and reconciliation workflows.</p>
+
+<h2>7. Idempotency in Message Queues</h2>
+<p>At-least-once delivery means a consumer may receive the same message more than once. Store processed message IDs or business keys before acknowledging work, and make the consumer safe to replay.</p>
+<table>
+<thead><tr><th>System</th><th>Useful protection</th></tr></thead>
+<tbody>
+<tr><td>Amazon SQS</td><td>Deduplication where supported, durable consumer records, and a dead-letter queue.</td></tr>
+<tr><td>Kafka</td><td>Consumer deduplication and idempotent writes.</td></tr>
+<tr><td>RabbitMQ</td><td>Message IDs, retry queues, and durable inbox records.</td></tr>
+<tr><td>BullMQ</td><td>Stable job IDs and idempotent processors.</td></tr>
+</tbody>
+</table>
+
+<h2>8. Inbox Pattern</h2>
+<p>The inbox pattern stores incoming message IDs in the same durable system used by the business operation. A unique constraint claims the message once; duplicates return the existing outcome instead of repeating the side effect.</p>
+<ol>
+<li>Receive the message.</li>
+<li>Insert its ID into the inbox with a unique constraint.</li>
+<li>Skip or return the stored outcome if the ID already exists.</li>
+<li>Execute the business change and record completion.</li>
+<li>Acknowledge only after the durable work is safe.</li>
+</ol>
+
+<h2>9. Idempotency vs Exactly-Once Processing</h2>
+<p>Idempotency does not make every distributed workflow exactly once. It makes repeated attempts produce one intended business effect when keys, storage, and recovery are designed correctly.</p>
+<p>At-least-once message delivery still requires idempotent processing. Exactly-once guarantees have boundaries and usually require coordination across the business store, message system, and external provider.</p>
+
+<h2>10. Idempotency with Redis</h2>
+<p>Redis can quickly claim short-lived keys using an atomic <code>SET NX</code> operation and a TTL. It is useful for low-latency deduplication, but a Redis lock alone is not a durable exactly-once guarantee.</p>
+<ul>
+<li>Store a request fingerprint and outcome where required.</li>
+<li>Use expiration based on the business risk and operation duration.</li>
+<li>Handle crashes and in-progress requests explicitly.</li>
+<li>Use MongoDB or another durable store for critical financial effects.</li>
+</ul>
+
+<h2>11. Idempotency on AWS</h2>
+<ul>
+<li>AWS SDK and service APIs may provide operation-specific idempotency tokens.</li>
+<li>DynamoDB conditional writes can atomically claim unique operation keys.</li>
+<li>Amazon SQS supports redelivery and dead-letter queue workflows.</li>
+<li>ECS workers should combine durable deduplication with appropriate delivery semantics.</li>
+<li>CloudWatch should track duplicates, conflicts, incomplete operations, and recovery.</li>
+</ul>
+
+<h2>12. Common Idempotency Mistakes</h2>
+<ul>
+<li>Generating a new key for every retry instead of reusing the original.</li>
+<li>Reusing a key for different requests without validating the payload.</li>
+<li>Using check-then-insert instead of an atomic claim.</li>
+<li>Storing state only in application memory.</li>
+<li>Marking an operation completed before its side effect succeeds.</li>
+<li>Ignoring in-progress requests and concurrent callers.</li>
+<li>Choosing an expiration shorter than the operation's risk window.</li>
+<li>Assuming a Redis lock means exactly-once processing.</li>
+<li>Having no crash recovery, reconciliation, or monitoring.</li>
+</ul>
+
+<h2>13. Interactive Knowledge Check</h2>
+<ol>
+<li><strong>What does idempotency guarantee?</strong> Repeating the same operation has the same intended effect.</li>
+<li><strong>What if the same key is reused with a different payment amount?</strong> Reject it as a key/payload conflict.</li>
+<li><strong>Why is a database unique constraint useful?</strong> It prevents concurrent duplicate claims.</li>
+<li><strong>Does at-least-once delivery guarantee one business effect?</strong> No; idempotent processing is still needed.</li>
+</ol>
+
+<h2>14. Idempotency Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Idempotency fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Idempotent HTTP methods</td><td>P0</td></tr>
+<tr><td>3</td><td>Idempotency keys</td><td>P0</td></tr>
+<tr><td>4</td><td>Request fingerprinting</td><td>P0</td></tr>
+<tr><td>5</td><td>Atomic claims</td><td>P0</td></tr>
+<tr><td>6</td><td>Unique database constraints</td><td>P0</td></tr>
+<tr><td>7</td><td>Concurrent request handling</td><td>P0</td></tr>
+<tr><td>8</td><td>Crash recovery</td><td>P0</td></tr>
+<tr><td>9</td><td>Redis deduplication</td><td>P1</td></tr>
+<tr><td>10</td><td>MongoDB transactions</td><td>P0</td></tr>
+<tr><td>11</td><td>Idempotent consumers</td><td>P0</td></tr>
+<tr><td>12</td><td>Inbox pattern</td><td>P0</td></tr>
+<tr><td>13</td><td>Exactly-once boundaries</td><td>P0</td></tr>
+<tr><td>14</td><td>Monitoring and testing</td><td>P0</td></tr>
+<tr><td>15</td><td>Production idempotency design</td><td>P0</td></tr>
+</tbody>
+</table>
+
+<h2>Key Takeaway</h2>
+<p>Idempotency ensures that retrying the same logical operation does not duplicate its business effect. The production combination is stable keys, atomic uniqueness, payload validation, durable outcomes, and crash recovery.</p>
+<p><strong>Next recommended topic:</strong> 151. Bulkhead Pattern — Resource Isolation, Concurrency Limits, and Cascading Failure Prevention.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

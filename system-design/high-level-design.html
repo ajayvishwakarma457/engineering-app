@@ -1,23 +1,43 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>High-Level Design (HLD) | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>High-Level Design | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>High-Level Design (HLD)</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>High-Level Design (HLD) — Complete Developer Guide</h1>
+<p>High-Level Design describes a system's major components, boundaries, data flows, interfaces, infrastructure, reliability, security, and scaling strategy before implementation begins.</p>
+<p><strong>Priority:</strong> P0 — Essential for senior software engineers, tech leads, and system architects.</p>
+<h2>1. How High-Level Design Works</h2><ol><li>Clarify the problem, users, and goals.</li><li>Define functional and non-functional requirements.</li><li>Estimate traffic, storage, and growth.</li><li>Divide the system into responsibilities and services.</li><li>Choose data stores, communication patterns, and infrastructure.</li><li>Analyze failure modes, security, cost, and operational ownership.</li><li>Document trade-offs and validate the design.</li></ol>
+<h2>2. Main Components of HLD</h2><table><thead><tr><th>Component</th><th>Questions</th></tr></thead><tbody><tr><td>Clients and APIs</td><td>Who calls the system and through which interfaces?</td></tr><tr><td>Services</td><td>Which responsibilities and boundaries exist?</td></tr><tr><td>Data stores</td><td>What data is durable, cached, indexed, or searched?</td></tr><tr><td>Queues and events</td><td>Which work can be asynchronous?</td></tr><tr><td>Infrastructure</td><td>Where do components run and how do they scale?</td></tr><tr><td>Observability</td><td>How are health, errors, latency, and business outcomes measured?</td></tr><tr><td>Security</td><td>How are identity, data, secrets, and network access protected?</td></tr></tbody></table>
+<h2>3. HLD vs LLD</h2><table><thead><tr><th>HLD</th><th>LLD</th></tr></thead><tbody><tr><td>Services, systems, data flow, infrastructure, and trade-offs</td><td>Classes, interfaces, methods, algorithms, and implementation details</td></tr><tr><td>Answers what components exist and how they communicate</td><td>Answers how a component is implemented</td></tr><tr><td>Used for architecture alignment and capacity planning</td><td>Used for coding and detailed design reviews</td></tr></tbody></table>
+<h2>4. Practical HLD — Movie Discovery Application</h2><p>A movie discovery system may include a mobile or web client, API Gateway, authentication, movie service, search service, recommendation service, MongoDB or PostgreSQL, Redis cache, object storage, queues, workers, and observability.</p><pre><code>Client
+  -> API Gateway / Load Balancer
+  -> Application Services
+  -> Database + Cache + Search
+  -> Queue / Workers for asynchronous work
+
+Observability: logs, metrics, traces, alerts
+Security: IAM, TLS, secrets, validation, private networking</code></pre>
+<h2>5. Functional vs Non-Functional Requirements</h2><table><thead><tr><th>Type</th><th>Examples</th></tr></thead><tbody><tr><td>Functional</td><td>Search movies, view details, rate a movie, save a collection</td></tr><tr><td>Non-functional</td><td>Latency, availability, scale, security, recovery, cost, and compliance</td></tr></tbody></table>
+<h2>6. Capacity Planning</h2><p>Estimate users, requests per second, peak multiplier, average request size, storage growth, read/write ratio, concurrency, and retention. Concurrent users do not equal requests per second; one user can make many or few requests.</p><pre><code>Peak RPS = average RPS × peak multiplier
+Storage growth = objects or records per day × average size × retention</code></pre>
+<h2>7. Scalability</h2><ul><li>Scale stateless services horizontally.</li><li>Use caching for repeated reads.</li><li>Use queues and workers for bursty or slow work.</li><li>Partition data and traffic where necessary.</li><li>Use read replicas or search indexes for read-heavy workloads.</li><li>Identify bottlenecks before adding capacity.</li></ul>
+<h2>8. Database Design at HLD Level</h2><p>Choose a database from access patterns and consistency needs. Define ownership, keys, indexes, partitioning, replication, backup, recovery, migrations, and retention. Avoid selecting a database only because it is familiar.</p>
+<h2>9. Synchronous vs Asynchronous Communication</h2><table><thead><tr><th>Pattern</th><th>Use</th><th>Trade-off</th></tr></thead><tbody><tr><td>Synchronous HTTP</td><td>Immediate request-response operations</td><td>Coupling and latency propagate</td></tr><tr><td>Asynchronous queue or event</td><td>Notifications, processing, and integrations</td><td>Eventual consistency and retry complexity</td></tr></tbody></table>
+<h2>10. Availability and Fault Tolerance</h2><ul><li>Run critical components across Availability Zones.</li><li>Use health checks, timeouts, retries, and circuit breakers.</li><li>Design idempotent operations for retry safety.</li><li>Define graceful degradation and fallback behavior.</li><li>Back up durable data and test restoration.</li><li>Document RTO and RPO.</li></ul>
+<h2>11. Security in HLD</h2><ul><li>Authenticate and authorize every sensitive operation.</li><li>Encrypt data in transit and at rest.</li><li>Use least-privilege service roles.</li><li>Keep secrets in a managed secret store.</li><li>Validate input and protect against injection.</li><li>Use private networking and layered controls.</li><li>Log security-relevant actions without exposing secrets.</li></ul>
+<h2>12. HLD with AI Coding Agents</h2><p>Give an AI coding agent explicit requirements, boundaries, data contracts, failure behavior, security constraints, testing expectations, and approval gates. Ask it to explain assumptions and produce small, reviewable changes rather than allowing unbounded implementation.</p>
+<h2>13. Architecture Review Checklist</h2><ol><li>Are requirements measurable?</li><li>Are service boundaries and ownership clear?</li><li>Are bottlenecks and capacity assumptions documented?</li><li>Are failure modes, retries, and recovery defined?</li><li>Are security, privacy, and compliance addressed?</li><li>Are monitoring, alerts, and runbooks included?</li><li>Are cost and operational complexity acceptable?</li></ol>
+<h2>14. Common HLD Mistakes</h2><ul><li>Starting with technology instead of requirements</li><li>Ignoring peak traffic and failure scenarios</li><li>Using synchronous calls for all work</li><li>Choosing microservices before boundaries are understood</li><li>No ownership, observability, or recovery plan</li><li>Underestimating data consistency and migration complexity</li><li>Designing for theoretical scale while missing current user needs</li></ul>
+<h2>15. Recommended HLD Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Requirements and architecture diagrams</td><td>P0</td></tr><tr><td>2</td><td>Capacity planning and bottlenecks</td><td>P0</td></tr><tr><td>3</td><td>Service boundaries and API design</td><td>P0</td></tr><tr><td>4</td><td>Databases, caches, and search</td><td>P0</td></tr><tr><td>5</td><td>Queues, events, and consistency</td><td>P0</td></tr><tr><td>6</td><td>Scalability, availability, and recovery</td><td>P0</td></tr><tr><td>7</td><td>Security, observability, and cost</td><td>P0</td></tr><tr><td>8</td><td>Architecture reviews and trade-offs</td><td>P0</td></tr></tbody></table>
+<h2>16. Knowledge Check</h2><ol><li>What is HLD mainly focused on? System components, boundaries, data flow, infrastructure, and trade-offs.</li><li>Which topic belongs primarily to LLD? Classes, interfaces, and method-level implementation.</li><li>Does 10,000 concurrent users automatically mean 10,000 RPS? No; request behavior must be measured or estimated.</li></ol>
+<h2>Key Takeaway</h2><p>High-Level Design turns requirements into an operable system architecture. Strong HLD connects scale, data, communication, availability, security, observability, cost, and ownership while making trade-offs explicit before implementation.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

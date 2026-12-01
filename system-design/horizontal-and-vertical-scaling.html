@@ -1,23 +1,42 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Horizontal and Vertical Scaling | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horizontal and Vertical Scaling | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Horizontal and Vertical Scaling</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Horizontal and Vertical Scaling — Complete Developer Guide</h1>
+<p>Horizontal scaling adds more instances or replicas. Vertical scaling increases the CPU, memory, storage, or network capacity of an existing instance. Many production systems combine both approaches.</p>
+<p><strong>Priority:</strong> P0 — Essential for system design, Node.js backend development, and AWS infrastructure.</p>
+<h2>1. Visual Explanation</h2><pre><code>Horizontal:  [small instance] [small instance] [small instance]
+Vertical:    [        one larger instance        ]
+Diagonal:    [large instance] [large instance]</code></pre>
+<h2>2. Horizontal Scaling Architecture</h2><p>A load balancer distributes traffic across multiple stateless application instances. Shared databases, caches, object storage, and queues hold state outside individual instances.</p>
+<h2>3. Vertical Scaling Architecture</h2><p>Vertical scaling replaces or resizes one instance with a larger one. It is simple and useful when software is not yet ready for distribution, but every instance has a capacity ceiling and scaling may require a restart.</p>
+<h2>4. Comparison</h2><table><thead><tr><th>Area</th><th>Horizontal</th><th>Vertical</th></tr></thead><tbody><tr><td>Capacity</td><td>Add replicas</td><td>Add resources to one instance</td></tr><tr><td>Availability</td><td>Fault isolation across instances</td><td>Single-instance dependency unless paired with replicas</td></tr><tr><td>Complexity</td><td>Requires statelessness and coordination</td><td>Usually simpler</td></tr><tr><td>Limit</td><td>Distributed-system and downstream limits</td><td>Hardware or instance-size ceiling</td></tr><tr><td>Best fit</td><td>Elastic web services and workers</td><td>Memory-heavy or monolithic workloads</td></tr></tbody></table>
+<h2>5. Node.js on AWS</h2><p>Run several stateless Node.js tasks behind an ALB. Store sessions in tokens or Redis, durable data in RDS or MongoDB, files in S3, and long-running work in SQS workers.</p><pre><code>Client -> ALB -> Node.js Task 1
+             -> Node.js Task 2
+             -> Node.js Task 3
+                    |
+             Database + Redis + SQS</code></pre>
+<h2>6. Choosing a Scaling Approach</h2><p>Choose horizontal scaling for stateless endpoints, variable traffic, availability, and gradual capacity growth. Investigate vertical scaling when one process needs a large in-memory dataset, specialized hardware, or a simpler architecture. Use diagonal scaling when both availability and per-instance capacity matter.</p>
+<h2>7. Node.js and Vertical Scaling</h2><p>Increasing memory may prevent out-of-memory failures and can improve CPU allocation in managed services. It does not fix memory leaks, inefficient algorithms, blocking work, database bottlenecks, or unbounded queues.</p>
+<h2>8. Stateful vs Stateless Scaling</h2><table><thead><tr><th>Application</th><th>Scaling behavior</th></tr></thead><tbody><tr><td>Stateless</td><td>Any healthy replica can process a request</td></tr><tr><td>Stateful</td><td>Requires shared state, partition ownership, affinity, or coordinated failover</td></tr></tbody></table>
+<h2>9. Database Scaling</h2><ul><li>Vertical: increase database CPU, memory, or I/O.</li><li>Read scaling: add read replicas or caches.</li><li>Horizontal: partition or shard data.</li><li>Query scaling: add indexes and optimize plans.</li><li>Connection scaling: use pooling, limits, or a proxy.</li></ul><p>Adding application replicas does not solve a database bottleneck by itself.</p>
+<h2>10. Autoscaling on AWS ECS</h2><p>Configure minimum and maximum task counts, target tracking, cooldowns, health checks, and deployment limits. Scale from request count per target, CPU, memory, latency, or queue depth while protecting downstream services.</p>
+<h2>11. Cost Comparison</h2><table><thead><tr><th>Approach</th><th>Cost behavior</th></tr></thead><tbody><tr><td>Vertical</td><td>Fewer, larger instances; may overprovision during quiet periods</td></tr><tr><td>Horizontal</td><td>More smaller instances; can scale with demand but adds coordination and load-balancing cost</td></tr><tr><td>Hybrid</td><td>Balances per-instance efficiency, availability, and elasticity</td></tr></tbody></table>
+<h2>12. Failure Tolerance</h2><p>Horizontal replicas can continue serving when one instance or Availability Zone fails. Vertical scaling alone does not remove a single-instance failure domain. Use health checks, retries, timeouts, graceful shutdown, and tested recovery.</p>
+<h2>13. Common Scaling Mistakes</h2><ul><li>Adding API replicas while the database is saturated</li><li>Keeping sessions or files on local disks</li><li>Scaling without load balancing or health checks</li><li>Increasing instance size instead of fixing a memory leak</li><li>Ignoring downstream limits and queue backpressure</li><li>Using CPU as the only scaling signal</li><li>Not load testing both normal and peak traffic</li></ul>
+<h2>14. Architecture Decision Practice</h2><ol><li>Identify the actual bottleneck.</li><li>Measure current and peak demand.</li><li>Estimate the capacity of one instance.</li><li>Choose vertical, horizontal, or hybrid scaling.</li><li>Define state, failure, and rollback behavior.</li><li>Load test and compare cost, latency, and reliability.</li></ol>
+<h2>15. Review with Codex</h2><p>Give an AI coding agent measured traffic, resource usage, bottleneck evidence, architecture constraints, and acceptance criteria. Ask for explicit assumptions, reversible changes, tests, monitoring, and downstream-risk analysis.</p>
+<h2>16. Recommended Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Capacity, throughput, latency, and concurrency</td><td>P0</td></tr><tr><td>2</td><td>Vertical, horizontal, and diagonal scaling</td><td>P0</td></tr><tr><td>3</td><td>Stateless services and load balancing</td><td>P0</td></tr><tr><td>4</td><td>Databases, caches, and queues</td><td>P0</td></tr><tr><td>5</td><td>ECS autoscaling and health checks</td><td>P0</td></tr><tr><td>6</td><td>Failure tolerance and graceful degradation</td><td>P0</td></tr><tr><td>7</td><td>Load testing and observability</td><td>P0</td></tr><tr><td>8</td><td>Cost and architecture trade-offs</td><td>P0</td></tr></tbody></table>
+<h2>17. Knowledge Check</h2><ol><li>Stateless API with high traffic and low database latency? Horizontal scaling is often appropriate.</li><li>One task needs a large in-memory dataset? Investigate vertical scaling and memory behavior.</li><li>Need availability and more CPU per instance? Use diagonal or hybrid scaling.</li></ol>
+<h2>Key Takeaway</h2><p>Horizontal scaling improves elasticity and fault isolation by adding replicas. Vertical scaling improves the capacity of one instance. Choose using measured bottlenecks, state requirements, availability goals, workload behavior, operational complexity, and cost.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

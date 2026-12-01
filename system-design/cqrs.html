@@ -1,23 +1,61 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>CQRS | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CQRS | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>CQRS</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>CQRS — Command Query Responsibility Segregation</h1>
+<p>CQRS separates commands that change state from queries that read state. The separation allows each side to use different models, storage, scaling, and performance strategies.</p>
+<p><strong>Priority:</strong> P1 — Important for advanced system design, microservices, and applications with complex read/write requirements.</p>
+<h2>1. CQRS Architecture</h2><p>Commands enter a write model that validates business rules and persists changes. Events or projections update a read model optimized for queries. The models may share a database or use separate stores.</p><pre><code>Client
+  -> Command Handler -> Write Model -> Database
+                         |
+                         -> Event / Projection -> Read Model
+  -> Query Handler -> Read Model</code></pre>
+<h2>2. Commands vs Queries</h2><table><thead><tr><th>Operation</th><th>Rule</th><th>Example</th></tr></thead><tbody><tr><td>Command</td><td>Changes state and returns limited acknowledgement</td><td>CreateReview, ApprovePayment</td></tr><tr><td>Query</td><td>Reads state without changing it</td><td>GetMovie, SearchReviews</td></tr></tbody></table>
+<h2>3. CRUD vs CQRS</h2><table><thead><tr><th>CRUD</th><th>CQRS</th></tr></thead><tbody><tr><td>One model commonly handles reads and writes</td><td>Separate command and query models</td></tr><tr><td>Simple and effective for many applications</td><td>Useful when read/write needs differ significantly</td></tr><tr><td>Immediate consistency is often straightforward</td><td>Read projections may be eventually consistent</td></tr></tbody></table>
+<h2>4. Types of CQRS</h2><ul><li>Logical separation with one database</li><li>Separate read and write schemas</li><li>Separate read and write databases</li><li>Event-driven projections</li><li>CQRS combined with Event Sourcing</li></ul>
+<h2>5. Movie Reviews Example</h2><p>A <code>CreateReview</code> command validates the user and movie, writes the review, and emits an event. A projection updates a read-optimized review list and rating summary. Queries read the projection without joining the write model for every request.</p>
+<h2>6. Node.js and TypeScript Implementation</h2><pre><code>type CreateReview = {
+  movieId: string;
+  userId: string;
+  rating: number;
+  text: string;
+};
+
+class CreateReviewHandler {
+  constructor(
+    private readonly repository: ReviewRepository,
+    private readonly events: EventBus
+  ) {}
+
+  async execute(command: CreateReview) {
+    const review = await this.repository.create(command);
+    await this.events.publish({
+      type: "review.created",
+      data: review
+    });
+    return { id: review.id };
+  }
+}</code></pre>
+<h2>7. CQRS with Kafka and MongoDB</h2><p>MongoDB can store the write model while Kafka carries domain events to consumers that build read projections. Use stable event schemas, partition keys, consumer groups, idempotency, and lag monitoring.</p>
+<h2>8. Eventual Consistency in CQRS</h2><p>A projection can lag behind the write database. Expose realistic status, use read-your-writes strategies when needed, track projection offsets, and provide rebuild or replay procedures.</p>
+<h2>9. CQRS Simulator</h2><ol><li>Client submits a command.</li><li>Write handler validates and persists it.</li><li>Event is published through a reliable boundary.</li><li>Projection consumer updates the read model.</li><li>Query reads the latest available projection.</li></ol>
+<h2>10. CQRS vs Event Sourcing</h2><table><thead><tr><th>CQRS</th><th>Event Sourcing</th></tr></thead><tbody><tr><td>Separates reads and writes</td><td>Stores events as the source of truth</td></tr><tr><td>Can use ordinary current-state storage</td><td>Rebuilds state by replaying events</td></tr><tr><td>Does not require event sourcing</td><td>Often pairs well with CQRS projections</td></tr></tbody></table>
+<h2>11. Benefits and Drawbacks</h2><table><thead><tr><th>Benefits</th><th>Drawbacks</th></tr></thead><tbody><tr><td>Independent read/write scaling</td><td>More models and infrastructure</td></tr><tr><td>Optimized query projections</td><td>Eventual consistency and lag</td></tr><tr><td>Clear command boundaries</td><td>Replay, schema, and migration complexity</td></tr><tr><td>Good fit for complex domains</td><td>Often unnecessary for simple CRUD</td></tr></tbody></table>
+<h2>12. CQRS on AWS</h2><ul><li>API Gateway or ALB for command and query endpoints</li><li>Lambda or ECS for handlers</li><li>RDS, DynamoDB, or MongoDB for write state</li><li>EventBridge, SNS, SQS, or MSK for events</li><li>OpenSearch, DynamoDB, or read databases for projections</li><li>CloudWatch and tracing for lag and failures</li></ul>
+<h2>13. When Should You Use CQRS?</h2><p>Use CQRS when the domain has complex commands, read and write workloads differ, projections provide significant query value, or independent scaling is important. Start with logical separation before adding separate databases.</p>
+<h2>14. Production Challenges</h2><ul><li>Dual-write failures between state and event publishing</li><li>Projection lag and stale query results</li><li>Duplicate events and idempotent projections</li><li>Schema evolution and backward compatibility</li><li>Rebuilding projections safely</li><li>Operational cost and debugging across models</li></ul><h3>Reliable publishing</h3><p>Use a transactional outbox or a database-native change stream when a successful write must always produce an event.</p>
+<h2>15. Knowledge Check</h2><ol><li>What does CQRS separate? Commands and queries.</li><li>Does CQRS require separate databases? No.</li><li>Read projection behind the write model? Eventual consistency.</li><li>What prevents losing events after a database write? Transactional outbox or equivalent reliable change capture.</li></ol>
+<h2>16. Review CQRS with Codex</h2><p>Give an AI coding agent command and query contracts, invariants, storage models, event schemas, consistency requirements, projection rebuild behavior, and failure cases. Ask for a minimal design before introducing separate stores.</p>
+<h2>17. CQRS Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Commands, queries, and handlers</td><td>P0</td></tr><tr><td>2</td><td>Write and read models</td><td>P0</td></tr><tr><td>3</td><td>Projections and eventual consistency</td><td>P0</td></tr><tr><td>4</td><td>Events, Kafka, and MongoDB</td><td>P0</td></tr><tr><td>5</td><td>Idempotency and transactional outbox</td><td>P0</td></tr><tr><td>6</td><td>Event Sourcing comparison</td><td>P1</td></tr><tr><td>7</td><td>Rebuilds, migrations, and monitoring</td><td>P0</td></tr><tr><td>8</td><td>AWS architecture and trade-offs</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>CQRS separates state-changing commands from read-optimized queries. It can improve domain clarity and scaling, but introduces projection lag, event delivery, schema, replay, and operational complexity, so use it where those trade-offs provide real value.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

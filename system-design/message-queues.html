@@ -1,23 +1,50 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Message Queues | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Message Queues | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Message Queues</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Message Queues — Complete Developer Guide</h1>
+<p>A message queue stores work or events between producers and consumers. Queues decouple services, absorb bursts, enable retries, and let workers scale independently.</p>
+<p><strong>Priority:</strong> P0 — Essential for Node.js, microservices, distributed systems, AWS, and system design.</p>
+<h2>1. How Message Queues Work</h2><ol><li>Producer creates a message.</li><li>Broker stores it durably or temporarily.</li><li>Consumer receives and processes it.</li><li>Consumer acknowledges or deletes it after success.</li><li>Failures are retried, delayed, or sent to a dead-letter queue.</li></ol>
+<h2>2. Core Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Producer</td><td>Publishes work or events</td></tr><tr><td>Queue or topic</td><td>Stores and routes messages</td></tr><tr><td>Consumer</td><td>Processes messages</td></tr><tr><td>Acknowledgement</td><td>Confirms successful processing</td></tr><tr><td>Visibility timeout</td><td>Hides a message during processing</td></tr><tr><td>Retry policy</td><td>Controls repeated failures</td></tr><tr><td>DLQ</td><td>Captures poison messages</td></tr><tr><td>Consumer group</td><td>Shares stream partitions across workers</td></tr></tbody></table>
+<h2>3. Types of Messaging Patterns</h2><table><thead><tr><th>Pattern</th><th>Use</th></tr></thead><tbody><tr><td>Point-to-point</td><td>One worker processes each job</td></tr><tr><td>Publish/subscribe</td><td>Many subscribers receive an event</td></tr><tr><td>Event streaming</td><td>Consumers read ordered, replayable records</td></tr></tbody></table>
+<h2>4. Popular Technologies</h2><ul><li>Amazon SQS for managed AWS queues</li><li>Apache Kafka or Amazon MSK for durable event streams</li><li>RabbitMQ for broker routing and protocols</li><li>Redis Streams for lightweight stream processing</li><li>BullMQ for Node.js jobs backed by Redis</li></ul>
+<h2>5. Kafka vs RabbitMQ vs SQS vs Redis Streams vs BullMQ</h2><table><thead><tr><th>Technology</th><th>Best fit</th></tr></thead><tbody><tr><td>Kafka</td><td>High-throughput replayable streams and consumer groups</td></tr><tr><td>RabbitMQ</td><td>Flexible routing, acknowledgements, and broker semantics</td></tr><tr><td>SQS</td><td>Managed durable AWS queues without broker operations</td></tr><tr><td>Redis Streams</td><td>Stream-like processing alongside Redis workloads</td></tr><tr><td>BullMQ</td><td>Node.js jobs, retries, delays, and scheduling</td></tr></tbody></table>
+<h2>6. Node.js and BullMQ Example</h2><pre><code>import { Queue, Worker } from "bullmq";
+
+const connection = { url: process.env.REDIS_URL };
+const emailQueue = new Queue("emails", { connection });
+
+await emailQueue.add("welcome", {
+  userId: "u123",
+  template: "welcome"
+}, {
+  attempts: 3,
+  backoff: { type: "exponential", delay: 1000 }
+});
+
+new Worker("emails", async (job) => {
+  await sendEmail(job.data);
+}, { connection });</code></pre>
+<h2>7. Message Lifecycle</h2><p>A message moves from produced to available, received, in-flight, acknowledged, retried, delayed, or dead-lettered. Model each state and make recovery observable.</p>
+<h2>8. Delivery Guarantees</h2><table><thead><tr><th>Guarantee</th><th>Meaning</th></tr></thead><tbody><tr><td>At-most-once</td><td>May lose messages but avoids repeat processing</td></tr><tr><td>At-least-once</td><td>Retries reduce loss but duplicates are possible</td></tr><tr><td>Exactly-once</td><td>Requires tightly bounded system semantics; business side effects still need idempotency</td></tr></tbody></table>
+<h2>9. Message Queue vs Event Streaming</h2><table><thead><tr><th>Queue</th><th>Stream</th></tr></thead><tbody><tr><td>Work is usually removed after acknowledgement</td><td>Records remain for retention and replay</td></tr><tr><td>One consumer typically handles a job</td><td>Multiple consumer groups can process the same stream</td></tr><tr><td>Good for tasks and background jobs</td><td>Good for event history and analytics</td></tr></tbody></table>
+<h2>10. Message Queues in AWS</h2><p>Use SQS for durable worker queues, SNS plus SQS for fan-out, EventBridge for routing and schedules, Kinesis or MSK for streams, Lambda for managed consumers, and ECS for long-running workers.</p>
+<h2>11. Message Queue Scaling</h2><ul><li>Scale consumers by queue depth, lag, or message age.</li><li>Use batches when the work and failure model permit.</li><li>Apply backpressure and concurrency limits.</li><li>Protect databases and external services from worker bursts.</li><li>Partition streams or use message groups for ordered parallelism.</li></ul>
+<h2>12. Important Monitoring Metrics</h2><ul><li>Queue depth and oldest-message age</li><li>Consumer lag and throughput</li><li>Processing latency and error rate</li><li>Retry count and DLQ depth</li><li>Visibility-timeout expirations</li><li>Active workers and downstream saturation</li><li>Message size, storage, and delivery cost</li></ul>
+<h2>13. Common Production Problems</h2><ul><li>Duplicate messages and non-idempotent consumers</li><li>Poison messages causing endless retries</li><li>Visibility timeout shorter than processing time</li><li>No DLQ, replay, or operator runbook</li><li>Unbounded worker concurrency</li><li>Breaking message schemas</li><li>Assuming global ordering</li><li>Putting large payloads in messages instead of object storage</li></ul>
+<h2>14. Architecture Practice</h2><ol><li>Node.js emails with Redis: BullMQ is a practical option.</li><li>Managed AWS queues without operating brokers: consider SQS.</li><li>Replayable streams and independent consumer groups: Kafka or MSK is a strong fit.</li><li>Duplicate payment event: use idempotency keys, conditional writes, and a durable operation record.</li></ol>
+<h2>15. Review with Codex</h2><p>Give an AI coding agent message schema, ordering, throughput, retention, retry, DLQ, idempotency, privacy, and downstream constraints. Ask for a queue choice, consumer design, load test, monitoring plan, and recovery runbook.</p>
+<h2>16. Message Queues Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Producers, consumers, and message lifecycle</td><td>P0</td></tr><tr><td>2</td><td>Queues, pub/sub, and streams</td><td>P0</td></tr><tr><td>3</td><td>SQS, Kafka, RabbitMQ, and Redis</td><td>P0</td></tr><tr><td>4</td><td>Acknowledgements, retries, and visibility</td><td>P0</td></tr><tr><td>5</td><td>DLQs, replay, and poison messages</td><td>P0</td></tr><tr><td>6</td><td>Idempotency and ordering</td><td>P0</td></tr><tr><td>7</td><td>Scaling, backpressure, and monitoring</td><td>P0</td></tr><tr><td>8</td><td>Cost, security, and production operations</td><td>P0</td></tr></tbody></table>
+<h2>17. Key Takeaway</h2><p>Message queues decouple producers and consumers, absorb bursts, and make asynchronous work reliable. Good designs select the right technology, define delivery and ordering guarantees, use idempotent consumers, control retries and concurrency, and provide DLQs, monitoring, and replay.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

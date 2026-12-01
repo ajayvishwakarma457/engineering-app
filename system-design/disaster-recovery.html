@@ -1,23 +1,194 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Disaster Recovery | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Disaster Recovery | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Disaster Recovery</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Disaster Recovery (DR) — Complete Developer Guide</h1>
+<p class="lead">Disaster Recovery is the process of restoring applications, databases, and infrastructure after a major failure such as a Region outage, database corruption, cyberattack, or accidental deletion.</p>
+<p>If the AWS Region hosting a Node.js backend becomes unavailable, a DR plan helps restore it in another Region. <strong>Priority: P0</strong> for production systems, AWS infrastructure, databases, DevOps, and system design.</p>
+
+<h2>1. Disaster Recovery Architecture</h2>
+<p>The primary Region normally serves users. When a qualifying disaster occurs, recovery procedures activate the secondary environment.</p>
+<ul>
+<li>Recreate infrastructure with Terraform or another declarative tool.</li>
+<li>Restore or promote the recovery database.</li>
+<li>Make container images, configuration, secrets, and networking available.</li>
+<li>Switch traffic through Route 53 or another managed routing layer.</li>
+</ul>
+<p>Backups alone do not prove that an application can recover quickly. Infrastructure, secrets, networking, deployment artifacts, and traffic routing must also be recoverable.</p>
+
+<h2>2. Disaster Recovery vs High Availability</h2>
+<table>
+<thead><tr><th>High Availability</th><th>Disaster Recovery</th></tr></thead>
+<tbody>
+<tr><td>Minimizes service interruption.</td><td>Restores service after major disruption.</td></tr>
+<tr><td>Handles instance and AZ failures.</td><td>Handles large outages and data-loss scenarios.</td></tr>
+<tr><td>Uses redundancy and automatic failover.</td><td>Uses backups, replication, and recovery procedures.</td></tr>
+<tr><td>Emphasizes continuous operation.</td><td>Emphasizes recoverability and restoration.</td></tr>
+<tr><td>Example: ECS task failure.</td><td>Example: an entire AWS Region is unavailable.</td></tr>
+</tbody>
+</table>
+<p>HA reduces downtime during expected failures. DR provides a recovery strategy when normal availability mechanisms are insufficient.</p>
+
+<h2>3. RTO and RPO — The Two Most Important DR Metrics</h2>
+<table>
+<thead><tr><th>Metric</th><th>Meaning</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>RTO</td><td>Recovery Time Objective: maximum acceptable time to restore service.</td><td>Restore the application within 30 minutes.</td></tr>
+<tr><td>RPO</td><td>Recovery Point Objective: maximum acceptable data loss measured in time.</td><td>Lose no more than 5 minutes of data.</td></tr>
+</tbody>
+</table>
+<p>RTO and RPO are objectives. Measure actual recovery performance through controlled tests and real incidents.</p>
+
+<h2>4. Four Disaster Recovery Strategies</h2>
+<table>
+<thead><tr><th>Strategy</th><th>Description</th><th>Trade-off</th></tr></thead>
+<tbody>
+<tr><td>Backup and Restore</td><td>Restore data and infrastructure after a disaster.</td><td>Lowest ongoing cost in many cases; slower recovery.</td></tr>
+<tr><td>Pilot Light</td><td>Keep critical data and core infrastructure available; scale application resources during recovery.</td><td>Lower standby cost; startup and validation are required.</td></tr>
+<tr><td>Warm Standby</td><td>Maintain a smaller functional copy in a secondary Region.</td><td>Faster recovery; higher ongoing cost.</td></tr>
+<tr><td>Multi-Site Active-Active</td><td>Run production infrastructure in multiple Regions serving traffic.</td><td>Fast continuity; highest cost and data complexity.</td></tr>
+</tbody>
+</table>
+
+<h2>5. Comparing DR Strategies</h2>
+<table>
+<thead><tr><th>Strategy</th><th>Recovery speed</th><th>Standby cost</th><th>Complexity</th></tr></thead>
+<tbody>
+<tr><td>Backup and Restore</td><td>Slower</td><td>Lower</td><td>Low–Medium</td></tr>
+<tr><td>Pilot Light</td><td>Moderate</td><td>Low–Medium</td><td>Medium</td></tr>
+<tr><td>Warm Standby</td><td>Faster</td><td>Medium–High</td><td>High</td></tr>
+<tr><td>Active-Active</td><td>Potentially fastest</td><td>Highest</td><td>Very high</td></tr>
+</tbody>
+</table>
+<p>Actual RTO and RPO depend on infrastructure, data volume, replication, automation, and recovery testing.</p>
+
+<h2>6. Real-World Example — Node.js + MongoDB on AWS</h2>
+<ol>
+<li>Store application images in ECR with cross-Region availability or a tested rebuild process.</li>
+<li>Keep MongoDB Atlas backups and replication aligned with the RPO.</li>
+<li>Recreate VPC, ECS, ALB, IAM, and supporting resources with Terraform.</li>
+<li>Restore Secrets Manager values and configuration securely.</li>
+<li>Deploy ECS services in the recovery Region.</li>
+<li>Run health checks and smoke tests.</li>
+<li>Cut over Route 53 traffic and monitor recovery.</li>
+</ol>
+
+<h2>7. AWS Disaster Recovery Services</h2>
+<ul>
+<li><strong>Amazon S3:</strong> durable backup and object storage with lifecycle and replication options.</li>
+<li><strong>Amazon ECR:</strong> stores deployable container images.</li>
+<li><strong>Amazon Route 53:</strong> health checks and DNS failover.</li>
+<li><strong>AWS Backup:</strong> centralized backup policies for supported resources.</li>
+<li><strong>AWS Secrets Manager:</strong> secure recovery of application secrets.</li>
+<li><strong>Amazon ECS:</strong> runs the recovered application environment.</li>
+<li><strong>CloudWatch:</strong> monitors recovery health, errors, latency, and capacity.</li>
+</ul>
+
+<h2>8. Backup Types</h2>
+<table>
+<thead><tr><th>Backup type</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>Full backup</td><td>Complete copy for straightforward restoration.</td></tr>
+<tr><td>Incremental backup</td><td>Stores changes since a prior backup and reduces storage or transfer cost.</td></tr>
+<tr><td>Snapshot</td><td>Point-in-time copy of a supported data store or volume.</td></tr>
+<tr><td>Continuous replication</td><td>Reduces RPO when near-current recovery data is required.</td></tr>
+<tr><td>Logical export</td><td>Portable records useful for migration and selective restore.</td></tr>
+</tbody>
+</table>
+<p>Use retention policies, encryption, access controls, and isolated or cross-Region copies. A backup is useful only if it can be restored.</p>
+
+<h2>9. Disaster Recovery with Terraform</h2>
+<p>Terraform can reproduce networking, IAM, ECS, load balancers, databases, alarms, and routing. It does not replace data backups or application-level recovery procedures.</p>
+<pre><code>terraform init
+terraform plan -var-file=recovery.tfvars
+terraform apply -var-file=recovery.tfvars</code></pre>
+<p>Keep state secure and recoverable, validate provider permissions, and test the recovery configuration in an isolated environment before an incident.</p>
+
+<h2>10. Recovery Runbook — Step by Step</h2>
+<ol>
+<li>Declare the incident and assign an incident commander.</li>
+<li>Confirm the primary environment is unavailable.</li>
+<li>Assess data consistency and choose the recovery point.</li>
+<li>Activate recovery infrastructure.</li>
+<li>Restore or promote the recovery database.</li>
+<li>Validate secrets, IAM, and network access.</li>
+<li>Start ECS application services.</li>
+<li>Run health checks and smoke tests.</li>
+<li>Switch user traffic to the recovery environment.</li>
+<li>Monitor errors, latency, and data integrity.</li>
+<li>Communicate recovery status to stakeholders.</li>
+<li>Plan controlled failback to the primary environment.</li>
+</ol>
+
+<h2>11. Disaster Recovery Testing</h2>
+<ul>
+<li>Perform scheduled restore drills.</li>
+<li>Test DNS failover and traffic cutover.</li>
+<li>Simulate database and Region failures in controlled environments.</li>
+<li>Validate data integrity after restoration.</li>
+<li>Measure actual RTO and RPO.</li>
+<li>Test failback and rollback.</li>
+<li>Record gaps and update the runbook.</li>
+</ul>
+<p>Use isolated environments and controlled exercises so recovery tests do not disrupt production.</p>
+
+<h2>12. Common Disaster Recovery Mistakes</h2>
+<ul>
+<li>Backups are never tested.</li>
+<li>Backups exist only in one Region.</li>
+<li>RTO and RPO are undefined.</li>
+<li>Terraform exists but data restoration is missing.</li>
+<li>Recovery secrets, images, or network access are unavailable.</li>
+<li>There is no DNS cutover or failback plan.</li>
+<li>Replication is assumed to prevent corruption.</li>
+<li>No documented runbook or recovery exercise exists.</li>
+</ul>
+
+<h2>13. Disaster Recovery Knowledge Check</h2>
+<ol>
+<li><strong>What is the primary goal of DR?</strong> Restore services after a major disruption.</li>
+<li><strong>What does RPO measure?</strong> Maximum acceptable data loss measured in time.</li>
+<li><strong>Which strategy normally has the lowest standby cost?</strong> Backup and Restore.</li>
+<li><strong>Why must backups be tested?</strong> A stored backup does not prove successful restoration.</li>
+</ol>
+
+<h2>14. Disaster Recovery Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>DR fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>High Availability vs DR</td><td>P0</td></tr>
+<tr><td>3</td><td>RTO and RPO</td><td>P0</td></tr>
+<tr><td>4</td><td>Backup and Restore</td><td>P0</td></tr>
+<tr><td>5</td><td>Pilot Light</td><td>P1</td></tr>
+<tr><td>6</td><td>Warm Standby</td><td>P0</td></tr>
+<tr><td>7</td><td>Active-Active Multi-Region</td><td>P1</td></tr>
+<tr><td>8</td><td>Database recovery</td><td>P0</td></tr>
+<tr><td>9</td><td>Cross-Region backups</td><td>P0</td></tr>
+<tr><td>10</td><td>Infrastructure recovery with Terraform</td><td>P0</td></tr>
+<tr><td>11</td><td>DNS and traffic failover</td><td>P0</td></tr>
+<tr><td>12</td><td>DR runbooks</td><td>P0</td></tr>
+<tr><td>13</td><td>Recovery testing</td><td>P0</td></tr>
+<tr><td>14</td><td>Failback planning</td><td>P1</td></tr>
+<tr><td>15</td><td>AWS DR architecture</td><td>P0</td></tr>
+<tr><td>16</td><td>Production DR design</td><td>P0</td></tr>
+</tbody>
+</table>
+
+<h2>Key Takeaway</h2>
+<p>Disaster Recovery is not just about taking backups. A reliable DR plan combines defined RTO/RPO targets, recoverable data, reproducible infrastructure, tested failover, documented runbooks, and regular recovery exercises.</p>
+<p><strong>Next recommended topic:</strong> 155. Fault Tolerance — Failure Detection, Redundancy, Graceful Degradation, and Self-Healing Systems.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

@@ -1,23 +1,55 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Event-Driven Architecture | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event-Driven Architecture | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Event-Driven Architecture</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Event-Driven Architecture (EDA) — Complete Developer Guide</h1>
+<p>Event-Driven Architecture uses events to communicate that something happened. Producers publish events without directly depending on every consumer, allowing independent processing, scaling, and evolution.</p>
+<p><strong>Priority:</strong> P0 — Essential for Node.js, microservices, Kafka, AWS, and distributed systems.</p>
+<h2>1. How Event-Driven Architecture Works</h2><ol><li>A producer changes state or observes an activity.</li><li>It publishes a durable, structured event.</li><li>A broker or bus routes the event.</li><li>Independent consumers process it.</li><li>Consumers acknowledge, retry, or send failures to a dead-letter path.</li></ol>
+<h2>2. Main Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Producer</td><td>Creates and publishes events</td></tr><tr><td>Event</td><td>Describes a fact or state change</td></tr><tr><td>Broker or bus</td><td>Stores and routes events</td></tr><tr><td>Consumer</td><td>Processes an event</td></tr><tr><td>Schema</td><td>Defines event shape and compatibility</td></tr><tr><td>DLQ</td><td>Captures repeatedly failing messages</td></tr><tr><td>Replay</td><td>Reprocesses retained history</td></tr></tbody></table>
+<h2>3. Event-Driven vs Request-Driven</h2><table><thead><tr><th>Pattern</th><th>Strength</th><th>Trade-off</th></tr></thead><tbody><tr><td>Request-driven</td><td>Immediate response and simple control flow</td><td>Coupling and latency propagate</td></tr><tr><td>Event-driven</td><td>Decoupling, fan-out, and asynchronous work</td><td>Eventual consistency, retries, and debugging complexity</td></tr></tbody></table>
+<h2>4. Types of Event-Driven Architecture</h2><ul><li>Event notification: announce a change with limited payload.</li><li>Event-carried state transfer: include data consumers need.</li><li>Event sourcing: store events as the source of state history.</li><li>Pub/sub: one event delivered to many subscribers.</li><li>Queue-based workers: consumers process independent jobs.</li><li>Streaming: process ordered, continuous event sequences.</li></ul>
+<h2>5. Moviu Application Example</h2><p>When a review is created, the review service publishes <code>review.created</code>. Notification, analytics, recommendation, moderation, and search consumers react independently without the producer calling each service directly.</p>
+<h2>6. Event Structure</h2><pre><code>{
+  "id": "evt_123",
+  "source": "com.moviu.reviews",
+  "type": "review.created",
+  "time": "2026-12-01T10:00:00Z",
+  "version": 1,
+  "data": { "reviewId": "r1", "movieId": "m1" }
+}</code></pre><p>Include a stable ID, source, type, timestamp, version, correlation ID, and a minimal but useful data payload. Keep schemas backward compatible.</p>
+<h2>7. Node.js and Kafka Example</h2><pre><code>await producer.send({
+  topic: "movie-events",
+  messages: [{
+    key: review.movieId,
+    value: JSON.stringify({
+      id: eventId,
+      type: "review.created",
+      version: 1,
+      data: review
+    })
+  }]
+});</code></pre><p>Use keys deliberately for partition ordering and include an event schema registry or documented contract.</p>
+<h2>8. Event Delivery Guarantees</h2><table><thead><tr><th>Guarantee</th><th>Meaning</th></tr></thead><tbody><tr><td>At-most-once</td><td>May lose events, but avoids duplicates</td></tr><tr><td>At-least-once</td><td>Retries prevent loss but duplicates are possible</td></tr><tr><td>Exactly-once</td><td>Requires carefully bounded system semantics and is not a substitute for idempotent business logic</td></tr></tbody></table>
+<h2>9. Idempotent Event Consumers</h2><p>Store processed event IDs, use conditional writes or unique constraints, and make external side effects repeat-safe. Kafka or a queue may deliver the same event more than once.</p>
+<h2>10. The Dual-Write Problem</h2><p>If a service saves to MongoDB and then publishing to Kafka fails, state and events diverge. The transactional outbox pattern writes the business change and an outbox event in one database transaction, then reliably publishes pending outbox records.</p>
+<h2>11. Event Ordering</h2><p>Ordering is usually guaranteed only within a partition, key, message group, or queue scope. Consumers should handle late, duplicate, and out-of-order events using versions, timestamps, sequence numbers, or state checks.</p>
+<h2>12. Event-Driven Architecture on AWS</h2><ul><li>EventBridge for event routing, filtering, schedules, and service events</li><li>SNS for push pub/sub and fan-out</li><li>SQS for durable worker queues</li><li>MSK or Amazon Kinesis for streaming</li><li>Lambda and ECS for consumers</li><li>DynamoDB Streams for database change events</li></ul>
+<h2>13. Reliability and Operations</h2><ul><li>Use retries with backoff and jitter.</li><li>Configure visibility timeouts, consumer limits, and DLQs.</li><li>Track lag, queue depth, oldest-message age, and failed deliveries.</li><li>Propagate correlation and trace IDs.</li><li>Version schemas and document ownership.</li><li>Define replay, recovery, and poison-message procedures.</li></ul>
+<h2>14. Common Event-Driven Problems</h2><ul><li>Undocumented or incompatible event schemas</li><li>Non-idempotent consumers</li><li>Publishing before a database transaction is durable</li><li>Unbounded retries and poison messages</li><li>Assuming global ordering or exactly-once side effects</li><li>Events containing too much sensitive or unstable data</li><li>No observability or replay strategy</li></ul>
+<h2>15. Event-Driven vs Microservices</h2><p>Event-driven communication is a style that can connect services, but not every microservice system needs events. Use synchronous APIs for immediate queries and events for decoupled reactions, workflows, and asynchronous processing.</p>
+<h2>16. Knowledge Check</h2><ol><li>Three services react to a review: use pub/sub or an event bus.</li><li>Database save succeeds but publish fails: use a transactional outbox.</li><li>Kafka delivers twice: implement idempotency.</li><li>Independent AWS notification and analytics: publish to SNS or EventBridge and route to separate SQS or Lambda consumers.</li></ol>
+<h2>17. Review with Codex</h2><p>Give an AI coding agent event schemas, ownership, delivery guarantees, ordering requirements, retry and DLQ policies, transactional boundaries, and privacy constraints. Ask for a design that includes idempotency, outbox handling, tests, metrics, and replay procedures.</p>
+<h2>18. Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Events, producers, consumers, and brokers</td><td>P0</td></tr><tr><td>2</td><td>Pub/sub, queues, and streaming</td><td>P0</td></tr><tr><td>3</td><td>Event schemas and compatibility</td><td>P0</td></tr><tr><td>4</td><td>Delivery guarantees and ordering</td><td>P0</td></tr><tr><td>5</td><td>Idempotency and transactional outbox</td><td>P0</td></tr><tr><td>6</td><td>Retries, DLQs, and replay</td><td>P0</td></tr><tr><td>7</td><td>AWS, Kafka, and Node.js integration</td><td>P0</td></tr><tr><td>8</td><td>Observability and production operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Event-Driven Architecture decouples producers from independent consumers, but reliability depends on durable delivery, compatible schemas, idempotency, ordering decisions, transactional outboxes, retries, DLQs, replay, and strong observability.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

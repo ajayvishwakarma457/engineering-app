@@ -1,23 +1,231 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Distributed Transactions | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Distributed Transactions | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Distributed Transactions</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Distributed Transactions — Complete Developer Guide</h1>
+<p class="lead">A distributed transaction is a business operation involving multiple databases or services that must maintain consistency even when individual components fail.</p>
+<p>An order may need to create an order, reserve inventory, process payment, arrange delivery, and send confirmation. If payment fails after inventory is reserved, the workflow needs a reliable recovery strategy. <strong>Priority: P0</strong> for microservices, payment systems, e-commerce, distributed databases, and system design.</p>
+
+<h2>1. Distributed Transactions Architecture</h2>
+<p>Each service may own its own database. A transaction in the Order database does not automatically roll back changes in Inventory or Payment. That independence is the central challenge of distributed transactions.</p>
+<ul>
+<li>Order service and order database.</li>
+<li>Inventory service and inventory database.</li>
+<li>Payment service and payment database.</li>
+<li>Shipping service and shipping database.</li>
+</ul>
+
+<h2>2. Local vs Distributed Transactions</h2>
+<table>
+<thead><tr><th>Feature</th><th>Local transaction</th><th>Distributed transaction</th></tr></thead>
+<tbody>
+<tr><td>Databases involved</td><td>Usually one.</td><td>Multiple resources.</td></tr>
+<tr><td>Atomicity</td><td>Provided by one transaction manager.</td><td>Requires coordination or compensation.</td></tr>
+<tr><td>Rollback</td><td>Database rollback.</td><td>Protocol-specific or business compensation.</td></tr>
+<tr><td>Network failures</td><td>Less coordination required.</td><td>Major design concern.</td></tr>
+<tr><td>Example</td><td>Update order and items in one database.</td><td>Reserve stock and charge payment separately.</td></tr>
+</tbody>
+</table>
+<p>If two collections are in the same MongoDB deployment, a supported MongoDB transaction may be sufficient. A distributed pattern is not always necessary.</p>
+
+<h2>3. Main Distributed Transaction Patterns</h2>
+<table>
+<thead><tr><th>Pattern</th><th>How it works</th><th>Best use</th></tr></thead>
+<tbody>
+<tr><td>Two-Phase Commit</td><td>Participants prepare, then commit or roll back.</td><td>Coordinated atomic commits.</td></tr>
+<tr><td>Saga</td><td>Local transactions with compensating actions.</td><td>Microservice business workflows.</td></tr>
+<tr><td>Try-Confirm-Cancel</td><td>Reserve resources, confirm or cancel.</td><td>Reservation-style workflows.</td></tr>
+<tr><td>Transactional outbox</td><td>Save business changes and an outgoing event atomically.</td><td>Reliable event publishing.</td></tr>
+<tr><td>Three-Phase Commit</td><td>Adds a pre-commit phase to 2PC.</td><td>Specialized protocols.</td></tr>
+</tbody>
+</table>
+<p>The transactional outbox supports reliability but does not replace coordination of a complete multi-service business transaction.</p>
+
+<h2>4. Two-Phase Commit (2PC)</h2>
+<p>Two-Phase Commit coordinates a transaction across participating resources.</p>
+<ol>
+<li><strong>Prepare:</strong> the coordinator asks participants whether they can commit. Participants prepare and retain required locks or resources.</li>
+<li><strong>Commit:</strong> if every participant votes yes, the coordinator commits; otherwise it aborts.</li>
+</ol>
+<table>
+<thead><tr><th>Advantages</th><th>Limitations</th></tr></thead>
+<tbody>
+<tr><td>Coordinates atomic commit decisions.</td><td>Can block during failures.</td></tr>
+<tr><td>Strong semantics with compatible resource managers.</td><td>More network coordination and recovery complexity.</td></tr>
+<tr><td>Well-defined commit protocol.</td><td>Requires coordinator and participant support.</td></tr>
+</tbody>
+</table>
+<p>2PC does not make network partitions disappear. It favors coordinated outcomes, potentially at the expense of availability.</p>
+
+<h2>5. Saga Pattern</h2>
+<p>A Saga divides a business operation into multiple local transactions. If a later step fails, earlier completed steps are reversed through compensating actions where possible.</p>
+<pre><code>Create order
+  → Reserve inventory
+  → Charge payment
+  → Arrange shipping
+  → Confirm order
+
+If payment fails:
+  → Release inventory
+  → Cancel order</code></pre>
+<p>Compensation is a business action, not always a database rollback. Some effects, such as an email already sent, may be irreversible.</p>
+
+<h2>6. Saga Orchestration vs Choreography</h2>
+<table>
+<thead><tr><th>Style</th><th>How it works</th><th>Trade-off</th></tr></thead>
+<tbody>
+<tr><td>Orchestration</td><td>A central coordinator invokes steps and tracks state.</td><td>Easy to trace; coordinator becomes important infrastructure.</td></tr>
+<tr><td>Choreography</td><td>Services react to events without a central controller.</td><td>Loosely coupled; failure paths become harder to trace as services grow.</td></tr>
+</tbody>
+</table>
+
+<h2>7. Try-Confirm-Cancel (TCC)</h2>
+<p>TCC coordinates resources through business-level reservation APIs.</p>
+<table>
+<thead><tr><th>Phase</th><th>Purpose</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Try</td><td>Reserve resources without finalizing.</td><td>Hold inventory.</td></tr>
+<tr><td>Confirm</td><td>Finalize successful reservations.</td><td>Commit the stock hold.</td></tr>
+<tr><td>Cancel</td><td>Release reservations after failure.</td><td>Return inventory.</td></tr>
+</tbody>
+</table>
+
+<h2>8. Real-World Example — Order Processing</h2>
+<ol>
+<li>Create the order in a pending state.</li>
+<li>Reserve inventory with an idempotency key.</li>
+<li>Authorize or charge payment.</li>
+<li>Confirm inventory and create shipment.</li>
+<li>Publish the order-confirmed event.</li>
+</ol>
+<p>If payment is declined, release inventory and cancel the order. If payment times out, do not assume it failed; query or reconcile the payment provider before deciding.</p>
+
+<h2>9. Node.js + TypeScript Saga Example</h2>
+<pre><code>async function placeOrder(input: OrderInput) {
+  const order = await orders.createPending(input);
+  let inventoryReserved = false;
+
+  try {
+    await inventory.reserve(order.id, input.items);
+    inventoryReserved = true;
+
+    await payments.charge(order.id, input.payment);
+    await shipping.create(order.id, input.address);
+    await orders.confirm(order.id);
+  } catch (error) {
+    if (inventoryReserved) {
+      await inventory.release(order.id);
+    }
+    await orders.cancel(order.id, "workflow_failed");
+    throw error;
+  }
+}</code></pre>
+<p>Production workflows should persist state after every step, use idempotency for every command, retry safe operations with deadlines, and make compensation observable.</p>
+
+<h2>10. Transactional Outbox Pattern</h2>
+<p>The outbox pattern saves a business change and its outgoing event in the same local database transaction. A publisher later reads unsent outbox records and delivers them to the broker.</p>
+<ol>
+<li>Write the business state and outbox event atomically.</li>
+<li>Publish the event asynchronously.</li>
+<li>Mark the outbox record delivered.</li>
+<li>Retry publishing safely if the process crashes.</li>
+</ol>
+<p>Consumers still need idempotency because an event can be published or delivered more than once.</p>
+
+<h2>11. Distributed Transactions and Idempotency</h2>
+<ul>
+<li>Assign stable idempotency keys to business commands.</li>
+<li>Store durable workflow and command state.</li>
+<li>Validate payload fingerprints when a key is reused.</li>
+<li>Use inbox deduplication for consumers.</li>
+<li>Reconcile ambiguous external outcomes such as payment timeouts.</li>
+</ul>
+
+<h2>12. Distributed Transactions with MongoDB</h2>
+<p>MongoDB transactions can coordinate supported operations within the same deployment. They do not automatically coordinate separate services, external payment providers, or unrelated databases.</p>
+<p>Use local MongoDB transactions where possible, then use Saga, outbox, idempotency, and reconciliation when the workflow crosses service boundaries.</p>
+
+<h2>13. Distributed Transactions on AWS</h2>
+<ul>
+<li><strong>AWS Step Functions:</strong> persist workflow state and model retries, catches, and compensations.</li>
+<li><strong>Amazon SQS:</strong> buffer work, redeliver messages, and route exhausted messages to a DLQ.</li>
+<li><strong>EventBridge:</strong> distribute workflow events to independent consumers.</li>
+<li><strong>ECS and Lambda:</strong> run idempotent workers and persist progress.</li>
+<li><strong>DynamoDB:</strong> use conditional writes for atomic state claims where appropriate.</li>
+</ul>
+
+<h2>14. Distributed Transaction Failure Scenarios</h2>
+<table>
+<thead><tr><th>Failure</th><th>Recommended handling</th></tr></thead>
+<tbody>
+<tr><td>Inventory unavailable</td><td>Reject the order or compensate prior steps.</td></tr>
+<tr><td>Payment declined</td><td>Release inventory.</td></tr>
+<tr><td>Payment times out</td><td>Query and reconcile payment status.</td></tr>
+<tr><td>Duplicate payment event</td><td>Use idempotent processing.</td></tr>
+<tr><td>Orchestrator crashes</td><td>Persist and resume workflow state.</td></tr>
+<tr><td>Compensation fails</td><td>Retry, alert, and reconcile.</td></tr>
+<tr><td>Message published twice</td><td>Use idempotent consumers.</td></tr>
+<tr><td>Out-of-order event</td><td>Use versioning and state-machine validation.</td></tr>
+<tr><td>Network partition</td><td>Define consistency and recovery behavior.</td></tr>
+</tbody>
+</table>
+
+<h2>15. Two-Phase Commit vs Saga vs TCC</h2>
+<table>
+<thead><tr><th>Feature</th><th>2PC</th><th>Saga</th><th>TCC</th></tr></thead>
+<tbody>
+<tr><td>Coordination</td><td>Transaction coordinator.</td><td>Orchestrator or events.</td><td>Reservation coordinator.</td></tr>
+<tr><td>Atomic commit</td><td>Yes, with supported participants.</td><td>No global atomic commit.</td><td>Business-level confirm/cancel.</td></tr>
+<tr><td>Compensation</td><td>Rollback or abort protocol.</td><td>Required for reversible steps.</td><td>Cancel reservations.</td></tr>
+<tr><td>Long-running workflows</td><td>Poor fit.</td><td>Good fit.</td><td>Possible.</td></tr>
+<tr><td>Service independence</td><td>Lower.</td><td>Higher.</td><td>Requires TCC APIs.</td></tr>
+</tbody>
+</table>
+<p>For independently deployed microservices with long-running business operations, Saga is often the practical choice. Use local transactions whenever the whole operation fits one transactional boundary.</p>
+
+<h2>16. Interactive Knowledge Check</h2>
+<ol>
+<li><strong>Why are distributed transactions difficult?</strong> Services have independent state and failure modes.</li>
+<li><strong>What does Saga use after a later step fails?</strong> Compensating transactions.</li>
+<li><strong>What is the purpose of the transactional outbox?</strong> Reliable coordination of database changes and event publishing.</li>
+<li><strong>If a payment request times out, what should the workflow assume?</strong> The outcome may be unknown and requires reconciliation.</li>
+</ol>
+
+<h2>17. Distributed Transactions Learning Roadmap</h2>
+<table>
+<thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Distributed transaction fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Local vs distributed transactions</td><td>P0</td></tr>
+<tr><td>3</td><td>Two-Phase Commit</td><td>P0</td></tr>
+<tr><td>4</td><td>Coordinator failures</td><td>P0</td></tr>
+<tr><td>5</td><td>Saga pattern</td><td>P0</td></tr>
+<tr><td>6</td><td>Saga orchestration and choreography</td><td>P0</td></tr>
+<tr><td>7</td><td>Compensating transactions</td><td>P0</td></tr>
+<tr><td>8</td><td>Try-Confirm-Cancel</td><td>P1</td></tr>
+<tr><td>9</td><td>Transactional outbox</td><td>P0</td></tr>
+<tr><td>10</td><td>Inbox pattern and idempotency</td><td>P0</td></tr>
+<tr><td>11</td><td>Eventual consistency</td><td>P0</td></tr>
+<tr><td>12</td><td>Crash recovery and reconciliation</td><td>P0</td></tr>
+<tr><td>13</td><td>AWS Step Functions</td><td>P1</td></tr>
+<tr><td>14</td><td>Production distributed transaction design</td><td>P0</td></tr>
+</tbody>
+</table>
+
+<h2>Key Takeaway</h2>
+<p>Distributed transactions coordinate business changes across independent systems. 2PC coordinates atomic commits, Saga uses local transactions and compensations, and TCC uses resource reservations. Idempotency, durable workflow state, and reconciliation are essential for reliable recovery.</p>
+<p><strong>Next recommended topic:</strong> 153. Saga Pattern — Orchestration, Choreography, Compensating Transactions, and Failure Recovery.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script>
+<script src="../js/navigation.js"></script>
 </body>
 </html>

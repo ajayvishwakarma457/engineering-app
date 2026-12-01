@@ -1,23 +1,34 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>CAP Theorem | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAP Theorem | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>CAP Theorem</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>CAP Theorem — Complete Developer Guide</h1>
+<p>CAP Theorem describes the trade-off a distributed data system faces during a network partition: it cannot guarantee both strong consistency and full availability while continuing to operate across the split.</p>
+<p><strong>Priority:</strong> P0 — Essential for distributed systems, database architecture, and system design.</p>
+<h2>1. CAP Theorem Visual Explanation</h2><table><thead><tr><th>Property</th><th>Meaning</th></tr></thead><tbody><tr><td>Consistency</td><td>Every successful read observes the latest accepted value according to the system's consistency contract</td></tr><tr><td>Availability</td><td>Every request receives a non-error response</td></tr><tr><td>Partition tolerance</td><td>The system continues operating despite network communication failures</td></tr></tbody></table>
+<p>In real distributed systems, network partitions must be tolerated. The key decision is whether to reject or delay some requests for consistency, or continue serving possibly stale data for availability.</p>
+<h2>2. Simple Example</h2><p>Imagine two database replicas separated by a network failure. A user writes a new address to one replica, but the other cannot receive the update. A read from the second replica must either return the old value or refuse the request until consistency is restored.</p>
+<h2>3. CP vs AP vs CA</h2><table><thead><tr><th>Model</th><th>Prioritizes</th><th>Behavior during partition</th></tr></thead><tbody><tr><td>CP</td><td>Consistency and partition tolerance</td><td>Rejects or delays uncertain requests</td></tr><tr><td>AP</td><td>Availability and partition tolerance</td><td>Continues responding, possibly with stale data</td></tr><tr><td>CA</td><td>Consistency and availability</td><td>Only meaningful when partitions are not considered; not a practical distributed guarantee</td></tr></tbody></table>
+<h2>4. CP Architecture</h2><p>CP systems prefer a safe, authoritative value over responding during an uncertain partition. They are useful for payments, inventory, uniqueness, leader election, and other workflows where stale reads can cause incorrect outcomes.</p>
+<h2>5. AP Architecture</h2><p>AP systems continue serving reads and writes during partitions, then reconcile replicas later. They are useful for feeds, analytics, presence, recommendations, and other workloads where availability and eventual convergence matter more than immediate consistency.</p>
+<h2>6. CAP in MongoDB</h2><p>MongoDB replica sets and deployment settings let applications choose read and write concerns. Stronger guarantees can increase latency or reduce availability during failures; weaker settings can improve availability while allowing stale reads.</p>
+<h2>7. CAP vs ACID</h2><table><thead><tr><th>Concept</th><th>Scope</th></tr></thead><tbody><tr><td>CAP consistency</td><td>Distributed replicas and behavior during network partitions</td></tr><tr><td>ACID consistency</td><td>Database transactions preserving application-defined invariants</td></tr></tbody></table><p>CAP consistency does not mean the same thing as ACID consistency.</p>
+<h2>8. CAP vs PACELC</h2><p>PACELC extends CAP: if there is a Partition, the system chooses Availability or Consistency; Else, even during normal operation, it chooses between Latency and Consistency. This helps explain why stronger guarantees can cost latency even without a partition.</p>
+<h2>9. Real-World Design Decisions</h2><table><thead><tr><th>Workload</th><th>Typical preference</th></tr></thead><tbody><tr><td>Payments and inventory</td><td>Consistency, idempotency, and explicit failure</td></tr><tr><td>Social feeds</td><td>Availability and eventual consistency</td></tr><tr><td>Session state</td><td>Depends on security and user experience requirements</td></tr><tr><td>Analytics</td><td>Availability and throughput with delayed freshness</td></tr></tbody></table>
+<h2>10. CAP Decision Process</h2><ol><li>Identify the data invariant and user impact of stale reads.</li><li>Define behavior when replicas cannot communicate.</li><li>Choose read and write concerns.</li><li>Document retry, timeout, and reconciliation behavior.</li><li>Test partitions and recovery.</li></ol>
+<h2>11. Common Misunderstandings</h2><ul><li>CAP does not say every system permanently picks only two properties.</li><li>Partition tolerance is required for systems communicating over unreliable networks.</li><li>CAP is about distributed behavior during partitions, not general database quality.</li><li>Eventual consistency does not mean data never becomes consistent.</li><li>Availability does not mean every request always succeeds or is correct.</li></ul>
+<h2>12. CAP in Production Architecture</h2><p>Make the choice explicit at each boundary: database, cache, queue, service API, and user workflow. Pair consistency decisions with idempotency, observability, circuit breakers, retries, compensating actions, and a recovery plan.</p>
+<h2>13. Knowledge Check</h2><ol><li>When does the CAP trade-off matter? During a network partition.</li><li>A database refuses an uncertain request to preserve the latest value. What is prioritized? Consistency.</li><li>A node returns an older value to keep responding. What is prioritized? Availability.</li><li>Does CAP consistency equal ACID consistency? No.</li></ol>
+<h2>14. CAP Theorem Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Consistency, availability, and partitions</td><td>P0</td></tr><tr><td>2</td><td>CP, AP, and practical limits of CA</td><td>P0</td></tr><tr><td>3</td><td>Replication and network failures</td><td>P0</td></tr><tr><td>4</td><td>Strong and eventual consistency</td><td>P0</td></tr><tr><td>5</td><td>MongoDB and database guarantees</td><td>P0</td></tr><tr><td>6</td><td>ACID and PACELC</td><td>P0</td></tr><tr><td>7</td><td>Retries, idempotency, and reconciliation</td><td>P0</td></tr><tr><td>8</td><td>Partition testing and production trade-offs</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>CAP is a decision framework for distributed systems under network partitions. Choose consistency or availability according to business invariants, document the behavior, and support the choice with idempotency, observability, retries, and recovery design.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>
