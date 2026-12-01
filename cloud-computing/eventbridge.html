@@ -1,23 +1,67 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>EventBridge | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon EventBridge | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>EventBridge</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon EventBridge — Complete Developer Guide</h1>
+<p>Amazon EventBridge is a managed event bus service for routing events between AWS services, applications, SaaS providers, and custom producers using rules and event patterns.</p>
+<p><strong>Priority:</strong> P0 — Essential for event-driven architecture, AWS microservices, serverless applications, and automation.</p>
+<h2>1. Production Architecture</h2><p>Producers publish structured events to an event bus. Rules match event patterns and route matching events to targets such as Lambda, SQS, SNS, Step Functions, API destinations, or other event buses.</p>
+<h2>2. Important Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Event bus</td><td>Receives and routes events</td></tr><tr><td>Event</td><td>Structured notification of a state change</td></tr><tr><td>Rule</td><td>Matches events or schedules delivery</td></tr><tr><td>Event pattern</td><td>Content-based matching criteria</td></tr><tr><td>Target</td><td>Destination that receives a matched event</td></tr><tr><td>Scheduler</td><td>One-time or recurring invocation</td></tr><tr><td>Pipe</td><td>Point-to-point source-to-target integration</td></tr><tr><td>Archive</td><td>Stores events for replay</td></tr></tbody></table>
+<h2>3. How EventBridge Works</h2><ol><li>A producer emits a JSON event.</li><li>The event arrives at an event bus.</li><li>Rules evaluate the event pattern.</li><li>Matching rules invoke their targets.</li><li>Failures are retried and can be sent to a dead-letter queue.</li></ol>
+<h2>4. Event Structure</h2><pre><code>{
+  "source": "com.moviu.movies",
+  "detail-type": "MovieReviewPublished",
+  "detail": {
+    "movieId": "123",
+    "rating": 5
+  }
+}</code></pre><p>Use stable source names, detail types, identifiers, timestamps, and schema versions. Keep event contracts backward compatible.</p>
+<h2>5. Event Bus Types</h2><table><thead><tr><th>Bus</th><th>Use</th></tr></thead><tbody><tr><td>Default</td><td>AWS service events</td></tr><tr><td>Custom</td><td>Application and domain events</td></tr><tr><td>Partner</td><td>Events from supported SaaS partners</td></tr><tr><td>Cross-account or cross-Region</td><td>Controlled event sharing and routing</td></tr></tbody></table>
+<h2>6. Event Patterns and Rules</h2><p>Rules match fields such as source, detail-type, account, region, and nested detail values. Narrow patterns to prevent accidental fan-out and unnecessary target invocations.</p>
+<pre><code>{
+  "source": ["com.moviu.movies"],
+  "detail-type": ["MovieReviewPublished"],
+  "detail": { "rating": [{ "numeric": [">=", 4] }] }
+}</code></pre>
+<h2>7. Event Routing</h2><p>One event can match multiple rules and targets. Use filters to route only relevant events to each consumer and avoid putting business logic into the event bus.</p>
+<h2>8. Node.js and TypeScript Integration</h2><pre><code>import { EventBridgeClient, PutEventsCommand } from "@aws-sdk/client-eventbridge";
+
+const client = new EventBridgeClient({ region: process.env.AWS_REGION });
+
+await client.send(new PutEventsCommand({
+  Entries: [{
+    EventBusName: process.env.EVENT_BUS_NAME,
+    Source: "com.moviu.movies",
+    DetailType: "MovieReviewPublished",
+    Detail: JSON.stringify({ movieId: "123", rating: 5 })
+  }]
+}));</code></pre>
+<h2>9. Publish Events</h2><p>Publish domain events after a durable state change. Include an event identifier so consumers can deduplicate retries and trace the event across services.</p>
+<h2>10. EventBridge and Lambda</h2><p>Lambda is useful for lightweight event processing, transformations, notifications, and automation. Configure reserved concurrency, retries, destinations, and a DLQ for failure handling.</p>
+<h2>11. EventBridge and SQS</h2><p>Route events to SQS when consumers need durable buffering, pull-based processing, independent scaling, long retention, or explicit retry and DLQ control.</p>
+<h2>12. EventBridge Scheduler</h2><p>Scheduler supports one-time and recurring tasks such as reminders, cleanup, reports, and delayed workflows. Use an execution role and configure retry and flexible time-window settings.</p>
+<h2>13. Scheduler vs Traditional Scheduled Rules</h2><table><thead><tr><th>Capability</th><th>Scheduler</th><th>Scheduled rule</th></tr></thead><tbody><tr><td>One-time tasks</td><td>Supported</td><td>Less suitable</td></tr><tr><td>Timezone and flexible windows</td><td>Rich scheduling controls</td><td>Basic schedule expression</td></tr><tr><td>Large schedule fleets</td><td>Designed for dedicated schedules</td><td>Better for simple fixed rules</td></tr></tbody></table>
+<h2>14. EventBridge Pipes</h2><p>Pipes connect a source such as SQS, Kinesis, or DynamoDB Streams to a target with optional filtering, enrichment, and transformation. They simplify point-to-point integrations without custom polling code.</p>
+<h2>15. Archive and Replay</h2><p>Archives retain matching events for a defined period. Replay events to reprocess history after fixing a consumer, rebuilding projections, or recovering from an outage.</p>
+<h2>16. EventBridge vs SNS vs SQS</h2><table><thead><tr><th>Service</th><th>Best fit</th></tr></thead><tbody><tr><td>EventBridge</td><td>Content-based routing, schedules, and service events</td></tr><tr><td>SNS</td><td>Simple push pub/sub and fan-out</td></tr><tr><td>SQS</td><td>Durable work queue and consumer-controlled processing</td></tr></tbody></table>
+<h2>17. EventBridge vs Kafka</h2><p>EventBridge is a managed event router with rules, targets, schedules, and integrations. Kafka is a high-throughput event-streaming platform with durable logs, partitions, consumer offsets, and replay-oriented workloads.</p>
+<h2>18. Reliability and Idempotency</h2><ul><li>Assume events and target invocations can be retried.</li><li>Use event IDs and idempotency records.</li><li>Configure retries and dead-letter queues.</li><li>Make event handlers safe for duplicate delivery.</li><li>Use archives and replay for recovery workflows.</li></ul>
+<h2>19. EventBridge Security</h2><ul><li>Use least-privilege PutEvents and target invocation policies.</li><li>Restrict event-bus resource policies.</li><li>Encrypt sensitive event data where required.</li><li>Validate event schemas and avoid secrets in detail fields.</li><li>Control cross-account and cross-Region routing.</li></ul>
+<h2>20. Monitoring</h2><p>Monitor matched and failed invocations, event ingestion, throttling, target latency, retries, DLQ depth, archive usage, and scheduler failures with CloudWatch.</p>
+<h2>21. Processing Capacity</h2><p>Capacity planning depends on event rate, event size, rule count, target concurrency, downstream limits, retries, and fan-out. Scale targets without exceeding database or external-service capacity.</p>
+<h2>22. Cost Model</h2><ul><li>Custom event ingestion</li><li>Event matching and delivery</li><li>Scheduler invocations</li><li>Pipes, archives, and replay</li><li>Cross-account or cross-Region delivery</li><li>Target services, logging, and data transfer</li></ul>
+<h2>23. Common Production Mistakes</h2><ul><li>Using broad rules that route unwanted events</li><li>Publishing undocumented or unstable event schemas</li><li>Assuming exactly-once delivery</li><li>No idempotency, retries, or DLQ</li><li>Using EventBridge as a high-throughput event log when Kafka is more appropriate</li><li>Putting secrets or large payloads in events</li><li>Ignoring target concurrency and cost impact</li></ul>
+<h2>24. Knowledge Check</h2><ol><li>What is EventBridge for? Routing structured events to targets.</li><li>What determines a rule match? The event pattern.</li><li>Which capability supports one-time scheduled tasks? EventBridge Scheduler.</li><li>What are Pipes for? Source-to-target integrations with filtering and optional enrichment.</li></ol>
+<h2>25. Amazon EventBridge Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Events, buses, and producers</td><td>P0</td></tr><tr><td>2</td><td>Rules and event patterns</td><td>P0</td></tr><tr><td>3</td><td>Lambda, SQS, and SNS targets</td><td>P0</td></tr><tr><td>4</td><td>Scheduler and recurring automation</td><td>P0</td></tr><tr><td>5</td><td>Pipes, enrichment, and transformation</td><td>P0</td></tr><tr><td>6</td><td>Retries, DLQs, replay, and idempotency</td><td>P0</td></tr><tr><td>7</td><td>Security, monitoring, and costs</td><td>P0</td></tr><tr><td>8</td><td>EventBridge vs SNS, SQS, and Kafka</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Amazon EventBridge routes structured events between services using event buses, rules, patterns, schedules, and targets. Production systems need stable schemas, narrow filters, idempotent consumers, retries, DLQs, observability, and careful capacity and cost planning.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

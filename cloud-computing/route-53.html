@@ -1,23 +1,56 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Route 53 | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon Route 53 | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Route 53</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon Route 53 — Complete Developer Guide</h1>
+<p>Amazon Route 53 is AWS's highly available DNS service. It provides domain registration, hosted zones, DNS record management, health checks, routing policies, and private DNS resolution.</p>
+<p><strong>Priority:</strong> P0 — Essential for AWS infrastructure, production deployments, high availability, and disaster recovery.</p>
+<h2>1. Route 53 Production Architecture</h2><p>A client asks DNS for a domain name. Route 53 returns an address or alias for a CloudFront distribution, ALB, API Gateway, EC2 service, or another endpoint. Health checks and routing policies can choose the best healthy destination.</p>
+<h2>2. How DNS Works</h2><ol><li>A user enters a domain name.</li><li>A resolver asks authoritative DNS servers for the answer.</li><li>Route 53 returns the matching record and TTL.</li><li>The client connects to the returned endpoint.</li></ol><p>Route 53 resolves names; it does not directly process HTTP requests.</p>
+<h2>3. Important Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Hosted zone</td><td>Container for DNS records</td></tr><tr><td>Record</td><td>Maps a name to a value or target</td></tr><tr><td>Resolver</td><td>Answers DNS queries</td></tr><tr><td>Health check</td><td>Tests endpoint health</td></tr><tr><td>Routing policy</td><td>Chooses how answers are returned</td></tr><tr><td>Domain registration</td><td>Registers a domain name</td></tr><tr><td>Traffic flow</td><td>Visualizes complex routing policies</td></tr></tbody></table>
+<h2>4. Public vs Private Hosted Zones</h2><table><thead><tr><th>Zone</th><th>Use</th></tr></thead><tbody><tr><td>Public hosted zone</td><td>Internet-facing DNS records</td></tr><tr><td>Private hosted zone</td><td>DNS names resolvable only inside associated VPCs</td></tr></tbody></table>
+<h2>5. DNS Record Types</h2><ul><li><strong>A:</strong> maps a name to an IPv4 address.</li><li><strong>AAAA:</strong> maps a name to an IPv6 address.</li><li><strong>CNAME:</strong> maps a name to another domain name.</li><li><strong>Alias:</strong> points to selected AWS resources without the normal CNAME limitations.</li><li><strong>MX:</strong> mail delivery servers.</li><li><strong>TXT:</strong> verification, SPF, and policy text.</li><li><strong>NS:</strong> authoritative name servers.</li></ul>
+<h2>6. A Record vs CNAME vs Alias</h2><table><thead><tr><th>Record</th><th>Use</th></tr></thead><tbody><tr><td>A</td><td>Direct IPv4 address</td></tr><tr><td>CNAME</td><td>Domain name to domain name, generally for subdomains</td></tr><tr><td>Alias</td><td>Root or subdomain pointing to supported AWS resources such as ALB or CloudFront</td></tr></tbody></table>
+<h2>7. Routing Policies</h2><table><thead><tr><th>Policy</th><th>Best fit</th></tr></thead><tbody><tr><td>Simple</td><td>Single endpoint</td></tr><tr><td>Weighted</td><td>Traffic splitting and blue/green releases</td></tr><tr><td>Latency-based</td><td>Route to the lowest-latency Region</td></tr><tr><td>Failover</td><td>Primary and secondary disaster recovery</td></tr><tr><td>Geolocation</td><td>Route by user location</td></tr><tr><td>Geoproximity</td><td>Route by geographic distance and bias</td></tr><tr><td>Multivalue answer</td><td>Return multiple healthy values</td></tr></tbody></table>
+<h2>8. Weighted Routing</h2><p>Weighted records split traffic between endpoints. Use them for gradual releases, experiments, and blue/green deployments. Change weights carefully and monitor both versions.</p>
+<h2>9. Failover Routing</h2><p>Failover routing returns a primary endpoint while healthy and switches to a secondary endpoint after health-check failure. Test failover, recovery, TTL behavior, and application state dependencies.</p>
+<h2>10. Health Checks</h2><p>Route 53 health checks can monitor endpoints, calculated health checks, or CloudWatch alarms. Use a dedicated health endpoint that tests meaningful application readiness without causing expensive work.</p>
+<h2>11. Health Check Example</h2><pre><code>app.get("/health", (req, res) =&gt; {
+  res.status(200).json({
+    status: "ok",
+    service: "movie-api"
+  });
+});</code></pre>
+<h2>12. Route 53 and CloudFront</h2><p>Use an Alias A or AAAA record to point a domain to a CloudFront distribution. CloudFront handles edge delivery while Route 53 handles DNS resolution.</p>
+<h2>13. Route 53, ALB, and ECS</h2><p>Use an Alias record to point an application domain to an ALB. The ALB routes requests to ECS services, while security groups and health checks protect and verify the service.</p>
+<h2>14. Domain Registration vs Hosted Zone</h2><p>Domain registration controls ownership and registrar settings. A hosted zone contains authoritative DNS records. They are related but separate resources and can be managed by different providers.</p>
+<h2>15. Terraform Example</h2><pre><code>resource "aws_route53_record" "api" {
+  zone_id = var.zone_id
+  name    = "api.example.com"
+  type    = "A"
+
+  alias {
+    name                   = aws_lb.api.dns_name
+    zone_id                = aws_lb.api.zone_id
+    evaluate_target_health = true
+  }
+}</code></pre>
+<h2>16. Route 53 Resolver and Private DNS</h2><p>Route 53 Resolver handles DNS queries inside VPCs. Resolver endpoints support forwarding between VPCs, on-premises networks, and other DNS systems. Private hosted zones provide internal service names.</p>
+<h2>17. DNS Security</h2><ul><li>Protect hosted zones with least-privilege IAM access.</li><li>Use DNSSEC signing where supported and required.</li><li>Restrict private zones to intended VPCs.</li><li>Use health checks and failover deliberately.</li><li>Protect applications behind CloudFront, WAF, and secure origins.</li><li>Audit record changes and registrar access.</li></ul>
+<h2>18. Monitoring</h2><p>Monitor health-check status, DNS query logs, resolver query volume, failed health checks, record changes, latency, and endpoint errors. Alert on unexpected routing or domain changes.</p>
+<h2>19. Cost Model</h2><ul><li>Hosted zones</li><li>DNS queries</li><li>Health checks</li><li>Domain registration and transfer</li><li>Resolver endpoints and query processing</li><li>Traffic Flow and logging</li></ul>
+<h2>20. Common Production Mistakes</h2><ul><li>Pointing records to changing IP addresses instead of stable AWS aliases</li><li>Using CNAME at the zone apex</li><li>Making TTLs too long during migrations</li><li>Using health checks that do not represent application readiness</li><li>Failing to test failover and weighted releases</li><li>Exposing private services through public DNS</li><li>Ignoring registrar and hosted-zone access security</li></ul>
+<h2>21. Knowledge Check</h2><ol><li>What is Route 53 for? DNS, domains, health checks, and routing.</li><li>Which record commonly points a domain to an AWS ALB? Alias.</li><li>Which policy supports primary/secondary recovery? Failover routing.</li><li>Does Route 53 process HTTP requests? No, it resolves names.</li></ol>
+<h2>22. Route 53 Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>DNS and hosted zones</td><td>P0</td></tr><tr><td>2</td><td>Records, aliases, and TTL</td><td>P0</td></tr><tr><td>3</td><td>Routing policies</td><td>P0</td></tr><tr><td>4</td><td>Health checks and failover</td><td>P0</td></tr><tr><td>5</td><td>CloudFront, ALB, and ECS integration</td><td>P0</td></tr><tr><td>6</td><td>Private DNS and Resolver</td><td>P0</td></tr><tr><td>7</td><td>Terraform and DNS security</td><td>P0</td></tr><tr><td>8</td><td>Monitoring, migrations, and costs</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Route 53 provides the DNS control plane for AWS applications. Production DNS needs correct records, stable aliases, intentional TTLs, health checks, tested routing policies, private-zone controls, secure administration, and monitoring.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

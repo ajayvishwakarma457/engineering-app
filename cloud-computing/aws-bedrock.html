@@ -1,23 +1,61 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AWS Bedrock | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon Bedrock | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>AWS Bedrock</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon Bedrock — Complete Developer Guide</h1>
+<p>Amazon Bedrock is a managed AWS service for building generative AI applications with foundation models, model APIs, knowledge bases, agents, guardrails, evaluation, and enterprise security controls.</p>
+<p><strong>Priority:</strong> P0 for AI application developers, especially when building production AI systems on AWS.</p>
+<h2>1. Amazon Bedrock Production Architecture</h2><p>Applications call Bedrock model APIs through IAM-authorized backend services. Bedrock can connect to S3 data, Knowledge Bases, Agents, Guardrails, CloudWatch, and application stores while the client remains isolated from model credentials.</p>
+<h2>2. Important Bedrock Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Foundation model</td><td>Generates or embeds content</td></tr><tr><td>Model inference</td><td>Invokes a selected model</td></tr><tr><td>Knowledge Base</td><td>Managed RAG retrieval</td></tr><tr><td>Agent</td><td>Orchestrates models, tools, and actions</td></tr><tr><td>Guardrail</td><td>Controls unsafe or unwanted content</td></tr><tr><td>Prompt template</td><td>Reusable model instruction</td></tr><tr><td>Provisioned throughput</td><td>Reserved model capacity where supported</td></tr></tbody></table>
+<h2>3. How Bedrock Works</h2><ol><li>Backend authenticates with an IAM role.</li><li>Application selects a model and request API.</li><li>Bedrock validates access, guardrails, and request limits.</li><li>Model generates text, embeddings, or other output.</li><li>Application validates, logs safely, stores, and returns the result.</li></ol>
+<h2>4. Bedrock vs SageMaker vs Direct Model APIs</h2><table><thead><tr><th>Option</th><th>Best fit</th></tr></thead><tbody><tr><td>Bedrock</td><td>Managed access to multiple foundation models with AWS security</td></tr><tr><td>SageMaker</td><td>Custom model training, hosting, tuning, and ML operations</td></tr><tr><td>Direct model API</td><td>Provider-specific access outside the Bedrock abstraction</td></tr></tbody></table>
+<h2>5. Foundation Models</h2><p>Bedrock provides access to models from multiple providers and model families. Compare quality, modalities, context window, latency, regional availability, safety behavior, quotas, and cost before selecting a model.</p>
+<h2>6. Bedrock APIs</h2><table><thead><tr><th>API</th><th>Use</th></tr></thead><tbody><tr><td>InvokeModel</td><td>Direct model invocation with provider-specific request bodies</td></tr><tr><td>Converse</td><td>Consistent multi-turn conversational interface across supported models</td></tr><tr><td>InvokeModelWithResponseStream</td><td>Stream generated output to reduce perceived latency</td></tr><tr><td>RetrieveAndGenerate</td><td>Retrieve from a Knowledge Base and generate a grounded answer</td></tr></tbody></table>
+<h2>7. Node.js and TypeScript Integration</h2><pre><code>import {
+  BedrockRuntimeClient, ConverseCommand
+} from "@aws-sdk/client-bedrock-runtime";
+
+const client = new BedrockRuntimeClient({
+  region: process.env.AWS_REGION
+});
+
+const response = await client.send(new ConverseCommand({
+  modelId: process.env.BEDROCK_MODEL_ID,
+  messages: [{
+    role: "user",
+    content: [{ text: "Summarize this movie review." }]
+  }]
+}));
+
+const text = response.output?.message?.content?.[0]?.text;</code></pre>
+<h2>8. Expose Bedrock Through an Express API</h2><p>Keep Bedrock calls behind a server-side API. Authenticate users, validate prompts and input size, apply quotas, redact sensitive data, handle timeouts, and return safe errors. Never expose AWS credentials or unrestricted model access to browser or mobile clients.</p>
+<h2>9. Knowledge Bases and RAG</h2><p>A Knowledge Base ingests documents, chunks and embeds them, stores vectors, retrieves relevant passages, and grounds generation. Configure the data source, chunking, embedding model, vector store, metadata filters, citations, and refresh process.</p>
+<h2>10. Bedrock Agents and AgentCore</h2><p>Agents coordinate model reasoning with action groups and tools. Define narrow tool contracts, validate arguments, require authorization for side effects, add timeouts and retries, and keep human approval for high-impact actions.</p>
+<h2>11. Bedrock Guardrails</h2><ul><li>Define denied topics and unsafe content filters.</li><li>Use denied terms and sensitive-information controls.</li><li>Apply guardrails to inputs and outputs where supported.</li><li>Test false positives, false negatives, and multilingual behavior.</li><li>Log policy decisions without storing sensitive prompts unnecessarily.</li></ul>
+<h2>12. IAM Permissions</h2><pre><code>{
+  "Effect": "Allow",
+  "Action": [
+    "bedrock:Converse",
+    "bedrock:InvokeModel"
+  ],
+  "Resource": "arn:aws:bedrock:region::foundation-model/model-id"
+}</code></pre><p>Use workload roles, restrict model resources and Regions, and separate development, staging, and production permissions.</p>
+<h2>13. Token and Cost Planning</h2><p>Model cost depends on input and output tokens, model family, modality, provisioned capacity, embeddings, Knowledge Base retrieval, and related AWS services. Track tokens per request, latency, cache hits, retries, and user-level spend.</p>
+<h2>14. Production Monitoring</h2><p>Monitor invocation count, latency, errors, throttling, token usage, model output quality, guardrail interventions, retrieval quality, agent tool failures, and cost. Add application-level traces and request IDs.</p>
+<h2>15. Bedrock vs Traditional LLM Architecture</h2><p>Traditional applications call a model provider directly. A production Bedrock architecture adds IAM, VPC-aware backends, model routing, prompt and response validation, guardrails, retrieval, observability, quotas, caching, and human review for risky operations.</p>
+<h2>16. Security Best Practices</h2><ul><li>Call Bedrock only from trusted backend workloads.</li><li>Use least-privilege IAM roles and separate accounts.</li><li>Do not place secrets or personal data in prompts unnecessarily.</li><li>Encrypt data and protect S3 sources and vector stores.</li><li>Use Guardrails, WAF, rate limits, and input validation.</li><li>Prevent prompt injection from controlling tools or system actions.</li><li>Audit model access and review generated content.</li></ul>
+<h2>17. Reliability and Quality</h2><p>Use timeouts, retries with backoff, fallback models, circuit breakers, deterministic settings where appropriate, prompt versioning, evaluation datasets, and human review. Treat model output as untrusted until validated.</p>
+<h2>18. Knowledge Check</h2><ol><li>What is Bedrock for? Managed foundation-model application development.</li><li>Which API is good for multi-turn chat? Converse.</li><li>Why use a Knowledge Base? Ground responses with retrieved enterprise data.</li><li>Where should credentials be handled? Server-side IAM roles, never client code.</li></ol>
+<h2>19. Amazon Bedrock Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Foundation models and model selection</td><td>P0</td></tr><tr><td>2</td><td>InvokeModel, Converse, and streaming</td><td>P0</td></tr><tr><td>3</td><td>Node.js APIs and IAM roles</td><td>P0</td></tr><tr><td>4</td><td>Knowledge Bases and RAG</td><td>P0</td></tr><tr><td>5</td><td>Agents, tools, and approvals</td><td>P0</td></tr><tr><td>6</td><td>Guardrails and prompt security</td><td>P0</td></tr><tr><td>7</td><td>Monitoring, evaluation, and quality</td><td>P0</td></tr><tr><td>8</td><td>Tokens, quotas, cost, and production operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Amazon Bedrock provides managed access to foundation models and the building blocks for secure AI applications. Production systems need server-side IAM, grounded retrieval, guardrails, validated outputs, tool boundaries, monitoring, evaluation, and disciplined token-cost management.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

@@ -1,23 +1,52 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>VPC | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon VPC | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>VPC</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon VPC — Complete Developer Guide</h1>
+<p>Amazon Virtual Private Cloud (VPC) is a logically isolated network in AWS. It provides control over IP ranges, subnets, routes, gateways, network security, private connectivity, and traffic visibility.</p>
+<p><strong>Priority:</strong> P0 — Essential for AWS networking, cloud architecture, DevOps, Kubernetes, and production infrastructure.</p>
+<h2>1. AWS VPC Production Architecture</h2><p>A production VPC commonly spans multiple Availability Zones with public subnets for load balancers, private application subnets for ECS or EKS, isolated database subnets, route tables, NAT gateways, security groups, network ACLs, and VPC endpoints.</p>
+<h2>2. Important VPC Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>VPC</td><td>Isolated virtual network</td></tr><tr><td>CIDR block</td><td>Private IP address range</td></tr><tr><td>Subnet</td><td>Segment within an Availability Zone</td></tr><tr><td>Route table</td><td>Controls packet destinations</td></tr><tr><td>Internet Gateway</td><td>Internet access for public resources</td></tr><tr><td>NAT Gateway</td><td>Outbound internet for private resources</td></tr><tr><td>Security group</td><td>Stateful resource firewall</td></tr><tr><td>Network ACL</td><td>Stateless subnet firewall</td></tr><tr><td>VPC endpoint</td><td>Private access to AWS services</td></tr><tr><td>Flow Logs</td><td>Network traffic visibility</td></tr></tbody></table>
+<h2>3. VPC CIDR Blocks</h2><p>A CIDR block defines the VPC address range, such as <code>10.0.0.0/16</code>. Plan non-overlapping ranges for subnets, connected VPCs, VPNs, and on-premises networks before deployment.</p>
+<h2>4. CIDR Planning</h2><table><thead><tr><th>Example subnet</th><th>Typical role</th></tr></thead><tbody><tr><td>10.0.0.0/20</td><td>Public subnets across zones</td></tr><tr><td>10.0.16.0/20</td><td>Private application subnets</td></tr><tr><td>10.0.32.0/20</td><td>Isolated data subnets</td></tr></tbody></table>
+<h2>5. Public vs Private Subnets</h2><p>A public subnet has a route to an Internet Gateway. A private subnet has no direct inbound route from the Internet and typically uses a NAT Gateway for outbound access. An isolated subnet has no general Internet route and is suitable for databases.</p>
+<h2>6. Route Tables</h2><pre><code>Destination       Target
+10.0.0.0/16       local
+0.0.0.0/0         Internet Gateway
+
+Private subnet:
+10.0.0.0/16       local
+0.0.0.0/0         NAT Gateway</code></pre><p><code>0.0.0.0/0</code> represents all IPv4 destinations not matched by a more specific route.</p>
+<h2>7. Internet Gateway vs NAT Gateway</h2><table><thead><tr><th>Gateway</th><th>Purpose</th></tr></thead><tbody><tr><td>Internet Gateway</td><td>Internet connectivity for public resources with public addressing</td></tr><tr><td>NAT Gateway</td><td>Outbound Internet access from private resources without allowing unsolicited inbound connections</td></tr></tbody></table>
+<h2>8. NAT Gateway Design</h2><p>Deploy NAT gateways per Availability Zone when availability and fault isolation matter. Reduce cost with VPC endpoints for AWS services and avoid routing private traffic through NAT unnecessarily.</p>
+<h2>9. Security Groups vs Network ACLs</h2><table><thead><tr><th>Control</th><th>Behavior</th></tr></thead><tbody><tr><td>Security group</td><td>Stateful, resource-level, allow rules only</td></tr><tr><td>Network ACL</td><td>Stateless, subnet-level, ordered allow and deny rules</td></tr></tbody></table>
+<h2>10. VPC Endpoints</h2><p>Gateway endpoints provide private S3 or DynamoDB access without NAT. Interface endpoints use private IPs and PrivateLink for supported AWS services. Endpoints reduce exposure, latency, and sometimes cost.</p>
+<h2>11. VPC Peering vs Transit Gateway</h2><table><thead><tr><th>Option</th><th>Best fit</th></tr></thead><tbody><tr><td>VPC Peering</td><td>Simple point-to-point connectivity</td></tr><tr><td>Transit Gateway</td><td>Centralized routing across many VPCs and networks</td></tr></tbody></table>
+<h2>12. VPC and ECS Fargate</h2><p>Place load balancers in public subnets and Fargate tasks in private subnets. Use security-group references, service discovery, NAT or endpoints for outbound dependencies, and target health checks.</p>
+<h2>13. VPC and MongoDB Atlas</h2><p>Connect applications to Atlas using private connectivity where available, or carefully restricted peering and firewall rules. Avoid exposing databases broadly to the public Internet.</p>
+<h2>14. VPC Flow Logs</h2><p>Flow Logs capture metadata about accepted and rejected traffic. Send them to CloudWatch Logs or S3 to investigate connectivity, security events, and unexpected traffic.</p>
+<h2>15. Terraform — Create a VPC</h2><pre><code>resource "aws_vpc" "main" {
+  cidr_block           = "10.0.0.0/16"
+  enable_dns_support   = true
+  enable_dns_hostnames = true
+
+  tags = { Name = "production-vpc" }
+}</code></pre>
+<h2>16. Production VPC Best Practices</h2><ul><li>Use multiple Availability Zones for production workloads.</li><li>Keep databases and application tasks private.</li><li>Plan non-overlapping CIDR ranges.</li><li>Use least-privilege security groups and NACLs.</li><li>Prefer VPC endpoints for supported AWS services.</li><li>Use infrastructure as code and tagged resources.</li><li>Enable flow logs and test failure scenarios.</li></ul>
+<h2>17. Network Troubleshooting</h2><ol><li>Confirm the resource subnet and route table.</li><li>Check security groups and NACLs in both directions.</li><li>Verify Internet Gateway, NAT Gateway, or endpoint routes.</li><li>Check DNS support and hostnames.</li><li>Inspect Flow Logs, application logs, and health checks.</li><li>Test from the correct source subnet and security context.</li></ol>
+<h2>18. VPC Cost Model</h2><ul><li>NAT Gateway hourly and data processing charges</li><li>VPC interface endpoint hourly and data processing charges</li><li>Transit Gateway attachments and data processing</li><li>VPN or Direct Connect</li><li>Elastic IP addresses and data transfer</li><li>Flow Logs, CloudWatch, and S3 storage</li></ul>
+<h2>19. Common VPC Production Mistakes</h2><ul><li>Overlapping CIDR ranges</li><li>Putting databases in public subnets</li><li>Allowing <code>0.0.0.0/0</code> to sensitive ports</li><li>Deploying one NAT Gateway without accepting its availability risk</li><li>Forgetting routes, DNS, or endpoint policies</li><li>Using NACLs as a substitute for careful security-group design</li><li>No flow logs or connectivity runbook</li></ul>
+<h2>20. Knowledge Check</h2><ol><li>What is a VPC for? An isolated AWS network.</li><li>What provides outbound IPv4 Internet for private workloads? NAT Gateway.</li><li>Which security component is stateful? Security group.</li><li>Which endpoint supports private S3 access without NAT? Gateway VPC endpoint.</li></ol>
+<h2>21. AWS VPC Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>VPCs, CIDR blocks, and subnets</td><td>P0</td></tr><tr><td>2</td><td>Route tables and gateways</td><td>P0</td></tr><tr><td>3</td><td>Security groups and NACLs</td><td>P0</td></tr><tr><td>4</td><td>NAT gateways and VPC endpoints</td><td>P0</td></tr><tr><td>5</td><td>ECS, EKS, databases, and private services</td><td>P0</td></tr><tr><td>6</td><td>Peering, Transit Gateway, and hybrid networks</td><td>P0</td></tr><tr><td>7</td><td>Flow Logs, troubleshooting, and security</td><td>P0</td></tr><tr><td>8</td><td>Terraform, availability, and costs</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>AWS VPC is the network foundation for production workloads. Reliable designs use planned CIDRs, private subnets, explicit routes, layered security, resilient NAT or endpoints, multi-AZ architecture, flow logs, infrastructure as code, and tested troubleshooting procedures.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

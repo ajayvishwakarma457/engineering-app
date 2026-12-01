@@ -1,23 +1,53 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>SQS | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon SQS | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>SQS</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon SQS — Complete Developer Guide</h1>
+<p>Amazon Simple Queue Service (SQS) is a managed message queue for decoupling services, buffering work, and building reliable asynchronous systems.</p>
+<p><strong>Priority:</strong> P0 — Essential for AWS architecture, microservices, background jobs, distributed systems, and event-driven applications.</p>
+<h2>1. SQS Production Architecture</h2><p>Producers send messages to a queue. Consumers poll the queue, process messages, and delete them only after successful completion. SQS absorbs traffic spikes and lets services scale independently.</p>
+<h2>2. Important SQS Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Producer</td><td>Sends messages</td></tr><tr><td>Queue</td><td>Stores messages durably</td></tr><tr><td>Consumer</td><td>Receives and processes messages</td></tr><tr><td>Visibility timeout</td><td>Temporarily hides a received message</td></tr><tr><td>DLQ</td><td>Captures repeatedly failing messages</td></tr><tr><td>Retention period</td><td>Controls how long messages remain</td></tr><tr><td>Long polling</td><td>Waits for messages and reduces empty responses</td></tr></tbody></table>
+<h2>3. Producer → Queue → Consumer</h2><ol><li>Producer validates and sends a message.</li><li>SQS stores the message.</li><li>Consumer receives it and the visibility timeout starts.</li><li>Consumer performs the work.</li><li>Consumer deletes the message after success.</li><li>Failures allow retry or eventual DLQ routing.</li></ol>
+<h2>4. Standard vs FIFO Queue</h2><table><thead><tr><th>Feature</th><th>Standard</th><th>FIFO</th></tr></thead><tbody><tr><td>Ordering</td><td>Best effort</td><td>Ordering within message groups</td></tr><tr><td>Delivery</td><td>At-least-once</td><td>Exactly-once processing support with deduplication configuration</td></tr><tr><td>Best fit</td><td>High throughput and independent work</td><td>Ordered workflows and deduplicated messages</td></tr></tbody></table>
+<h2>5. Standard vs FIFO Example</h2><p>Use Standard for independent image-processing jobs. Use FIFO when events for the same order, account, or workflow must be processed sequentially.</p>
+<h2>6. Node.js and TypeScript Integration</h2><pre><code>import {
+  SQSClient, SendMessageCommand
+} from "@aws-sdk/client-sqs";
+
+const sqs = new SQSClient({ region: process.env.AWS_REGION });
+
+await sqs.send(new SendMessageCommand({
+  QueueUrl: process.env.QUEUE_URL,
+  MessageBody: JSON.stringify({ movieId: "123" })
+}));</code></pre>
+<h2>7. Send a Message</h2><p>Send small, self-contained messages that identify the work and contain enough context for a retry-safe consumer. Keep large payloads in S3 and send a reference when appropriate.</p>
+<h2>8. Receive and Process Messages</h2><p>Poll in batches, validate each message, process independently where possible, and delete only successful messages. Configure retries and partial batch handling for failed items.</p>
+<h2>9. Visibility Timeout</h2><p>After a receive, SQS hides the message for the visibility timeout. If the consumer does not delete or extend it before the timeout expires, the message becomes visible again and may be processed by another consumer.</p>
+<h2>10. Visibility Timeout Design</h2><p>Set the timeout longer than normal processing time, extend it for long-running work, and use a heartbeat or progress mechanism when necessary. Make processing idempotent because duplicates remain possible.</p>
+<h2>11. Dead-Letter Queues</h2><p>A DLQ stores messages that exceed the configured receive-attempt threshold. Inspect, alert on, and replay DLQ messages only after correcting the underlying failure.</p>
+<h2>12. Long Polling vs Short Polling</h2><table><thead><tr><th>Mode</th><th>Behavior</th></tr></thead><tbody><tr><td>Short polling</td><td>Returns immediately, even when no message is available</td></tr><tr><td>Long polling</td><td>Waits for messages and reduces empty receives and cost</td></tr></tbody></table>
+<h2>13. Message Retention</h2><p>Retention controls how long an unprocessed message remains available. Choose a window that supports recovery while avoiding unnecessary storage cost.</p>
+<h2>14. Delay Queues and Timers</h2><p>Delay queues and per-message timers postpone visibility. They are useful for scheduled retries, cooldowns, and deferred work, but should not replace a dedicated scheduler for complex schedules.</p>
+<h2>15. SQS and Lambda</h2><p>Lambda can poll SQS through an event source mapping, invoke batches of messages, and scale consumers based on queue backlog. Configure batch size, concurrency, visibility timeout, retry behavior, and partial batch responses.</p>
+<h2>16. SQS vs SNS vs EventBridge</h2><table><thead><tr><th>Service</th><th>Best fit</th></tr></thead><tbody><tr><td>SQS</td><td>Durable work queue and pull-based processing</td></tr><tr><td>SNS</td><td>Push-based pub/sub fan-out</td></tr><tr><td>EventBridge</td><td>Event routing, filtering, and scheduled events</td></tr></tbody></table>
+<h2>17. SQS vs Kafka vs RabbitMQ vs BullMQ</h2><table><thead><tr><th>Technology</th><th>Best fit</th></tr></thead><tbody><tr><td>SQS</td><td>Managed AWS queue with minimal operations</td></tr><tr><td>Kafka</td><td>High-throughput event streaming and replay</td></tr><tr><td>RabbitMQ</td><td>Advanced broker routing and protocols</td></tr><tr><td>BullMQ</td><td>Node.js jobs backed by Redis</td></tr></tbody></table>
+<h2>18. Idempotency</h2><p>Consumers must safely handle duplicate messages. Use idempotency keys, conditional writes, durable status records, and transaction boundaries so retries do not duplicate side effects.</p>
+<h2>19. SQS Security</h2><ul><li>Use least-privilege IAM policies.</li><li>Encrypt queues with SSE-SQS or a KMS key where required.</li><li>Use TLS and private connectivity where appropriate.</li><li>Validate message content and avoid placing secrets in message bodies.</li><li>Restrict producers, consumers, and DLQ access.</li><li>Configure redrive policies and retention intentionally.</li></ul>
+<h2>20. Monitoring</h2><p>Monitor ApproximateNumberOfMessagesVisible, ApproximateNumberOfMessagesNotVisible, ApproximateAgeOfOldestMessage, sent and received counts, deleted messages, empty receives, Lambda errors, and DLQ depth.</p>
+<h2>21. Backlog and Scaling</h2><p>Scale consumers based on queue depth, message age, processing duration, and downstream capacity. More consumers do not help if the database or external service is the bottleneck.</p>
+<h2>22. Cost Model</h2><ul><li>Requests and API operations</li><li>Payload size and batching efficiency</li><li>FIFO throughput features</li><li>Data transfer</li><li>KMS encryption requests</li><li>Lambda, polling, logging, and related services</li></ul>
+<h2>23. Common Production Mistakes</h2><ul><li>Deleting messages before work succeeds</li><li>Setting visibility timeout shorter than processing time</li><li>Ignoring duplicates and idempotency</li><li>Sending huge payloads instead of S3 references</li><li>No DLQ, alerting, or replay procedure</li><li>Using FIFO when ordering is unnecessary</li><li>Scaling consumers beyond downstream capacity</li><li>Using short polling for sparse traffic</li></ul>
+<h2>24. Knowledge Check</h2><ol><li>What is SQS for? Decoupled, durable asynchronous messaging.</li><li>What happens when visibility timeout expires? The message becomes visible again.</li><li>Which queue supports ordering within message groups? FIFO.</li><li>What is a DLQ for? Capturing repeatedly failing messages for investigation.</li></ol>
+<h2>25. Amazon SQS Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Queues, producers, and consumers</td><td>P0</td></tr><tr><td>2</td><td>Standard and FIFO behavior</td><td>P0</td></tr><tr><td>3</td><td>Visibility timeout and retries</td><td>P0</td></tr><tr><td>4</td><td>DLQs and failure handling</td><td>P0</td></tr><tr><td>5</td><td>Node.js and TypeScript SDK</td><td>P0</td></tr><tr><td>6</td><td>Lambda integration and scaling</td><td>P0</td></tr><tr><td>7</td><td>Idempotency and security</td><td>P0</td></tr><tr><td>8</td><td>Monitoring, costs, and architecture</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Amazon SQS provides durable asynchronous messaging that decouples producers from consumers. Reliable systems depend on correct visibility timeouts, idempotent consumers, DLQs, bounded concurrency, monitoring, secure policies, and tested recovery procedures.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

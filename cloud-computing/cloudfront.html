@@ -1,23 +1,48 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>CloudFront | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon CloudFront | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>CloudFront</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon CloudFront — Complete Developer Guide</h1>
+<p>Amazon CloudFront is AWS's content delivery network (CDN). It caches and delivers websites, APIs, images, videos, downloads, and other content from edge locations close to users.</p>
+<p><strong>Priority:</strong> P0 — Essential for AWS production architecture, media delivery, website performance, and security.</p>
+<h2>1. CloudFront Production Architecture</h2><p>Clients request a CloudFront distribution. CloudFront checks the nearest edge cache and forwards misses to an origin such as S3, ALB, API Gateway, or a custom HTTP server. The response is cached according to the behavior and policy.</p>
+<h2>2. Important CloudFront Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Distribution</td><td>Global CDN configuration</td></tr><tr><td>Edge location</td><td>Regional cache location</td></tr><tr><td>Origin</td><td>Source of content</td></tr><tr><td>Cache behavior</td><td>Path-based routing and caching rules</td></tr><tr><td>Cache policy</td><td>Controls cache keys and TTLs</td></tr><tr><td>Origin request policy</td><td>Controls forwarded headers, cookies, and query strings</td></tr><tr><td>OAC</td><td>Secures private S3 origins</td></tr><tr><td>Invalidation</td><td>Removes cached objects before TTL expiry</td></tr></tbody></table>
+<h2>3. How CloudFront Works</h2><ol><li>Browser resolves the distribution domain.</li><li>Request reaches a nearby edge location.</li><li>CloudFront serves a cache hit immediately.</li><li>On a miss, it forwards the request to the origin.</li><li>CloudFront caches the response and returns it to the client.</li></ol>
+<h2>4. CloudFront vs S3</h2><p>S3 stores durable objects. CloudFront distributes content globally and caches it at the edge. A common architecture uses a private S3 bucket as the origin and CloudFront with Origin Access Control as the only public delivery path.</p>
+<h2>5. CloudFront vs ALB vs API Gateway</h2><table><thead><tr><th>Service</th><th>Primary role</th></tr></thead><tbody><tr><td>CloudFront</td><td>Global caching, edge delivery, and protection</td></tr><tr><td>ALB</td><td>Load balancing HTTP traffic across application targets</td></tr><tr><td>API Gateway</td><td>Managed API routing, authorization, throttling, and integrations</td></tr></tbody></table>
+<h2>6. CloudFront Origins</h2><ul><li>Amazon S3</li><li>Application Load Balancer</li><li>API Gateway</li><li>MediaStore or other AWS origins</li><li>Custom HTTP servers</li></ul>
+<h2>7. Cache Behaviors</h2><p>Cache behaviors match path patterns such as <code>/assets/*</code> or <code>/api/*</code>. Configure origin selection, allowed methods, compression, protocol redirects, cache policies, and origin request policies for each behavior.</p>
+<h2>8. TTL — Time to Live</h2><p>TTL controls how long an object stays cached. Use long TTLs for immutable, versioned assets and shorter TTLs for frequently changing content. Cache keys should include only values that affect the response.</p>
+<h2>9. Cache Performance</h2><p>Cache hit ratio, origin latency, object size, geographic distribution, and request patterns determine performance. Measure before changing TTLs or forwarding extra cookies and query parameters.</p>
+<h2>10. Origin Access Control</h2><p>OAC signs CloudFront requests to private S3 origins. Keep Block Public Access enabled and allow the distribution's service principal to read only the required bucket objects.</p>
+<h2>11. Signed URLs vs Signed Cookies</h2><table><thead><tr><th>Method</th><th>Best fit</th></tr></thead><tbody><tr><td>Signed URL</td><td>Grant access to one file or resource</td></tr><tr><td>Signed cookie</td><td>Grant access to multiple protected resources</td></tr></tbody></table>
+<h2>12. Signed URL with Node.js</h2><pre><code>import { getSignedUrl } from "@aws-sdk/cloudfront-signer";
+
+const url = getSignedUrl({
+  url: "https://cdn.example.com/private/movie.mp4",
+  keyPairId: process.env.CLOUDFRONT_KEY_PAIR_ID,
+  privateKey: process.env.CLOUDFRONT_PRIVATE_KEY,
+  dateLessThan: new Date(Date.now() + 15 * 60 * 1000)
+});</code></pre>
+<h2>13. Cache Invalidation</h2><p>Invalidation removes selected paths before their TTL expires. Prefer content-hashed filenames such as <code>app.abc123.js</code> for frequently updated assets and reserve invalidations for exceptional changes.</p>
+<h2>14. CloudFront Functions vs Lambda@Edge</h2><table><thead><tr><th>Capability</th><th>CloudFront Functions</th><th>Lambda@Edge</th></tr></thead><tbody><tr><td>Best for</td><td>Lightweight viewer request or response logic</td><td>More complex edge processing</td></tr><tr><td>Runtime and cost</td><td>Smaller and faster</td><td>More capable with greater operational complexity</td></tr></tbody></table>
+<h2>15. CloudFront and Video Streaming</h2><p>CloudFront can deliver video segments and manifests. Use MediaConvert to transcode videos into delivery formats before serving them through CloudFront, and use signed access for private media.</p>
+<h2>16. CloudFront Security</h2><ul><li>Use HTTPS and redirect HTTP requests.</li><li>Use OAC for private S3 origins.</li><li>Use AWS WAF for public applications.</li><li>Restrict methods, origins, headers, and cookies.</li><li>Use signed URLs or cookies for private content.</li><li>Apply response headers policies and security headers.</li></ul>
+<h2>17. CloudFront and AWS WAF</h2><p>Attach WAF to inspect requests at the edge and block common exploits, bots, abuse, and geographic patterns. Combine WAF rules with origin protection and rate controls.</p>
+<h2>18. Monitoring</h2><p>Monitor requests, bytes downloaded, cache hit ratio, error rates, origin latency, origin errors, invalidations, WAF blocks, and geographic performance with CloudWatch and access logs.</p>
+<h2>19. Cost Model</h2><ul><li>Data transfer out</li><li>HTTP and HTTPS requests</li><li>Invalidation paths beyond included allowances</li><li>CloudFront Functions or Lambda@Edge execution</li><li>WAF requests and rules</li><li>Origin storage, compute, and data transfer</li></ul>
+<h2>20. Production Best Practices</h2><ul><li>Keep origins private wherever possible.</li><li>Use versioned assets and deliberate cache policies.</li><li>Forward only required query strings, headers, and cookies.</li><li>Compress text and optimize media.</li><li>Set security headers and enforce HTTPS.</li><li>Test invalidation, failover, signed access, and WAF behavior.</li><li>Monitor cache hit ratio, origin load, and cost.</li></ul>
+<h2>21. Knowledge Check</h2><ol><li>What is CloudFront for? Global edge delivery and caching.</li><li>What does OAC secure? Private S3 origins.</li><li>What helps frequently updated static assets? Content-hashed filenames.</li><li>Which service can transcode video before delivery? AWS Elemental MediaConvert.</li></ol>
+<h2>22. CloudFront Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>CDN and edge caching fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Distributions, origins, and behaviors</td><td>P0</td></tr><tr><td>3</td><td>Cache policies and TTL</td><td>P0</td></tr><tr><td>4</td><td>S3, ALB, and API Gateway origins</td><td>P0</td></tr><tr><td>5</td><td>OAC, signed URLs, and cookies</td><td>P0</td></tr><tr><td>6</td><td>Functions, Lambda@Edge, and invalidation</td><td>P0</td></tr><tr><td>7</td><td>WAF, HTTPS, and security headers</td><td>P0</td></tr><tr><td>8</td><td>Monitoring, media delivery, and costs</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>CloudFront improves global performance and protects origins by caching content at edge locations. Production distributions need private origins, precise cache policies, versioned assets, secure signed access, WAF, observability, and cost-aware invalidation.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

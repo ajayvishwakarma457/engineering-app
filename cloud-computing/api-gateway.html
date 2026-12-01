@@ -1,23 +1,47 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>API Gateway | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon API Gateway | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>API Gateway</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon API Gateway — Complete Developer Guide</h1>
+<p>Amazon API Gateway is a managed service for creating, publishing, securing, monitoring, and scaling REST, HTTP, and WebSocket APIs.</p>
+<p><strong>Priority:</strong> P0 — Essential for AWS serverless architecture, microservices, and production API development.</p>
+<h2>1. API Gateway Production Architecture</h2><p>Clients call an API endpoint. API Gateway handles routing, authentication, throttling, transformations, CORS, and observability before forwarding requests to Lambda, ECS, HTTP services, SQS, or other AWS integrations.</p>
+<h2>2. Important Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>API</td><td>Collection of routes and integrations</td></tr><tr><td>Route or resource</td><td>HTTP method and path</td></tr><tr><td>Integration</td><td>Backend target</td></tr><tr><td>Stage</td><td>Deployable environment such as dev or prod</td></tr><tr><td>Authorizer</td><td>Authentication and authorization</td></tr><tr><td>Usage plan</td><td>API keys, quotas, and throttling for REST APIs</td></tr><tr><td>Custom domain</td><td>Stable branded HTTPS endpoint</td></tr><tr><td>Mapping and policy</td><td>Request routing and access control</td></tr></tbody></table>
+<h2>3. API Gateway Types</h2><ul><li><strong>HTTP API:</strong> simpler, lower-cost HTTP APIs with common integrations.</li><li><strong>REST API:</strong> advanced features such as usage plans, API keys, transformations, and broader controls.</li><li><strong>WebSocket API:</strong> persistent two-way communication for realtime applications.</li></ul>
+<h2>4. HTTP API vs REST API vs WebSocket API</h2><table><thead><tr><th>Type</th><th>Best fit</th><th>Trade-off</th></tr></thead><tbody><tr><td>HTTP API</td><td>Simple Lambda or HTTP services</td><td>Fewer advanced features</td></tr><tr><td>REST API</td><td>Feature-rich public APIs</td><td>More configuration and cost</td></tr><tr><td>WebSocket API</td><td>Bidirectional realtime communication</td><td>Connection lifecycle complexity</td></tr></tbody></table>
+<h2>5. API Gateway vs Application Load Balancer</h2><p>API Gateway is optimized for managed API features, authorization, throttling, transformations, and serverless integrations. ALB is optimized for distributing HTTP traffic to EC2, ECS, and other targets with load-balancing capabilities.</p>
+<h2>6. Request Lifecycle</h2><ol><li>Client sends an HTTP or WebSocket request.</li><li>Gateway matches the route and stage.</li><li>Authentication, validation, and throttling run.</li><li>Gateway transforms or forwards the request.</li><li>Backend returns a response.</li><li>Gateway applies response mapping, CORS, logging, and metrics.</li></ol>
+<h2>7. API Gateway and Lambda</h2><p>API Gateway invokes Lambda with an event containing request data. Validate input, map errors to appropriate status codes, and keep Lambda handlers independent of gateway-specific assumptions where practical.</p>
+<pre><code>export const handler = async (event) =&gt; ({
+  statusCode: 200,
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ ok: true, path: event.rawPath })
+});</code></pre>
+<h2>8. API Gateway and ECS Fargate</h2><p>Use HTTP integration or a private integration to route traffic to containerized services. Combine private networking, service discovery, health checks, and security groups to keep internal services protected.</p>
+<h2>9. API Gateway and SQS</h2><p>For asynchronous endpoints, validate the request, publish a message to SQS, and return an acknowledgement such as 202 Accepted. Do not make clients wait for long-running work.</p>
+<h2>10. Authentication and Authorization</h2><ul><li>JWT authorizers for token-based APIs</li><li>Lambda authorizers for custom decisions</li><li>IAM authorization for AWS-signed requests</li><li>API keys for identification and usage controls, not primary user authentication</li><li>mTLS or private APIs for controlled enterprise access</li></ul>
+<h2>11. Throttling and Rate Limiting</h2><p>Use account, stage, route, usage-plan, and backend concurrency limits to protect services. Return 429 responses consistently and design clients with exponential backoff and jitter.</p>
+<h2>12. CORS Configuration</h2><p>Allow only trusted origins, methods, and headers. Configure preflight responses and credentials consistently, and never use a wildcard origin with credentialed requests.</p>
+<h2>13. API Gateway Stages</h2><p>Stages represent environments or deployment versions. Use separate configuration, logging, authorizers, throttles, and backend targets for development, staging, and production.</p>
+<h2>14. Custom Domains and HTTPS</h2><p>Use ACM certificates and custom domains for stable HTTPS URLs. Map base paths to stages and redirect or remove insecure HTTP access where appropriate.</p>
+<h2>15. API Gateway Caching</h2><p>REST API caching can reduce backend load for suitable read-heavy endpoints. Define safe cache keys, short TTLs, invalidation behavior, and privacy boundaries before enabling it.</p>
+<h2>16. WebSocket API Gateway</h2><p>WebSocket APIs support connect, message, and disconnect routes. Store connection IDs, handle reconnects and stale connections, authorize messages, and monitor connection capacity.</p>
+<h2>17. API Gateway Security</h2><ul><li>Use authentication and least-privilege integrations.</li><li>Validate request bodies, paths, headers, and query parameters.</li><li>Apply WAF rules for public APIs.</li><li>Use TLS, private integrations, and restrictive resource policies.</li><li>Prevent injection, oversized payloads, and abusive traffic.</li><li>Keep secrets in Secrets Manager or Parameter Store.</li></ul>
+<h2>18. Monitoring</h2><p>Monitor request count, latency, integration latency, 4xx and 5xx errors, throttles, cache hits, authorizer failures, backend health, and access logs with CloudWatch and tracing tools.</p>
+<h2>19. Timeout and Payload Limits</h2><p>API Gateway has service-specific timeout and payload limits. Large file uploads are usually better handled with S3 presigned URLs, while long-running work should use SQS, Step Functions, or an asynchronous workflow.</p>
+<h2>20. Cost Model</h2><ul><li>API requests and payload processing</li><li>Cache capacity</li><li>WebSocket connection minutes and messages</li><li>Private integrations, data transfer, and logging</li><li>WAF, Lambda, ECS, SQS, and other backend services</li></ul>
+<h2>21. Common Production Mistakes</h2><ul><li>Using API keys as user authentication</li><li>Allowing permissive CORS in production</li><li>No request validation or rate limits</li><li>Exposing private backends publicly</li><li>Making clients wait for long-running jobs</li><li>Ignoring gateway and integration timeouts</li><li>No access logs, metrics, tracing, or WAF</li><li>Uploading large files through the API instead of S3</li></ul>
+<h2>22. Knowledge Check</h2><ol><li>What is API Gateway used for? Managed API front doors and integrations.</li><li>Which API type is generally simpler and lower cost for HTTP APIs? HTTP API.</li><li>Which type supports usage plans and API keys? REST API.</li><li>What is a good approach for large file uploads? Use S3 presigned URLs.</li></ol>
+<h2>23. API Gateway Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>HTTP, REST, and WebSocket APIs</td><td>P0</td></tr><tr><td>2</td><td>Routes, stages, and integrations</td><td>P0</td></tr><tr><td>3</td><td>Lambda, ECS, SQS, and private integrations</td><td>P0</td></tr><tr><td>4</td><td>JWT, IAM, Lambda authorizers, and API keys</td><td>P0</td></tr><tr><td>5</td><td>Throttling, quotas, and validation</td><td>P0</td></tr><tr><td>6</td><td>CORS, domains, HTTPS, and caching</td><td>P0</td></tr><tr><td>7</td><td>Security, WAF, logging, and tracing</td><td>P0</td></tr><tr><td>8</td><td>Limits, costs, and production operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Amazon API Gateway provides a managed front door for HTTP and WebSocket APIs. Production APIs need appropriate API type selection, validation, authentication, throttling, CORS, secure integrations, observability, sensible limits, and asynchronous patterns for long-running work.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

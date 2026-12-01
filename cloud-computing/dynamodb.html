@@ -1,23 +1,56 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>DynamoDB | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon DynamoDB | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>DynamoDB</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon DynamoDB — Complete Developer Guide</h1>
+<p>Amazon DynamoDB is a fully managed NoSQL database designed for predictable low-latency performance at high scale. It is especially useful for AWS serverless and high-scale workloads.</p>
+<p><strong>Priority:</strong> P0 for AWS serverless and high-scale NoSQL architectures; P1 for applications already well served by MongoDB or PostgreSQL.</p>
+<h2>1. DynamoDB Production Architecture</h2><p>DynamoDB stores items in tables, distributes data across partitions, and scales capacity through on-demand or provisioned modes. Applications access it through the AWS SDK, IAM, Streams, TTL, indexes, and transactions.</p>
+<h2>2. Important DynamoDB Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Table</td><td>Collection of related items</td></tr><tr><td>Item</td><td>Record stored in a table</td></tr><tr><td>Attribute</td><td>Item field</td></tr><tr><td>Partition key</td><td>Determines item distribution</td></tr><tr><td>Sort key</td><td>Orders related items within a partition</td></tr><tr><td>GSI</td><td>Alternate access pattern with a different key</td></tr><tr><td>LSI</td><td>Alternate sort key within the same partition key</td></tr><tr><td>Stream</td><td>Captures item-level changes</td></tr><tr><td>TTL</td><td>Expires items automatically</td></tr></tbody></table>
+<h2>3. Table, Item, and Attribute</h2><p>A table contains items. Each item is a flexible record made of attributes. Items in the same table can have different non-key attributes, but every item must satisfy the table's primary-key definition.</p>
+<h2>4. Partition Key vs Sort Key</h2><p>The partition key determines the logical partition where an item belongs. A sort key orders items sharing the same partition key and enables range queries such as dates, status, or event sequence.</p>
+<h2>5. Simple vs Composite Primary Keys</h2><table><thead><tr><th>Key type</th><th>Definition</th><th>Use</th></tr></thead><tbody><tr><td>Simple</td><td>Partition key only</td><td>Direct lookup by one identifier</td></tr><tr><td>Composite</td><td>Partition key plus sort key</td><td>One-to-many relationships and ordered access</td></tr></tbody></table>
+<h2>6. DynamoDB vs MongoDB vs PostgreSQL</h2><table><thead><tr><th>Database</th><th>Best fit</th></tr></thead><tbody><tr><td>DynamoDB</td><td>High-scale, predictable key-value and document access</td></tr><tr><td>MongoDB</td><td>Flexible documents and rich document querying</td></tr><tr><td>PostgreSQL</td><td>Relational data, joins, constraints, and complex queries</td></tr></tbody></table>
+<h2>7. DynamoDB Data Modeling</h2><p>Model tables around access patterns rather than normalized entities. Identify reads and writes first, then choose keys and indexes that make those operations efficient and predictable.</p>
+<h2>8. Query vs Scan</h2><table><thead><tr><th>Operation</th><th>Behavior</th></tr></thead><tbody><tr><td>Query</td><td>Efficiently retrieves items for a partition key, with optional sort-key conditions</td></tr><tr><td>Scan</td><td>Reads every item and should be avoided for routine request paths</td></tr></tbody></table>
+<h2>9. Node.js and TypeScript Integration</h2><pre><code>import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { DynamoDBDocumentClient, PutCommand } from "@aws-sdk/lib-dynamodb";
+
+const client = DynamoDBDocumentClient.from(
+  new DynamoDBClient({ region: process.env.AWS_REGION })
+);
+
+await client.send(new PutCommand({
+  TableName: process.env.TABLE_NAME,
+  Item: { pk: "MOVIE#123", sk: "PROFILE", title: "Example Movie" }
+}));</code></pre>
+<h2>10. Insert an Item</h2><p>Use PutItem or PutCommand to create or replace an item. Use conditional expressions when an overwrite must be prevented.</p>
+<h2>11. Read an Item</h2><p>GetItem retrieves a single item by its complete primary key. It is the preferred operation for direct lookups.</p>
+<h2>12. Query Items with a Sort Key</h2><p>Query by partition key and add sort-key expressions such as begins_with or a range condition. This supports efficient one-to-many and time-ordered access patterns.</p>
+<h2>13. Global Secondary Index</h2><p>A GSI provides an alternate partition key and optional sort key. It supports access patterns that the base table key cannot serve, with its own capacity and storage considerations.</p>
+<h2>14. Local Secondary Index</h2><p>An LSI keeps the same partition key as the base table but provides an alternate sort key. It must be defined when the table is created and is limited to the table's partition-key design.</p>
+<h2>15. Capacity Modes</h2><table><thead><tr><th>Mode</th><th>Best fit</th></tr></thead><tbody><tr><td>On-demand</td><td>Unpredictable traffic and fast-starting workloads</td></tr><tr><td>Provisioned</td><td>Predictable traffic with deliberate capacity planning</td></tr></tbody></table>
+<h2>16. Read Capacity Units and Write Capacity Units</h2><p>RCUs represent read capacity and WCUs represent write capacity. Consumption depends on item size, operation type, consistency, and request volume. Monitor usage and throttling rather than guessing capacity.</p>
+<h2>17. Partitioning and Hot Partitions</h2><p>DynamoDB distributes items by partition key. A low-cardinality or highly popular key can create a hot partition. Use high-cardinality keys, even traffic distribution, and carefully designed write patterns.</p>
+<h2>18. DynamoDB Transactions</h2><p>Transactions provide coordinated all-or-nothing reads or writes across multiple items and tables. Use them when correctness requires atomic changes, while considering their capacity and latency cost.</p>
+<h2>19. DynamoDB Streams</h2><p>Streams capture item-level create, update, and delete changes. Lambda can consume stream records for projections, notifications, auditing, search indexing, or event-driven workflows.</p>
+<h2>20. DynamoDB TTL</h2><p>Time to Live marks an expiration attribute so DynamoDB can remove expired items automatically. TTL is useful for sessions, temporary tokens, caches, and retention-limited records.</p>
+<h2>21. Global Tables</h2><p>Global Tables replicate DynamoDB data across AWS Regions for multi-Region applications. Design conflict handling, consistency expectations, routing, and recovery before enabling replication.</p>
+<h2>22. DynamoDB Security</h2><ul><li>Use least-privilege IAM policies.</li><li>Encrypt tables with AWS-owned or customer-managed KMS keys.</li><li>Keep credentials out of application code.</li><li>Validate item sizes and user-controlled keys.</li><li>Use VPC endpoints where appropriate.</li><li>Monitor access, throttling, and suspicious activity.</li></ul>
+<h2>23. Backups and Recovery</h2><p>Use point-in-time recovery for continuous restore coverage and on-demand backups for durable restore points, migration, and testing. Regularly test restoration and document recovery objectives.</p>
+<h2>24. DynamoDB Cost Model</h2><ul><li>On-demand request units or provisioned capacity</li><li>Table and index storage</li><li>Data transfer</li><li>Streams, backups, global tables, and KMS usage</li><li>Consumed read and write capacity</li></ul>
+<h2>25. Common Production Mistakes</h2><ul><li>Using Scan for normal request paths</li><li>Designing keys without access patterns</li><li>Creating hot partitions</li><li>Adding too many GSIs without cost analysis</li><li>Ignoring conditional writes and idempotency</li><li>Using DynamoDB when relational joins or transactions are central</li><li>Failing to monitor throttling, latency, and capacity</li></ul>
+<h2>26. Knowledge Check</h2><ol><li>What type of database is DynamoDB? A managed NoSQL key-value and document database.</li><li>What is preferred for retrieving by a partition key? Query or GetItem, not Scan.</li><li>What is a GSI? An alternate index with its own key design.</li><li>What is the main purpose of Streams? Capture item-level changes for event-driven processing.</li></ol>
+<h2>27. DynamoDB Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Tables, items, and attributes</td><td>P0</td></tr><tr><td>2</td><td>Partition keys and sort keys</td><td>P0</td></tr><tr><td>3</td><td>Access-pattern data modeling</td><td>P0</td></tr><tr><td>4</td><td>Query, Scan, and indexes</td><td>P0</td></tr><tr><td>5</td><td>Node.js and TypeScript SDK</td><td>P0</td></tr><tr><td>6</td><td>Capacity, hot partitions, and costs</td><td>P0</td></tr><tr><td>7</td><td>Transactions, Streams, and TTL</td><td>P0</td></tr><tr><td>8</td><td>Security, backups, and Global Tables</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>DynamoDB delivers managed, low-latency NoSQL access at high scale when keys and access patterns are designed carefully. Production readiness depends on partition design, indexes, capacity, conditional operations, security, backups, monitoring, and cost control.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

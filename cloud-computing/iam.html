@@ -1,23 +1,67 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>IAM | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS IAM | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>IAM</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>AWS IAM — Complete Developer Guide</h1>
+<p>AWS Identity and Access Management (IAM) controls who can access AWS resources and what actions they can perform. IAM is the foundation for secure AWS accounts, workloads, automation, and CI/CD.</p>
+<p><strong>Priority:</strong> P0 — Critical for AWS security, DevOps, Terraform, ECS, Lambda, CI/CD, and production infrastructure.</p>
+<h2>1. AWS IAM Production Architecture</h2><p>Users, workloads, and automation authenticate through IAM identities or federated providers. Policies grant or deny actions on resources, while roles provide short-lived credentials to AWS services and trusted identities.</p>
+<h2>2. Important IAM Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>User</td><td>Long-lived identity for a person, used sparingly</td></tr><tr><td>Group</td><td>Collection of users with shared policies</td></tr><tr><td>Role</td><td>Assumable identity with temporary credentials</td></tr><tr><td>Policy</td><td>JSON permissions document</td></tr><tr><td>Trust policy</td><td>Defines who can assume a role</td></tr><tr><td>Permission boundary</td><td>Maximum permissions an identity can receive</td></tr><tr><td>SCP</td><td>Organization-level permission guardrail</td></tr><tr><td>Access Analyzer</td><td>Finds unintended access</td></tr></tbody></table>
+<h2>3. User vs Role vs Policy</h2><table><thead><tr><th>Item</th><th>Meaning</th></tr></thead><tbody><tr><td>User</td><td>Identity representing a person or legacy integration</td></tr><tr><td>Role</td><td>Temporary identity assumed by trusted principals</td></tr><tr><td>Policy</td><td>Rules that allow or deny actions</td></tr></tbody></table>
+<h2>4. How IAM Authorization Works</h2><ol><li>A principal makes a request.</li><li>A policy evaluation collects identity, resource, boundary, session, and organization controls.</li><li>An explicit Deny overrides any Allow.</li><li>If no applicable Allow remains, the request is denied.</li></ol>
+<h2>5. IAM Policy Structure</h2><pre><code>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["s3:GetObject"],
+    "Resource": "arn:aws:s3:::example-bucket/private/*"
+  }]
+}</code></pre><p>Prefer specific actions and resources. Avoid broad wildcards unless they are deliberately justified and reviewed.</p>
+<h2>6. Policy Evaluation</h2><p>Test policies with the IAM Policy Simulator, CloudTrail evidence, and Access Analyzer. Verify both allowed and denied paths, including conditions and resource policies.</p>
+<h2>7. Roles and Temporary Credentials</h2><p>Roles issue short-lived credentials through STS. They reduce the risk of leaked long-lived keys and are the preferred mechanism for workloads, federated users, and deployment systems.</p>
+<h2>8. Trust Policy vs Permissions Policy</h2><table><thead><tr><th>Policy</th><th>Question answered</th></tr></thead><tbody><tr><td>Trust policy</td><td>Who or what may assume this role?</td></tr><tr><td>Permissions policy</td><td>What may the role do after it is assumed?</td></tr></tbody></table>
+<h2>9. IAM Roles in ECS Fargate</h2><p>Use a task execution role for ECS and image/logging operations, and a separate task role for application permissions such as reading S3 or publishing to SQS. Do not put AWS keys in container environment variables.</p>
+<h2>10. Node.js AWS SDK Without Access Keys</h2><pre><code>import { S3Client, ListBucketsCommand } from "@aws-sdk/client-s3";
+
+const s3 = new S3Client({
+  region: process.env.AWS_REGION
+});
+
+const result = await s3.send(new ListBucketsCommand({}));</code></pre><p>The SDK uses the default credential provider chain, including task roles, Lambda execution roles, profiles, and OIDC-based credentials.</p>
+<h2>11. GitHub Actions and AWS OIDC</h2><p>Configure GitHub Actions to exchange an OIDC token for a short-lived AWS role session. Restrict the trust policy to the exact repository, branch, tag, or environment that should deploy.</p>
+<h2>12. OIDC Trust Policy Example</h2><pre><code>{
+  "Effect": "Allow",
+  "Principal": {
+    "Federated": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+  },
+  "Action": "sts:AssumeRoleWithWebIdentity",
+  "Condition": {
+    "StringLike": {
+      "token.actions.githubusercontent.com:sub": "repo:org/app:ref:refs/heads/main"
+    }
+  }
+}</code></pre>
+<h2>13. Permission Boundaries</h2><p>A permission boundary limits the maximum permissions an identity can receive. It is useful for delegated administration and preventing created roles from exceeding approved limits.</p>
+<h2>14. IAM vs SCP</h2><p>IAM policies grant or deny permissions within an account. Service Control Policies apply organization-level guardrails and limit the maximum permissions available to accounts.</p>
+<h2>15. Resource-Based Policies</h2><p>Resource policies attach to resources such as S3 buckets, SQS queues, SNS topics, and KMS keys. They can allow cross-account access, but still remain subject to explicit denies and other controls.</p>
+<h2>16. IAM Conditions</h2><p>Conditions restrict access by context such as source VPC endpoint, source IP, MFA, encryption, tags, principal, Region, or requested object prefix. Use them to make permissions narrower and safer.</p>
+<h2>17. IAM Access Analyzer</h2><p>Access Analyzer identifies resources shared outside their intended trust zone and helps validate policies. Review findings regularly and remove unintended external access.</p>
+<h2>18. IAM Security Best Practices</h2><ul><li>Prefer roles and federation over long-lived access keys.</li><li>Apply least privilege and resource-level permissions.</li><li>Require MFA for human access.</li><li>Separate production and non-production accounts.</li><li>Use OIDC for CI/CD instead of stored cloud keys.</li><li>Rotate or remove legacy credentials.</li><li>Log and review CloudTrail activity.</li><li>Use boundaries, SCPs, and Access Analyzer for guardrails.</li></ul>
+<h2>19. Common IAM Production Mistakes</h2><ul><li>Using the account root user for daily work</li><li>Attaching AdministratorAccess to applications</li><li>Embedding access keys in source code or images</li><li>Trusting every GitHub repository or branch</li><li>Confusing a role trust policy with its permissions policy</li><li>Ignoring explicit denies, boundaries, and SCPs</li><li>Granting public or cross-account resource access accidentally</li></ul>
+<h2>20. IAM Troubleshooting</h2><ol><li>Identify the exact principal and account.</li><li>Check the role trust policy.</li><li>Check identity and resource policies.</li><li>Look for explicit Deny, SCP, boundary, or session-policy restrictions.</li><li>Verify resource ARN, Region, conditions, and network path.</li><li>Use CloudTrail and Policy Simulator to confirm the decision.</li></ol>
+<h2>21. Monitoring and Auditing</h2><p>Use CloudTrail for API activity, IAM Access Analyzer for unintended sharing, credential reports for key and MFA status, and alerts for root use, policy changes, role assumption anomalies, and new access keys.</p>
+<h2>22. IAM Pricing</h2><p>IAM itself has no separate charge for its core identity and policy service. Related costs may come from CloudTrail, Access Analyzer features, KMS, directory services, logging, and other security tools.</p>
+<h2>23. Knowledge Check</h2><ol><li>Preferred ECS access to S3? A task role with least-privilege permissions.</li><li>Which policy decides who can assume a role? The trust policy.</li><li>What happens with an explicit Deny? It overrides an Allow.</li><li>Recommended GitHub Actions access? Short-lived OIDC role assumption.</li></ol>
+<h2>24. AWS IAM Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Users, roles, groups, and policies</td><td>P0</td></tr><tr><td>2</td><td>Policy evaluation and explicit Deny</td><td>P0</td></tr><tr><td>3</td><td>Trust policies and STS credentials</td><td>P0</td></tr><tr><td>4</td><td>ECS, Lambda, and workload roles</td><td>P0</td></tr><tr><td>5</td><td>OIDC and GitHub Actions</td><td>P0</td></tr><tr><td>6</td><td>Boundaries, SCPs, and resource policies</td><td>P0</td></tr><tr><td>7</td><td>Access Analyzer and security practices</td><td>P0</td></tr><tr><td>8</td><td>CloudTrail, troubleshooting, and auditing</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>AWS IAM secures every AWS action through identities, roles, policies, and guardrails. Production security depends on least privilege, temporary credentials, strong trust policies, OIDC for CI/CD, explicit-deny awareness, auditing, and continuous access review.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

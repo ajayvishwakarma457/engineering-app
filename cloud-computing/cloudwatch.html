@@ -1,23 +1,67 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>CloudWatch | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon CloudWatch | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>CloudWatch</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon CloudWatch — Complete Developer Guide</h1>
+<p>Amazon CloudWatch is AWS's observability service for collecting metrics, logs, events, alarms, dashboards, traces, and operational signals from applications and infrastructure.</p>
+<p><strong>Priority:</strong> P0 — Essential for production monitoring, DevOps, system design, incident response, and performance optimization.</p>
+<h2>1. CloudWatch Production Architecture</h2><p>Applications and AWS services emit metrics, logs, and traces. CloudWatch stores and queries them, evaluates alarms, powers dashboards, and sends notifications or automated actions through integrations such as SNS and Lambda.</p>
+<h2>2. Important Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Metric</td><td>Numeric measurement over time</td></tr><tr><td>Log group</td><td>Collection of log streams</td></tr><tr><td>Log Insights</td><td>Query and analyze logs</td></tr><tr><td>Alarm</td><td>Evaluates thresholds or anomalies</td></tr><tr><td>Dashboard</td><td>Visualizes operational signals</td></tr><tr><td>Event</td><td>Describes a state change or scheduled activity</td></tr><tr><td>Trace</td><td>Follows a request across services</td></tr><tr><td>Synthetics</td><td>Runs scripted health checks</td></tr></tbody></table>
+<h2>3. Metrics vs Logs vs Traces</h2><table><thead><tr><th>Signal</th><th>Answers</th></tr></thead><tbody><tr><td>Metrics</td><td>How much, how often, and when?</td></tr><tr><td>Logs</td><td>What happened in detail?</td></tr><tr><td>Traces</td><td>Where did a request spend time or fail?</td></tr></tbody></table>
+<h2>4. CloudWatch Metrics</h2><p>Metrics contain a namespace, name, timestamp, value, unit, and dimensions. Use consistent dimensions and meaningful aggregation periods. Monitor both technical health and business signals.</p>
+<h2>5. Metric Namespaces</h2><p>AWS services publish metrics in namespaces such as AWS/EC2, AWS/Lambda, AWS/ECS, AWS/ApiGateway, and AWS/RDS. Applications can publish custom metrics under a custom namespace.</p>
+<h2>6. CloudWatch Logs</h2><p>Log groups organize application logs and retention. Log streams typically represent an instance, task, container, or execution environment. Set retention explicitly and protect sensitive data.</p>
+<h2>7. Structured Logging in Node.js</h2><pre><code>console.log(JSON.stringify({
+  level: "info",
+  event: "movie.review.published",
+  movieId: "123",
+  requestId: "abc",
+  durationMs: 42
+}));</code></pre><p>Use structured JSON logs with timestamps, levels, request IDs, safe context, and consistent event names. Never log secrets or unnecessary personal data.</p>
+<h2>8. ECS Fargate and CloudWatch Logs</h2><p>Configure the awslogs log driver or an equivalent collector. Give the task execution role permission to publish logs and set retention, searchable fields, and log volume limits.</p>
+<h2>9. CloudWatch Logs Insights</h2><pre><code>fields @timestamp, level, event, durationMs
+| filter level = "error"
+| stats count() as errors, avg(durationMs) as avgDuration
+  by bin(5m)</code></pre><p>Use Logs Insights to search errors, correlate request IDs, identify slow operations, and investigate incidents.</p>
+<h2>10. CloudWatch Alarms</h2><p>An alarm evaluates a metric or expression over time and enters OK, ALARM, or INSUFFICIENT_DATA. Configure evaluation periods, missing-data behavior, thresholds, and actions deliberately.</p>
+<h2>11. Important Production Alarms</h2><ul><li>API 5xx rate and latency</li><li>Lambda errors, throttles, and duration</li><li>ECS CPU, memory, task health, and restart count</li><li>RDS connections, storage, CPU, and replication lag</li><li>SQS oldest-message age and DLQ depth</li><li>CloudFront origin errors and cache performance</li><li>Business failures such as payment or job-processing errors</li></ul>
+<h2>12. CloudWatch and SNS Notifications</h2><p>Send alarm state changes to SNS, then route notifications to email, chat, incident-management tools, or automation. Separate warning and critical actions and avoid alert fatigue.</p>
+<h2>13. Custom Metrics in Node.js</h2><pre><code>import {
+  CloudWatchClient, PutMetricDataCommand
+} from "@aws-sdk/client-cloudwatch";
+
+const cloudwatch = new CloudWatchClient({
+  region: process.env.AWS_REGION
+});
+
+await cloudwatch.send(new PutMetricDataCommand({
+  Namespace: "Moviu/API",
+  MetricData: [{
+    MetricName: "MovieReviewsPublished",
+    Unit: "Count",
+    Value: 1
+  }]
+}));</code></pre>
+<h2>14. Embedded Metric Format</h2><p>Embedded Metric Format writes metric data inside structured logs. CloudWatch extracts metrics asynchronously, which can reduce application-side metric API calls while preserving searchable context.</p>
+<h2>15. Container Insights</h2><p>Container Insights collects enhanced metrics and logs for ECS, EKS, and Kubernetes workloads. Use it to examine task, pod, node, cluster, and service resource behavior.</p>
+<h2>16. Application Signals</h2><p>Application Signals helps monitor service-level indicators such as latency, availability, dependencies, and service health. Pair signals with meaningful SLOs and actionable alerts.</p>
+<h2>17. CloudWatch vs Prometheus vs Grafana</h2><table><thead><tr><th>Tool</th><th>Best fit</th></tr></thead><tbody><tr><td>CloudWatch</td><td>AWS-native metrics, logs, alarms, and operational integration</td></tr><tr><td>Prometheus</td><td>Open-source dimensional metrics and PromQL</td></tr><tr><td>Grafana</td><td>Flexible visualization across multiple data sources</td></tr></tbody></table>
+<h2>18. Incident Investigation</h2><ol><li>Confirm the affected service and time window.</li><li>Check alarms, dashboards, error rates, and latency.</li><li>Search logs by request or correlation ID.</li><li>Trace dependencies and recent deployments.</li><li>Check capacity, throttles, queues, and downstream health.</li><li>Record the cause, mitigation, and follow-up actions.</li></ol>
+<h2>19. Dashboards</h2><p>Create focused dashboards for service health, dependencies, capacity, queues, database behavior, deployments, and business outcomes. Keep panels actionable and show baseline comparisons.</p>
+<h2>20. CloudWatch Synthetics</h2><p>Synthetics can run canaries against public APIs, private endpoints, login flows, and critical user journeys. Keep test credentials secure and alert on availability and latency failures.</p>
+<h2>21. Cost Model</h2><ul><li>Metric storage and custom metrics</li><li>Log ingestion, storage, and Insights queries</li><li>Alarms, dashboards, and anomaly detection</li><li>Container Insights and Application Signals</li><li>Synthetics canary runs</li><li>Traces, data transfer, and related services</li></ul>
+<h2>22. Production Best Practices</h2><ul><li>Use structured logs and correlation IDs.</li><li>Set log retention and redact secrets.</li><li>Define SLOs and alert on symptoms, not every internal event.</li><li>Use composite alarms and sensible missing-data behavior.</li><li>Publish business and technical metrics.</li><li>Build dashboards before incidents occur.</li><li>Test notification paths and runbooks.</li><li>Control query volume and high-cardinality dimensions.</li></ul>
+<h2>23. Knowledge Check</h2><ol><li>What is CloudWatch for? AWS monitoring, logs, alarms, and observability.</li><li>Which feature searches application logs? CloudWatch Logs Insights.</li><li>Which service delivers alarm notifications? SNS.</li><li>Good Node.js logging practice? Structured JSON logs without secrets.</li></ol>
+<h2>24. CloudWatch Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Metrics, logs, and traces</td><td>P0</td></tr><tr><td>2</td><td>Namespaces, dimensions, and custom metrics</td><td>P0</td></tr><tr><td>3</td><td>Structured logs and Logs Insights</td><td>P0</td></tr><tr><td>4</td><td>Alarms and SNS notifications</td><td>P0</td></tr><tr><td>5</td><td>ECS, Lambda, RDS, SQS, and CloudFront monitoring</td><td>P0</td></tr><tr><td>6</td><td>Container Insights and Application Signals</td><td>P0</td></tr><tr><td>7</td><td>Dashboards, Synthetics, and incident response</td><td>P0</td></tr><tr><td>8</td><td>Costs, SLOs, and production operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>CloudWatch turns AWS and application telemetry into actionable observability. Production monitoring requires structured logs, useful metrics, traces, tested alarms, focused dashboards, SLOs, secure retention, and disciplined incident response.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

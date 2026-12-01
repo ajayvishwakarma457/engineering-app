@@ -1,23 +1,50 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ElastiCache | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon ElastiCache | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>ElastiCache</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon ElastiCache — Complete Developer Guide</h1>
+<p>Amazon ElastiCache is a managed in-memory data store service for low-latency caching, sessions, counters, rate limiting, queues, and real-time application features.</p>
+<p><strong>Priority:</strong> P0 — Essential for high-performance Node.js APIs, distributed systems, caching, and AWS architecture.</p>
+<h2>1. Production Architecture</h2><p>Applications use ElastiCache as a fast layer in front of a durable database. A typical architecture places Node.js API services, ElastiCache, MongoDB or PostgreSQL, workers, and monitoring inside a protected VPC.</p>
+<h2>2. Important ElastiCache Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Valkey or Redis OSS</td><td>In-memory key-value data store</td></tr><tr><td>Memcached</td><td>Simple distributed cache</td></tr><tr><td>Node or serverless cache</td><td>Compute capacity for the cache</td></tr><tr><td>Replication group</td><td>Primary and replica topology</td></tr><tr><td>Subnet group</td><td>Private network placement</td></tr><tr><td>Parameter group</td><td>Engine configuration</td></tr><tr><td>Security group</td><td>Network access control</td></tr></tbody></table>
+<h2>3. Valkey vs Redis OSS vs Memcached</h2><table><thead><tr><th>Engine</th><th>Best fit</th></tr></thead><tbody><tr><td>Valkey</td><td>Open-source Redis-compatible workloads</td></tr><tr><td>Redis OSS</td><td>Rich data structures, persistence, replication, and streams</td></tr><tr><td>Memcached</td><td>Simple ephemeral cache with straightforward horizontal scaling</td></tr></tbody></table>
+<h2>4. Serverless vs Node-Based ElastiCache</h2><p>Serverless options reduce capacity planning for variable workloads. Node-based clusters provide explicit instance sizing and topology control. Choose based on traffic predictability, features, latency, and cost.</p>
+<h2>5. ElastiCache vs Self-Managed Redis</h2><p>ElastiCache reduces operational work for provisioning, patching, monitoring, replication, and failover. Self-managed Redis offers deeper infrastructure control but makes availability, upgrades, backups, and security your responsibility.</p>
+<h2>6. Caching Strategies</h2><table><thead><tr><th>Strategy</th><th>Behavior</th></tr></thead><tbody><tr><td>Cache-aside</td><td>Application reads cache first, then database, and fills the cache on a miss</td></tr><tr><td>Write-through</td><td>Writes update the cache and durable store together</td></tr><tr><td>Read-through</td><td>Cache layer loads missing data from the store</td></tr><tr><td>Write-behind</td><td>Cache accepts writes and persists them asynchronously</td></tr></tbody></table>
+<h2>7. Node.js Integration</h2><pre><code>import Redis from "ioredis";
+
+const redis = new Redis(process.env.REDIS_URL);
+
+const value = await redis.get("movie:123");
+if (value) return JSON.parse(value);
+
+const movie = await loadMovieFromDatabase("123");
+await redis.set("movie:123", JSON.stringify(movie), "EX", 300);</code></pre>
+<p>Reuse one client per process, handle connection failures, and never treat cache data as the only durable copy.</p>
+<h2>8. Cache-Aside with MongoDB</h2><ol><li>Build a stable cache key.</li><li>Read the key from ElastiCache.</li><li>On a miss, read MongoDB.</li><li>Store the result with an appropriate TTL.</li><li>Return the data to the caller.</li></ol>
+<h2>9. Cache Invalidation</h2><p>Invalidate or update cache keys after writes. Use versioned keys, short TTLs, event-driven invalidation, or explicit deletion when stale data would be harmful. Design invalidation to be safe when messages are duplicated.</p>
+<h2>10. Cache Hit Ratio</h2><p>Hit ratio equals cache hits divided by total cache reads. A low hit ratio may indicate poor key design, an insufficient TTL, an undersized cache, or requests that should not be cached.</p>
+<h2>11. TTL and Eviction Policies</h2><p>TTL limits how long data remains cached. Eviction policies determine what happens when memory is full. Monitor evictions, expired keys, memory usage, hit ratio, and latency.</p>
+<h2>12. Redis Data Structures</h2><ul><li>Strings for values, counters, and serialized objects</li><li>Hashes for field-based objects</li><li>Lists for ordered queues</li><li>Sets for unique membership</li><li>Sorted sets for rankings and time-based ordering</li><li>Streams for append-only event processing</li></ul>
+<h2>13. High Availability</h2><p>Use replicas, automatic failover, Multi-AZ placement, health checks, and client retry policies where availability matters. Test failover and ensure applications reconnect correctly.</p>
+<h2>14. Cluster Mode and Sharding</h2><p>Cluster mode distributes key slots across shards and supports horizontal scaling. Use well-distributed keys and avoid hot keys. Understand multi-key operation limitations when keys are on different shards.</p>
+<h2>15. ElastiCache Security</h2><ul><li>Place clusters in private subnets.</li><li>Allow access only from approved application security groups.</li><li>Use TLS and authentication or user groups where supported.</li><li>Encrypt data at rest and in transit.</li><li>Keep endpoints and credentials out of client applications.</li><li>Apply least-privilege network and IAM controls.</li></ul>
+<h2>16. ElastiCache vs DynamoDB DAX</h2><p>DAX is a DynamoDB-focused accelerator with an API model designed for DynamoDB. ElastiCache is a general-purpose in-memory platform for caching, sessions, counters, queues, and custom data structures.</p>
+<h2>17. ElastiCache vs BullMQ Redis</h2><p>BullMQ is a Node.js job-queue library that uses Redis. ElastiCache supplies managed Redis-compatible infrastructure; BullMQ supplies queue semantics, retries, scheduling, and worker behavior.</p>
+<h2>18. Monitoring</h2><p>Monitor CPU, memory, swap, evictions, cache hits and misses, current connections, commands, replication lag, network throughput, and latency. Alert on trends that threaten capacity or freshness.</p>
+<h2>19. Cost Model</h2><ul><li>Node or serverless cache capacity</li><li>Replica and shard count</li><li>Data transfer</li><li>Backup and snapshot storage</li><li>Serverless requests or data processing</li><li>Monitoring and related AWS services</li></ul>
+<h2>20. Common Production Mistakes</h2><ul><li>Treating cache data as the source of truth</li><li>No TTL or invalidation strategy</li><li>Using predictable low-cardinality keys that create hot spots</li><li>Creating a new Redis connection per request</li><li>Exposing the cache publicly</li><li>Ignoring evictions, memory pressure, and failover</li><li>Caching private data without tenant-aware keys</li><li>Using cache for durable queues without understanding delivery guarantees</li></ul>
+<h2>21. Knowledge Check</h2><ol><li>What is ElastiCache for? Low-latency in-memory caching and data structures.</li><li>What does cache-aside mean? The application reads cache first and fills it after a database miss.</li><li>What is TTL for? Expiring cached data after a defined period.</li><li>Why monitor evictions? They indicate memory pressure and possible cache churn.</li></ol>
+<h2>22. Amazon ElastiCache Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Caching fundamentals and hit ratio</td><td>P0</td></tr><tr><td>2</td><td>Valkey, Redis, and Memcached</td><td>P0</td></tr><tr><td>3</td><td>Cache-aside and invalidation</td><td>P0</td></tr><tr><td>4</td><td>Node.js integration and connection reuse</td><td>P0</td></tr><tr><td>5</td><td>TTL, eviction, and data structures</td><td>P0</td></tr><tr><td>6</td><td>High availability and sharding</td><td>P0</td></tr><tr><td>7</td><td>Security, monitoring, and costs</td><td>P0</td></tr><tr><td>8</td><td>Queues, DAX, and production architecture</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>ElastiCache accelerates applications by keeping frequently used data in memory. Production systems need deliberate cache keys, TTLs, invalidation, bounded connections, private networking, high availability, monitoring, and a durable source of truth.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

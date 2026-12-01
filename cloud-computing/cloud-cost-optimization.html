@@ -1,23 +1,40 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Cloud Cost Optimization | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud Cost Optimization | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Cloud Cost Optimization</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Cloud Cost Optimization — Complete Developer Guide</h1>
+<p>Cloud cost optimization is the continuous practice of understanding, controlling, and reducing cloud spend while preserving reliability, security, performance, and product value.</p>
+<p><strong>Priority:</strong> P0 — Essential for AWS architects, developers, DevOps engineers, and production infrastructure management.</p>
+<h2>1. AWS Cloud Cost Optimization Architecture</h2><p>Cost visibility should connect accounts, services, resources, owners, environments, usage, budgets, and business outcomes. Optimization is a recurring engineering process, not a one-time cleanup.</p>
+<h2>2. Important AWS Cost Services</h2><table><thead><tr><th>Service</th><th>Purpose</th></tr></thead><tbody><tr><td>Cost Explorer</td><td>Analyze spend and usage</td></tr><tr><td>AWS Budgets</td><td>Set thresholds and alerts</td></tr><tr><td>Cost Anomaly Detection</td><td>Detect unusual spending</td></tr><tr><td>Cost and Usage Report</td><td>Detailed billing data</td></tr><tr><td>Compute Optimizer</td><td>Right-sizing recommendations</td></tr><tr><td>Trusted Advisor</td><td>Operational and cost checks</td></tr><tr><td>Billing Console</td><td>Invoices, payments, and account spend</td></tr></tbody></table>
+<h2>3. Five Main Areas</h2><ol><li><strong>Compute:</strong> right-size, schedule, autoscale, and choose pricing models.</li><li><strong>Storage and databases:</strong> use suitable classes, retention, indexes, and capacity modes.</li><li><strong>Networking:</strong> reduce unnecessary transfer, NAT, and cross-Region traffic.</li><li><strong>AI and Bedrock:</strong> control tokens, model choice, caching, and concurrency.</li><li><strong>Observability and operations:</strong> set retention, sampling, and useful monitoring.</li></ol>
+<h2>4. Cost Explorer</h2><p>Use Cost Explorer to group spend by account, service, Region, tag, usage type, and time. Compare actual cost with forecast, identify trends, and investigate changes before they become incidents.</p>
+<h2>5. ECS Fargate Cost Optimization</h2><ul><li>Right-size CPU and memory from observed utilization.</li><li>Use autoscaling based on request rate, queue depth, or utilization.</li><li>Run scheduled non-production environments only when needed.</li><li>Use Spot capacity for interruptible workloads.</li><li>Reduce log volume and set retention.</li><li>Choose Fargate, EC2 capacity providers, or Lambda based on workload shape.</li></ul>
+<h2>6. EC2 Cost Optimization</h2><ul><li>Right-size instance types and storage.</li><li>Stop idle development instances.</li><li>Use Savings Plans or Reserved Instances for stable demand.</li><li>Use Spot Instances for fault-tolerant workloads.</li><li>Remove unattached EBS volumes and unused Elastic IPs.</li></ul>
+<h2>7. S3 Storage Optimization</h2><ul><li>Apply lifecycle transitions to infrequent and archived data.</li><li>Expire temporary objects and incomplete multipart uploads.</li><li>Use Intelligent-Tiering when access patterns are uncertain.</li><li>Review versioned object growth and delete old versions safely.</li><li>Use CloudFront to reduce repeated origin transfer where appropriate.</li></ul>
+<h2>8. RDS and Database Optimization</h2><ul><li>Right-size database instances and storage.</li><li>Use storage autoscaling and suitable IOPS.</li><li>Stop non-production databases where supported.</li><li>Use read replicas only when their value exceeds their cost.</li><li>Optimize queries, indexes, pooling, and cache usage.</li><li>Review snapshots, backups, and retention.</li></ul>
+<h2>9. Networking Cost Optimization</h2><ul><li>Use VPC endpoints for high-volume AWS service access.</li><li>Place workloads to reduce cross-AZ and cross-Region transfer.</li><li>Review NAT Gateway data processing and architecture.</li><li>Use CloudFront for global content delivery.</li><li>Measure data transfer before changing topology.</li></ul>
+<h2>10. CloudWatch Cost Optimization</h2><p>Set log retention, remove noisy debug logs, control high-cardinality custom metrics, sample traces, and query Logs Insights deliberately. Keep monitoring sufficient for incident response.</p>
+<h2>11. Bedrock and AI Inference Cost Optimization</h2><ul><li>Select the least expensive model that meets quality requirements.</li><li>Limit prompt and output tokens.</li><li>Cache repeatable responses and embeddings.</li><li>Use batch or asynchronous processing when possible.</li><li>Set quotas, concurrency limits, and per-user budgets.</li><li>Evaluate model quality and cost together.</li></ul>
+<h2>12. Cost Allocation Tags</h2><p>Tag resources with owner, application, environment, team, project, and cost center. Enforce tagging through infrastructure as code, policy, and deployment checks.</p>
+<h2>13. Budgets and Anomaly Detection</h2><p>Create budgets for accounts, services, projects, and environments. Configure alerts for actual and forecasted spend, then use Anomaly Detection to identify unexpected usage or pricing changes.</p>
+<h2>14. Monthly Budget Review</h2><ol><li>Compare actual, forecast, and budget.</li><li>Identify top services and fastest-growing spend.</li><li>Review idle and underutilized resources.</li><li>Validate tags and ownership.</li><li>Prioritize changes by savings, risk, and effort.</li><li>Measure savings after implementation.</li></ol>
+<h2>15. Cost Optimization Tools</h2><table><thead><tr><th>Tool</th><th>When to use</th></tr></thead><tbody><tr><td>Cost Explorer</td><td>Explore service and usage trends</td></tr><tr><td>Budgets</td><td>Alert on defined thresholds</td></tr><tr><td>Anomaly Detection</td><td>Find unusual spend</td></tr><tr><td>Compute Optimizer</td><td>Review right-sizing suggestions</td></tr><tr><td>Cost and Usage Report</td><td>Build detailed financial analysis</td></tr><tr><td>Trusted Advisor</td><td>Review operational cost checks</td></tr></tbody></table>
+<h2>16. Production Cost Optimization Strategy</h2><ol><li>Measure current spend and unit economics.</li><li>Assign ownership and tag resources.</li><li>Set budgets and anomaly alerts.</li><li>Remove waste and right-size safely.</li><li>Optimize architecture and pricing commitments.</li><li>Validate reliability and performance.</li><li>Review monthly and automate repeatable controls.</li></ol>
+<h2>17. Optimization Decision Framework</h2><p>For each proposed change, record expected savings, reliability impact, performance impact, security impact, implementation effort, rollback plan, and owner. Prefer reversible changes with measurable outcomes.</p>
+<h2>18. Real-World Example</h2><p>A service can lower spending by scheduling non-production resources, right-sizing Fargate tasks, moving old S3 objects to archive tiers, reducing log retention, using VPC endpoints, and caching repeated AI requests. Validate that savings do not reduce service quality.</p>
+<h2>19. Common Production Mistakes</h2><ul><li>Cutting capacity without measuring utilization</li><li>Choosing the cheapest service without considering engineering effort</li><li>Buying commitments before understanding stable demand</li><li>Ignoring data transfer, NAT, logging, and backup costs</li><li>Removing monitoring needed for incident response</li><li>Optimizing one service while shifting cost elsewhere</li><li>No owner, budget, rollback, or follow-up measurement</li></ul>
+<h2>20. Knowledge Check</h2><ol><li>What is cost optimization? Reducing waste while preserving required outcomes.</li><li>What helps attribute spend? Cost allocation tags.</li><li>What detects unusual spending? Cost Anomaly Detection.</li><li>What should every change include? Savings estimate, risk assessment, owner, and validation plan.</li></ol>
+<h2>21. Cloud Cost Optimization Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Billing, Cost Explorer, and unit economics</td><td>P0</td></tr><tr><td>2</td><td>Tags, ownership, and budgets</td><td>P0</td></tr><tr><td>3</td><td>Compute right-sizing and pricing models</td><td>P0</td></tr><tr><td>4</td><td>S3, RDS, and database optimization</td><td>P0</td></tr><tr><td>5</td><td>Networking and data transfer</td><td>P0</td></tr><tr><td>6</td><td>CloudWatch and observability costs</td><td>P0</td></tr><tr><td>7</td><td>Bedrock and AI inference costs</td><td>P0</td></tr><tr><td>8</td><td>Automation, commitments, and continuous review</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Cloud cost optimization is continuous engineering. Accurate attribution, budgets, anomaly detection, right-sizing, storage and network design, AI controls, observability discipline, and measured changes reduce waste without sacrificing reliability or security.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

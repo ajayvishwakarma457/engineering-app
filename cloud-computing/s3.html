@@ -1,23 +1,61 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>S3 | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon S3 | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>S3</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon S3 — Complete Developer Guide</h1>
+<p>Amazon Simple Storage Service (S3) is AWS object storage for files, media, backups, data lakes, static websites, and application assets.</p>
+<p><strong>Priority:</strong> P0 — Essential for AWS, backend development, cloud storage, serverless applications, and system design.</p>
+<h2>1. How Amazon S3 Works</h2><p>S3 stores objects inside globally unique buckets. Each object contains data, metadata, and a key. Applications access objects through AWS APIs, SDKs, the console, or presigned URLs.</p>
+<h2>2. Important S3 Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Bucket</td><td>Container for objects</td></tr><tr><td>Object</td><td>File data plus metadata</td></tr><tr><td>Key</td><td>Object name and path-like identifier</td></tr><tr><td>Bucket policy</td><td>Resource-based access control</td></tr><tr><td>IAM policy</td><td>Identity permissions</td></tr><tr><td>Versioning</td><td>Preserves object versions</td></tr><tr><td>Lifecycle rule</td><td>Transitions or expires objects</td></tr><tr><td>Event notification</td><td>Publishes object events</td></tr></tbody></table>
+<h2>3. Bucket, Object, and Key</h2><p>A bucket is the storage container, an object is the stored file, and a key uniquely identifies the object within its bucket. A key such as <code>posters/2026/movie.png</code> behaves like a folder path but S3 remains flat object storage.</p>
+<h2>4. S3 Storage Classes</h2><table><thead><tr><th>Class</th><th>Best fit</th></tr></thead><tbody><tr><td>S3 Standard</td><td>Frequently accessed data</td></tr><tr><td>Intelligent-Tiering</td><td>Unknown or changing access patterns</td></tr><tr><td>Standard-IA</td><td>Infrequent access with rapid retrieval</td></tr><tr><td>One Zone-IA</td><td>Re-creatable infrequently accessed data</td></tr><tr><td>Glacier classes</td><td>Archive and long-term retention</td></tr></tbody></table>
+<h2>5. S3 Standard vs EBS vs EFS</h2><table><thead><tr><th>Service</th><th>Storage model</th><th>Typical use</th></tr></thead><tbody><tr><td>S3</td><td>Object storage</td><td>Files, media, backups, data lakes</td></tr><tr><td>EBS</td><td>Block storage</td><td>Disk attached to EC2</td></tr><tr><td>EFS</td><td>Shared file storage</td><td>Files mounted by multiple compute instances</td></tr></tbody></table>
+<h2>6. Upload Architecture</h2><p>For small or trusted uploads, the backend can receive the file and upload it to S3. For larger client uploads, the backend should generate a short-lived presigned URL so the client uploads directly to S3 without exposing AWS credentials.</p>
+<h2>7. Upload with Node.js and TypeScript</h2><pre><code>import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+
+const s3 = new S3Client({ region: process.env.AWS_REGION });
+
+await s3.send(new PutObjectCommand({
+  Bucket: process.env.S3_BUCKET,
+  Key: "posters/movie.png",
+  Body: fileBuffer,
+  ContentType: "image/png"
+}));</code></pre>
+<h2>8. Generate a Presigned Upload URL</h2><pre><code>import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+
+const command = new PutObjectCommand({
+  Bucket: process.env.S3_BUCKET,
+  Key: "uploads/movie.png",
+  ContentType: "image/png"
+});
+
+const uploadUrl = await getSignedUrl(new S3Client({}), command, {
+  expiresIn: 900
+});</code></pre><p>Return the URL to the client, upload with HTTP PUT, then validate the object and save metadata.</p>
+<h2>9. React Native Upload Flow</h2><ol><li>Request upload permission from the backend.</li><li>Receive a short-lived presigned URL.</li><li>Upload the selected file directly to S3.</li><li>Verify the object and save application metadata.</li></ol>
+<h2>10. S3 Upload Simulator</h2><p>The production flow is: request permission → generate presigned URL → upload object → verify object and save metadata.</p>
+<h2>11. S3 Bucket Security</h2><ul><li>Keep Block Public Access enabled unless public access is explicitly required.</li><li>Use least-privilege IAM roles and bucket policies.</li><li>Encrypt objects at rest with SSE-S3 or SSE-KMS.</li><li>Use TLS for every request.</li><li>Validate object type, size, and ownership.</li><li>Use short-lived presigned URLs and narrow key prefixes.</li><li>Enable logging, monitoring, and access analysis.</li></ul>
+<h2>12. S3 and CloudFront CDN</h2><p>CloudFront can sit in front of S3 to cache assets at edge locations, reduce latency, protect the bucket with Origin Access Control, and support signed URLs or cookies for private content.</p>
+<h2>13. S3 Versioning</h2><p>Versioning preserves previous object versions and helps recover from accidental deletion or overwrites. Pair it with lifecycle rules to control storage cost.</p>
+<h2>14. S3 Lifecycle Rules</h2><p>Lifecycle rules can transition objects to lower-cost storage classes or expire temporary data, old versions, incomplete multipart uploads, and logs.</p>
+<h2>15. Replication and Disaster Recovery</h2><p>Cross-Region Replication can copy objects to another Region. Design recovery with versioning, replication, backups, tested restore procedures, and clear recovery objectives.</p>
+<h2>16. S3 Event Notifications</h2><p>Object events can invoke Lambda, publish to SNS, or send messages to SQS and EventBridge. Make consumers idempotent because events can be retried or delivered more than once.</p>
+<h2>17. Multipart Upload</h2><p>Multipart upload splits large files into parts that can upload in parallel and retry independently. Complete or abort uploads so unfinished parts do not accumulate charges.</p>
+<h2>18. S3 Consistency Model</h2><p>S3 provides strong read-after-write consistency for object PUT and DELETE operations, including LIST operations. Applications should still handle retries and transient failures safely.</p>
+<h2>19. S3 Pricing Components</h2><ul><li>Storage volume and storage class</li><li>Requests and data retrieval</li><li>Data transfer</li><li>Replication and lifecycle transitions</li><li>CloudFront, KMS, logging, and related services</li></ul>
+<h2>20. Common S3 Production Mistakes</h2><ul><li>Making buckets public unnecessarily</li><li>Exposing AWS credentials to client applications</li><li>Skipping validation of file type and size</li><li>Using long-lived presigned URLs</li><li>Ignoring versioning, lifecycle rules, or incomplete multipart uploads</li><li>Failing to protect private content with CloudFront controls</li><li>Not making event consumers idempotent</li></ul>
+<h2>21. Knowledge Check</h2><ol><li>What type of storage is S3? Object storage.</li><li>What is the main benefit of a presigned upload URL? It lets a client upload without receiving AWS credentials.</li><li>Which service is commonly used as a CDN in front of S3? CloudFront.</li><li>Why enable versioning? To recover from accidental overwrites and deletions.</li></ol>
+<h2>22. Amazon S3 Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Buckets, objects, and keys</td><td>P0</td></tr><tr><td>2</td><td>SDK uploads and downloads</td><td>P0</td></tr><tr><td>3</td><td>Presigned URLs</td><td>P0</td></tr><tr><td>4</td><td>IAM and bucket security</td><td>P0</td></tr><tr><td>5</td><td>Storage classes and lifecycle</td><td>P0</td></tr><tr><td>6</td><td>CloudFront integration</td><td>P0</td></tr><tr><td>7</td><td>Versioning and replication</td><td>P0</td></tr><tr><td>8</td><td>Events, multipart uploads, and costs</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Amazon S3 is durable, scalable object storage. Production systems should use secure access, presigned uploads, encryption, validation, versioning, lifecycle rules, event-driven processing, CloudFront, monitoring, and cost controls.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

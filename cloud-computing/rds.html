@@ -1,23 +1,53 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>RDS | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon RDS | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>RDS</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon RDS — Complete Developer Guide</h1>
+<p>Amazon Relational Database Service (RDS) is a managed service for running relational databases without managing the underlying operating system, database installation, patching, backups, and many routine operations.</p>
+<p><strong>Priority:</strong> P0 — Essential for backend development, AWS architecture, database management, and production system design.</p>
+<h2>1. How Amazon RDS Works</h2><p>RDS provisions a database instance, storage, networking, backups, monitoring, and maintenance. You choose an engine, instance class, storage, network placement, credentials, and availability settings.</p>
+<h2>2. Supported Database Engines</h2><ul><li>PostgreSQL</li><li>MySQL</li><li>MariaDB</li><li>Oracle</li><li>Microsoft SQL Server</li><li>Amazon Aurora, which is compatible with PostgreSQL or MySQL</li></ul>
+<h2>3. Important RDS Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>DB instance</td><td>Managed database compute</td></tr><tr><td>DB subnet group</td><td>Private subnets where the database can run</td></tr><tr><td>Security group</td><td>Network access control</td></tr><tr><td>Parameter group</td><td>Database engine configuration</td></tr><tr><td>Option group</td><td>Engine-specific options</td></tr><tr><td>Storage</td><td>Persistent database volume</td></tr><tr><td>Automated backup</td><td>Point-in-time recovery</td></tr><tr><td>Snapshot</td><td>Manual backup for restore or migration</td></tr></tbody></table>
+<h2>4. RDS vs Self-Managed PostgreSQL on EC2</h2><table><thead><tr><th>Area</th><th>RDS</th><th>PostgreSQL on EC2</th></tr></thead><tbody><tr><td>OS and database patching</td><td>AWS-managed options</td><td>You manage everything</td></tr><tr><td>Backups and failover</td><td>Integrated features</td><td>You design and operate them</td></tr><tr><td>Control</td><td>Managed service boundaries</td><td>Full server control</td></tr><tr><td>Best fit</td><td>Production relational databases</td><td>Specialized infrastructure requirements</td></tr></tbody></table>
+<h2>5. Single-AZ vs Multi-AZ</h2><table><thead><tr><th>Mode</th><th>Purpose</th></tr></thead><tbody><tr><td>Single-AZ</td><td>Lower-cost development or non-critical environments</td></tr><tr><td>Multi-AZ</td><td>High availability with a standby in another Availability Zone and managed failover</td></tr></tbody></table><p>Traditional Multi-AZ deployments primarily improve availability, not read scaling.</p>
+<h2>6. RDS Read Replicas</h2><p>Read replicas asynchronously replicate data to separate instances. They can scale read-heavy workloads, support reporting, and help migration workflows. They do not replace Multi-AZ failover.</p>
+<h2>7. RDS Database Storage</h2><table><thead><tr><th>Storage</th><th>Use</th></tr></thead><tbody><tr><td>General Purpose SSD</td><td>Balanced cost and performance</td></tr><tr><td>Provisioned IOPS SSD</td><td>Predictable high I/O workloads</td></tr><tr><td>Magnetic</td><td>Legacy or limited use cases</td></tr></tbody></table>
+<h2>8. Create RDS PostgreSQL</h2><ol><li>Select PostgreSQL and a supported engine version.</li><li>Choose a production-appropriate instance and storage class.</li><li>Place the database in private subnets with a DB subnet group.</li><li>Use a security group that allows access only from application services.</li><li>Enable encryption, automated backups, deletion protection, and Multi-AZ where required.</li><li>Store credentials securely and apply tags for ownership and cost tracking.</li></ol>
+<h2>9. Connect Node.js to RDS PostgreSQL</h2><pre><code>import pg from "pg";
+
+const pool = new pg.Pool({
+  host: process.env.DB_HOST,
+  port: 5432,
+  database: process.env.DB_NAME,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  max: 10,
+  ssl: { rejectUnauthorized: true }
+});
+
+const result = await pool.query("select now()");
+console.log(result.rows[0]);</code></pre><p>Use a pool, keep credentials outside source control, and size the pool for the application and database limits.</p>
+<h2>10. RDS Proxy</h2><p>RDS Proxy pools and shares database connections, protects the database from connection storms, and can improve resilience for Lambda and other highly concurrent workloads. It also integrates with IAM authentication and Secrets Manager.</p>
+<h2>11. Connection Pooling</h2><p>Too many application instances can create too many database connections. Set bounded pool sizes, reuse pools, monitor connection counts, and consider RDS Proxy when workloads scale dynamically.</p>
+<h2>12. Automated Backups and Snapshots</h2><p>Automated backups support point-in-time recovery within the retention window. Manual snapshots persist until deleted and are useful for migrations, testing, and long-term restore points.</p>
+<h2>13. Failover and High Availability</h2><p>Multi-AZ deployments maintain standby capacity and move the database endpoint during a failure. Applications should use the RDS endpoint, retry transient connection errors, and avoid hardcoding an instance IP.</p>
+<h2>14. RDS Security Best Practices</h2><ul><li>Place production databases in private subnets.</li><li>Allow database ports only from approved application security groups.</li><li>Enable encryption at rest and TLS in transit.</li><li>Use Secrets Manager or IAM authentication where supported.</li><li>Rotate credentials and remove unused users.</li><li>Enable deletion protection and audit access.</li><li>Patch supported engine versions and test changes.</li></ul>
+<h2>15. RDS Monitoring</h2><p>Monitor CPUUtilization, FreeStorageSpace, DatabaseConnections, FreeableMemory, ReadIOPS, WriteIOPS, ReadLatency, WriteLatency, ReplicaLag, and failover events with CloudWatch and Performance Insights.</p>
+<h2>16. Performance Optimization</h2><ul><li>Use indexes based on real query plans.</li><li>Analyze slow queries and lock contention.</li><li>Choose an instance and storage class that match workload demand.</li><li>Use read replicas for read-heavy traffic.</li><li>Cache suitable data with Redis or another caching layer.</li><li>Keep transactions short and connection pools bounded.</li><li>Scale vertically or horizontally based on measured bottlenecks.</li></ul>
+<h2>17. RDS vs Aurora</h2><table><thead><tr><th>Service</th><th>Best fit</th></tr></thead><tbody><tr><td>RDS</td><td>Managed standard relational engines and predictable workloads</td></tr><tr><td>Aurora</td><td>Cloud-optimized relational workloads requiring higher availability, scalable storage, or advanced read scaling</td></tr></tbody></table>
+<h2>18. RDS Cost Components</h2><ul><li>DB instance hours</li><li>Provisioned database storage</li><li>Provisioned IOPS and storage throughput</li><li>Backup and snapshot storage</li><li>Multi-AZ standby capacity</li><li>Read replicas</li><li>Data transfer and related monitoring services</li></ul>
+<h2>19. Common RDS Production Mistakes</h2><ul><li>Making the database publicly accessible</li><li>Allowing broad security-group access</li><li>Using Multi-AZ as a read-scaling solution</li><li>Using read replicas as a replacement for backups</li><li>Creating unbounded application connections</li><li>Skipping encryption, backups, deletion protection, or monitoring</li><li>Hardcoding credentials or database IP addresses</li><li>Changing engine settings without testing</li></ul>
+<h2>20. Knowledge Check</h2><ol><li>What is Amazon RDS? A managed relational database service.</li><li>What is the primary purpose of traditional Multi-AZ? High availability and managed failover.</li><li>What is a common purpose of read replicas? Scaling reads and reporting.</li><li>Why use RDS Proxy? To pool connections and protect the database from connection storms.</li></ol>
+<h2>21. Amazon RDS Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Relational engines and RDS architecture</td><td>P0</td></tr><tr><td>2</td><td>VPC, subnets, and security groups</td><td>P0</td></tr><tr><td>3</td><td>Storage, backups, and snapshots</td><td>P0</td></tr><tr><td>4</td><td>Multi-AZ and read replicas</td><td>P0</td></tr><tr><td>5</td><td>Node.js connections and pooling</td><td>P0</td></tr><tr><td>6</td><td>RDS Proxy and Lambda</td><td>P0</td></tr><tr><td>7</td><td>Security and Secrets Manager</td><td>P0</td></tr><tr><td>8</td><td>Monitoring, performance, Aurora, and costs</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Amazon RDS removes much of the operational work of running relational databases. Production readiness still depends on private networking, least-privilege access, encryption, backups, high availability, connection management, monitoring, performance testing, and cost control.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

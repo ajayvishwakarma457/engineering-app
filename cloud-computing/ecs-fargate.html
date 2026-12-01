@@ -1,23 +1,121 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ECS / Fargate | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon ECS / Fargate | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>ECS / Fargate</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon ECS / Fargate — Complete Developer Guide</h1>
+<p>Amazon ECS is a managed container orchestration service. AWS Fargate is a serverless compute option for ECS that runs tasks without requiring you to manage EC2 hosts.</p>
+<p><strong>Priority:</strong> P0 — Essential for Docker, Node.js, microservices, AWS deployments, and production infrastructure.</p>
+<h2>1. ECS vs Fargate — Understand the Difference</h2>
+<table><thead><tr><th>Amazon ECS</th><th>AWS Fargate</th></tr></thead><tbody><tr><td>Orchestrates container tasks and services</td><td>Runs ECS tasks without customer-managed servers</td></tr><tr><td>Supports EC2 and Fargate launch types</td><td>Provides task-level CPU and memory capacity</td></tr><tr><td>Manages scheduling, desired count, and deployments</td><td>Abstracts host provisioning and patching</td></tr></tbody></table>
+<h2>2. Production ECS Fargate Architecture</h2>
+<p>A common architecture is users → Route 53 or CloudFront → ALB → ECS service → Fargate tasks → managed database, cache, and queues. ECR stores images, IAM controls access, and CloudWatch collects logs and metrics.</p>
+<h2>3. Important ECS Components</h2>
+<table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Cluster</td><td>Logical group for ECS capacity and services</td></tr><tr><td>Task definition</td><td>Versioned container configuration</td></tr><tr><td>Task</td><td>Running instance of a task definition</td></tr><tr><td>Service</td><td>Maintains desired task count and deployments</td></tr><tr><td>Fargate</td><td>Serverless task compute</td></tr><tr><td>ECR</td><td>Container image registry</td></tr><tr><td>Target group</td><td>Routes and health-checks tasks</td></tr><tr><td>Task role</td><td>Permissions used by application code</td></tr><tr><td>Execution role</td><td>Permissions used to pull images and publish logs</td></tr><tr><td>CloudWatch</td><td>Logs, metrics, alarms, and events</td></tr></tbody></table>
+<h2>4. ECS Cluster vs Task Definition vs Task vs Service</h2>
+<table><thead><tr><th>Concept</th><th>Meaning</th></tr></thead><tbody><tr><td>Cluster</td><td>Scheduling boundary</td></tr><tr><td>Task definition</td><td>Blueprint for containers, ports, resources, and roles</td></tr><tr><td>Task</td><td>Running deployment of a definition</td></tr><tr><td>Service</td><td>Desired count, networking, load balancing, and deployment controller</td></tr></tbody></table>
+<h2>5. ECS on EC2 vs ECS on Fargate</h2>
+<table><thead><tr><th>ECS on EC2</th><th>ECS on Fargate</th></tr></thead><tbody><tr><td>You manage hosts, capacity, and patching</td><td>AWS manages the underlying compute</td></tr><tr><td>More host-level control</td><td>Task-level isolation and simpler operations</td></tr><tr><td>Can be economical at steady high utilization</td><td>Convenient for variable or smaller workloads</td></tr></tbody></table>
+<h2>6. How a Task Definition Works</h2>
+<pre><code>{
+  "family": "movie-api",
+  "networkMode": "awsvpc",
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT:role/movieApiTaskRole",
+  "containerDefinitions": [{
+    "name": "api",
+    "image": "ACCOUNT.dkr.ecr.REGION.amazonaws.com/movie-api:1.0",
+    "essential": true,
+    "portMappings": [{"containerPort": 3000}],
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": {
+        "awslogs-group": "/ecs/movie-api",
+        "awslogs-region": "ap-south-1",
+        "awslogs-stream-prefix": "ecs"
+      }
+    }
+  }]
+}</code></pre>
+<h2>7. ECS Fargate Deployment — Step by Step</h2>
+<ol><li>Build and scan the Docker image.</li><li>Push an immutable tag to ECR.</li><li>Register a task-definition revision.</li><li>Create or update the ECS service.</li><li>Attach subnets, security groups, and an ALB target group.</li><li>Wait for task and target health.</li><li>Monitor deployment events and application metrics.</li></ol>
+<h2>8. Production Dockerfile for Node.js</h2>
+<pre><code>FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY --from=build /app/dist ./dist
+USER node
+EXPOSE 3000
+CMD ["node", "dist/server.js"]</code></pre>
+<h2>9. Build and Push Docker Image to ECR</h2>
+<pre><code>aws ecr get-login-password --region ap-south-1 |
+  docker login --username AWS --password-stdin ACCOUNT.dkr.ecr.ap-south-1.amazonaws.com
+
+docker build -t movie-api:1.0 .
+docker tag movie-api:1.0 ACCOUNT.dkr.ecr.ap-south-1.amazonaws.com/movie-api:1.0
+docker push ACCOUNT.dkr.ecr.ap-south-1.amazonaws.com/movie-api:1.0</code></pre>
+<p>Use immutable commit or release tags and scan images before deployment.</p>
+<h2>10. ECS Desired Count and Auto Healing</h2>
+<p>The service scheduler replaces stopped or unhealthy tasks until desired count is restored. A desired count of one provides no redundancy and can cause downtime during failure or deployment; use multiple tasks across Availability Zones when availability matters.</p>
+<h2>11. ECS Fargate Simulator</h2>
+<p>Practice starting tasks, failing a task, observing replacement, changing desired count, registering a new task-definition revision, and monitoring an ALB health check.</p>
+<h2>12. ECS Service Auto Scaling</h2>
+<pre><code>service desired count: 2
+minimum capacity: 2
+maximum capacity: 10
+target CPU utilization: 60%</code></pre>
+<p>Scale using CPU, memory, request count per target, queue depth, or custom metrics. Confirm startup time and capacity before relying on reactive scaling.</p>
+<h2>13. Fargate CPU and Memory Configuration</h2>
+<table><thead><tr><th>Setting</th><th>Purpose</th></tr></thead><tbody><tr><td>Task CPU</td><td>Reserved task compute</td></tr><tr><td>Task memory</td><td>Task memory allocation</td></tr><tr><td>Container CPU</td><td>Container-level allocation</td></tr><tr><td>Container memory</td><td>Container limit or reservation</td></tr><tr><td>Ephemeral storage</td><td>Temporary task filesystem</td></tr></tbody></table>
+<p>Set requests and limits from measurements. Monitor out-of-memory exits and CPU throttling.</p>
+<h2>14. ECS Networking</h2>
+<p>Fargate tasks commonly use <code>awsvpc</code> networking and receive their own elastic network interfaces. Configure private subnets, route tables, NAT or VPC endpoints, security groups, DNS, ALB listeners, and target ports.</p>
+<h2>15. ECS Task Role vs Execution Role</h2>
+<table><thead><tr><th>Role</th><th>Used by</th></tr></thead><tbody><tr><td>Execution role</td><td>ECS agent for ECR pulls, logs, and secrets injection</td></tr><tr><td>Task role</td><td>Application code for AWS API calls such as S3 or Secrets Manager</td></tr></tbody></table>
+<h2>16. ECS Fargate Deployment Strategies</h2>
+<table><thead><tr><th>Strategy</th><th>Use</th></tr></thead><tbody><tr><td>Rolling</td><td>Gradually replace tasks</td></tr><tr><td>Blue-green</td><td>Switch between task sets or target groups</td></tr><tr><td>Canary</td><td>Shift a small percentage of traffic first</td></tr><tr><td>Recreate</td><td>Stop old tasks before starting new ones</td></tr></tbody></table>
+<h2>17. GitHub Actions CI/CD for ECS</h2>
+<pre><code>checkout
+→ test and scan
+→ build image
+→ authenticate with AWS OIDC
+→ push image to ECR
+→ render task definition
+→ deploy ECS service
+→ wait for stability
+→ run smoke test</code></pre>
+<p>Protect production environments, use least-privilege roles, immutable tags, deployment approvals, alarms, and rollback.</p>
+<h2>18. ECS Fargate Cost Model</h2>
+<ul><li>Task vCPU and memory usage.</li><li>Running task count and duration.</li><li>ALB hours and processed bytes.</li><li>NAT gateways, data transfer, and logs.</li><li>ECR storage and image transfer.</li><li>Extra capacity during deployments.</li></ul>
+<p>Right-size tasks, scale appropriately, reduce unnecessary logs, and review multi-AZ and network costs.</p>
+<h2>19. Common ECS Fargate Production Mistakes</h2>
+<ul><li>Using mutable <code>latest</code> image tags.</li><li>Incorrect execution or task role permissions.</li><li>Tasks in private subnets without required egress.</li><li>Missing target health checks or wrong container ports.</li><li>Insufficient task CPU or memory.</li><li>Desired count of one for a critical service.</li><li>Secrets embedded in images or task definitions.</li><li>No alarms, logs, deployment circuit breaker, or rollback plan.</li></ul>
+<h2>20. ECS Fargate Knowledge Check</h2>
+<ol><li>ECS orchestrates container tasks and services.</li><li>Fargate removes the need to manage EC2 servers for those tasks.</li><li>A task definition is the versioned container blueprint.</li><li>Desired count one can cause downtime when the only task fails or restarts.</li><li>Secure networking, IAM, ECR, health checks, monitoring, and autoscaling are production essentials.</li></ol>
+<h2>21. Codex Prompt — Production ECS Fargate Deployment</h2>
+<p>Act as a senior AWS, ECS, Fargate, Docker, networking, IAM, security, and DevOps engineer. Help design, deploy, secure, monitor, scale, and troubleshoot a production ECS service.</p>
+<ul><li>Explain task definitions, roles, ECR, VPC networking, ALB, health checks, desired count, autoscaling, deployment strategies, secrets, logs, cost, and rollback.</li><li>Provide safe JSON, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not launch, update, scale, or modify production resources without explicit approval.</li></ul>
+<h2>22. ECS / Fargate Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>ECS Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Fargate</td><td>P0</td></tr><tr><td>3</td><td>Clusters and Tasks</td><td>P0</td></tr><tr><td>4</td><td>Task Definitions</td><td>P0</td></tr><tr><td>5</td><td>ECR</td><td>P0</td></tr><tr><td>6</td><td>Services and Desired Count</td><td>P0</td></tr><tr><td>7</td><td>VPC Networking</td><td>P0</td></tr><tr><td>8</td><td>IAM Roles</td><td>P0</td></tr><tr><td>9</td><td>ALB and Health Checks</td><td>P0</td></tr><tr><td>10</td><td>Autoscaling</td><td>P0</td></tr><tr><td>11</td><td>Deployment Strategies</td><td>P0</td></tr><tr><td>12</td><td>CI/CD</td><td>P0</td></tr><tr><td>13</td><td>Monitoring and Cost</td><td>P0</td></tr><tr><td>14</td><td>Security and Recovery</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>ECS orchestrates containers; Fargate runs them without requiring EC2 server management. A production ECS Fargate setup needs secure networking, IAM roles, ECR, health checks, ALB routing, monitoring, autoscaling, and safe deployments.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

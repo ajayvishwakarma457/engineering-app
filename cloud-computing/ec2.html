@@ -1,23 +1,86 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>EC2 | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon EC2 | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>EC2</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon EC2 — Complete Developer Guide</h1>
+<p>Amazon Elastic Compute Cloud (EC2) provides resizable virtual servers in AWS. It gives teams control over the operating system, networking, storage, installed software, and application runtime.</p>
+<p><strong>Priority:</strong> P0 — Essential for AWS, backend development, DevOps, cloud infrastructure, and system design.</p>
+<h2>1. How Amazon EC2 Works</h2>
+<p>You choose an AMI, instance type, network, subnet, security groups, IAM role, storage, and user data. AWS launches a virtual machine that can host Node.js, Docker, Nginx, databases, workers, or other workloads.</p>
+<h2>2. Important EC2 Components</h2>
+<table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>AMI</td><td>Operating-system and software template</td></tr><tr><td>Instance type</td><td>CPU, memory, network, and storage capacity</td></tr><tr><td>VPC and subnet</td><td>Network placement</td></tr><tr><td>Security group</td><td>Stateful inbound and outbound firewall</td></tr><tr><td>IAM role</td><td>Permissions for applications on the instance</td></tr><tr><td>EBS volume</td><td>Persistent block storage</td></tr><tr><td>Elastic IP</td><td>Static public IPv4 address when needed</td></tr><tr><td>User data</td><td>First-boot automation</td></tr><tr><td>Auto Scaling group</td><td>Maintains desired instance capacity</td></tr><tr><td>Load balancer</td><td>Routes traffic to healthy instances</td></tr></tbody></table>
+<h2>3. EC2 Instance Families</h2>
+<table><thead><tr><th>Family</th><th>Typical use</th></tr></thead><tbody><tr><td>General purpose</td><td>Balanced web and application servers</td></tr><tr><td>Compute optimized</td><td>CPU-intensive workloads</td></tr><tr><td>Memory optimized</td><td>Large in-memory data and caches</td></tr><tr><td>Storage optimized</td><td>High local storage throughput</td></tr><tr><td>Accelerated computing</td><td>GPU and specialized workloads</td></tr></tbody></table>
+<p>Choose based on measured CPU, memory, network, storage, and architecture requirements. Graviton instances can be cost-effective when the software supports ARM.</p>
+<h2>4. EC2 Instance Lifecycle</h2>
+<table><thead><tr><th>State</th><th>Meaning</th></tr></thead><tbody><tr><td>Pending</td><td>Being launched</td></tr><tr><td>Running</td><td>Available and billed for compute</td></tr><tr><td>Stopping</td><td>Shutting down</td></tr><tr><td>Stopped</td><td>Compute paused; attached storage may remain</td></tr><tr><td>Rebooting</td><td>Operating system restart</td></tr><tr><td>Terminated</td><td>Deleted; recovery depends on retained resources and backups</td></tr></tbody></table>
+<h2>5. EC2 Purchasing Options</h2>
+<table><thead><tr><th>Option</th><th>Use</th></tr></thead><tbody><tr><td>On-Demand</td><td>Flexible workloads without commitment</td></tr><tr><td>Reserved Instances</td><td>Predictable long-term usage</td></tr><tr><td>Savings Plans</td><td>Committed spend with flexibility</td></tr><tr><td>Spot Instances</td><td>Interruptible workloads at lower cost</td></tr><tr><td>Dedicated Hosts</td><td>Dedicated physical host requirements</td></tr></tbody></table>
+<h2>6. EC2 vs ECS vs Lambda vs Lightsail</h2>
+<table><thead><tr><th>Service</th><th>Best fit</th></tr></thead><tbody><tr><td>EC2</td><td>Full OS and server control</td></tr><tr><td>ECS</td><td>Managed container orchestration</td></tr><tr><td>Lambda</td><td>Event-driven serverless functions</td></tr><tr><td>Lightsail</td><td>Simpler small application hosting</td></tr></tbody></table>
+<h2>7. Launch an EC2 Instance</h2>
+<ol><li>Select a maintained AMI and instance type.</li><li>Choose a VPC and private or public subnet deliberately.</li><li>Attach an IAM instance role with least privilege.</li><li>Configure security-group rules for only required traffic.</li><li>Attach encrypted EBS storage and backups.</li><li>Use user data or configuration automation.</li><li>Verify health checks, logs, access, and monitoring.</li></ol>
+<pre><code>aws ec2 describe-instances
+aws ec2 describe-security-groups
+aws ec2 describe-volumes</code></pre>
+<h2>8. Deploy Node.js on EC2</h2>
+<pre><code>sudo apt update
+sudo apt install -y nginx
+git clone https://github.com/example/movie-api.git
+cd movie-api
+npm ci
+npm run build
+sudo systemctl enable --now nginx</code></pre>
+<p>Use a systemd service for the Node.js process, Nginx as a reverse proxy, an IAM role rather than access keys, and a deployment pipeline rather than manual production changes.</p>
+<h2>9. Deploy Docker on EC2</h2>
+<pre><code>docker pull REGISTRY/movie-api:1.0
+docker run -d   --name movie-api   --restart unless-stopped   -p 3000:3000   REGISTRY/movie-api:1.0</code></pre>
+<p>Protect the Docker socket, use non-root images, restrict ports, configure logs and health checks, and update images through controlled deployment.</p>
+<h2>10. EC2 High Availability Architecture</h2>
+<pre><code>Users → Route 53 → ALB
+                  ├─ EC2 in AZ-a
+                  ├─ EC2 in AZ-b
+                  └─ EC2 in AZ-c
+                       ↓
+                 Managed database</code></pre>
+<p>Use Auto Scaling groups, multiple Availability Zones, health checks, private subnets, load balancing, backups, and tested recovery procedures.</p>
+<h2>11. EC2 Capacity Simulator</h2>
+<p>Estimate required instances from peak requests, per-instance throughput, CPU and memory limits, failure headroom, deployment overlap, and scaling delay. Validate assumptions with load tests and CloudWatch data.</p>
+<h2>12. EC2 Storage: EBS vs Instance Store vs EFS</h2>
+<table><thead><tr><th>Storage</th><th>Characteristics</th></tr></thead><tbody><tr><td>EBS</td><td>Persistent block storage attached to an instance</td></tr><tr><td>Instance store</td><td>Fast temporary local storage lost with instance lifecycle</td></tr><tr><td>EFS</td><td>Managed shared file system for multiple instances</td></tr></tbody></table>
+<h2>13. EC2 Networking</h2>
+<pre><code>ip addr
+ip route
+ss -tuln
+curl http://127.0.0.1:3000/health
+dig api.example.com</code></pre>
+<p>Understand VPCs, route tables, public and private subnets, NAT gateways, Internet gateways, security groups, network ACLs, DNS, and load balancer target health.</p>
+<h2>14. EC2 Monitoring with CloudWatch</h2>
+<table><thead><tr><th>Signal</th><th>Purpose</th></tr></thead><tbody><tr><td>CPUUtilization</td><td>Detect CPU pressure</td></tr><tr><td>Memory</td><td>Detect memory pressure with the CloudWatch agent</td></tr><tr><td>Disk usage</td><td>Prevent filesystem exhaustion</td></tr><tr><td>Network traffic</td><td>Understand throughput and anomalies</td></tr><tr><td>Status checks</td><td>Detect instance or system failures</td></tr><tr><td>Application logs</td><td>Diagnose runtime behavior</td></tr></tbody></table>
+<h2>15. EC2 Cost Optimization</h2>
+<ul><li>Right-size instances from real utilization.</li><li>Use Savings Plans or reservations for predictable usage.</li><li>Use Spot for interruptible workers and batch jobs.</li><li>Schedule non-production instances.</li><li>Remove unattached volumes, snapshots, and unused Elastic IPs.</li><li>Use Auto Scaling and scale-in policies.</li><li>Compare Graviton and x86 workloads.</li><li>Monitor cost allocation tags and budgets.</li></ul>
+<h2>16. EC2 Security Best Practices</h2>
+<ul><li>Prefer private subnets and expose only a load balancer.</li><li>Use Systems Manager Session Manager instead of open SSH where possible.</li><li>Use IAM roles, not static credentials.</li><li>Patch the OS, runtime, packages, and agents.</li><li>Restrict security-group ingress and egress.</li><li>Encrypt EBS volumes and protect snapshots.</li><li>Use IMDSv2 and protect instance metadata.</li><li>Enable CloudTrail, GuardDuty, logging, backups, and alerting.</li></ul>
+<h2>17. EC2 vs ECS on EC2</h2>
+<table><thead><tr><th>EC2 instances</th><th>ECS on EC2</th></tr></thead><tbody><tr><td>You manage the host and processes</td><td>ECS schedules containers on your hosts</td></tr><tr><td>Maximum OS flexibility</td><td>Containerized deployment model</td></tr><tr><td>Manual process and capacity operations</td><td>Task definitions, services, and cluster scheduling</td></tr></tbody></table>
+<h2>18. Common EC2 Production Mistakes</h2>
+<ul><li>Opening SSH or application ports to the world.</li><li>Running production services without backups or health checks.</li><li>Using root or static cloud credentials.</li><li>Ignoring disk, memory, and log growth.</li><li>Deploying in one Availability Zone.</li><li>Making manual changes with no audit trail.</li><li>Using an instance that is too small or too large.</li><li>Terminating or modifying instances without recovery validation.</li></ul>
+<h2>19. EC2 Knowledge Check</h2>
+<ol><li>EC2 provides flexible virtual servers with operating-system control.</li><li>Auto Scaling groups help replace failed instances automatically.</li><li>A Security Group is a stateful virtual firewall.</li><li>EBS is commonly used as persistent block storage.</li><li>CloudWatch, backups, IAM, and Multi-AZ design are core production controls.</li></ol>
+<h2>20. Codex Prompt — Production EC2 Architecture</h2>
+<p>Act as a senior AWS, Linux, networking, security, Node.js, Docker, and DevOps engineer. Help design, deploy, secure, monitor, and troubleshoot a production EC2 architecture.</p>
+<ul><li>Explain AMIs, instance types, lifecycle, purchasing, VPCs, subnets, security groups, IAM, EBS, Auto Scaling, ALB, CloudWatch, backups, cost, and recovery.</li><li>Provide safe commands, configurations, explanations, validation steps, and production-ready recommendations.</li><li>Do not launch, terminate, change security groups, or modify production infrastructure without explicit approval.</li></ul>
+<h2>21. EC2 Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>EC2 Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>AMI and Instance Types</td><td>P0</td></tr><tr><td>3</td><td>Lifecycle and Purchasing</td><td>P0</td></tr><tr><td>4</td><td>VPC and Subnets</td><td>P0</td></tr><tr><td>5</td><td>Security Groups and IAM</td><td>P0</td></tr><tr><td>6</td><td>EBS and EFS</td><td>P0</td></tr><tr><td>7</td><td>Node.js Deployment</td><td>P0</td></tr><tr><td>8</td><td>Docker on EC2</td><td>P0</td></tr><tr><td>9</td><td>ALB and Auto Scaling</td><td>P0</td></tr><tr><td>10</td><td>Multi-AZ Architecture</td><td>P0</td></tr><tr><td>11</td><td>CloudWatch Monitoring</td><td>P0</td></tr><tr><td>12</td><td>Security and Patching</td><td>P0</td></tr><tr><td>13</td><td>Cost Optimization</td><td>P0</td></tr><tr><td>14</td><td>Backups and Recovery</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Amazon EC2 provides flexible virtual servers with full operating-system control. A production-grade EC2 architecture combines secure networking, IAM roles, persistent storage, monitoring, automated deployments, Auto Scaling, and Multi-AZ redundancy.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

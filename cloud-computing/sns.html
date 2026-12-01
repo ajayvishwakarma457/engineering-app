@@ -1,23 +1,52 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>SNS | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon SNS | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>SNS</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon SNS — Complete Developer Guide</h1>
+<p>Amazon Simple Notification Service (SNS) is a managed publish/subscribe service for fan-out messaging, application notifications, mobile push, SMS, and event-driven integrations.</p>
+<p><strong>Priority:</strong> P0 — Essential for AWS microservices, event-driven architecture, notifications, and distributed systems.</p>
+<h2>1. SNS Production Architecture</h2><p>Publishers send messages to a topic. SNS delivers each message to subscribed endpoints such as SQS queues, Lambda functions, HTTP endpoints, email, SMS, or mobile push services.</p>
+<h2>2. Important SNS Components</h2><table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Topic</td><td>Logical channel for messages</td></tr><tr><td>Publisher</td><td>Application or service that sends messages</td></tr><tr><td>Subscription</td><td>Delivery relationship between topic and endpoint</td></tr><tr><td>Subscriber</td><td>Service or endpoint receiving notifications</td></tr><tr><td>Message filter</td><td>Routes messages by attributes</td></tr><tr><td>Dead-letter queue</td><td>Captures failed subscription deliveries</td></tr><tr><td>Platform application</td><td>Manages mobile push endpoints</td></tr></tbody></table>
+<h2>3. Publisher → Topic → Subscribers</h2><ol><li>Publisher sends a message to a topic.</li><li>SNS evaluates subscription filters.</li><li>Each matching subscription receives a delivery attempt.</li><li>Subscribers process the message or return a failure.</li><li>SNS retries according to the delivery policy.</li></ol>
+<h2>4. Supported Subscription Types</h2><ul><li>Amazon SQS</li><li>AWS Lambda</li><li>HTTP and HTTPS endpoints</li><li>Email and email JSON</li><li>SMS</li><li>Mobile push notifications</li><li>Amazon Data Firehose where supported</li></ul>
+<h2>5. SNS vs SQS</h2><table><thead><tr><th>Service</th><th>Best fit</th></tr></thead><tbody><tr><td>SNS</td><td>Push-based pub/sub and fan-out</td></tr><tr><td>SQS</td><td>Durable pull-based work queue</td></tr><tr><td>SNS + SQS</td><td>Fan-out events into independently processed durable queues</td></tr></tbody></table>
+<h2>6. Standard vs FIFO SNS</h2><table><thead><tr><th>Feature</th><th>Standard</th><th>FIFO</th></tr></thead><tbody><tr><td>Throughput</td><td>High and flexible</td><td>Ordered, deduplicated workflows</td></tr><tr><td>Ordering</td><td>Not guaranteed</td><td>Within message groups</td></tr><tr><td>Integration</td><td>Broad subscription support</td><td>Designed for compatible FIFO delivery paths</td></tr></tbody></table>
+<h2>7. Real-World Example — Movie Review Published</h2><p>When a movie review is published, SNS can fan out the event to an email notification service, a recommendation Lambda, an analytics queue, and a search-indexing worker.</p>
+<h2>8. Node.js and TypeScript Integration</h2><pre><code>import { SNSClient, PublishCommand } from "@aws-sdk/client-sns";
+
+const sns = new SNSClient({ region: process.env.AWS_REGION });
+
+await sns.send(new PublishCommand({
+  TopicArn: process.env.TOPIC_ARN,
+  Message: JSON.stringify({ movieId: "123", event: "review.published" }),
+  MessageAttributes: {
+    eventType: { DataType: "String", StringValue: "review.published" }
+  }
+}));</code></pre>
+<h2>9. Publish a Message</h2><p>Publish small, self-contained events with a stable event type, identifier, timestamp, and schema version. Keep sensitive data out of messages and send references when payloads are large.</p>
+<h2>10. Message Filtering</h2><p>Subscription filter policies allow each subscriber to receive only relevant events. Filter on attributes such as event type, tenant, region, or priority to reduce unnecessary processing.</p>
+<h2>11. Fan-Out Pattern</h2><p>A common production pattern publishes once to SNS and delivers to multiple SQS queues. Each queue can have its own retry policy, consumer scaling, retention, and dead-letter queue.</p>
+<h2>12. SNS + SQS Fan-Out</h2><ol><li>Create a topic and independent queues.</li><li>Subscribe each queue to the topic.</li><li>Grant SNS permission to send to the queues.</li><li>Configure filters, visibility timeouts, and DLQs.</li><li>Process and delete messages only after successful work.</li></ol>
+<h2>13. SNS + Lambda</h2><p>SNS can invoke Lambda for lightweight event processing. Keep handlers idempotent, validate event envelopes, configure reserved concurrency, and use destinations or DLQs for failures.</p>
+<h2>14. Mobile Push Notifications</h2><p>SNS platform applications can send push notifications through supported mobile platforms. Manage device endpoints, token changes, opt-outs, payload limits, and delivery failures.</p>
+<h2>15. SMS Notifications</h2><p>SNS can send SMS where supported. Control spend with country restrictions, origination settings, opt-out handling, message templates, and rate limits.</p>
+<h2>16. Delivery Retries and DLQ</h2><p>SNS retries failed deliveries according to the subscription delivery policy. A subscription DLQ captures messages that cannot be delivered after retries so they can be inspected and replayed safely.</p>
+<h2>17. SNS vs EventBridge</h2><table><thead><tr><th>Service</th><th>Best fit</th></tr></thead><tbody><tr><td>SNS</td><td>Simple pub/sub, notifications, and fan-out</td></tr><tr><td>EventBridge</td><td>Event buses, content-based rules, schedules, and service integration</td></tr></tbody></table>
+<h2>18. SNS Security</h2><ul><li>Use least-privilege publish and subscribe policies.</li><li>Encrypt topics with KMS where required.</li><li>Restrict who can publish to and subscribe from topics.</li><li>Use HTTPS and validate signed HTTP notifications.</li><li>Keep secrets and sensitive data out of messages.</li><li>Use private integrations and resource policies where appropriate.</li></ul>
+<h2>19. SNS Monitoring</h2><p>Monitor published messages, delivered messages, failed notifications, delivery latency, throttling, SMS spend, mobile endpoint health, and DLQ depth. Alert on delivery failures and unexpected volume.</p>
+<h2>20. Cost Model</h2><ul><li>Publish and delivery requests</li><li>Payload size and delivery protocol</li><li>SMS and mobile push usage</li><li>Data transfer</li><li>KMS requests, SQS, Lambda, and logging</li></ul>
+<h2>21. Common Production Mistakes</h2><ul><li>Using SNS alone when durable queue processing is required</li><li>No subscription filter policies for high-volume topics</li><li>Non-idempotent subscribers</li><li>No DLQ or replay procedure</li><li>Publishing secrets or oversized payloads</li><li>Allowing overly broad topic policies</li><li>Ignoring delivery failures, SMS costs, and endpoint cleanup</li></ul>
+<h2>22. Knowledge Check</h2><ol><li>What is SNS for? Publish/subscribe fan-out and notifications.</li><li>What is fan-out? One published message delivered to multiple subscribers.</li><li>Which service pairs with SNS for durable worker queues? SQS.</li><li>What does a subscription DLQ capture? Repeatedly failed deliveries.</li></ol>
+<h2>23. Amazon SNS Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Topics, publishers, and subscribers</td><td>P0</td></tr><tr><td>2</td><td>Fan-out with SQS</td><td>P0</td></tr><tr><td>3</td><td>Lambda and HTTP subscriptions</td><td>P0</td></tr><tr><td>4</td><td>Standard and FIFO topics</td><td>P0</td></tr><tr><td>5</td><td>Message filtering and schemas</td><td>P0</td></tr><tr><td>6</td><td>Retries, DLQs, and idempotency</td><td>P0</td></tr><tr><td>7</td><td>Mobile push, SMS, and costs</td><td>P1</td></tr><tr><td>8</td><td>Security, monitoring, and EventBridge</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Amazon SNS is a push-based pub/sub service for fan-out and notifications. Reliable SNS architectures use appropriate subscribers, SQS for durable work, filters, idempotent consumers, retry policies, DLQs, least-privilege access, and delivery monitoring.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

@@ -1,23 +1,147 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>EKS | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon EKS | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>EKS</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Amazon EKS — Complete Developer Guide</h1>
+<p>Amazon Elastic Kubernetes Service (EKS) is a managed Kubernetes service on AWS. EKS manages the Kubernetes control plane while Kubernetes handles Pods, Deployments, Services, scheduling, and scaling.</p>
+<p><strong>Priority:</strong> P0 for Kubernetes-based architectures; P1 if applications already run effectively on ECS Fargate.</p>
+<h2>1. Amazon EKS Architecture</h2>
+<p>An EKS cluster includes an AWS-managed control plane and worker capacity provided by managed node groups, self-managed nodes, or Fargate profiles. Workloads use VPC networking, IAM, Services, Ingress, storage, and observability integrations.</p>
+<h2>2. Important Kubernetes Components</h2>
+<table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>API server</td><td>Cluster API entry point</td></tr><tr><td>etcd</td><td>Stores cluster state</td></tr><tr><td>Scheduler</td><td>Assigns Pods to nodes</td></tr><tr><td>Controller manager</td><td>Reconciles desired state</td></tr><tr><td>Node</td><td>Runs Pods</td></tr><tr><td>Pod</td><td>Smallest deployable workload unit</td></tr><tr><td>Deployment</td><td>Maintains stateless replicas</td></tr><tr><td>Service</td><td>Stable network endpoint</td></tr><tr><td>Ingress</td><td>Routes external HTTP/HTTPS traffic</td></tr><tr><td>ConfigMap and Secret</td><td>Provide runtime configuration</td></tr><tr><td>Helm</td><td>Packages Kubernetes applications</td></tr></tbody></table>
+<h2>3. EKS Control Plane vs Worker Nodes</h2>
+<table><thead><tr><th>Managed control plane</th><th>Worker capacity</th></tr></thead><tbody><tr><td>API server, scheduler, and control components</td><td>EC2 nodes, managed node groups, or Fargate</td></tr><tr><td>AWS handles control-plane availability and maintenance</td><td>You manage workload capacity and configuration according to the compute option</td></tr><tr><td>Cluster endpoint and authentication</td><td>kubelet, container runtime, networking, and application Pods</td></tr></tbody></table>
+<h2>4. EKS vs ECS vs ECS Fargate</h2>
+<table><thead><tr><th>Service</th><th>Best fit</th></tr></thead><tbody><tr><td>EKS</td><td>Kubernetes ecosystem, portability, and advanced orchestration</td></tr><tr><td>ECS</td><td>AWS-native container orchestration</td></tr><tr><td>ECS Fargate</td><td>Run ECS tasks without managing servers</td></tr></tbody></table>
+<p>EKS offers powerful capabilities but generally introduces more operational complexity than ECS Fargate.</p>
+<h2>5. How Pods, Deployments, and Services Work</h2>
+<p>Deployments maintain the desired number of Pods. Services select Pods and provide stable discovery. Ingress or a load balancer exposes HTTP traffic outside the cluster.</p>
+<h2>6. Production Node.js Deployment YAML</h2>
+<pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: movie-api
+  namespace: movie
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: movie-api
+  template:
+    metadata:
+      labels:
+        app: movie-api
+    spec:
+      serviceAccountName: movie-api
+      containers:
+        - name: api
+          image: ACCOUNT.dkr.ecr.REGION.amazonaws.com/movie-api:1.0
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000</code></pre>
+<h2>7. Kubernetes Service YAML</h2>
+<pre><code>apiVersion: v1
+kind: Service
+metadata:
+  name: movie-api
+  namespace: movie
+spec:
+  selector:
+    app: movie-api
+  ports:
+    - port: 80
+      targetPort: 3000
+  type: ClusterIP</code></pre>
+<h2>8. Ingress and AWS Application Load Balancer</h2>
+<pre><code>apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: movie-api
+  namespace: movie
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+spec:
+  ingressClassName: alb
+  rules:
+    - host: api.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: movie-api
+                port:
+                  number: 80</code></pre>
+<p>AWS Load Balancer Controller watches Ingress resources and provisions or configures ALB resources. Secure listeners with ACM certificates, security groups, WAF, and health checks.</p>
+<h2>9. EKS Deployment — Step by Step</h2>
+<ol><li>Create the VPC, subnets, IAM, and cluster.</li><li>Configure managed node groups or Fargate profiles.</li><li>Install the AWS Load Balancer Controller and observability integrations.</li><li>Build and push an image to ECR.</li><li>Apply namespaces, service accounts, Secrets, Deployments, Services, and Ingress.</li><li>Verify Pod, target, and application health.</li><li>Monitor logs, metrics, events, and costs.</li></ol>
+<h2>10. Essential EKS Commands</h2>
+<pre><code>aws eks update-kubeconfig --region REGION --name movie-cluster
+kubectl get nodes
+kubectl get pods -A
+kubectl get deploy,svc,ingress -n movie
+kubectl describe pod POD_NAME -n movie
+kubectl logs POD_NAME -n movie
+kubectl apply -f deployment.yaml
+kubectl rollout status deployment/movie-api -n movie
+kubectl get events -A --sort-by=.lastTimestamp</code></pre>
+<h2>11. EKS Autoscaling</h2>
+<pre><code>kubectl autoscale deployment movie-api   --min=2 --max=10 --cpu-percent=70
+
+kubectl get hpa -n movie
+kubectl top pods -n movie
+kubectl top nodes</code></pre>
+<p>Use resource requests and limits, Metrics Server, Horizontal Pod Autoscaler, Cluster Autoscaler or Karpenter, and capacity planning.</p>
+<h2>12. EKS Scaling Simulator</h2>
+<p>Practice increasing request load, scaling Pods, adding nodes, observing pending Pods, and checking how resource requests and scheduling constraints affect capacity.</p>
+<h2>13. Helm in EKS</h2>
+<pre><code>helm repo add bitnami https://charts.bitnami.com/bitnami
+helm repo update
+helm install movie-api ./charts/movie-api   --namespace movie --create-namespace
+helm upgrade movie-api ./charts/movie-api -n movie
+helm rollback movie-api 1 -n movie</code></pre>
+<p>Use Helm or GitOps to package and deliver repeatable Kubernetes resources across EKS environments.</p>
+<h2>14. EKS Security</h2>
+<ul><li>Use IAM and Kubernetes RBAC with least privilege.</li><li>Use IAM Roles for Service Accounts or EKS Pod Identity.</li><li>Restrict cluster endpoint access and network paths.</li><li>Use private subnets, security groups, and NetworkPolicies.</li><li>Protect Secrets with encryption and external secret systems.</li><li>Scan and sign ECR images and enforce trusted provenance.</li><li>Run non-root containers with restrictive security contexts.</li><li>Patch Kubernetes, nodes, add-ons, and images.</li><li>Enable audit, control-plane, application, and security logs.</li></ul>
+<h2>15. EKS High Availability</h2>
+<p>Use multiple Availability Zones, managed node groups or resilient capacity providers, Pod anti-affinity or topology spread, multiple replicas, PodDisruptionBudgets, health checks, autoscaling, backups, and tested disaster recovery.</p>
+<h2>16. EKS Cost Components</h2>
+<ul><li>EKS cluster control-plane fee.</li><li>EC2 nodes, Fargate Pods, or Karpenter-provisioned capacity.</li><li>ALB, data transfer, NAT gateways, and EBS or EFS.</li><li>CloudWatch logs and metrics.</li><li>ECR storage and image transfer.</li><li>Observability, security, and backup services.</li></ul>
+<p>Right-size resources, consolidate workloads where appropriate, reduce NAT and log costs, and remove unused resources.</p>
+<h2>17. Common EKS Production Mistakes</h2>
+<ul><li>Using one node or one Availability Zone for critical workloads.</li><li>Missing resource requests, limits, probes, or disruption budgets.</li><li>Exposing the cluster endpoint or Services unnecessarily.</li><li>Using broad IAM or Kubernetes permissions.</li><li>Storing unencrypted credentials in manifests.</li><li>Ignoring pending Pods, node pressure, and control-plane events.</li><li>Running unsupported Kubernetes or add-on versions.</li><li>Deploying without rollback, observability, or backup procedures.</li></ul>
+<h2>18. EKS Knowledge Check</h2>
+<ol><li>EKS manages the Kubernetes control plane.</li><li>A Pod is the smallest deployable Kubernetes workload unit.</li><li>A Deployment maintains the desired number of application Pods.</li><li>Helm packages and templates Kubernetes resources.</li><li>Worker capacity, networking, IAM, health checks, monitoring, and security remain essential.</li></ol>
+<h2>19. Codex Prompt — Production Amazon EKS</h2>
+<p>Act as a senior AWS, EKS, Kubernetes, networking, IAM, security, and platform engineer. Help design, deploy, secure, monitor, scale, and troubleshoot a production EKS platform.</p>
+<ul><li>Explain control plane, node groups, Fargate, VPC, IAM, RBAC, Pods, Deployments, Services, Ingress, ALB, Helm, autoscaling, storage, monitoring, cost, and recovery.</li><li>Provide safe manifests, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not create, delete, scale, or modify production resources without explicit approval.</li></ul>
+<h2>20. EKS Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Kubernetes Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>EKS Architecture</td><td>P0</td></tr><tr><td>3</td><td>VPC and Networking</td><td>P0</td></tr><tr><td>4</td><td>IAM and RBAC</td><td>P0</td></tr><tr><td>5</td><td>Node Groups and Fargate</td><td>P0</td></tr><tr><td>6</td><td>Pods and Deployments</td><td>P0</td></tr><tr><td>7</td><td>Services and Ingress</td><td>P0</td></tr><tr><td>8</td><td>ALB Controller</td><td>P0</td></tr><tr><td>9</td><td>Helm</td><td>P0</td></tr><tr><td>10</td><td>Autoscaling</td><td>P0</td></tr><tr><td>11</td><td>Storage</td><td>P0</td></tr><tr><td>12</td><td>Security</td><td>P0</td></tr><tr><td>13</td><td>Monitoring and Cost</td><td>P0</td></tr><tr><td>14</td><td>High Availability and Recovery</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Amazon EKS provides managed Kubernetes on AWS. Kubernetes handles Pods, Deployments, Services, scheduling, and scaling, while EKS manages the control plane. It offers powerful orchestration capabilities but generally introduces more operational complexity than ECS Fargate.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

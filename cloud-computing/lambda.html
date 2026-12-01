@@ -1,23 +1,59 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Lambda | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS Lambda | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Lambda</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>AWS Lambda — Complete Developer Guide</h1>
+<p>AWS Lambda is a serverless compute service that runs code in response to events or HTTP requests without provisioning or managing servers. It is essential for AWS, serverless architecture, event-driven systems, automation, and backend development.</p>
+<h2>1. How AWS Lambda Works</h2><p>AWS invokes a function when an event arrives and manages the execution infrastructure. Unlike a traditional server, the function does not need to run continuously while waiting for requests.</p>
+<h2>2. Important Lambda Components</h2>
+<table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Function</td><td>Application code</td></tr><tr><td>Handler</td><td>Invocation entry point</td></tr><tr><td>Runtime</td><td>Node.js, Python, Java, and more</td></tr><tr><td>Event</td><td>Input passed to the function</td></tr><tr><td>Execution role</td><td>IAM permissions</td></tr><tr><td>Trigger</td><td>Source that invokes the function</td></tr><tr><td>Timeout and memory</td><td>Execution limits and resources</td></tr><tr><td>Concurrency</td><td>Simultaneous executions</td></tr><tr><td>Layers, versions, aliases</td><td>Shared dependencies and release management</td></tr></tbody></table>
+<h2>3. Lambda vs EC2, ECS Fargate, and EKS</h2><table><thead><tr><th>Service</th><th>Best fit</th><th>Execution</th></tr></thead><tbody><tr><td>Lambda</td><td>Short event-driven work</td><td>Managed functions</td></tr><tr><td>EC2</td><td>Full server control</td><td>Virtual machines</td></tr><tr><td>ECS Fargate</td><td>Containerized APIs and workers</td><td>Managed tasks</td></tr><tr><td>EKS</td><td>Kubernetes workloads</td><td>Kubernetes Pods</td></tr></tbody></table>
+<h2>4. Lambda Execution Lifecycle</h2><p>A cold start initializes a new execution environment and can add latency. A warm start reuses an existing environment and is usually faster, but warm execution is never guaranteed.</p>
+<h2>5. Node.js Lambda Function</h2><pre><code>export const handler = async (event) =&gt; ({
+  statusCode: 200,
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ message: "Hello from AWS Lambda!" })
+});</code></pre>
+<h2>6. Lambda with TypeScript</h2><pre><code>type Event = { movieId: string };
+
+export const handler = async (event: Event) =&gt; ({
+  movieId: event.movieId,
+  processedAt: new Date().toISOString(),
+  status: "processed"
+});</code></pre><p>Compile or bundle TypeScript before deployment, and type events according to their real trigger.</p>
+<h2>7. Common Lambda Triggers</h2><ul><li>API Gateway for HTTP endpoints</li><li>Amazon S3 for uploaded-image processing</li><li>Amazon SQS for background jobs</li><li>Amazon EventBridge for events and schedules</li><li>DynamoDB Streams and Kinesis for data streams</li><li>Amazon SNS for published notifications</li><li>Lambda Function URLs for simple HTTPS endpoints</li></ul>
+<h2>8. Real-World Movie Poster Processing</h2><p>An S3 upload event can trigger Lambda to generate a thumbnail, store it in S3, and update a MongoDB Atlas movie record. Processing runs only when an upload occurs.</p>
+<h2>9. Lambda with MongoDB Atlas</h2><p>Initialize the MongoDB client outside the handler so warm environments can reuse connections. Store the URI in Secrets Manager or an environment variable, never in source control.</p><pre><code>const client = new MongoClient(process.env.MONGODB_URI);
+let connectionPromise;
+
+function getClient() {
+  connectionPromise ??= client.connect().catch((error) =&gt; {
+    connectionPromise = undefined;
+    throw error;
+  });
+  return connectionPromise;
+}</code></pre>
+<h2>10. Concurrency</h2><p><strong>Concurrency ≈ requests per second × average duration in seconds.</strong> For 200 requests per second and a 0.5-second duration, estimated concurrency is 100.</p>
+<h2>11. Reserved and Provisioned Concurrency</h2><table><thead><tr><th>Feature</th><th>Purpose</th><th>Cold starts</th></tr></thead><tbody><tr><td>Reserved</td><td>Reserve and cap concurrency; protect downstream services</td><td>Does not reduce them</td></tr><tr><td>Provisioned</td><td>Keep execution environments initialized</td><td>Reduces them for provisioned capacity</td></tr></tbody></table>
+<h2>12. Lambda and SQS Background Jobs</h2><ol><li>API publishes a message to SQS.</li><li>Lambda polls through an event source mapping.</li><li>Successful messages are deleted.</li><li>Failures are retried and can be sent to a dead-letter queue.</li></ol><p>Use partial batch responses when appropriate to avoid retrying successful messages.</p>
+<h2>13. Timeout, Memory, and Storage</h2><table><thead><tr><th>Setting</th><th>Detail</th></tr></thead><tbody><tr><td>Timeout</td><td>Maximum 900 seconds (15 minutes)</td></tr><tr><td>Memory</td><td>128 MB to 10,240 MB</td></tr><tr><td>CPU</td><td>Allocated proportionally to memory</td></tr><tr><td>Package</td><td>ZIP or container image</td></tr><tr><td>Architecture</td><td>x86_64 or arm64</td></tr></tbody></table>
+<h2>14. Retry and Failure Handling</h2><p>Synchronous callers generally handle retries. Asynchronous integrations use Lambda retry and destination settings. Poll-based sources such as SQS, Kinesis, and DynamoDB Streams use event source mapping controls.</p>
+<h2>15. Security Best Practices</h2><ul><li>Use least-privilege IAM roles.</li><li>Store credentials in Secrets Manager.</li><li>Validate events and protect sensitive logs.</li><li>Keep dependencies updated.</li><li>Restrict invocation permissions.</li><li>Configure concurrency limits.</li><li>Enable logging, metrics, and tracing.</li></ul>
+<h2>16. Monitoring</h2><p>Monitor Invocations, Errors, Duration, Throttles, ConcurrentExecutions, IteratorAge, dead-letter errors, and destination delivery failures with CloudWatch and tracing tools.</p>
+<h2>17. Cost Model</h2><p>Pricing depends on requests, duration, memory, architecture, Region, and provisioned concurrency. Check current AWS pricing and include API Gateway, networking, logging, storage, and tax costs.</p>
+<h2>18. Lambda vs BullMQ vs ECS Workers</h2><table><thead><tr><th>Option</th><th>Best fit</th><th>Trade-off</th></tr></thead><tbody><tr><td>Lambda</td><td>Short independent jobs</td><td>15-minute invocation limit</td></tr><tr><td>BullMQ</td><td>Node.js Redis-backed queues</td><td>Requires Redis and worker compute</td></tr><tr><td>ECS Worker</td><td>Continuous or long-running jobs</td><td>Requires managed container capacity</td></tr></tbody></table>
+<h2>19. Common Production Mistakes</h2><ul><li>Putting long-running work in Lambda instead of ECS or Step Functions</li><li>Opening a new database connection for every invocation</li><li>Ignoring idempotency, retries, and dead-letter queues</li><li>Using oversized packages or hardcoded secrets</li><li>Ignoring concurrency, timeouts, and observability</li><li>Assuming warm environments always exist</li></ul>
+<h2>20. Knowledge Check</h2><ol><li>Lambda is a serverless function execution service.</li><li>The maximum invocation duration is 15 minutes.</li><li>A cold start initializes a new execution environment.</li><li>Idempotency matters because events may be retried or duplicated.</li></ol>
+<h2>21. AWS Lambda Learning Roadmap</h2><table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Fundamentals and handlers</td><td>P0</td></tr><tr><td>2</td><td>Node.js, TypeScript, and API Gateway</td><td>P0</td></tr><tr><td>3</td><td>S3, SQS, and EventBridge triggers</td><td>P0</td></tr><tr><td>4</td><td>Cold starts and concurrency</td><td>P0</td></tr><tr><td>5</td><td>MongoDB, IAM, retries, and idempotency</td><td>P0</td></tr><tr><td>6</td><td>Monitoring, costs, Terraform, and CI/CD</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>AWS Lambda is best for short, event-driven workloads that benefit from managed scaling. Production systems require careful event contracts, retries, idempotency, concurrency, secure configuration, observability, database connections, and cost control.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>
