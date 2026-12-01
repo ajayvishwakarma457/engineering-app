@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Code Reviews | Engineering-App</title>
+  <title>Code Reviews — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .review-checklist ul { list-style: none; padding-left: 0; }
+    .review-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,588 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Code Reviews</h1>
+    <article class="prose">
+      <h1>272. Code Reviews — Complete Developer Guide</h1>
+
+      <h2>What is Code Review?</h2>
+
+      <p>Code review is the process of examining another developer&#x27;s code to identify bugs, security vulnerabilities, performance problems, maintainability issues, and architectural concerns before merging it into the main codebase.</p>
+
+      <p>Real-world example: A developer implements a movie search API for Moviu and opens a GitHub Pull Request. Another developer reviews the code, checks database queries, verifies error handling, and approves or requests changes.</p>
+
+      <p>Priority: P0 — Essential for Software Engineers, Senior Developers, Tech Leads, and Engineering Teams.</p>
+
+      <h2>1. How Code Review Works</h2>
+
+      <p>Write code → Run tests and linting → Open a pull request → Run CI checks → Peer review. Address requested changes before approval, then merge, deploy, and monitor.</p>
+
+      <p>Code review acts as an important quality gate, but it does not replace automated testing, security scanning, or production monitoring.</p>
+
+      <h2>2. Why Code Reviews Are Important</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Benefit</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Bug Detection</td><td>Identify defects before merging</td></tr>
+<tr><td>Security</td><td>Catch insecure code and exposed secrets</td></tr>
+<tr><td>Performance</td><td>Identify inefficient queries and algorithms</td></tr>
+<tr><td>Maintainability</td><td>Improve readability and modularity</td></tr>
+<tr><td>Architecture</td><td>Ensure changes follow agreed design</td></tr>
+<tr><td>Knowledge Sharing</td><td>Help developers learn from each other</td></tr>
+<tr><td>Consistency</td><td>Maintain team coding standards</td></tr>
+<tr><td>Reliability</td><td>Reduce production incidents</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Types of Code Reviews</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Description</th><th scope="col">Best Use</th></tr></thead>
+<tbody>
+<tr><td>Peer Review</td><td>Another developer reviews changes</td><td>Everyday development</td></tr>
+<tr><td>Pull Request Review</td><td>Review changes through GitHub or GitLab</td><td>Team collaboration</td></tr>
+<tr><td>Pair Programming</td><td>Two developers work together</td><td>Complex implementation</td></tr>
+<tr><td>Security Review</td><td>Focus on vulnerabilities</td><td>Authentication and payments</td></tr>
+<tr><td>Architecture Review</td><td>Examine design decisions</td><td>Large architectural changes</td></tr>
+<tr><td>Performance Review</td><td>Evaluate efficiency and resource usage</td><td>High-traffic services</td></tr>
+<tr><td>AI-Assisted Review</td><td>AI identifies potential issues</td><td>Additional review support</td></tr>
+<tr><td>Formal Inspection</td><td>Structured review with defined roles</td><td>High-assurance systems</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. What Should You Check During Code Review?</h2>
+
+      <p>A production review should cover the following areas.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Category</th><th scope="col">What to Check</th></tr></thead>
+<tbody>
+<tr><td>Correctness</td><td>Does the implementation meet requirements?</td></tr>
+<tr><td>Readability</td><td>Is the code understandable?</td></tr>
+<tr><td>Architecture</td><td>Does it follow existing patterns?</td></tr>
+<tr><td>Security</td><td>Are authentication, authorization, and inputs handled safely?</td></tr>
+<tr><td>Performance</td><td>Are there unnecessary loops, queries, or allocations?</td></tr>
+<tr><td>Error Handling</td><td>Are failures handled correctly?</td></tr>
+<tr><td>Testing</td><td>Are important scenarios covered?</td></tr>
+<tr><td>Concurrency</td><td>Are race conditions possible?</td></tr>
+<tr><td>Observability</td><td>Are useful logs and metrics present?</td></tr>
+<tr><td>Maintainability</td><td>Can future developers modify it safely?</td></tr>
+</tbody>
+</table></div>
+
+      <h2>5. Code Review Example — Node.js API</h2>
+
+      <p>Consider this implementation:</p>
+
+      <pre><code>app.get(&quot;/movies&quot;, async (req, res) =&gt; {
+  const movies = await Movie.find({});
+  res.json(movies);
+});</code></pre>
+
+      <p>It may work, but it has several potential production problems:</p>
+
+      <ul>
+<li>No pagination</li>
+<li>No explicit error handling</li>
+<li>No query limit</li>
+<li>No projection of required fields</li>
+<li>No validation or authorization checks if the endpoint requires them</li>
+</ul>
+
+      <h3>Improved example</h3>
+
+      <pre><code>import type { Request, Response, NextFunction } from &quot;express&quot;;
+
+app.get(
+  &quot;/movies&quot;,
+  async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) =&gt; {
+    try {
+      const rawLimit = Number(req.query.limit ?? 20);
+
+      if (
+        !Number.isInteger(rawLimit) ||
+        rawLimit &lt; 1 ||
+        rawLimit &gt; 100
+      ) {
+        res.status(400).json({
+          error: &quot;Invalid limit&quot;
+        });
+        return;
+      }
+
+      const movies = await Movie.find({})
+        .select(&quot;title genre releaseDate&quot;)
+        .sort({ _id: 1 })
+        .limit(rawLimit)
+        .lean();
+
+      res.json({ data: movies });
+    } catch (error) {
+      next(error);
+    }
+  }
+);</code></pre>
+
+      <p>This version adds input validation, bounded results, field projection, and error forwarding. A complete production API should also consider cursor pagination, indexes, authorization requirements, and consistent error responses.</p>
+
+      <h2>6. Security Code Review</h2>
+
+      <p>Security-sensitive changes deserve additional scrutiny.</p>
+
+      <h3>Vulnerable example — SQL Injection</h3>
+
+      <pre><code>const query = `
+  SELECT * FROM users
+  WHERE email = &#x27;${email}&#x27;
+`;</code></pre>
+
+      <p>An attacker-controlled email value could change the SQL query.</p>
+
+      <h3>Safer implementation</h3>
+
+      <pre><code>const result = await pool.query(
+  &quot;SELECT * FROM users WHERE email = $1&quot;,
+  [email]
+);</code></pre>
+
+      <p>Parameterized queries separate SQL instructions from user-supplied values.</p>
+
+      <h3>Security Review Checklist</h3>
+
+      <ul>
+<li>Validate untrusted input.</li>
+<li>Check authorization for every protected resource.</li>
+<li>Use parameterized database queries.</li>
+<li>Avoid exposing secrets in code or logs.</li>
+<li>Verify TLS configuration.</li>
+<li>Review dependency vulnerabilities.</li>
+<li>Apply least-privilege permissions.</li>
+<li>Avoid returning sensitive data unnecessarily.</li>
+</ul>
+
+      <h2>7. Performance Code Review</h2>
+
+      <p>Consider this example:</p>
+
+      <pre><code>const users = await User.find();
+
+for (const user of users) {
+  const orders = await Order.find({
+    userId: user._id
+  });
+
+  console.log(orders.length);
+}</code></pre>
+
+      <p>This can cause an N+1 query problem: one query retrieves users, followed by a separate query for each user.</p>
+
+      <p>For 100 users, that can mean 101 database queries.</p>
+
+      <p>A batched query or aggregation may be more efficient.</p>
+
+      <pre><code>const userIds = users.map(user =&gt; user._id);
+
+const orders = await Order.find({
+  userId: { $in: userIds }
+});</code></pre>
+
+      <p>The results must then be grouped by user. This approach can reduce query round trips, although its suitability depends on data volume and indexing.</p>
+
+      <h2>8. React Native Code Review</h2>
+
+      <p>For a React Native Bare CLI project, focus on performance, lifecycle management, native integration, and memory usage.</p>
+
+      <h3>Example — Missing Cleanup</h3>
+
+      <pre><code>useEffect(() =&gt; {
+  const subscription = AppState.addEventListener(
+    &quot;change&quot;,
+    state =&gt; {
+      console.log(state);
+    }
+  );
+}, []);</code></pre>
+
+      <p>The listener is never removed.</p>
+
+      <h3>Improved implementation</h3>
+
+      <pre><code>useEffect(() =&gt; {
+  const subscription = AppState.addEventListener(
+    &quot;change&quot;,
+    state =&gt; {
+      console.log(state);
+    }
+  );
+
+  return () =&gt; {
+    subscription.remove();
+  };
+}, []);</code></pre>
+
+      <h3>React Native Review Areas</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Area</th><th scope="col">Review Focus</th></tr></thead>
+<tbody>
+<tr><td>Rendering</td><td>Unnecessary re-renders</td></tr>
+<tr><td>Lists</td><td>FlatList configuration and virtualization</td></tr>
+<tr><td>Hooks</td><td>Dependency arrays and cleanup</td></tr>
+<tr><td>Navigation</td><td>Correct lifecycle and parameter handling</td></tr>
+<tr><td>Networking</td><td>Timeouts, cancellation, error states</td></tr>
+<tr><td>Memory</td><td>Listener and resource cleanup</td></tr>
+<tr><td>Animations</td><td>UI-thread performance where appropriate</td></tr>
+<tr><td>Native Modules</td><td>Android and iOS compatibility</td></tr>
+<tr><td>Security</td><td>Secure storage and sensitive-data handling</td></tr>
+</tbody>
+</table></div>
+
+      <h2>9. Code Review Severity Levels</h2>
+
+      <p>Not every finding has the same impact.</p>
+
+      <p>Critical</p>
+
+      <p>Must fix before merge</p>
+
+      <p>Example: Authentication bypass or exposed credentials.</p>
+
+      <p>High</p>
+
+      <p>Major correctness or reliability issue</p>
+
+      <p>Example: Data loss, unsafe concurrency, or unbounded production queries.</p>
+
+      <p>Medium</p>
+
+      <p>Maintainability or limited-impact issue</p>
+
+      <p>Example: Poor error handling in a noncritical flow.</p>
+
+      <p>Low</p>
+
+      <p>Minor improvement</p>
+
+      <p>Example: Naming or formatting suggestions not covered by automated linting.</p>
+
+      <p>Severity depends on the actual impact and environment.</p>
+
+      <h2>10. GitHub Pull Request Review Workflow</h2>
+
+      <p>Feature branch → Pull request → CI tests → Reviewer feedback → Address requested changes → Approval → Merge.</p>
+
+      <p>A good pull request should contain a concise description, related issue, testing evidence, screenshots for UI changes, and any deployment or migration considerations.</p>
+
+      <h3>Example Pull Request Template</h3>
+
+      <pre><code># Pull Request Description
+
+## Summary
+
+Describe what changed and why.
+
+## Related Issue
+
+Issue / Ticket:
+
+## Changes
+
+- \
+
+- \
+
+
+## Testing
+
+- Unit tests
+- Integration tests
+- Manual verification
+- Android verification, if applicable
+- iOS verification, if applicable
+
+## Screenshots
+
+Attach screenshots for UI changes.
+
+## Risks
+
+Describe compatibility, performance, security, or migration risks.
+
+## Deployment Notes
+
+Explain configuration changes, migrations, feature flags, and rollback considerations.
+
+## Reviewer Notes
+
+Highlight areas requiring special attention.</code></pre>
+
+      <h2>11. How to Write Good Review Comments</h2>
+
+      <p>Avoid vague or personal feedback.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Weak Comment</th><th scope="col">Better Comment</th></tr></thead>
+<tbody>
+<tr><td>This code is bad</td><td>This query may fetch an unbounded number of records. Could we add pagination?</td></tr>
+<tr><td>Fix this</td><td>This event listener needs cleanup to avoid accumulating subscriptions.</td></tr>
+<tr><td>Wrong architecture</td><td>This introduces a second caching pattern. Could we reuse the existing cache abstraction?</td></tr>
+<tr><td>Make it faster</td><td>This loop performs one database query per item. Could we batch the queries?</td></tr>
+</tbody>
+</table></div>
+
+      <p>Review the code and its behavior, not the developer.</p>
+
+      <h2>12. Automated Code Review Tools</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Tool</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>ESLint</td><td>JavaScript and TypeScript static analysis</td></tr>
+<tr><td>TypeScript Compiler</td><td>Type checking</td></tr>
+<tr><td>Prettier</td><td>Formatting</td></tr>
+<tr><td>Jest</td><td>Unit and integration tests</td></tr>
+<tr><td>SonarQube</td><td>Code quality and security analysis</td></tr>
+<tr><td>CodeQL</td><td>Code security analysis</td></tr>
+<tr><td>Dependabot</td><td>Dependency update alerts and PRs</td></tr>
+<tr><td>GitHub Actions</td><td>Automated CI checks</td></tr>
+<tr><td>Semgrep</td><td>Static analysis and security rules</td></tr>
+</tbody>
+</table></div>
+
+      <p>Automated tools should handle repetitive checks so human reviewers can focus on behavior, architecture, and risks.</p>
+
+      <h2>13. Code Review in CI/CD</h2>
+
+      <p>Pull request → ESLint, TypeScript checks, automated tests, and security scanning → Merge quality gate → Human approval → Merge.</p>
+
+      <h3>GitHub Actions Example</h3>
+
+      <pre><code>name: Code Quality
+
+on:
+  pull_request:
+
+jobs:
+  review-checks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: &quot;22&quot;
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type Check
+        run: npx tsc --noEmit
+
+      - name: Tests
+        run: npm test -- --runInBand</code></pre>
+
+      <p>Adjust the Node.js version and commands to match the repository. Production workflows should pin third-party actions to reviewed commit SHAs and apply least-privilege permissions.</p>
+
+      <h2>14. Interactive Code Review Simulator</h2>
+
+      <p>You are reviewing this Node.js endpoint:</p>
+
+      <pre><code>app.get(&quot;/users/:id&quot;, async (req, res) =&gt; {
+  const user = await User.findById(req.params.id);
+  res.json(user);
+});</code></pre>
+
+      <p>Assume the endpoint returns private user profile information and requires authentication.</p>
+
+      <p>What is the most important issue?</p>
+
+      <p>A. The function should have a different name</p>
+
+      <p>B. The endpoint does not verify that the caller is authorized to access this user&#x27;s data</p>
+
+      <p>C. The response should use a different variable name</p>
+
+      <details><summary>Evaluate My Review</summary><p>B. The endpoint needs to verify that the caller is authorized to read the requested profile.</p></details>
+
+      <h2>15. Code Review Metrics</h2>
+
+      <p>Engineering teams can monitor review effectiveness.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Time to First Review</td><td>Measures review responsiveness</td></tr>
+<tr><td>PR Cycle Time</td><td>Measures time from opening to merging</td></tr>
+<tr><td>PR Size</td><td>Helps identify overly large changes</td></tr>
+<tr><td>Review Rework</td><td>Measures requested revisions</td></tr>
+<tr><td>Escaped Defects</td><td>Tracks issues discovered after release</td></tr>
+<tr><td>Review Coverage</td><td>Tracks changes receiving required reviews</td></tr>
+<tr><td>CI Failure Rate</td><td>Indicates automated quality-gate failures</td></tr>
+</tbody>
+</table></div>
+
+      <p>Metrics should support process improvement, not be used to judge developers solely by review speed or comment count.</p>
+
+      <h2>16. Interactive Code Review Checklist</h2>
+
+      <p>Review Completion</p>
+
+      <form class="review-checklist" aria-label="Code review checklist">
+<ul>
+<li><label><input type="checkbox"> Requirements are satisfied</label></li>
+<li><label><input type="checkbox"> Code is readable</label></li>
+<li><label><input type="checkbox"> Architecture is consistent</label></li>
+<li><label><input type="checkbox"> Inputs are validated</label></li>
+<li><label><input type="checkbox"> Authentication is correct</label></li>
+<li><label><input type="checkbox"> Authorization is enforced</label></li>
+<li><label><input type="checkbox"> Errors are handled</label></li>
+<li><label><input type="checkbox"> Sensitive data is protected</label></li>
+<li><label><input type="checkbox"> Database queries are efficient</label></li>
+<li><label><input type="checkbox"> Concurrency issues are considered</label></li>
+<li><label><input type="checkbox"> Memory and resource cleanup are correct</label></li>
+<li><label><input type="checkbox"> Tests cover important scenarios</label></li>
+<li><label><input type="checkbox"> Logging and observability are appropriate</label></li>
+<li><label><input type="checkbox"> API compatibility is preserved</label></li>
+<li><label><input type="checkbox"> Deployment and rollback risks are documented</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>17. Code Review Quiz — Score Out of 10</h2>
+
+      <p><strong>Question 1: What is the main purpose of code review?</strong></p>
+
+      <p>Find defects and improve code quality</p>
+
+      <p>Replace all automated tests</p>
+
+      <p>Avoid documentation</p>
+
+      <p><strong>Question 2: What is an N+1 query problem?</strong></p>
+
+      <p>A formatting issue</p>
+
+      <p>Repeated database queries caused by per-item lookups</p>
+
+      <p>A DNS problem</p>
+
+      <p><strong>Question 3: Which issue should block merging?</strong></p>
+
+      <p>A minor naming preference</p>
+
+      <p>A missing blank line</p>
+
+      <p>An authentication bypass</p>
+
+      <p><strong>Question 4: Which tool checks TypeScript types?</strong></p>
+
+      <p>TypeScript Compiler</p>
+
+      <p>Prettier</p>
+
+      <p>Docker</p>
+
+      <p><strong>Question 5: What makes a useful review comment?</strong></p>
+
+      <p>Personal criticism</p>
+
+      <p>Specific impact and actionable improvement</p>
+
+      <p>Only saying &#x27;wrong&#x27;</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Find defects and improve code quality</li>
+<li>Repeated database queries caused by per-item lookups</li>
+<li>An authentication bypass</li>
+<li>TypeScript Compiler</li>
+<li>Specific impact and actionable improvement</li>
+</ol>
+</details>
+
+      <h2>18. Codex Prompt — Production Code Review</h2>
+
+      <p>Act as a Senior Software Engineer, Security Engineer, Performance Engineer, and AWS Solutions Architect.</p>
+
+      <p>Perform a comprehensive, read-only code review of the current branch compared with the target branch.</p>
+
+      <p>Review:</p>
+
+      <ol>
+<li>Functional correctness and requirements.</li>
+<li>TypeScript typing and maintainability.</li>
+<li>React Native Bare CLI performance and lifecycle handling.</li>
+<li>Node.js API error handling and validation.</li>
+<li>Authentication and resource-level authorization.</li>
+<li>MongoDB queries, indexes, and data consistency.</li>
+<li>Redis caching, invalidation, and failure behavior.</li>
+<li>Kafka and BullMQ message-processing reliability, if present.</li>
+<li>Concurrency, race conditions, and idempotency.</li>
+<li>Security vulnerabilities and exposed secrets.</li>
+<li>Memory leaks and CPU bottlenecks.</li>
+<li>Logging, tracing, and observability.</li>
+<li>Test coverage and missing edge cases.</li>
+<li>AWS infrastructure and deployment risks.</li>
+<li>Backward compatibility and rollback considerations.</li>
+</ol>
+
+      <p>For every finding, provide:</p>
+
+      <ul>
+<li>Severity: Critical, High, Medium, or Low</li>
+<li>File path and line number</li>
+<li>Explanation of the problem</li>
+<li>Production impact</li>
+<li>Recommended fix</li>
+<li>Confidence level</li>
+</ul>
+
+      <p>Prioritize actionable defects over style preferences.</p>
+
+      <p>Do not invent findings. Clearly distinguish confirmed issues from potential risks.</p>
+
+      <p>Do not modify code, commit changes, or alter infrastructure without approval.</p>
+
+      <h2>19. Code Review Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Code Review Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Pull Request Workflow</td><td>P0</td></tr>
+<tr><td>3</td><td>Correctness Review</td><td>P0</td></tr>
+<tr><td>4</td><td>Readability and Maintainability</td><td>P0</td></tr>
+<tr><td>5</td><td>SOLID Principles in Reviews</td><td>P0</td></tr>
+<tr><td>6</td><td>TypeScript Code Review</td><td>P0</td></tr>
+<tr><td>7</td><td>Node.js Code Review</td><td>P0</td></tr>
+<tr><td>8</td><td>React Native Code Review</td><td>P0</td></tr>
+<tr><td>9</td><td>Database Query Review</td><td>P0</td></tr>
+<tr><td>10</td><td>Security Code Review</td><td>P0</td></tr>
+<tr><td>11</td><td>Performance Code Review</td><td>P0</td></tr>
+<tr><td>12</td><td>Error Handling Review</td><td>P0</td></tr>
+<tr><td>13</td><td>Concurrency Review</td><td>P0</td></tr>
+<tr><td>14</td><td>Test Coverage Review</td><td>P0</td></tr>
+<tr><td>15</td><td>API Contract Review</td><td>P0</td></tr>
+<tr><td>16</td><td>CI/CD Quality Gates</td><td>P0</td></tr>
+<tr><td>17</td><td>GitHub Branch Protection</td><td>P0</td></tr>
+<tr><td>18</td><td>Review Metrics</td><td>P1</td></tr>
+<tr><td>19</td><td>AI-Assisted Code Review</td><td>P0</td></tr>
+<tr><td>20</td><td>Production Code Review Simulation</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: A strong code review checks correctness, security, performance, architecture, testing, and production reliability. The goal is not simply to approve code but to improve its quality and reduce the risk of defects reaching users.</p>
+
+      <p>Next recommended topic: 273. Software Testing — Unit Testing, Integration Testing, E2E Testing, TDD, Mocking, Coverage, and Production Testing Strategies. </p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

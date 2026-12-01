@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Performance Engineering | Engineering-App</title>
+  <title>Performance Engineering — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .performance-checklist ul { list-style: none; padding-left: 0; }
+    .performance-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,580 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Performance Engineering</h1>
+    <article class="prose">
+      <h1>283. Performance Engineering — Complete Developer Guide</h1>
+
+      <h2>What is Performance Engineering?</h2>
+
+      <p>Performance Engineering is the process of designing, measuring, testing, and optimizing software systems to ensure they remain fast, stable, scalable, and efficient under real-world workloads.</p>
+
+      <p>For your Moviu application, it means ensuring that your Node.js APIs, MongoDB queries, Redis cache, and AWS infrastructure can handle increasing traffic without excessive latency, failures, or infrastructure costs.</p>
+
+      <p>Priority: P0 — Essential for backend developers, DevOps engineers, and system architects.</p>
+
+      <h2>1. How Performance Engineering Works</h2>
+
+      <p>Define performance goals → Measure a baseline → Generate realistic load → Collect metrics and traces → Identify and optimize the bottleneck → Retest. Deploy and monitor once the goals are met.</p>
+
+      <p>The most important rule is measure first, optimize second. Optimizing code without identifying the actual bottleneck often wastes time and can make the system worse.</p>
+
+      <h2>2. Important Performance Metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Latency</td><td>Time taken to complete a request</td></tr>
+<tr><td>Throughput</td><td>Number of requests processed per second</td></tr>
+<tr><td>RPS</td><td>Requests per second</td></tr>
+<tr><td>p50</td><td>Median response latency</td></tr>
+<tr><td>p95</td><td>Latency at or below which 95% of requests complete</td></tr>
+<tr><td>p99</td><td>Latency at or below which 99% complete</td></tr>
+<tr><td>Error Rate</td><td>Percentage of failed requests</td></tr>
+<tr><td>CPU Utilization</td><td>Percentage of CPU capacity being used</td></tr>
+<tr><td>Memory Usage</td><td>RAM consumed by the application</td></tr>
+<tr><td>Event Loop Lag</td><td>Delay in Node.js processing scheduled work</td></tr>
+<tr><td>DB Query Duration</td><td>Time taken to execute database queries</td></tr>
+<tr><td>Cache Hit Rate</td><td>Percentage of cache lookups served from cache</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Example: API latency</h3>
+
+      <p>p50</p>
+
+      <p><strong>80 ms</strong></p>
+
+      <p>p95</p>
+
+      <p><strong>240 ms</strong></p>
+
+      <p>p99</p>
+
+      <p><strong>850 ms</strong></p>
+
+      <p>0 ms250 ms500 ms750 ms1K msp50p95p99</p>
+
+      <p>Illustrative latency measurements, not live Moviu metrics.</p>
+
+      <p>Even if average latency looks acceptable, high p99 latency can reveal serious tail-performance problems.</p>
+
+      <h2>3. Performance Engineering vs Performance Testing</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Performance Engineering</th><th scope="col">Performance Testing</th></tr></thead>
+<tbody>
+<tr><td>Continuous engineering discipline</td><td>Specific testing activity</td></tr>
+<tr><td>Begins during architecture design</td><td>Typically evaluates a running system</td></tr>
+<tr><td>Includes optimization and monitoring</td><td>Measures system behavior under workload</td></tr>
+<tr><td>Addresses scalability, cost, reliability</td><td>Includes load, stress, spike, and soak tests</td></tr>
+</tbody>
+</table></div>
+
+      <p>Performance testing is one part of performance engineering.</p>
+
+      <h2>4. Types of Performance Testing</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Load Testing</td><td>Verify expected traffic</td></tr>
+<tr><td>Stress Testing</td><td>Find the system&#x27;s breaking point</td></tr>
+<tr><td>Spike Testing</td><td>Evaluate sudden traffic increases</td></tr>
+<tr><td>Soak Testing</td><td>Detect degradation over long periods</td></tr>
+<tr><td>Scalability Testing</td><td>Measure performance as resources increase</td></tr>
+<tr><td>Capacity Testing</td><td>Determine supported workload</td></tr>
+<tr><td>Benchmark Testing</td><td>Compare implementations consistently</td></tr>
+<tr><td>Endurance Testing</td><td>Validate sustained operation</td></tr>
+</tbody>
+</table></div>
+
+      <h2>5. Interactive Load Testing Simulator</h2>
+
+      <p>Change traffic and infrastructure capacity to see how utilization, queueing, and response latency can change.</p>
+
+      <p>Moviu API — Capacity Simulator</p>
+
+      <p>Concurrent active users</p>
+
+      <p>1,000</p>
+
+      <p>Requests per user per minute</p>
+
+      <p>6</p>
+
+      <p>API servers</p>
+
+      <p>2</p>
+
+      <p>Modeled capacity per server</p>
+
+      <p>100 RPS</p>
+
+      <p>Incoming traffic</p>
+
+      <p><strong>100 RPS</strong></p>
+
+      <p>Total capacity</p>
+
+      <p><strong>200 RPS</strong></p>
+
+      <p>Capacity utilization</p>
+
+      <p><strong>50%</strong></p>
+
+      <p>Modeled mean latency</p>
+
+      <p><strong>80 ms</strong></p>
+
+      <p>Demand / provisioned capacity</p>
+
+      <p>50%</p>
+
+      <p>Demand is below modeled capacity, with some headroom available.</p>
+
+      <p>Hypothetical capacity-planning model, not a real load test. Latency uses a simplified M/M/1-inspired approximation with a 40 ms baseline; it is not a p95/p99 prediction. Real capacity must be measured.</p>
+
+      <h2>6. Common Performance Bottlenecks</h2>
+
+      <p>For a slow response, identify the bottleneck. Profile CPU saturation, review MongoDB indexes and query plans, check Redis cache misses and cache strategy, inspect network dependencies, remove event-loop blocking, and tune concurrency or connection pools as needed.</p>
+
+      <p>The bottleneck determines the fix. Adding more API servers will not necessarily solve an overloaded database.</p>
+
+      <h2>7. Node.js Performance Engineering</h2>
+
+      <p>Important areas for Node.js and Express applications:</p>
+
+      <ul>
+<li>Event loop lag and blocking synchronous operations</li>
+<li>CPU-intensive tasks</li>
+<li>Memory leaks and garbage collection</li>
+<li>Database connection pooling</li>
+<li>HTTP connection reuse</li>
+<li>Efficient JSON serialization</li>
+<li>Response compression</li>
+<li>Asynchronous I/O</li>
+<li>Worker threads for appropriate CPU-heavy workloads</li>
+<li>Request timeouts and concurrency limits</li>
+</ul>
+
+      <h3>Example: Blocking the event loop</h3>
+
+      <pre><code>app.get(&quot;/calculate&quot;, (req, res) =&gt; {
+  let total = 0;
+
+  for (let i = 0; i &lt; 100_000_000; i++) {
+    total += i;
+  }
+
+  res.json({ total });
+});</code></pre>
+
+      <p>This CPU-intensive loop blocks the main JavaScript thread while it executes.</p>
+
+      <p>For sufficiently heavy computations, consider worker threads, background workers, or dedicated compute services. Measure whether the added complexity is justified.</p>
+
+      <h2>8. MongoDB Performance Engineering</h2>
+
+      <h3>Inefficient query</h3>
+
+      <pre><code>const movies = await Movie.find({});</code></pre>
+
+      <p>This retrieves all matching documents without an explicit limit.</p>
+
+      <h3>More controlled query</h3>
+
+      <pre><code>const movies = await Movie.find({
+  genre: &quot;Action&quot;
+})
+  .select(&quot;title rating genre&quot;)
+  .sort({ rating: -1, _id: 1 })
+  .limit(20)
+  .lean();</code></pre>
+
+      <p>For this query pattern, a compound index may help:</p>
+
+      <pre><code>db.movies.createIndex({
+  genre: 1,
+  rating: -1,
+  _id: 1
+});</code></pre>
+
+      <p>Use <code>explain(&quot;executionStats&quot;)</code> to verify whether the index is beneficial. Indexes also consume storage and add write overhead.</p>
+
+      <h2>9. Redis Cache Performance</h2>
+
+      <p>Movie details request → Redis lookup. On a hit, return cached data. On a miss, query MongoDB, store the result in Redis with a TTL, and return it.</p>
+
+      <h3>Example with Node.js</h3>
+
+      <pre><code>async function getMovie(movieId: string) {
+  const key = `movie:${movieId}`;
+
+  const cached = await redis.get(key);
+
+  if (cached) {
+    return JSON.parse(cached);
+  }
+
+  const movie = await Movie.findById(movieId).lean();
+
+  if (movie) {
+    await redis.set(key, JSON.stringify(movie), {
+      EX: 300
+    });
+  }
+
+  return movie;
+}</code></pre>
+
+      <p>Caching can improve read performance, but cache invalidation, stale data, hot keys, and cache stampedes must also be addressed.</p>
+
+      <h2>10. Interactive Cache Performance Calculator</h2>
+
+      <p>Redis Cache Impact</p>
+
+      <p>Cache hit rate80%</p>
+
+      <p>MongoDB latency100 ms</p>
+
+      <p>Redis lookup latency5 ms</p>
+
+      <p>Without cache</p>
+
+      <p><strong>100 ms</strong></p>
+
+      <p>With cache</p>
+
+      <p><strong>25.0 ms</strong></p>
+
+      <p>Estimated average latency change: 75.0% reduction.</p>
+
+      <p>Illustrative mean latency calculation, excluding serialization, network variability, cache failures, and tail latency.</p>
+
+      <h2>11. Horizontal vs Vertical Scaling</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Horizontal Scaling</th><th scope="col">Vertical Scaling</th></tr></thead>
+<tbody>
+<tr><td>Add more server instances</td><td>Increase CPU/RAM of an instance</td></tr>
+<tr><td>Supports redundancy</td><td>Simpler operationally</td></tr>
+<tr><td>Needs load distribution</td><td>Limited by maximum machine size</td></tr>
+<tr><td>Good for stateless APIs</td><td>Useful for certain stateful workloads</td></tr>
+<tr><td>Can increase coordination complexity</td><td>May require downtime depending on setup</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, multiple Node.js API instances behind a load balancer can increase application capacity, provided MongoDB, Redis, and other shared services can handle the resulting load.</p>
+
+      <h2>12. AWS Performance Engineering</h2>
+
+      <p>For AWS workloads, investigate:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Service</th><th scope="col">What to Measure</th></tr></thead>
+<tbody>
+<tr><td>EC2</td><td>CPU, memory, network, disk I/O</td></tr>
+<tr><td>ECS</td><td>Task CPU/memory, restarts, scaling</td></tr>
+<tr><td>ALB</td><td>Target response time, request count, 5xx errors</td></tr>
+<tr><td>CloudWatch</td><td>Metrics, logs, alarms</td></tr>
+<tr><td>MongoDB Atlas</td><td>Query latency, connections, CPU, disk</td></tr>
+<tr><td>ElastiCache</td><td>Hit rate, evictions, latency</td></tr>
+<tr><td>SQS</td><td>Queue depth, message age</td></tr>
+<tr><td>Lambda</td><td>Duration, concurrency, throttling</td></tr>
+</tbody>
+</table></div>
+
+      <p>Do not scale blindly. First determine whether the bottleneck is application compute, database access, network I/O, or an external dependency.</p>
+
+      <h2>13. Performance Testing with k6</h2>
+
+      <p>Example:</p>
+
+      <pre><code>import http from &quot;k6/http&quot;;
+import { check, sleep } from &quot;k6&quot;;
+
+export const options = {
+  stages: [
+    { duration: &quot;30s&quot;, target: 20 },
+    { duration: &quot;1m&quot;, target: 100 },
+    { duration: &quot;30s&quot;, target: 0 }
+  ],
+  thresholds: {
+    http_req_failed: [&quot;rate&lt;0.01&quot;],
+    http_req_duration: [&quot;p(95)&lt;500&quot;]
+  }
+};
+
+export default function () {
+  const response = http.get(
+    &quot;http://localhost:3333/api/movies&quot;
+  );
+
+  check(response, {
+    &quot;status is 200&quot;: r =&gt; r.status === 200
+  });
+
+  sleep(1);
+}</code></pre>
+
+      <p>This is a sample load test. Adjust endpoints, authentication, data, thresholds, and load profile to match your actual workload. Run substantial tests against an authorized, isolated environment rather than unexpectedly overwhelming production.</p>
+
+      <h2>14. Observability for Performance</h2>
+
+      <p>A good performance engineering setup combines three signals:</p>
+
+      <p>Metrics</p>
+
+      <p>Latency, RPS, CPU, errors</p>
+
+      <p>Logs</p>
+
+      <p>Errors and events</p>
+
+      <p>Traces</p>
+
+      <p>Request execution path</p>
+
+      <p>For your Prometheus and Grafana monitoring setup, useful PromQL examples include:</p>
+
+      <p>HTTP requests per second</p>
+
+      <pre><code>sum(rate(http_requests_total[5m]))</code></pre>
+
+      <p>HTTP error rate</p>
+
+      <pre><code>sum(rate(http_requests_total{status=~&quot;5..&quot;}[5m]))
+/
+clamp_min(sum(rate(http_requests_total[5m])), 1e-9)</code></pre>
+
+      <p>p95 response latency</p>
+
+      <pre><code>histogram_quantile(
+  0.95,
+  sum by (le) (
+    rate(http_request_duration_seconds_bucket[5m])
+  )
+)</code></pre>
+
+      <p>These queries assume conventional metric names and labels. Your actual Moviu metrics must be inspected before using them directly.</p>
+
+      <h2>15. Performance Engineering Practice — Production Incident</h2>
+
+      <p>Scenario: Your Moviu API has become slow after a traffic increase.</p>
+
+      <p>Incoming traffic</p>
+
+      <p><strong>1,200 RPS</strong></p>
+
+      <p>API CPU</p>
+
+      <p><strong>35%</strong></p>
+
+      <p>MongoDB CPU</p>
+
+      <p><strong>94%</strong></p>
+
+      <p>API p95 latency</p>
+
+      <p><strong>2,400 ms</strong></p>
+
+      <p>What should you investigate first?</p>
+
+      <p>A. Add 10 more Node.js servers immediately</p>
+
+      <p>B. Inspect MongoDB slow queries, query plans, and connections</p>
+
+      <p>C. Increase the frontend animation frame rate</p>
+
+      <details><summary>Evaluate My Decision</summary><p>B. Investigate MongoDB slow queries, query plans, and connections first. The database CPU is at 94%, while API CPU is at 35%.</p></details>
+
+      <h2>16. Performance Engineering Best Practices</h2>
+
+      <ul>
+<li>Define measurable SLOs before optimizing.</li>
+<li>Benchmark representative workloads.</li>
+<li>Optimize the biggest proven bottleneck first.</li>
+<li>Use appropriate indexes and query projections.</li>
+<li>Cache high-value, frequently accessed data.</li>
+<li>Monitor p95 and p99, not only averages.</li>
+<li>Control concurrency and apply backpressure.</li>
+<li>Avoid blocking the Node.js event loop.</li>
+<li>Test autoscaling under realistic traffic.</li>
+<li>Consider reliability and infrastructure cost alongside speed.</li>
+</ul>
+
+      <h2>17. Production Readiness Checklist</h2>
+
+      <p>Performance Readiness</p>
+
+      <form class="performance-checklist" aria-label="Production performance readiness checklist">
+<ul>
+<li><label><input type="checkbox"> Performance SLOs defined</label></li>
+<li><label><input type="checkbox"> Baseline latency measured</label></li>
+<li><label><input type="checkbox"> p50/p95/p99 monitored</label></li>
+<li><label><input type="checkbox"> Throughput measured</label></li>
+<li><label><input type="checkbox"> Error rate monitored</label></li>
+<li><label><input type="checkbox"> Load tests completed</label></li>
+<li><label><input type="checkbox"> Stress tests completed</label></li>
+<li><label><input type="checkbox"> Spike tests completed</label></li>
+<li><label><input type="checkbox"> Soak tests completed</label></li>
+<li><label><input type="checkbox"> Node.js event loop lag monitored</label></li>
+<li><label><input type="checkbox"> CPU and memory profiled</label></li>
+<li><label><input type="checkbox"> MongoDB slow queries reviewed</label></li>
+<li><label><input type="checkbox"> Indexes verified with explain</label></li>
+<li><label><input type="checkbox"> Redis hit rate monitored</label></li>
+<li><label><input type="checkbox"> Cache invalidation reviewed</label></li>
+<li><label><input type="checkbox"> Connection pools configured</label></li>
+<li><label><input type="checkbox"> Timeouts and backpressure defined</label></li>
+<li><label><input type="checkbox"> Autoscaling tested</label></li>
+<li><label><input type="checkbox"> Grafana alerts configured</label></li>
+<li><label><input type="checkbox"> Performance regression checks in CI/CD</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>18. Performance Engineering Quiz — Score /10</h2>
+
+      <p><strong>Question 1: Which metric helps identify slow requests affecting the slowest 1%?</strong></p>
+
+      <p>Average CPU</p>
+
+      <p>p99 latency</p>
+
+      <p>Total request count</p>
+
+      <p><strong>Question 2: What should you do before optimizing a slow API?</strong></p>
+
+      <p>Measure and identify the bottleneck</p>
+
+      <p>Add more servers immediately</p>
+
+      <p>Rewrite the whole backend</p>
+
+      <p><strong>Question 3: What can block the Node.js event loop?</strong></p>
+
+      <p>Asynchronous database I/O</p>
+
+      <p>An indexed MongoDB query</p>
+
+      <p>Long synchronous CPU-intensive work</p>
+
+      <p><strong>Question 4: Which test checks system behavior during sudden traffic increases?</strong></p>
+
+      <p>Unit test</p>
+
+      <p>Spike test</p>
+
+      <p>Snapshot test</p>
+
+      <p><strong>Question 5: Why can Redis improve API performance?</strong></p>
+
+      <p>It always removes database requirements</p>
+
+      <p>It guarantees zero latency</p>
+
+      <p>It can serve frequently accessed data without repeating database queries</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>p99 latency</li>
+<li>Measure and identify the bottleneck</li>
+<li>Long synchronous CPU-intensive work</li>
+<li>Spike test</li>
+<li>It can serve frequently accessed data without repeating database queries</li>
+</ol>
+</details>
+
+      <h2>19. Codex Prompt — Moviu Performance Audit</h2>
+
+      <p>Act as a Principal Performance Engineer, Senior Node.js Architect, MongoDB Performance Specialist, and AWS Infrastructure Engineer.</p>
+
+      <p>Perform a comprehensive read-only performance assessment of my Moviu backend.</p>
+
+      <p>Technology stack:</p>
+
+      <ul>
+<li>Node.js and TypeScript</li>
+<li>MongoDB Atlas</li>
+<li>Redis</li>
+<li>Kafka/BullMQ if present</li>
+<li>AWS EC2/ECS</li>
+<li>Docker</li>
+<li>Prometheus and Grafana</li>
+</ul>
+
+      <p>Tasks:</p>
+
+      <ol>
+<li>Inspect the existing project architecture.</li>
+<li>Identify potentially slow API routes.</li>
+<li>Review MongoDB queries, projections, and indexes.</li>
+<li>Identify N+1 queries and unnecessary database round trips.</li>
+<li>Review Redis caching and invalidation.</li>
+<li>Investigate Node.js event loop blocking.</li>
+<li>Review CPU-intensive and memory-intensive operations.</li>
+<li>Inspect connection pooling, timeouts, and concurrency.</li>
+<li>Evaluate queue processing and worker throughput.</li>
+<li>Inspect available Prometheus metrics and Grafana dashboards.</li>
+<li>Identify missing latency, throughput, and error-rate metrics.</li>
+<li>Review AWS infrastructure capacity and scaling strategy.</li>
+<li>Propose representative load, stress, spike, and soak tests.</li>
+<li>Recommend optimizations prioritized by measured impact.</li>
+<li>Estimate infrastructure cost implications where evidence allows.</li>
+</ol>
+
+      <p>For every finding, provide:</p>
+
+      <ul>
+<li>Severity</li>
+<li>File and line reference</li>
+<li>Evidence</li>
+<li>Expected performance impact</li>
+<li>Proposed solution</li>
+<li>Verification method</li>
+<li>Confidence level</li>
+</ul>
+
+      <p>Clearly distinguish confirmed bottlenecks from potential risks.</p>
+
+      <p>Do not invent benchmark results or claim a performance improvement without measurements.</p>
+
+      <p>Do not modify files, deploy changes, or execute destructive commands without my approval.</p>
+
+      <p>Start with a performance audit report and prioritized action plan.</p>
+
+      <h2>20. Performance Engineering Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Performance Engineering Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Latency, Throughput, RPS</td><td>P0</td></tr>
+<tr><td>3</td><td>p50, p95, p99 Percentiles</td><td>P0</td></tr>
+<tr><td>4</td><td>Load Testing</td><td>P0</td></tr>
+<tr><td>5</td><td>Stress Testing</td><td>P0</td></tr>
+<tr><td>6</td><td>Spike and Soak Testing</td><td>P0</td></tr>
+<tr><td>7</td><td>Node.js Event Loop Performance</td><td>P0</td></tr>
+<tr><td>8</td><td>CPU and Memory Profiling</td><td>P0</td></tr>
+<tr><td>9</td><td>MongoDB Query Optimization</td><td>P0</td></tr>
+<tr><td>10</td><td>Redis Caching Performance</td><td>P0</td></tr>
+<tr><td>11</td><td>API Performance Optimization</td><td>P0</td></tr>
+<tr><td>12</td><td>Concurrency and Backpressure</td><td>P0</td></tr>
+<tr><td>13</td><td>Horizontal and Vertical Scaling</td><td>P0</td></tr>
+<tr><td>14</td><td>AWS Performance Engineering</td><td>P0</td></tr>
+<tr><td>15</td><td>Prometheus Metrics</td><td>P0</td></tr>
+<tr><td>16</td><td>Grafana Performance Dashboards</td><td>P0</td></tr>
+<tr><td>17</td><td>Distributed Tracing</td><td>P0</td></tr>
+<tr><td>18</td><td>Capacity Planning</td><td>P0</td></tr>
+<tr><td>19</td><td>Performance Regression Testing</td><td>P0</td></tr>
+<tr><td>20</td><td>Production Performance Incident Simulation</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Performance Engineering is not about making every function faster. It is about measuring the complete system, identifying the limiting resource, and improving performance without sacrificing reliability or cost efficiency.</p>
+
+      <p>Next recommended topic: 284. Capacity Planning — Predicting Traffic, Calculating Server Requirements, Load Testing, and AWS Autoscaling.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

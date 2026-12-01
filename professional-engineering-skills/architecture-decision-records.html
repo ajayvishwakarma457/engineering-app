@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Architecture Decision Records (ADR) | Engineering-App</title>
+  <title>Architecture Decision Records (ADR) — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .adr-checklist ul { list-style: none; padding-left: 0; }
+    .adr-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,411 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Architecture Decision Records (ADR)</h1>
+    <article class="prose">
+      <h1>269. Architecture Decision Records (ADR) — Complete Developer Guide</h1>
+
+      <h2>What is an Architecture Decision Record (ADR)?</h2>
+
+      <p>An ADR is a short technical document that records an important software architecture decision, why it was made, what alternatives were considered, and its consequences.</p>
+
+      <p>Real-world example: In your Moviu project, if your team decides to use Redis instead of in-memory caching, an ADR explains why Redis was selected and what trade-offs the team accepted.</p>
+
+      <p>Priority: P0 — Essential for Senior Developers, Tech Leads, Software Architects, and Engineering Teams.</p>
+
+      <h2>1. How an ADR Works</h2>
+
+      <p>Identify the architecture problem → Evaluate alternatives → Make a decision → Write the ADR → Review and accept → Implement → Maintain the decision history.</p>
+
+      <p>An ADR records the decision and its reasoning. It does not replace implementation documentation, system diagrams, or operational runbooks.</p>
+
+      <h2>2. Why Do We Need ADRs?</h2>
+
+      <p>Imagine a new developer joins your team and asks:</p>
+
+      <p>&gt; Why are we using Kafka instead of RabbitMQ?</p>
+
+      <p>Without an ADR, the developer must ask colleagues or investigate historical conversations.</p>
+
+      <p>With an ADR, they can understand the original requirements, alternatives, decision, and consequences.</p>
+
+      <h3>Main benefits</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Benefit</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Decision History</td><td>Preserves why technical choices were made</td></tr>
+<tr><td>Team Alignment</td><td>Gives engineers a shared understanding</td></tr>
+<tr><td>Onboarding</td><td>Helps new developers understand the architecture</td></tr>
+<tr><td>Trade-off Visibility</td><td>Documents advantages and disadvantages</td></tr>
+<tr><td>Accountability</td><td>Records the decision&#x27;s context and ownership</td></tr>
+<tr><td>Future Changes</td><td>Helps teams revisit decisions when requirements change</td></tr>
+<tr><td>Knowledge Retention</td><td>Reduces dependence on individual team members</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Standard ADR Structure</h2>
+
+      <p>A practical ADR contains these sections:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Section</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Title</td><td>Name of the decision</td></tr>
+<tr><td>Status</td><td>Proposed, Accepted, Superseded, etc.</td></tr>
+<tr><td>Date</td><td>When the decision was recorded</td></tr>
+<tr><td>Context</td><td>Problem and constraints</td></tr>
+<tr><td>Decision</td><td>What was selected</td></tr>
+<tr><td>Alternatives</td><td>Other options evaluated</td></tr>
+<tr><td>Consequences</td><td>Benefits, costs, and risks</td></tr>
+<tr><td>References</td><td>Supporting evidence and related documents</td></tr>
+</tbody>
+</table></div>
+
+      <p>There is no single mandatory ADR format. Teams can adapt the structure to their needs.</p>
+
+      <h2>4. Complete ADR Example — Redis Caching</h2>
+
+      <p>ADR-0001</p>
+
+      <p>Example: Accepted</p>
+
+      <h3>Use Redis for Shared API Caching</h3>
+
+      <p>Illustrative decision record — not a confirmed Moviu team decision</p>
+
+      <p>Context</p>
+
+      <p>Multiple Node.js API instances need access to cached movie metadata. Process-local caches are not shared between instances.</p>
+
+      <p>Decision</p>
+
+      <p>Use Redis as a shared cache for selected movie metadata, with TTL-based expiration and explicit invalidation where necessary.</p>
+
+      <p>Alternatives considered</p>
+
+      <ul>
+<li>In-memory caching in each Node.js process</li>
+<li>Database queries without a cache</li>
+<li>Redis as a shared cache</li>
+</ul>
+
+      <p>Positive consequences</p>
+
+      <ul>
+<li>Shared cache across API instances</li>
+<li>Reduced repeated database reads</li>
+<li>Lower latency on cache hits</li>
+</ul>
+
+      <p>Negative consequences</p>
+
+      <ul>
+<li>Additional infrastructure and operating cost</li>
+<li>Cache invalidation complexity</li>
+<li>Redis availability becomes an operational consideration</li>
+</ul>
+
+      <p>This is the type of document that should be stored in Git alongside the codebase.</p>
+
+      <h2>5. ADR Lifecycle</h2>
+
+      <p>An ADR changes status as the decision evolves.</p>
+
+      <p>An ADR starts as Proposed and moves Under Review. Review can lead to Accepted or Rejected. An accepted decision can be Deprecated or Superseded, with a new ADR referencing the earlier one.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Status</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Proposed</td><td>Decision is being considered</td></tr>
+<tr><td>Accepted</td><td>Team approved the decision</td></tr>
+<tr><td>Rejected</td><td>Team decided not to adopt it</td></tr>
+<tr><td>Superseded</td><td>Replaced by a newer decision</td></tr>
+<tr><td>Deprecated</td><td>Decision is no longer recommended</td></tr>
+</tbody>
+</table></div>
+
+      <p>Best practice: Do not erase an old ADR when the architecture changes. Create a new ADR and reference the one it replaces.</p>
+
+      <h2>6. When Should You Create an ADR?</h2>
+
+      <p>Create an ADR when a decision is important, difficult to reverse, affects multiple components, or introduces meaningful trade-offs.</p>
+
+      <p>Examples:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Decision</th><th scope="col">ADR Needed?</th></tr></thead>
+<tbody>
+<tr><td>MongoDB vs PostgreSQL</td><td>Yes</td></tr>
+<tr><td>REST vs GraphQL</td><td>Yes</td></tr>
+<tr><td>ECS vs EKS</td><td>Yes</td></tr>
+<tr><td>Redis vs local caching</td><td>Often</td></tr>
+<tr><td>Kafka vs SQS</td><td>Yes</td></tr>
+<tr><td>Monolith vs microservices</td><td>Yes</td></tr>
+<tr><td>Changing a button color</td><td>Usually no</td></tr>
+<tr><td>Renaming a local variable</td><td>No</td></tr>
+<tr><td>Choosing an authentication architecture</td><td>Yes</td></tr>
+<tr><td>Choosing a deployment strategy</td><td>Often</td></tr>
+</tbody>
+</table></div>
+
+      <p>The goal is to document meaningful architectural choices, not every small code change.</p>
+
+      <h2>7. ADR vs Other Technical Documents</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Document</th><th scope="col">Main Question Answered</th></tr></thead>
+<tbody>
+<tr><td>ADR</td><td>Why did we choose this approach?</td></tr>
+<tr><td>Architecture Diagram</td><td>How do components connect?</td></tr>
+<tr><td>README</td><td>How do I understand and start the project?</td></tr>
+<tr><td>API Documentation</td><td>How do I use this API?</td></tr>
+<tr><td>Runbook</td><td>How do I perform or recover an operation?</td></tr>
+<tr><td>RFC</td><td>What change is being proposed and discussed?</td></tr>
+<tr><td>Design Document</td><td>How will the proposed system be designed?</td></tr>
+</tbody>
+</table></div>
+
+      <p>An RFC may eventually produce one or more ADRs after decisions are made.</p>
+
+      <h2>8. Recommended ADR Folder Structure</h2>
+
+      <pre><code>moviu/
+├── README.md
+├── src/
+├── docs/
+│   ├── architecture/
+│   │   └── overview.md
+│   └── adr/
+│       ├── README.md
+│       ├── 0001-use-redis-cache.md
+│       ├── 0002-use-mongodb.md
+│       ├── 0003-use-kafka.md
+│       ├── 0004-use-aws-ecs.md
+│       └── 0005-use-github-actions.md</code></pre>
+
+      <p>These filenames are examples. Create records only for decisions that were actually made, and use their real status.</p>
+
+      <h3>Naming convention</h3>
+
+      <pre><code>NNNN-short-decision-title.md</code></pre>
+
+      <p>For example:</p>
+
+      <pre><code>0006-use-oidc-for-aws-deployments.md</code></pre>
+
+      <p>Sequential numbering makes records easy to reference in pull requests and discussions.</p>
+
+      <h2>9. ADR Template in Markdown</h2>
+
+      <pre><code># ADR-XXXX: Decision Title
+
+**Status:** Proposed\
+**Date:** YYYY-MM-DD\
+**Decision Makers:** Team / Roles
+
+## Context
+
+Describe the technical problem, business requirements, constraints, and reasons a decision is necessary.
+
+## Decision
+
+State the chosen architecture or technology clearly.
+
+## Alternatives Considered
+
+### Option A
+
+- Benefits:
+- Drawbacks:
+
+### Option B
+
+- Benefits:
+- Drawbacks:
+
+### Option C
+
+- Benefits:
+- Drawbacks:
+
+## Consequences
+
+### Positive
+
+- Benefit 1
+- Benefit 2
+
+### Negative
+
+- Trade-off 1
+- Trade-off 2
+
+### Risks
+
+- Risk 1
+- Mitigation
+
+## Implementation Notes
+
+Describe the high-level implementation approach and any migration considerations.
+
+## References
+
+- Related architecture documents
+- Benchmark results
+- Supporting technical documentation
+- Related ADRs
+
+## Review Conditions
+
+Describe which changes in requirements, scale, cost, or technology would justify revisiting this decision.</code></pre>
+
+      <h2>10. Real-World ADR Example — ECS vs EKS</h2>
+
+      <p>Suppose a team must choose how to run containerized Node.js services on AWS.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Criteria</th><th scope="col">Amazon ECS</th><th scope="col">Amazon EKS</th></tr></thead>
+<tbody>
+<tr><td>Orchestration</td><td>AWS-native</td><td>Kubernetes</td></tr>
+<tr><td>Operational complexity</td><td>Often lower</td><td>Often higher</td></tr>
+<tr><td>Kubernetes ecosystem</td><td>Not native</td><td>Supported</td></tr>
+<tr><td>AWS integration</td><td>Strong</td><td>Strong</td></tr>
+<tr><td>Portability</td><td>More AWS-specific</td><td>Kubernetes-based</td></tr>
+<tr><td>Learning requirements</td><td>ECS concepts</td><td>Kubernetes concepts</td></tr>
+<tr><td>Typical fit</td><td>AWS-focused container workloads</td><td>Kubernetes-focused platforms</td></tr>
+</tbody>
+</table></div>
+
+      <p>A valid ADR would describe the team&#x27;s actual workload, operational capabilities, costs, and requirements before recording a choice.</p>
+
+      <p>For a small AWS-focused backend without a Kubernetes requirement, ECS may be a reasonable choice. That is a recommendation to evaluate, not an established project decision.</p>
+
+      <h2>11. Architecture Decision Review Process</h2>
+
+      <p>Identify a decision → Draft the ADR → Open a pull request → Architecture review. Revise or reject if approval is withheld. If approved, mark Accepted, implement, and link the relevant pull requests and documentation.</p>
+
+      <p>A useful review checks that the problem is clear, alternatives were genuinely evaluated, assumptions are supported, and risks are documented.</p>
+
+      <h2>12. ADR Quality Checklist</h2>
+
+      <p>ADR Quality Score</p>
+
+      <form class="adr-checklist" aria-label="ADR quality checklist">
+<ul>
+<li><label><input type="checkbox"> Decision title is clear</label></li>
+<li><label><input type="checkbox"> Context explains the problem</label></li>
+<li><label><input type="checkbox"> Requirements and constraints are documented</label></li>
+<li><label><input type="checkbox"> Decision is explicit</label></li>
+<li><label><input type="checkbox"> Alternatives are compared</label></li>
+<li><label><input type="checkbox"> Positive consequences are recorded</label></li>
+<li><label><input type="checkbox"> Negative consequences are recorded</label></li>
+<li><label><input type="checkbox"> Risks and mitigations are included</label></li>
+<li><label><input type="checkbox"> Status and date are present</label></li>
+<li><label><input type="checkbox"> Review conditions are defined</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>13. Common ADR Mistakes</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Mistake</th><th scope="col">Better Approach</th></tr></thead>
+<tbody>
+<tr><td>Recording only the selected technology</td><td>Explain why it was selected</td></tr>
+<tr><td>Ignoring alternatives</td><td>Compare realistic options</td></tr>
+<tr><td>Claiming no disadvantages</td><td>Document trade-offs honestly</td></tr>
+<tr><td>Writing overly long records</td><td>Keep decisions focused</td></tr>
+<tr><td>Never updating decision status</td><td>Supersede decisions explicitly</td></tr>
+<tr><td>Creating ADRs after forgetting the reasoning</td><td>Record decisions near decision time</td></tr>
+<tr><td>Mixing multiple unrelated decisions</td><td>Use separate ADRs</td></tr>
+<tr><td>Treating a proposal as approved</td><td>Clearly mark status as Proposed</td></tr>
+</tbody>
+</table></div>
+
+      <h2>14. ADR Practice Simulation</h2>
+
+      <p>You are designing a movie discovery backend.</p>
+
+      <p>Requirements:</p>
+
+      <ul>
+<li>Three Node.js API instances</li>
+<li>Frequently accessed movie metadata</li>
+<li>MongoDB Atlas database</li>
+<li>Shared caching across API instances</li>
+<li>Cache entries should expire automatically</li>
+<li>API instances may restart independently</li>
+</ul>
+
+      <p>Which caching architecture would you propose?</p>
+
+      <p>A. Keep a separate JavaScript Map cache in every API instance</p>
+
+      <p>B. Use a shared Redis cache with TTL</p>
+
+      <p>C. Query MongoDB for every request without caching</p>
+
+      <label for="adr-reasoning">Your architectural reasoning (optional)</label>
+<textarea id="adr-reasoning" rows="4"></textarea>
+
+      <details><summary>Evaluate Architecture Decision</summary><p>A shared Redis cache with TTL meets both requirements. The API instances share cached entries, and TTL expires them automatically.</p></details>
+
+      <h2>15. Codex Prompt — ADR Generation</h2>
+
+      <p>Act as a senior Software Architect and Technical Documentation Engineer.</p>
+
+      <p>Review my existing repository and identify important architecture decisions that should be documented as Architecture Decision Records (ADRs).</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Inspect the actual architecture and technology stack.</li>
+<li>Identify important decisions involving frameworks, databases, caching, messaging, infrastructure, security, and deployment.</li>
+<li>Separate confirmed decisions from assumptions.</li>
+<li>Propose a numbered ADR directory under docs/adr/.</li>
+<li>For each proposed ADR, document context, decision, alternatives, positive consequences, negative consequences, and risks.</li>
+<li>Use Mermaid diagrams where they clarify a decision.</li>
+<li>Mark decisions requiring team confirmation as Proposed.</li>
+<li>Do not invent historical reasoning or claim that unverified decisions were formally approved.</li>
+<li>Link ADRs to relevant code, configuration, and documentation.</li>
+<li>Identify outdated or conflicting architectural decisions.</li>
+</ol>
+
+      <p>First provide a read-only assessment and proposed ADR list. Do not create or modify files until I approve.</p>
+
+      <h2>16. ADR Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>ADR Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Why ADRs Matter</td><td>P0</td></tr>
+<tr><td>3</td><td>ADR Structure</td><td>P0</td></tr>
+<tr><td>4</td><td>ADR Status Lifecycle</td><td>P0</td></tr>
+<tr><td>5</td><td>Writing Decision Context</td><td>P0</td></tr>
+<tr><td>6</td><td>Defining Constraints</td><td>P0</td></tr>
+<tr><td>7</td><td>Evaluating Alternatives</td><td>P0</td></tr>
+<tr><td>8</td><td>Documenting Trade-offs</td><td>P0</td></tr>
+<tr><td>9</td><td>Risks and Consequences</td><td>P0</td></tr>
+<tr><td>10</td><td>Markdown ADR Templates</td><td>P0</td></tr>
+<tr><td>11</td><td>Git-Based ADR Management</td><td>P0</td></tr>
+<tr><td>12</td><td>Architecture Reviews</td><td>P0</td></tr>
+<tr><td>13</td><td>Database ADRs</td><td>P0</td></tr>
+<tr><td>14</td><td>Caching ADRs</td><td>P0</td></tr>
+<tr><td>15</td><td>Messaging ADRs</td><td>P0</td></tr>
+<tr><td>16</td><td>Cloud Infrastructure ADRs</td><td>P0</td></tr>
+<tr><td>17</td><td>Security ADRs</td><td>P0</td></tr>
+<tr><td>18</td><td>Superseding ADRs</td><td>P0</td></tr>
+<tr><td>19</td><td>ADR Automation</td><td>P1</td></tr>
+<tr><td>20</td><td>Production ADR Audit</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: An ADR documents what architecture decision was made, why it was made, which alternatives were considered, and what trade-offs were accepted. It preserves the reasoning behind important technical choices so future engineers can understand and revisit them.</p>
+
+      <p>Next recommended topic: 270. Software Architecture Patterns — Layered, Clean, Hexagonal, Microservices, Event-Driven, CQRS, and Production Architecture Design. </p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

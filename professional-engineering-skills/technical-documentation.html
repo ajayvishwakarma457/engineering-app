@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Technical Documentation | Engineering-App</title>
+  <title>Technical Documentation — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .docs-checklist ul { list-style: none; padding-left: 0; }
+    .docs-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,596 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Technical Documentation</h1>
+    <article class="prose">
+      <h1>268. Technical Documentation — Complete Developer Guide</h1>
+
+      <h2>What is Technical Documentation?</h2>
+
+      <p>Technical documentation is structured written information that explains how software works, how to use it, how to maintain it, and how to troubleshoot it.</p>
+
+      <p>Real-world example: In your Moviu project, technical documentation can explain the React Native architecture, Node.js APIs, MongoDB schemas, AWS infrastructure, deployment procedures, and troubleshooting steps.</p>
+
+      <p>Priority: P0 — Essential for Software Engineers, Tech Leads, DevOps Engineers, System Architects, and Engineering Teams.</p>
+
+      <h2>1. Technical Documentation Architecture</h2>
+
+      <p>Technical documentation includes architecture and system design / ADRs, API documentation and OpenAPI / Swagger, code documentation and README / JSDoc, database documentation and ERDs / collections, DevOps documentation and CI/CD / Terraform, and operational runbooks for incident response.</p>
+
+      <p>Good documentation helps developers understand the system without needing to ask its original author.</p>
+
+      <h2>2. Types of Technical Documentation</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Purpose</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>README</td><td>Project introduction and setup</td><td><code>README.md</code></td></tr>
+<tr><td>Architecture</td><td>Explain system components</td><td><code>architecture.md</code></td></tr>
+<tr><td>API Reference</td><td>Document endpoints and contracts</td><td>OpenAPI</td></tr>
+<tr><td>Database Schema</td><td>Explain data models</td><td><code>database-schema.md</code></td></tr>
+<tr><td>Code Documentation</td><td>Explain functions and modules</td><td>TSDoc</td></tr>
+<tr><td>Setup Guide</td><td>Configure local development</td><td><code>getting-started.md</code></td></tr>
+<tr><td>Deployment Guide</td><td>Release applications</td><td><code>deployment.md</code></td></tr>
+<tr><td>Runbook</td><td>Handle operational tasks</td><td><code>runbook.md</code></td></tr>
+<tr><td>Troubleshooting</td><td>Diagnose common failures</td><td><code>troubleshooting.md</code></td></tr>
+<tr><td>ADR</td><td>Record architecture decisions</td><td><code>adr-001.md</code></td></tr>
+<tr><td>Security</td><td>Describe security controls</td><td><code>security.md</code></td></tr>
+<tr><td>Changelog</td><td>Record changes between versions</td><td><code>CHANGELOG.md</code></td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. The Four Documentation Categories</h2>
+
+      <p>A useful framework is Diátaxis.</p>
+
+      <p>Tutorials</p>
+
+      <p>Learning by doing</p>
+
+      <p>Build your first Node.js API</p>
+
+      <p>How-to Guides</p>
+
+      <p>Complete a specific task</p>
+
+      <p>Deploy an API to AWS ECS</p>
+
+      <p>Reference</p>
+
+      <p>Look up exact technical facts</p>
+
+      <p>API parameters and responses</p>
+
+      <p>Explanation</p>
+
+      <p>Understand concepts and decisions</p>
+
+      <p>Why Redis caching is used</p>
+
+      <p>The distinction matters because a beginner tutorial and a production API reference serve different readers.</p>
+
+      <h2>4. Recommended Documentation Folder Structure</h2>
+
+      <p>For a React Native Bare CLI application with a Node.js backend:</p>
+
+      <pre><code>moviu/
+├── README.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── SECURITY.md
+│
+├── docs/
+│   ├── getting-started.md
+│   ├── architecture/
+│   │   ├── overview.md
+│   │   ├── mobile-architecture.md
+│   │   ├── backend-architecture.md
+│   │   └── diagrams/
+│   │
+│   ├── api/
+│   │   ├── authentication.md
+│   │   └── movies.md
+│   │
+│   ├── database/
+│   │   └── mongodb-schema.md
+│   │
+│   ├── infrastructure/
+│   │   ├── aws.md
+│   │   ├── docker.md
+│   │   └── terraform.md
+│   │
+│   ├── deployment/
+│   │   ├── android.md
+│   │   ├── ios.md
+│   │   └── backend.md
+│   │
+│   ├── operations/
+│   │   ├── monitoring.md
+│   │   ├── incident-response.md
+│   │   └── troubleshooting.md
+│   │
+│   └── adr/
+│       └── 0001-use-redis.md</code></pre>
+
+      <p>This is an example structure, not a requirement to create every file immediately.</p>
+
+      <h2>5. README.md — The Starting Point</h2>
+
+      <p>A README should help a developer understand the project and get started.</p>
+
+      <h3>Example</h3>
+
+      <pre><code># Moviu
+
+A movie discovery application built with
+React Native Bare CLI and Node.js.
+
+## Technology Stack
+
+- React Native
+- TypeScript
+- Node.js
+- MongoDB
+- Redis
+- AWS
+
+## Prerequisites
+
+- Node.js
+- npm
+- Android Studio or Xcode
+
+## Installation
+
+```bash
+npm install
+```
+
+## Development
+
+```bash
+npm start
+```
+
+## Documentation
+
+See [Architecture](docs/architecture/overview.md).
+
+## Troubleshooting
+
+See [Troubleshooting](docs/operations/troubleshooting.md).</code></pre>
+
+      <p>A production README should also explain the exact environment configuration and platform-specific commands.</p>
+
+      <h2>6. Architecture Documentation</h2>
+
+      <p>Architecture documentation explains how components interact.</p>
+
+      <p>React Native mobile app → AWS Application Load Balancer → Node.js backend → MongoDB Atlas, Redis, and Kafka → Background workers.</p>
+
+      <p>An architecture document should answer:</p>
+
+      <ul>
+<li>What components exist?</li>
+<li>What responsibilities does each component have?</li>
+<li>How do components communicate?</li>
+<li>Where is data stored?</li>
+<li>How is authentication handled?</li>
+<li>How does the system scale?</li>
+<li>What happens when a component fails?</li>
+</ul>
+
+      <p>Include a diagram, but also explain the diagram in text.</p>
+
+      <h2>7. API Documentation</h2>
+
+      <p>API documentation describes how clients interact with backend services.</p>
+
+      <h3>Example endpoint</h3>
+
+      <p>GET</p>
+
+      <p><code>/api/v1/movies/:id</code></p>
+
+      <p>Purpose: Retrieve details of a movie.</p>
+
+      <p>Path parameter: <code>id</code> — Movie identifier.</p>
+
+      <p>Successful response — 200</p>
+
+      <pre><code>{
+  &quot;id&quot;: &quot;movie_101&quot;,
+  &quot;title&quot;: &quot;Example Movie&quot;,
+  &quot;rating&quot;: 8.5
+}</code></pre>
+
+      <p>Possible errors: <code>400</code>, <code>401</code>, <code>404</code>, <code>500</code>, depending on the API contract.</p>
+
+      <p>Production API documentation should include authentication, headers, pagination, rate limits, validation rules, error schemas, and examples.</p>
+
+      <h2>8. OpenAPI / Swagger</h2>
+
+      <p>OpenAPI Specification provides a machine-readable way to describe HTTP APIs.</p>
+
+      <p>Example:</p>
+
+      <pre><code>openapi: 3.0.3
+info:
+  title: Moviu API
+  version: 1.0.0
+
+paths:
+  /movies:
+    get:
+      summary: List movies
+      responses:
+        &quot;200&quot;:
+          description: Movies returned successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    title:
+                      type: string</code></pre>
+
+      <p>OpenAPI definitions can support interactive documentation, SDK generation, request validation, and contract testing.</p>
+
+      <p>Useful tools include Swagger UI and Redoc.</p>
+
+      <h2>9. Code Documentation with TSDoc</h2>
+
+      <p>Document public functions, complex logic, and important contracts.</p>
+
+      <pre><code>/**
+ * Calculates the average movie rating.
+ *
+ * @param ratings - List of numeric ratings.
+ * @returns Average rating, or 0 for an empty list.
+ *
+ * @example
+ * calculateAverageRating([8, 9, 7]); // 8
+ */
+export function calculateAverageRating(
+  ratings: number[]
+): number {
+  if (ratings.length === 0) return 0;
+
+  const total = ratings.reduce(
+    (sum, rating) =&gt; sum + rating,
+    0
+  );
+
+  return total / ratings.length;
+}</code></pre>
+
+      <p>Avoid comments that merely repeat what obvious code already says. Explain intent, assumptions, edge cases, and non-obvious decisions.</p>
+
+      <h2>10. Database Documentation</h2>
+
+      <p>Database documentation should describe collections, relationships, indexes, and data lifecycle.</p>
+
+      <h3>Example MongoDB movie collection</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td><code>_id</code></td><td>ObjectId</td><td>Unique identifier</td></tr>
+<tr><td><code>title</code></td><td>String</td><td>Movie title</td></tr>
+<tr><td><code>genres</code></td><td>String[]</td><td>Movie genres</td></tr>
+<tr><td><code>rating</code></td><td>Number</td><td>Rating</td></tr>
+<tr><td><code>releaseDate</code></td><td>Date</td><td>Release date</td></tr>
+<tr><td><code>createdAt</code></td><td>Date</td><td>Creation timestamp</td></tr>
+</tbody>
+</table></div>
+
+      <p>Also document validation rules, indexes, retention policies, and migration procedures.</p>
+
+      <h2>11. Architecture Decision Records (ADRs)</h2>
+
+      <p>An ADR explains why an important technical decision was made.</p>
+
+      <p>Example: Choosing Redis for API caching.</p>
+
+      <pre><code># ADR-0001: Use Redis for API Caching
+
+## Status
+Accepted
+
+## Context
+Frequently requested movie metadata causes
+repeated database reads.
+
+## Decision
+Use Redis to cache selected movie responses.
+
+## Consequences
+Positive:
+- Reduced database load
+- Lower latency for cache hits
+
+Negative:
+- Cache invalidation complexity
+- Additional infrastructure cost
+
+## Alternatives
+- In-process caching
+- No caching</code></pre>
+
+      <p>ADRs are valuable because they preserve the reasoning behind a decision, not just the final implementation.</p>
+
+      <h2>12. Deployment Documentation</h2>
+
+      <p>A deployment guide should cover the complete release process.</p>
+
+      <p>Developer → GitHub → GitHub Actions → Tests → Docker build → Image registry → AWS deployment → Health checks.</p>
+
+      <p>A production deployment document should specify prerequisites, environment configuration, required permissions, deployment steps, health checks, rollback procedures, and post-deployment verification.</p>
+
+      <p>Never place real passwords, API keys, or private certificates inside documentation.</p>
+
+      <h2>13. Operational Runbooks</h2>
+
+      <p>A runbook is a step-by-step guide for handling operational events.</p>
+
+      <h3>Example: API returns HTTP 503</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Step</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Check load balancer target health</td></tr>
+<tr><td>2</td><td>Check whether backend processes are running</td></tr>
+<tr><td>3</td><td>Inspect application logs</td></tr>
+<tr><td>4</td><td>Verify backend listening ports</td></tr>
+<tr><td>5</td><td>Check reverse proxy configuration</td></tr>
+<tr><td>6</td><td>Verify security groups and connectivity</td></tr>
+<tr><td>7</td><td>Check CPU and memory pressure</td></tr>
+<tr><td>8</td><td>Apply an approved recovery procedure</td></tr>
+<tr><td>9</td><td>Verify the API and monitor recovery</td></tr>
+</tbody>
+</table></div>
+
+      <p>A strong runbook also identifies the owner, severity, escalation contact, safe rollback, and expected results.</p>
+
+      <h2>14. Troubleshooting Documentation</h2>
+
+      <p>Troubleshooting documents connect symptoms to diagnostic steps.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Symptom</th><th scope="col">Possible Cause</th><th scope="col">Investigation</th></tr></thead>
+<tbody>
+<tr><td>HTTP 503</td><td>Unhealthy upstream</td><td>Check target health and proxy logs</td></tr>
+<tr><td>HTTP 502</td><td>Invalid upstream response</td><td>Inspect gateway and backend logs</td></tr>
+<tr><td>HTTP 504</td><td>Upstream timeout</td><td>Inspect latency and timeout settings</td></tr>
+<tr><td>DNS failure</td><td>Incorrect or missing DNS records</td><td><code>dig</code></td></tr>
+<tr><td>TLS failure</td><td>Certificate or handshake problem</td><td><code>openssl s_client</code></td></tr>
+<tr><td>High memory</td><td>Leak or excessive allocations</td><td>Heap profiling</td></tr>
+<tr><td>Slow API</td><td>Database, CPU, or network bottleneck</td><td>Traces and metrics</td></tr>
+</tbody>
+</table></div>
+
+      <p>Document verified fixes separately from hypotheses.</p>
+
+      <h2>15. Documentation as Code</h2>
+
+      <p>Docs as Code means maintaining documentation using engineering workflows such as Git, pull requests, code reviews, and automated checks.</p>
+
+      <p>Write Markdown → Commit to Git → Open pull request → Technical review → Link and Markdown checks → Publish docs.</p>
+
+      <h3>Benefits</h3>
+
+      <ul>
+<li>Version history</li>
+<li>Peer review</li>
+<li>Documentation changes alongside code</li>
+<li>Automated quality checks</li>
+<li>Easier rollback and maintenance</li>
+</ul>
+
+      <h2>16. Documentation Tools</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Tool</th><th scope="col">Best Use</th></tr></thead>
+<tbody>
+<tr><td>Markdown</td><td>Lightweight documentation</td></tr>
+<tr><td>Docusaurus</td><td>Developer documentation portals</td></tr>
+<tr><td>MkDocs</td><td>Markdown-based documentation</td></tr>
+<tr><td>Mermaid</td><td>Architecture and sequence diagrams</td></tr>
+<tr><td>Swagger UI</td><td>Interactive API reference</td></tr>
+<tr><td>Redoc</td><td>API reference websites</td></tr>
+<tr><td>Storybook</td><td>UI component documentation</td></tr>
+<tr><td>Confluence</td><td>Collaborative internal documentation</td></tr>
+<tr><td>Notion</td><td>Team knowledge bases</td></tr>
+<tr><td>GitHub</td><td>Version-controlled docs</td></tr>
+</tbody>
+</table></div>
+
+      <h2>17. Interactive Documentation Quality Audit</h2>
+
+      <p>Review a technical document using this checklist.</p>
+
+      <p>Documentation Quality Score</p>
+
+      <form class="docs-checklist" aria-label="Documentation quality audit">
+<ul>
+<li><label><input type="checkbox"> <strong>Purpose</strong> — Clearly explains what the document covers.</label></li>
+<li><label><input type="checkbox"> <strong>Audience</strong> — Identifies who should use the document.</label></li>
+<li><label><input type="checkbox"> <strong>Prerequisites</strong> — Lists required tools, access, and knowledge.</label></li>
+<li><label><input type="checkbox"> <strong>Accuracy</strong> — Matches the current implementation.</label></li>
+<li><label><input type="checkbox"> <strong>Completeness</strong> — Covers necessary steps and edge cases.</label></li>
+<li><label><input type="checkbox"> <strong>Examples</strong> — Includes valid commands, code, or sample responses.</label></li>
+<li><label><input type="checkbox"> <strong>Architecture</strong> — Explains relevant component interactions.</label></li>
+<li><label><input type="checkbox"> <strong>Security</strong> — Does not expose secrets or unsafe instructions.</label></li>
+<li><label><input type="checkbox"> <strong>Troubleshooting</strong> — Describes common failures and diagnostics.</label></li>
+<li><label><input type="checkbox"> <strong>Ownership</strong> — Identifies who maintains the document.</label></li>
+</ul>
+<button type="reset">Reset Audit</button>
+</form>
+
+      <h2>18. Common Documentation Mistakes</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Mistake</th><th scope="col">Better Practice</th></tr></thead>
+<tbody>
+<tr><td>No README</td><td>Provide a clear project entry point</td></tr>
+<tr><td>Outdated instructions</td><td>Update docs with code changes</td></tr>
+<tr><td>Missing prerequisites</td><td>List dependencies and permissions</td></tr>
+<tr><td>Commands without explanation</td><td>Explain purpose and expected output</td></tr>
+<tr><td>Missing API errors</td><td>Document failure responses</td></tr>
+<tr><td>Diagrams without context</td><td>Explain relationships and boundaries</td></tr>
+<tr><td>Secrets in examples</td><td>Use placeholders</td></tr>
+<tr><td>No rollback steps</td><td>Document recovery procedures</td></tr>
+<tr><td>Duplicated information</td><td>Establish a single authoritative source</td></tr>
+<tr><td>No document owner</td><td>Assign maintenance responsibility</td></tr>
+</tbody>
+</table></div>
+
+      <h2>19. Technical Documentation Quiz — Score Out of 10</h2>
+
+      <p><strong>Question 1: What is the main purpose of a README?</strong></p>
+
+      <p>Introduce and explain project setup</p>
+
+      <p>Replace all source code</p>
+
+      <p>Store production passwords</p>
+
+      <p><strong>Question 2: Which standard describes HTTP APIs in a machine-readable format?</strong></p>
+
+      <p>SSH</p>
+
+      <p>OpenAPI</p>
+
+      <p>TCP</p>
+
+      <p><strong>Question 3: What does an ADR record?</strong></p>
+
+      <p>Only database passwords</p>
+
+      <p>Only deployment logs</p>
+
+      <p>Important architecture decisions and reasoning</p>
+
+      <p><strong>Question 4: What is an operational runbook?</strong></p>
+
+      <p>A step-by-step operational procedure</p>
+
+      <p>A UI color palette</p>
+
+      <p>A sorting algorithm</p>
+
+      <p><strong>Question 5: What does Docs as Code involve?</strong></p>
+
+      <p>Writing documentation only in source comments</p>
+
+      <p>Managing documentation with engineering workflows</p>
+
+      <p>Disabling documentation reviews</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Introduce and explain project setup</li>
+<li>OpenAPI</li>
+<li>Important architecture decisions and reasoning</li>
+<li>A step-by-step operational procedure</li>
+<li>Managing documentation with engineering workflows</li>
+</ol>
+</details>
+
+      <h2>20. Technical Documentation Readiness Checklist</h2>
+
+      <p>Technical Documentation Readiness</p>
+
+      <form class="docs-checklist" aria-label="Technical documentation readiness checklist">
+<ul>
+<li><label><input type="checkbox"> Understand documentation categories</label></li>
+<li><label><input type="checkbox"> Write a project README</label></li>
+<li><label><input type="checkbox"> Document development setup</label></li>
+<li><label><input type="checkbox"> Document system architecture</label></li>
+<li><label><input type="checkbox"> Document mobile architecture</label></li>
+<li><label><input type="checkbox"> Document backend architecture</label></li>
+<li><label><input type="checkbox"> Document API endpoints</label></li>
+<li><label><input type="checkbox"> Understand OpenAPI</label></li>
+<li><label><input type="checkbox"> Document database schemas</label></li>
+<li><label><input type="checkbox"> Document authentication flows</label></li>
+<li><label><input type="checkbox"> Write useful code comments</label></li>
+<li><label><input type="checkbox"> Create architecture decision records</label></li>
+<li><label><input type="checkbox"> Document AWS infrastructure</label></li>
+<li><label><input type="checkbox"> Document Docker and Terraform</label></li>
+<li><label><input type="checkbox"> Document CI/CD pipelines</label></li>
+<li><label><input type="checkbox"> Write deployment procedures</label></li>
+<li><label><input type="checkbox"> Write rollback procedures</label></li>
+<li><label><input type="checkbox"> Create operational runbooks</label></li>
+<li><label><input type="checkbox"> Document troubleshooting</label></li>
+<li><label><input type="checkbox"> Set up documentation reviews and maintenance</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>21. Codex Prompt — Generate Project Documentation</h2>
+
+      <p>Act as a senior Technical Writer, Software Architect, React Native Engineer, Node.js Engineer, and AWS Solutions Architect.</p>
+
+      <p>Analyze my existing project and prepare production-quality technical documentation.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Inspect the repository structure and technology stack.</li>
+<li>Create a documentation inventory and identify missing documents.</li>
+<li>Draft a complete README.md with prerequisites, installation, environment configuration, and development commands.</li>
+<li>Document React Native Bare CLI architecture and navigation.</li>
+<li>Document Node.js backend architecture, modules, and service boundaries.</li>
+<li>Document REST APIs using OpenAPI where appropriate.</li>
+<li>Document MongoDB collections, relationships, and indexes.</li>
+<li>Document Redis caching, Kafka messaging, and BullMQ background jobs if present.</li>
+<li>Document AWS infrastructure, Docker, Terraform, and networking.</li>
+<li>Document GitHub Actions and CI/CD workflows.</li>
+<li>Write deployment, rollback, and incident-response runbooks.</li>
+<li>Add Mermaid architecture and sequence diagrams.</li>
+<li>Create architecture decision records for important existing decisions.</li>
+<li>Add troubleshooting guides for common production failures.</li>
+<li>Validate documented commands and configuration against actual repository files.</li>
+<li>Clearly mark any missing information as TODO or Needs Verification instead of inventing details.</li>
+</ol>
+
+      <p>First perform a read-only audit and show the proposed documentation structure. Do not modify files until I approve the plan.</p>
+
+      <h2>22. Technical Documentation Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Technical Documentation Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Documentation Types</td><td>P0</td></tr>
+<tr><td>3</td><td>Markdown</td><td>P0</td></tr>
+<tr><td>4</td><td>README Writing</td><td>P0</td></tr>
+<tr><td>5</td><td>Developer Setup Guides</td><td>P0</td></tr>
+<tr><td>6</td><td>Architecture Documentation</td><td>P0</td></tr>
+<tr><td>7</td><td>Mermaid Diagrams</td><td>P0</td></tr>
+<tr><td>8</td><td>API Documentation</td><td>P0</td></tr>
+<tr><td>9</td><td>OpenAPI / Swagger</td><td>P0</td></tr>
+<tr><td>10</td><td>TSDoc and Code Comments</td><td>P0</td></tr>
+<tr><td>11</td><td>Database Documentation</td><td>P0</td></tr>
+<tr><td>12</td><td>Architecture Decision Records</td><td>P0</td></tr>
+<tr><td>13</td><td>Infrastructure Documentation</td><td>P0</td></tr>
+<tr><td>14</td><td>CI/CD Documentation</td><td>P0</td></tr>
+<tr><td>15</td><td>Deployment Guides</td><td>P0</td></tr>
+<tr><td>16</td><td>Operational Runbooks</td><td>P0</td></tr>
+<tr><td>17</td><td>Troubleshooting Guides</td><td>P0</td></tr>
+<tr><td>18</td><td>Documentation as Code</td><td>P0</td></tr>
+<tr><td>19</td><td>Documentation Automation</td><td>P1</td></tr>
+<tr><td>20</td><td>Production Documentation Audit</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Technical documentation is part of production engineering, not an optional final step. The most valuable documents are a reliable README, architecture diagrams, API reference, database schema, deployment guide, runbooks, and ADRs.</p>
+
+      <p>Next recommended topic: 269. Software Architecture Patterns — Layered Architecture, Clean Architecture, Hexagonal Architecture, Microservices, Event-Driven Architecture, and Production Design. </p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

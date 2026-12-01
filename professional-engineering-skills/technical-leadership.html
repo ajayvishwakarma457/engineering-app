@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Technical Leadership | Engineering-App</title>
+  <title>Technical Leadership — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .leadership-checklist ul { list-style: none; padding-left: 0; }
+    .leadership-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,493 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Technical Leadership</h1>
+    <article class="prose">
+      <h1>275. Technical Leadership — Complete Developer Guide</h1>
+
+      <h2>What is Technical Leadership?</h2>
+
+      <p>Technical Leadership is the ability to guide engineering decisions, improve code quality, mentor developers, solve complex problems, and help a team deliver reliable software.</p>
+
+      <p>A technical leader does more than write code. They help other engineers make good decisions and become more effective.</p>
+
+      <p>Priority: P0 — Essential for Senior Developers, Tech Leads, Staff Engineers, and Software Architects.</p>
+
+      <h2>1. How Technical Leadership Works</h2>
+
+      <p>Technical leadership connects architecture decisions, mentorship, engineering quality, delivery, stakeholder communication, and production reliability to engineering outcomes.</p>
+
+      <p>The goal is not to make every technical decision personally. It is to build a team capable of making sound decisions consistently.</p>
+
+      <h2>2. Technical Leader vs Senior Developer vs Engineering Manager</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Role</th><th scope="col">Primary Responsibility</th></tr></thead>
+<tbody>
+<tr><td>Senior Developer</td><td>Owns complex implementations and improves code quality</td></tr>
+<tr><td>Tech Lead</td><td>Coordinates technical direction and engineering execution</td></tr>
+<tr><td>Staff Engineer</td><td>Influences architecture and technical strategy across teams</td></tr>
+<tr><td>Engineering Manager</td><td>Leads people, staffing, performance, and team delivery</td></tr>
+<tr><td>Software Architect</td><td>Designs and governs important architectural decisions</td></tr>
+</tbody>
+</table></div>
+
+      <p>These responsibilities can overlap depending on the organization.</p>
+
+      <p>A technical leader may have no direct reports and still have substantial influence.</p>
+
+      <h2>3. Ten Core Technical Leadership Skills</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Skill</th><th scope="col">Why It Matters</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>System Design</td><td>Build scalable, maintainable systems</td><td>P0</td></tr>
+<tr><td>Architecture Decision-Making</td><td>Choose solutions based on trade-offs</td><td>P0</td></tr>
+<tr><td>Code Reviews</td><td>Maintain engineering quality</td><td>P0</td></tr>
+<tr><td>Mentorship</td><td>Help developers improve</td><td>P0</td></tr>
+<tr><td>Technical Communication</td><td>Explain complex ideas clearly</td><td>P0</td></tr>
+<tr><td>Problem Solving</td><td>Lead investigations into difficult failures</td><td>P0</td></tr>
+<tr><td>Project Estimation</td><td>Plan realistic engineering work</td><td>P0</td></tr>
+<tr><td>Prioritization</td><td>Focus on high-value work</td><td>P0</td></tr>
+<tr><td>Production Ownership</td><td>Ensure reliability and recovery</td><td>P0</td></tr>
+<tr><td>Conflict Resolution</td><td>Resolve disagreements constructively</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Technical Decision-Making</h2>
+
+      <p>A technical leader should not select a technology simply because it is popular.</p>
+
+      <p>Instead, evaluate:</p>
+
+      <ul>
+<li>Business requirements</li>
+<li>Expected traffic and scalability</li>
+<li>Team expertise</li>
+<li>Infrastructure costs</li>
+<li>Security and reliability</li>
+<li>Operational complexity</li>
+<li>Long-term maintainability</li>
+</ul>
+
+      <h3>Example — ECS vs EKS</h3>
+
+      <p>Suppose a team wants to deploy a Node.js backend on AWS.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Consideration</th><th scope="col">ECS</th><th scope="col">EKS</th></tr></thead>
+<tbody>
+<tr><td>AWS-native orchestration</td><td>Yes</td><td>Kubernetes on AWS</td></tr>
+<tr><td>Operational complexity</td><td>Often lower</td><td>Often higher</td></tr>
+<tr><td>Kubernetes compatibility</td><td>No</td><td>Yes</td></tr>
+<tr><td>Team learning requirements</td><td>ECS knowledge</td><td>Kubernetes knowledge</td></tr>
+<tr><td>Good fit</td><td>AWS-focused container workloads</td><td>Teams needing Kubernetes capabilities</td></tr>
+</tbody>
+</table></div>
+
+      <p>A good technical leader asks:</p>
+
+      <p>“What problem are we solving, and what is the simplest architecture that satisfies our requirements?”</p>
+
+      <p>The decision and its trade-offs should be documented in an Architecture Decision Record (ADR).</p>
+
+      <h2>5. Architecture Ownership</h2>
+
+      <p>A technical leader should help establish architectural boundaries.</p>
+
+      <p>For example, consider this hypothetical Moviu backend:</p>
+
+      <p>React Native Bare CLI app → AWS load balancer → Node.js API instances → Redis, MongoDB Atlas, and Kafka / BullMQ → Background workers.</p>
+
+      <p>A technical leader should ensure that engineers understand component responsibilities, failure behavior, deployment dependencies, and the reasons behind architectural choices.</p>
+
+      <p>They should also challenge unnecessary complexity. Not every application needs microservices, Kafka, or Kubernetes.</p>
+
+      <h2>6. Code Quality Leadership</h2>
+
+      <p>Technical leadership includes creating a culture where quality is a shared responsibility.</p>
+
+      <h3>Example — Poor API Implementation</h3>
+
+      <pre><code>app.get(&quot;/movies&quot;, async (req, res) =&gt; {
+  const movies = await Movie.find({});
+  res.json(movies);
+});</code></pre>
+
+      <p>Potential concerns include unbounded queries, missing error handling, and unnecessary data retrieval.</p>
+
+      <p>A technical leader should explain the risk and guide the team toward an appropriate solution rather than simply rewriting the code themselves.</p>
+
+      <h3>Review priorities</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Area</th><th scope="col">What to Enforce</th></tr></thead>
+<tbody>
+<tr><td>Correctness</td><td>Meets acceptance criteria</td></tr>
+<tr><td>Security</td><td>Authentication, authorization, validation</td></tr>
+<tr><td>Performance</td><td>Efficient queries and bounded workloads</td></tr>
+<tr><td>Testing</td><td>Meaningful automated coverage</td></tr>
+<tr><td>Maintainability</td><td>Clear responsibilities and interfaces</td></tr>
+<tr><td>Observability</td><td>Useful logs, metrics, and traces</td></tr>
+<tr><td>Reliability</td><td>Safe failure and recovery behavior</td></tr>
+</tbody>
+</table></div>
+
+      <h2>7. Mentorship and Developer Growth</h2>
+
+      <p>Mentorship is a major part of technical leadership.</p>
+
+      <p>Example: A Junior Developer Introduces an N+1 Query</p>
+
+      <p>Instead of saying:</p>
+
+      <blockquote><p>This implementation is wrong. Rewrite it.</p></blockquote>
+
+      <p>A stronger response is:</p>
+
+      <blockquote><p>This loop performs a database query for every movie. What happens when we process 10,000 movies? Can we investigate a batch-query approach?</p></blockquote>
+
+      <p>The second response teaches the underlying performance concept and encourages independent problem-solving.</p>
+
+      <h3>Mentorship techniques</h3>
+
+      <ul>
+<li>Pair programming</li>
+<li>Constructive code reviews</li>
+<li>Architecture walkthroughs</li>
+<li>Technical learning sessions</li>
+<li>Delegating ownership</li>
+<li>Giving actionable feedback</li>
+<li>Encouraging independent decisions</li>
+</ul>
+
+      <h2>8. Delegation vs Micromanagement</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Micromanagement</th><th scope="col">Effective Delegation</th></tr></thead>
+<tbody>
+<tr><td>Dictates every implementation detail</td><td>Explains desired outcomes and constraints</td></tr>
+<tr><td>Requires approval for minor decisions</td><td>Defines clear decision boundaries</td></tr>
+<tr><td>Frequently interrupts developers</td><td>Establishes useful checkpoints</td></tr>
+<tr><td>Takes ownership away</td><td>Builds accountability</td></tr>
+<tr><td>Creates bottlenecks</td><td>Increases team autonomy</td></tr>
+</tbody>
+</table></div>
+
+      <p>Technical leadership means increasing the team&#x27;s capability, not making yourself indispensable.</p>
+
+      <h2>9. Technical Communication</h2>
+
+      <p>A technical leader must communicate with both engineers and nontechnical stakeholders.</p>
+
+      <h3>Example: Explaining Redis</h3>
+
+      <p>To a developer:</p>
+
+      <blockquote><p>Redis can provide shared caching across API instances, reducing repeated database reads. We need to define TTL, invalidation, and fallback behavior.</p></blockquote>
+
+      <p>To a product manager:</p>
+
+      <blockquote><p>Caching may help frequently requested movie data load faster, but it introduces additional infrastructure cost and maintenance.</p></blockquote>
+
+      <p>The underlying decision is the same. The explanation changes to match the audience.</p>
+
+      <h2>10. Managing Technical Debt</h2>
+
+      <p>Technical debt represents future costs or constraints introduced by technical decisions, shortcuts, or changing requirements.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Code Debt</td><td>Large functions with unclear responsibilities</td></tr>
+<tr><td>Architecture Debt</td><td>Tight coupling between services</td></tr>
+<tr><td>Testing Debt</td><td>Critical flows without automated tests</td></tr>
+<tr><td>Infrastructure Debt</td><td>Manual, error-prone deployments</td></tr>
+<tr><td>Documentation Debt</td><td>Missing architecture and runbooks</td></tr>
+<tr><td>Security Debt</td><td>Outdated dependencies or excessive permissions</td></tr>
+</tbody>
+</table></div>
+
+      <p>Not all technical debt must be eliminated immediately.</p>
+
+      <p>A technical leader prioritizes it according to risk, business impact, and the cost of delaying remediation.</p>
+
+      <h2>11. Engineering Trade-Off Simulator</h2>
+
+      <p>You are leading a team building a new notification feature.</p>
+
+      <p>Requirements:</p>
+
+      <ul>
+<li>Moderate initial traffic</li>
+<li>A small backend team</li>
+<li>Existing Node.js infrastructure</li>
+<li>Asynchronous notification delivery</li>
+<li>Limited operational budget</li>
+</ul>
+
+      <p>Which approach would you investigate first?</p>
+
+      <p>A. Build a large Kubernetes microservices platform immediately</p>
+
+      <p>B. Evaluate a managed queue or an existing job-processing solution against the requirements</p>
+
+      <p>C. Send all notifications synchronously inside API requests</p>
+
+      <label for="leadership-reasoning">Your reasoning (optional)</label>
+<textarea id="leadership-reasoning" rows="4"></textarea>
+
+      <details><summary>Evaluate Decision</summary><p>B. Evaluate a managed queue or an existing job-processing solution. It supports asynchronous delivery with less operational overhead for a small team.</p></details>
+
+      <h2>12. Incident Leadership</h2>
+
+      <p>During a production incident, a technical leader coordinates investigation and recovery.</p>
+
+      <p>Production alert → Assess user impact → Assign incident roles → Investigate with evidence → Mitigate or roll back → Verify recovery → Blameless postmortem → Prevent recurrence.</p>
+
+      <h3>Important responsibilities</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Responsibility</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Incident Coordination</td><td>Assign investigation ownership</td></tr>
+<tr><td>Communication</td><td>Update affected stakeholders</td></tr>
+<tr><td>Technical Investigation</td><td>Examine logs, metrics, and traces</td></tr>
+<tr><td>Risk Management</td><td>Avoid unsafe production changes</td></tr>
+<tr><td>Recovery</td><td>Roll back or apply a verified fix</td></tr>
+<tr><td>Prevention</td><td>Improve monitoring and safeguards</td></tr>
+</tbody>
+</table></div>
+
+      <p>A leader should create clarity during an incident rather than assigning blame.</p>
+
+      <h2>13. Balancing Speed, Quality, and Cost</h2>
+
+      <p>Engineering decisions often involve competing constraints.</p>
+
+      <p>Conceptual illustration: speed, quality, and cost often influence one another, but they are not always mutually exclusive.</p>
+
+      <p>For example, automated testing may require an initial investment but can improve both delivery speed and quality over time.</p>
+
+      <p>Good technical leaders optimize for sustainable outcomes rather than one isolated metric.</p>
+
+      <h2>14. Engineering Metrics for Technical Leaders</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">What It Helps Evaluate</th></tr></thead>
+<tbody>
+<tr><td>Deployment Frequency</td><td>How often changes reach production</td></tr>
+<tr><td>Lead Time for Changes</td><td>How quickly changes move to production</td></tr>
+<tr><td>Change Failure Rate</td><td>How frequently deployments cause failures</td></tr>
+<tr><td>Failed Deployment Recovery Time</td><td>How quickly failed deployments are recovered</td></tr>
+<tr><td>Defect Escape Rate</td><td>Defects found after release</td></tr>
+<tr><td>Incident Frequency</td><td>Production reliability trends</td></tr>
+<tr><td>Review Cycle Time</td><td>Pull request workflow</td></tr>
+<tr><td>Team Satisfaction</td><td>Engineering environment and sustainability</td></tr>
+</tbody>
+</table></div>
+
+      <p>Metrics should be interpreted in context and not used as simplistic individual productivity rankings.</p>
+
+      <h2>15. Technical Leadership and AI</h2>
+
+      <p>AI tools can support technical leaders in:</p>
+
+      <ul>
+<li>Reviewing architecture proposals</li>
+<li>Summarizing pull requests</li>
+<li>Identifying potential security issues</li>
+<li>Generating test cases</li>
+<li>Drafting ADRs</li>
+<li>Reviewing technical documentation</li>
+<li>Investigating logs</li>
+<li>Exploring implementation alternatives</li>
+</ul>
+
+      <p>However, the leader remains responsible for verifying recommendations, protecting sensitive information, and making accountable decisions.</p>
+
+      <p>AI assistance should improve engineering judgment, not replace it.</p>
+
+      <h2>16. Interactive Technical Leadership Self-Assessment</h2>
+
+      <p>Rate Your Technical Leadership Skills</p>
+
+      <form class="leadership-checklist" aria-label="Technical leadership self-assessment">
+<ul>
+<li><label>System Design <select><option value="">Select your level</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+<li><label>Architecture Decisions <select><option value="">Select your level</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+<li><label>Code Reviews <select><option value="">Select your level</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+<li><label>Mentorship <select><option value="">Select your level</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+<li><label>Technical Communication <select><option value="">Select your level</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+<li><label>Project Estimation <select><option value="">Select your level</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+<li><label>Prioritization <select><option value="">Select your level</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+<li><label>Incident Management <select><option value="">Select your level</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+<li><label>Security and Reliability <select><option value="">Select your level</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+<li><label>Cross-Team Collaboration <select><option value="">Select your level</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+</ul>
+<button type="reset">Reset Assessment</button>
+</form>
+
+      <p>This is a reflective exercise, not a validated professional competency assessment.</p>
+
+      <h2>17. Technical Leadership Quiz — Score Out of 10</h2>
+
+      <p><strong>Question 1: What is the primary purpose of technical leadership?</strong></p>
+
+      <p>Write all the code personally</p>
+
+      <p>Enable teams to make good decisions and deliver reliable software</p>
+
+      <p>Approve every minor change</p>
+
+      <p><strong>Question 2: How should a technical leader select a technology?</strong></p>
+
+      <p>Evaluate requirements and trade-offs</p>
+
+      <p>Choose the newest technology</p>
+
+      <p>Copy a competitor&#x27;s architecture</p>
+
+      <p><strong>Question 3: What is effective delegation?</strong></p>
+
+      <p>Assign tasks without context</p>
+
+      <p>Control every implementation detail</p>
+
+      <p>Explain outcomes, constraints, and ownership</p>
+
+      <p><strong>Question 4: How should production incidents be handled?</strong></p>
+
+      <p>Use evidence, coordinate recovery, and prevent recurrence</p>
+
+      <p>Immediately blame the developer</p>
+
+      <p>Change every service configuration</p>
+
+      <p><strong>Question 5: What makes a useful code review comment?</strong></p>
+
+      <p>Personal criticism</p>
+
+      <p>Specific impact and actionable guidance</p>
+
+      <p>Only saying &#x27;wrong&#x27;</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Enable teams to make good decisions and deliver reliable software</li>
+<li>Evaluate requirements and trade-offs</li>
+<li>Explain outcomes, constraints, and ownership</li>
+<li>Use evidence, coordinate recovery, and prevent recurrence</li>
+<li>Specific impact and actionable guidance</li>
+</ol>
+</details>
+
+      <h2>18. Technical Leadership Readiness Checklist</h2>
+
+      <p>Leadership Readiness</p>
+
+      <form class="leadership-checklist" aria-label="Technical leadership readiness checklist">
+<ul>
+<li><label><input type="checkbox"> Explain architectural trade-offs</label></li>
+<li><label><input type="checkbox"> Write and review ADRs</label></li>
+<li><label><input type="checkbox"> Lead technical design discussions</label></li>
+<li><label><input type="checkbox"> Conduct constructive code reviews</label></li>
+<li><label><input type="checkbox"> Mentor less-experienced developers</label></li>
+<li><label><input type="checkbox"> Delegate with clear ownership</label></li>
+<li><label><input type="checkbox"> Estimate engineering work</label></li>
+<li><label><input type="checkbox"> Identify critical dependencies</label></li>
+<li><label><input type="checkbox"> Prioritize technical debt</label></li>
+<li><label><input type="checkbox"> Communicate with product stakeholders</label></li>
+<li><label><input type="checkbox"> Define engineering standards</label></li>
+<li><label><input type="checkbox"> Understand CI/CD quality gates</label></li>
+<li><label><input type="checkbox"> Review security risks</label></li>
+<li><label><input type="checkbox"> Analyze performance bottlenecks</label></li>
+<li><label><input type="checkbox"> Coordinate production incidents</label></li>
+<li><label><input type="checkbox"> Write incident postmortems</label></li>
+<li><label><input type="checkbox"> Improve engineering observability</label></li>
+<li><label><input type="checkbox"> Manage technical disagreements</label></li>
+<li><label><input type="checkbox"> Measure engineering outcomes</label></li>
+<li><label><input type="checkbox"> Develop other technical leaders</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>19. Codex Prompt — Technical Leadership Audit</h2>
+
+      <p>Act as a Principal Software Engineer, Technical Lead, Staff Engineer, and AWS Solutions Architect.</p>
+
+      <p>Perform a read-only technical leadership assessment of my existing software project.</p>
+
+      <p>Review:</p>
+
+      <ol>
+<li>Overall software architecture and component boundaries.</li>
+<li>Important technical decisions and missing ADRs.</li>
+<li>Code quality, maintainability, and consistency.</li>
+<li>React Native Bare CLI engineering practices.</li>
+<li>Node.js and TypeScript backend architecture.</li>
+<li>Database, caching, and messaging design.</li>
+<li>Testing strategy and code review practices.</li>
+<li>CI/CD pipelines and deployment reliability.</li>
+<li>AWS infrastructure risks and operational complexity.</li>
+<li>Security, observability, and incident readiness.</li>
+<li>Technical debt and opportunities for simplification.</li>
+<li>Documentation and onboarding quality.</li>
+<li>Opportunities to improve developer productivity.</li>
+<li>Risks requiring architectural review.</li>
+<li>Recommended engineering priorities for the next quarter.</li>
+</ol>
+
+      <p>For each recommendation:</p>
+
+      <ul>
+<li>Explain the underlying problem.</li>
+<li>Provide supporting code or configuration evidence.</li>
+<li>Describe business and technical impact.</li>
+<li>Estimate relative effort and risk.</li>
+<li>Recommend an owner role.</li>
+<li>Identify dependencies and validation steps.</li>
+</ul>
+
+      <p>Separate confirmed findings from assumptions.</p>
+
+      <p>Do not modify code, infrastructure, or configuration without approval.</p>
+
+      <p>First provide a prioritized technical leadership report.</p>
+
+      <h2>20. Technical Leadership Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Technical Leadership Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Senior Engineer vs Tech Lead</td><td>P0</td></tr>
+<tr><td>3</td><td>Architecture Ownership</td><td>P0</td></tr>
+<tr><td>4</td><td>Technical Decision-Making</td><td>P0</td></tr>
+<tr><td>5</td><td>Architecture Decision Records</td><td>P0</td></tr>
+<tr><td>6</td><td>Code Quality Leadership</td><td>P0</td></tr>
+<tr><td>7</td><td>Mentorship</td><td>P0</td></tr>
+<tr><td>8</td><td>Effective Delegation</td><td>P0</td></tr>
+<tr><td>9</td><td>Technical Communication</td><td>P0</td></tr>
+<tr><td>10</td><td>Stakeholder Management</td><td>P0</td></tr>
+<tr><td>11</td><td>Engineering Estimation</td><td>P0</td></tr>
+<tr><td>12</td><td>Prioritization</td><td>P0</td></tr>
+<tr><td>13</td><td>Technical Debt Management</td><td>P0</td></tr>
+<tr><td>14</td><td>Conflict Resolution</td><td>P0</td></tr>
+<tr><td>15</td><td>Incident Leadership</td><td>P0</td></tr>
+<tr><td>16</td><td>Engineering Metrics</td><td>P0</td></tr>
+<tr><td>17</td><td>Cross-Team Collaboration</td><td>P0</td></tr>
+<tr><td>18</td><td>Product Thinking for Tech Leads</td><td>P0</td></tr>
+<tr><td>19</td><td>AI-Assisted Engineering Leadership</td><td>P1</td></tr>
+<tr><td>20</td><td>Technical Leadership Simulation</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Technical Leadership means making sound technical decisions, developing other engineers, maintaining engineering quality, and guiding teams toward reliable business outcomes.</p>
+
+      <p>A strong technical leader is measured not only by what they build personally, but also by how much more effective the team becomes.</p>
+
+      <p>Next recommended topic: 276. Engineering Management — Team Planning, Hiring, Performance, Delivery, Stakeholder Management, and Engineering Productivity. </p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

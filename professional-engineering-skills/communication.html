@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Communication | Engineering-App</title>
+  <title>Communication — Complete Software Engineer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .communication-checklist ul { list-style: none; padding-left: 0; }
+    .communication-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,369 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Communication</h1>
+    <article class="prose">
+      <h1>284. Communication — Complete Software Engineer Guide</h1>
+
+      <h2>What is Communication in Software Engineering?</h2>
+
+      <p>Communication is the ability to explain technical ideas, discuss problems, share progress, document decisions, and collaborate effectively with developers, managers, clients, and stakeholders.</p>
+
+      <p>Priority: P0 — Essential for Senior Developers, Tech Leads, Architects, and Engineering Managers.</p>
+
+      <p>A developer who writes excellent code but cannot explain decisions, risks, or trade-offs will struggle to lead complex projects.</p>
+
+      <h2>1. How Effective Engineering Communication Works</h2>
+
+      <p>Understand the problem → Identify the audience → Organize key information → Communicate clearly → Listen and ask questions → Confirm understanding → Agree on actions and owners → Follow up.</p>
+
+      <h2>2. Ten Essential Communication Skills</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Skill</th><th scope="col">Why it matters</th></tr></thead>
+<tbody>
+<tr><td>Clear Explanation</td><td>Makes complex technical concepts understandable</td></tr>
+<tr><td>Active Listening</td><td>Prevents incorrect assumptions</td></tr>
+<tr><td>Technical Writing</td><td>Creates useful documentation</td></tr>
+<tr><td>Asking Questions</td><td>Clarifies requirements</td></tr>
+<tr><td>Giving Feedback</td><td>Improves code and teamwork</td></tr>
+<tr><td>Receiving Feedback</td><td>Accelerates learning</td></tr>
+<tr><td>Conflict Resolution</td><td>Helps teams make decisions</td></tr>
+<tr><td>Stakeholder Communication</td><td>Connects engineering with business goals</td></tr>
+<tr><td>Incident Communication</td><td>Keeps teams informed during outages</td></tr>
+<tr><td>Decision Communication</td><td>Explains technical trade-offs and consequences</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Technical vs Non-Technical Communication</h2>
+
+      <p>Consider a slow Moviu API.</p>
+
+      <p>Communication with developers</p>
+
+      <p>&quot;The <code>/api/movies</code> endpoint has a p95 latency of 1.8 seconds. MongoDB query execution appears to be the primary contributor. We need to inspect the query plan and index usage.&quot;</p>
+
+      <p>Communication with product managers</p>
+
+      <p>&quot;Movie search is responding slowly, which may affect user experience. We&#x27;re investigating the database queries and will share an update after measuring the impact.&quot;</p>
+
+      <p>Both messages describe the same hypothetical issue, but the level of technical detail changes with the audience.</p>
+
+      <h2>4. Bad vs Good Engineering Communication</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Bad Communication</th><th scope="col">Better Communication</th></tr></thead>
+<tbody>
+<tr><td>&quot;API is slow.&quot;</td><td>&quot;Movie search p95 latency increased from 300 ms to 1.8 s.&quot;</td></tr>
+<tr><td>&quot;MongoDB is broken.&quot;</td><td>&quot;MongoDB queries are timing out; root cause is still under investigation.&quot;</td></tr>
+<tr><td>&quot;I&#x27;ll finish soon.&quot;</td><td>&quot;I expect to complete the implementation by 4 PM, assuming tests pass.&quot;</td></tr>
+<tr><td>&quot;Your code is wrong.&quot;</td><td>&quot;This query may scan too many documents. Can we inspect the execution plan?&quot;</td></tr>
+<tr><td>&quot;Everything is working.&quot;</td><td>&quot;The main flow passed testing; edge cases and load testing are pending.&quot;</td></tr>
+</tbody>
+</table></div>
+
+      <p>Rule: Communicate facts, evidence, impact, uncertainty, and next actions. Avoid vague claims.</p>
+
+      <h2>5. The SBAR Communication Framework</h2>
+
+      <p>SBAR is useful for technical incidents, escalations, and concise status updates.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Element</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>S — Situation</td><td>What&#x27;s happening?</td><td>Movie search is slow</td></tr>
+<tr><td>B — Background</td><td>Relevant context</td><td>Latency increased after deployment</td></tr>
+<tr><td>A — Assessment</td><td>What do we know?</td><td>Slow database queries are suspected</td></tr>
+<tr><td>R — Recommendation</td><td>What should happen next?</td><td>Inspect query plans and compare against baseline</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Example</h3>
+
+      <blockquote><p>Situation: The Moviu movie-search API is responding slowly.</p></blockquote>
+
+      <p>&gt;</p>
+
+      <blockquote><p>Background: The issue appeared after the latest deployment.</p></blockquote>
+
+      <p>&gt;</p>
+
+      <blockquote><p>Assessment: MongoDB query duration has increased, but the cause is not yet confirmed.</p></blockquote>
+
+      <p>&gt;</p>
+
+      <blockquote><p>Recommendation: Compare query plans before and after deployment, then decide whether rollback or optimization is appropriate.</p></blockquote>
+
+      <h2>6. Communication During Production Incidents</h2>
+
+      <p>Detect the incident → Confirm user impact → Notify the team and assign an incident owner → Share facts and unknowns → Investigate and mitigate → Send timed updates. Once resolved, confirm recovery and hold a post-incident review.</p>
+
+      <p>During incidents, communication should answer four questions:</p>
+
+      <ul>
+<li>What is affected?</li>
+<li>What is the current impact?</li>
+<li>What is being done?</li>
+<li>When is the next update?</li>
+</ul>
+
+      <p>Avoid announcing that an incident is resolved until recovery has been verified.</p>
+
+      <h2>7. Interactive Communication Practice</h2>
+
+      <p>Scenario: Your Moviu API is returning HTTP 503 errors.</p>
+
+      <p>You have confirmed that some users cannot access the service, but the root cause is unknown.</p>
+
+      <p>Which update should you send to the team?</p>
+
+      <p>A. &quot;The server is broken. I&#x27;ll fix it.&quot;</p>
+
+      <p>B. &quot;We&#x27;re investigating elevated HTTP 503 errors affecting API access. The root cause is not yet confirmed. We&#x27;re checking the load balancer and application health and will update in 15 minutes.&quot;</p>
+
+      <p>C. &quot;AWS is causing the problem. We need to change the infrastructure.&quot;</p>
+
+      <details><summary>Evaluate My Answer</summary><p>B. This update states the confirmed impact, identifies what is still unknown, describes the investigation, and sets a time for the next update.</p></details>
+
+      <h2>8. Communication in Code Reviews</h2>
+
+      <p>Good code review comments should be specific, respectful, and actionable.</p>
+
+      <p>Weak review:</p>
+
+      <p>&quot;This code is bad. Rewrite it.&quot;</p>
+
+      <p>Strong review:</p>
+
+      <p>&quot;This endpoint retrieves all matching movie documents without pagination. That could increase memory usage as the collection grows. Could we add a bounded limit and pagination?&quot;</p>
+
+      <p>The second comment explains the problem, impact, and possible improvement.</p>
+
+      <h2>9. Communication in System Design Discussions</h2>
+
+      <p>When presenting an architecture, use this structure:</p>
+
+      <ol>
+<li>Requirements: What are we building?</li>
+<li>Constraints: Traffic, cost, reliability, security.</li>
+<li>Options: Which approaches are available?</li>
+<li>Trade-offs: What does each option improve or sacrifice?</li>
+<li>Decision: Which approach is selected and why?</li>
+<li>Risks: What could go wrong?</li>
+<li>Validation: How will we know it works?</li>
+</ol>
+
+      <p>For example, don&#x27;t simply announce, &quot;We should use Kafka.&quot;</p>
+
+      <p>Explain which reliability or throughput requirement Kafka addresses, why simpler alternatives are insufficient, and what operational costs it introduces.</p>
+
+      <h2>10. Written vs Verbal Communication</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Written</th><th scope="col">Verbal</th></tr></thead>
+<tbody>
+<tr><td>Architecture Decision Records</td><td>Design discussions</td></tr>
+<tr><td>API documentation</td><td>Technical interviews</td></tr>
+<tr><td>Pull request descriptions</td><td>Code review meetings</td></tr>
+<tr><td>Incident reports</td><td>Incident coordination calls</td></tr>
+<tr><td>Project status updates</td><td>Sprint planning</td></tr>
+<tr><td>Technical proposals</td><td>Stakeholder presentations</td></tr>
+</tbody>
+</table></div>
+
+      <p>Use written communication when decisions need to be preserved and reviewed later.</p>
+
+      <p>Use verbal communication when rapid clarification or collaborative problem-solving is important.</p>
+
+      <h2>11. Interactive Technical Message Builder</h2>
+
+      <p>This example shows the four fields in a structured engineering update.</p>
+
+      <p>Situation</p>
+
+      <p>User or business impact</p>
+
+      <p>Current action</p>
+
+      <p>Next update</p>
+
+      <p>Generated Status Update</p>
+
+      <p>Situation: Movie search API latency is elevated</p>
+
+      <p>Impact: Some users experience slow search results</p>
+
+      <p>Current action: Investigating MongoDB query performance</p>
+
+      <p>Next update: In 15 minutes</p>
+
+      <h2>12. Communication Mistakes to Avoid</h2>
+
+      <ul>
+<li>Using unnecessary jargon with non-technical audiences.</li>
+<li>Making promises without understanding dependencies.</li>
+<li>Hiding risks until deadlines are missed.</li>
+<li>Confusing assumptions with confirmed facts.</li>
+<li>Sending long messages without a clear conclusion.</li>
+<li>Interrupting instead of listening.</li>
+<li>Criticizing people rather than reviewing ideas.</li>
+<li>Ending meetings without decisions or owners.</li>
+<li>Claiming something is complete before validation.</li>
+<li>Failing to follow up on commitments.</li>
+</ul>
+
+      <h2>13. Communication Skills Checklist</h2>
+
+      <p>Communication Skills Assessment</p>
+
+      <form class="communication-checklist" aria-label="Communication skills checklist">
+<ul>
+<li><label><input type="checkbox"> Explain technical concepts simply</label></li>
+<li><label><input type="checkbox"> Adapt explanations to the audience</label></li>
+<li><label><input type="checkbox"> Listen without interrupting</label></li>
+<li><label><input type="checkbox"> Ask clarifying questions</label></li>
+<li><label><input type="checkbox"> Summarize requirements</label></li>
+<li><label><input type="checkbox"> Communicate progress accurately</label></li>
+<li><label><input type="checkbox"> Explain blockers early</label></li>
+<li><label><input type="checkbox"> Separate facts from assumptions</label></li>
+<li><label><input type="checkbox"> Write useful code review comments</label></li>
+<li><label><input type="checkbox"> Accept constructive feedback</label></li>
+<li><label><input type="checkbox"> Explain architecture trade-offs</label></li>
+<li><label><input type="checkbox"> Document important decisions</label></li>
+<li><label><input type="checkbox"> Communicate incidents clearly</label></li>
+<li><label><input type="checkbox"> Provide actionable status updates</label></li>
+<li><label><input type="checkbox"> Manage disagreements professionally</label></li>
+<li><label><input type="checkbox"> Present technical proposals</label></li>
+<li><label><input type="checkbox"> Explain risks and dependencies</label></li>
+<li><label><input type="checkbox"> Confirm decisions and ownership</label></li>
+<li><label><input type="checkbox"> Follow up on commitments</label></li>
+<li><label><input type="checkbox"> Communicate with confidence and evidence</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>14. Communication Quiz — Score Out of 10</h2>
+
+      <p><strong>Question 1: What is the most important characteristic of a technical status update?</strong></p>
+
+      <p>Complex technical terminology</p>
+
+      <p>Clear facts, impact, actions, and next update</p>
+
+      <p>A long explanation of every implementation detail</p>
+
+      <p><strong>Question 2: How should you communicate an unconfirmed root cause?</strong></p>
+
+      <p>State it as a confirmed fact</p>
+
+      <p>Avoid discussing the incident</p>
+
+      <p>Label it as a hypothesis and explain how it will be checked</p>
+
+      <p><strong>Question 3: What makes code review feedback effective?</strong></p>
+
+      <p>Specific evidence and actionable suggestions</p>
+
+      <p>Personal criticism</p>
+
+      <p>Demanding changes without explanation</p>
+
+      <p><strong>Question 4: What should follow a technical design discussion?</strong></p>
+
+      <p>No written record</p>
+
+      <p>A documented decision, rationale, and action owners</p>
+
+      <p>An immediate production deployment</p>
+
+      <p><strong>Question 5: What should you do when you discover a deadline risk?</strong></p>
+
+      <p>Hide it until the deadline</p>
+
+      <p>Promise completion anyway</p>
+
+      <p>Communicate the risk early and propose options</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Clear facts, impact, actions, and next update</li>
+<li>Label it as a hypothesis and explain how it will be checked</li>
+<li>Specific evidence and actionable suggestions</li>
+<li>A documented decision, rationale, and action owners</li>
+<li>Communicate the risk early and propose options</li>
+</ol>
+</details>
+
+      <h2>15. Codex Prompt — Improve Engineering Communication</h2>
+
+      <p>Act as a Senior Engineering Manager, Technical Lead, and Communication Coach.</p>
+
+      <p>Help me improve my software engineering communication skills.</p>
+
+      <p>Focus on:</p>
+
+      <ol>
+<li>Explaining technical concepts clearly.</li>
+<li>Communicating with developers and stakeholders.</li>
+<li>Writing effective code review comments.</li>
+<li>Explaining architecture decisions and trade-offs.</li>
+<li>Communicating production incidents.</li>
+<li>Providing accurate project status updates.</li>
+<li>Asking better technical questions.</li>
+<li>Handling disagreements professionally.</li>
+<li>Presenting technical proposals.</li>
+<li>Writing clear engineering documentation.</li>
+</ol>
+
+      <p>Use realistic scenarios involving Node.js, MongoDB, Redis, React Native, and AWS.</p>
+
+      <p>For each practice exercise:</p>
+
+      <ul>
+<li>Give me a realistic engineering scenario.</li>
+<li>Ask me to write or explain my response.</li>
+<li>Evaluate my answer out of 10.</li>
+<li>Identify vague statements and unsupported claims.</li>
+<li>Explain what is missing.</li>
+<li>Provide a stronger example.</li>
+<li>Increase the difficulty in the next exercise.</li>
+</ul>
+
+      <p>Be strict and evidence-based. Do not give high scores for vague or incomplete responses.</p>
+
+      <p>Start with Practice 1: Communicating a production API incident to a technical lead.</p>
+
+      <h2>16. Communication Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Communication Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Active Listening</td><td>P0</td></tr>
+<tr><td>3</td><td>Clear Technical Explanations</td><td>P0</td></tr>
+<tr><td>4</td><td>Asking Effective Questions</td><td>P0</td></tr>
+<tr><td>5</td><td>Requirement Communication</td><td>P0</td></tr>
+<tr><td>6</td><td>Written Technical Communication</td><td>P0</td></tr>
+<tr><td>7</td><td>Verbal Technical Communication</td><td>P0</td></tr>
+<tr><td>8</td><td>Code Review Feedback</td><td>P0</td></tr>
+<tr><td>9</td><td>Technical Documentation</td><td>P0</td></tr>
+<tr><td>10</td><td>Architecture Presentations</td><td>P0</td></tr>
+<tr><td>11</td><td>Stakeholder Communication</td><td>P0</td></tr>
+<tr><td>12</td><td>Incident Communication</td><td>P0</td></tr>
+<tr><td>13</td><td>Status Reporting</td><td>P0</td></tr>
+<tr><td>14</td><td>Conflict Resolution</td><td>P0</td></tr>
+<tr><td>15</td><td>Negotiation and Trade-offs</td><td>P0</td></tr>
+<tr><td>16</td><td>Giving and Receiving Feedback</td><td>P0</td></tr>
+<tr><td>17</td><td>Cross-Team Collaboration</td><td>P0</td></tr>
+<tr><td>18</td><td>Technical Leadership Communication</td><td>P0</td></tr>
+<tr><td>19</td><td>Executive Communication</td><td>P1</td></tr>
+<tr><td>20</td><td>Real-World Communication Simulation</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Strong engineering communication is not about speaking more. It is about making the problem, evidence, impact, decision, and next action clear enough that other people can act correctly.</p>
+
+      <p>Next recommended topic: 285. Problem-Solving — Root Cause Analysis, Critical Thinking, Decision-Making, and Engineering Troubleshooting.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

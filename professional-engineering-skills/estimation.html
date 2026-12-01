@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Estimation | Engineering-App</title>
+  <title>Software Estimation — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .estimation-checklist ul { list-style: none; padding-left: 0; }
+    .estimation-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,599 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Estimation</h1>
+    <article class="prose">
+      <h1>271. Software Estimation — Complete Developer Guide</h1>
+
+      <h2>What is Software Estimation?</h2>
+
+      <p>Software estimation is the process of predicting the effort, time, resources, and cost required to design, develop, test, and deliver a software feature or project.</p>
+
+      <p>Real-world example: Before implementing a new movie recommendation feature in your Moviu application, you estimate the time needed for React Native UI, Node.js APIs, database changes, testing, and deployment.</p>
+
+      <p>Priority: P0 — Essential for Software Engineers, Tech Leads, Engineering Managers, and Project Planning.</p>
+
+      <h2>1. How Software Estimation Works</h2>
+
+      <p>Business requirement → Analyze requirements → Break work into tasks → Estimate effort → Identify dependencies and risks → Estimate timeline and cost → Review with the team → Create a delivery plan → Track actuals and re-estimate.</p>
+
+      <p>Estimation is not a guarantee. It is a forecast based on available information, assumptions, and uncertainty.</p>
+
+      <h2>2. Four Important Estimation Concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Effort</td><td>Total work required</td><td>40 person-hours</td></tr>
+<tr><td>Duration</td><td>Calendar or working time elapsed</td><td>7 working days</td></tr>
+<tr><td>Cost</td><td>Financial resources needed</td><td>₹40,000</td></tr>
+<tr><td>Capacity</td><td>Work a team can realistically complete</td><td>30 productive hours per developer per week</td></tr>
+</tbody>
+</table></div>
+
+      <p>Important: 40 hours of effort does not always mean delivery in five working days. Meetings, dependencies, testing, reviews, and waiting time affect duration.</p>
+
+      <h2>3. Types of Software Estimation</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">Explanation</th><th scope="col">Best Use</th></tr></thead>
+<tbody>
+<tr><td>Expert Judgment</td><td>Experienced engineers estimate tasks</td><td>Familiar work</td></tr>
+<tr><td>Analogous Estimation</td><td>Compare with previously completed work</td><td>Similar features</td></tr>
+<tr><td>Bottom-Up</td><td>Estimate individual tasks and aggregate</td><td>Detailed planning</td></tr>
+<tr><td>Top-Down</td><td>Estimate the project before decomposing</td><td>Early planning</td></tr>
+<tr><td>Three-Point / PERT</td><td>Estimate optimistic, likely, pessimistic cases</td><td>Uncertain work</td></tr>
+<tr><td>Story Points</td><td>Estimate relative size and complexity</td><td>Agile backlog</td></tr>
+<tr><td>Planning Poker</td><td>Team-based relative estimation</td><td>Sprint refinement</td></tr>
+<tr><td>T-Shirt Sizing</td><td>Classify as XS, S, M, L, XL</td><td>Early prioritization</td></tr>
+<tr><td>Parametric</td><td>Use historical productivity rates</td><td>Repeatable work</td></tr>
+<tr><td>Monte Carlo</td><td>Simulate possible outcomes</td><td>Forecasting delivery ranges</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Bottom-Up Estimation</h2>
+
+      <p>Break a feature into smaller tasks, estimate each, and add them together.</p>
+
+      <h3>Example: Moviu Movie Search Feature</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Task</th><th scope="col">Estimated Effort</th></tr></thead>
+<tbody>
+<tr><td>Requirement analysis</td><td>4 hours</td></tr>
+<tr><td>React Native search UI</td><td>8 hours</td></tr>
+<tr><td>Node.js search API</td><td>10 hours</td></tr>
+<tr><td>MongoDB indexing</td><td>4 hours</td></tr>
+<tr><td>Integration</td><td>6 hours</td></tr>
+<tr><td>Testing</td><td>8 hours</td></tr>
+<tr><td>Deployment and verification</td><td>4 hours</td></tr>
+<tr><td>Total</td><td>44 hours</td></tr>
+</tbody>
+</table></div>
+
+      <p>These are illustrative estimates, not measured project data.</p>
+
+      <p>Bottom-up estimation is especially useful when requirements and implementation tasks are reasonably well understood.</p>
+
+      <h2>5. Three-Point Estimation (PERT)</h2>
+
+      <p>Three-point estimation accounts for uncertainty using:</p>
+
+      <ul>
+<li>O: Optimistic estimate</li>
+<li>M: Most likely estimate</li>
+<li>P: Pessimistic estimate</li>
+</ul>
+
+      <p>The traditional PERT expected duration formula is:</p>
+
+      <p><strong>E = (O + 4M + P) ÷ 6</strong></p>
+
+      <p>For example, if a feature takes 3 days optimistically, 5 days most likely, and 11 days pessimistically:</p>
+
+      <p><strong>E = (3 + 4 × 5 + 11) ÷ 6 = 5.67 days</strong></p>
+
+      <h3>Interactive PERT Calculator</h3>
+
+      <p>Three-Point Estimation Lab</p>
+
+      <p>Optimistic (days)</p>
+
+      <p>3</p>
+
+      <p>Most likely (days)</p>
+
+      <p>5</p>
+
+      <p>Pessimistic (days)</p>
+
+      <p>11</p>
+
+      <p>PERT expected estimate</p>
+
+      <p><strong>5.67 days</strong></p>
+
+      <p>PERT standard deviation</p>
+
+      <p><strong>1.33 days</strong></p>
+
+      <p>Traditional PERT approximation. Its expected value and standard deviation are model assumptions, not a guaranteed delivery date or confidence interval.</p>
+
+      <h2>6. Story Points</h2>
+
+      <p>Story points estimate the relative effort, complexity, and uncertainty of work rather than a fixed number of hours.</p>
+
+      <p>Teams often use a modified Fibonacci sequence:</p>
+
+      <p><strong>1</strong></p>
+
+      <p><strong>2</strong></p>
+
+      <p><strong>3</strong></p>
+
+      <p><strong>5</strong></p>
+
+      <p><strong>8</strong></p>
+
+      <p><strong>13</strong></p>
+
+      <p><strong>21</strong></p>
+
+      <h3>Example</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Story</th><th scope="col">Story Points</th></tr></thead>
+<tbody>
+<tr><td>Add a static information screen</td><td>1</td></tr>
+<tr><td>Add genre filter</td><td>3</td></tr>
+<tr><td>Implement movie search</td><td>5</td></tr>
+<tr><td>Add personalized recommendations</td><td>13</td></tr>
+<tr><td>Build an entirely new recommendation platform</td><td>Requires decomposition</td></tr>
+</tbody>
+</table></div>
+
+      <p>Story points are team-specific. Five points in one team cannot reliably be converted into a universal number of hours.</p>
+
+      <h2>7. Planning Poker</h2>
+
+      <p>Planning Poker is a collaborative estimation technique.</p>
+
+      <p>Product owner explains the story → Developers ask questions and estimate privately → Reveal estimates. Discuss assumptions and risks when estimates differ substantially, then record the estimate.</p>
+
+      <p>Planning Poker is valuable because different estimates can expose hidden assumptions.</p>
+
+      <p>For example, one engineer may assume the API already exists while another expects to build it from scratch.</p>
+
+      <h2>8. T-Shirt Sizing</h2>
+
+      <p>Use T-shirt sizing when detailed information is unavailable.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Size</th><th scope="col">Interpretation</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>XS</td><td>Very small</td><td>Change a label</td></tr>
+<tr><td>S</td><td>Small</td><td>Add a basic UI component</td></tr>
+<tr><td>M</td><td>Medium</td><td>Add an existing API integration</td></tr>
+<tr><td>L</td><td>Large</td><td>Build a new feature flow</td></tr>
+<tr><td>XL</td><td>Very large or uncertain</td><td>Introduce a new recommendation system</td></tr>
+</tbody>
+</table></div>
+
+      <p>Large and XL items should usually be decomposed before sprint planning.</p>
+
+      <h2>9. Effort vs Duration — Team Capacity</h2>
+
+      <p>A common mistake is assuming more developers always reduce delivery time proportionally.</p>
+
+      <p>Consider a feature requiring 120 person-hours.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Developers</th><th scope="col">Theoretical Duration at 6 Productive Hours/Day</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>20 days</td></tr>
+<tr><td>2</td><td>10 days</td></tr>
+<tr><td>3</td><td>6.7 days</td></tr>
+<tr><td>4</td><td>5 days</td></tr>
+</tbody>
+</table></div>
+
+      <p>These calculations assume perfectly divisible work, which is rarely realistic.</p>
+
+      <p>Dependencies, coordination, reviews, and shared bottlenecks limit parallelism.</p>
+
+      <h3>Interactive Capacity Calculator</h3>
+
+      <p>Team Delivery Simulator</p>
+
+      <p>Total effort</p>
+
+      <p>120 hours</p>
+
+      <p>Developers</p>
+
+      <p>3</p>
+
+      <p>Productive hours per developer per day</p>
+
+      <p>6</p>
+
+      <p>Effective parallel capacity</p>
+
+      <p>75%</p>
+
+      <p>Estimated working days</p>
+
+      <p><strong>8.9 days</strong></p>
+
+      <p>Simplified capacity-based estimate</p>
+
+      <p>This assumes the stated efficiency factor captures coordination and parallelization losses. External waiting time and critical-path dependencies must be modeled separately.</p>
+
+      <h2>10. Estimating Cost</h2>
+
+      <p>Software cost depends on effort, labor rates, infrastructure, licenses, and other expenses.</p>
+
+      <p><strong>Labor cost = effort hours × hourly rate</strong></p>
+
+      <h3>Example</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Item</th><th scope="col">Example Cost</th></tr></thead>
+<tbody>
+<tr><td>Development: 80 hours × ₹1,000</td><td>₹80,000</td></tr>
+<tr><td>QA: 20 hours × ₹800</td><td>₹16,000</td></tr>
+<tr><td>Infrastructure allocation</td><td>₹5,000</td></tr>
+<tr><td>Subtotal</td><td>₹1,01,000</td></tr>
+</tbody>
+</table></div>
+
+      <p>This is a hypothetical cost model and excludes taxes, management overhead, and other expenses.</p>
+
+      <h2>11. Interactive Project Cost Calculator</h2>
+
+      <p>Project Budget Estimator</p>
+
+      <p>Development hours</p>
+
+      <p>Dev rate (₹/hour)</p>
+
+      <p>QA hours</p>
+
+      <p>QA rate (₹/hour)</p>
+
+      <p>Infrastructure and other costs (₹)</p>
+
+      <p>Contingency allowance</p>
+
+      <p>15%</p>
+
+      <p>Subtotal</p>
+
+      <p>₹1,01,000</p>
+
+      <p>Estimated total budget</p>
+
+      <p><strong>₹1,16,150</strong></p>
+
+      <p>Planning estimate only. The contingency is an allowance, not a statistically calculated confidence margin.</p>
+
+      <h2>12. Risk-Based Estimation</h2>
+
+      <p>Some tasks have more uncertainty than others.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Risk</th><th scope="col">Possible Impact</th><th scope="col">Estimation Approach</th></tr></thead>
+<tbody>
+<tr><td>Unknown third-party API</td><td>Integration delays</td><td>Technical spike</td></tr>
+<tr><td>New technology</td><td>Learning curve</td><td>Prototype</td></tr>
+<tr><td>Unclear requirements</td><td>Rework</td><td>Clarification workshop</td></tr>
+<tr><td>Legacy code</td><td>Hidden dependencies</td><td>Code inspection</td></tr>
+<tr><td>External approval</td><td>Waiting time</td><td>Explicit schedule dependency</td></tr>
+<tr><td>Production migration</td><td>Rollback and validation</td><td>Dedicated migration plan</td></tr>
+</tbody>
+</table></div>
+
+      <p>Avoid using a single arbitrary buffer as a substitute for identifying actual risks.</p>
+
+      <h2>13. Critical Path and Dependencies</h2>
+
+      <p>Some tasks cannot begin until others finish.</p>
+
+      <p>Requirements (2 days) → API (4 days) and UI (3 days) → Integration (2 days) → QA (3 days) → Deployment (1 day).</p>
+
+      <p>In this example, the longest dependency path is:</p>
+
+      <p>Requirements (2) → API (4) → Integration (2) → QA (3) → Deployment (1) = 12 working days.</p>
+
+      <p>The UI path takes 11 days, assuming work can happen in parallel as shown.</p>
+
+      <p>This illustrates why adding all task durations together can overestimate a parallel schedule, while dividing total effort by team size can underestimate dependency constraints.</p>
+
+      <h2>14. Agile Velocity</h2>
+
+      <p>Velocity measures how much estimated work a team completes in a sprint.</p>
+
+      <p>Suppose the last four sprints delivered:</p>
+
+      <p>07142128Sprint 1Sprint 2Sprint 3Sprint 4</p>
+
+      <p>Illustrative sprint data; story points are meaningful only within the estimating team.</p>
+
+      <p>Average velocity:</p>
+
+      <p><strong>(20 + 24 + 22 + 26) ÷ 4 = 23 points per sprint</strong></p>
+
+      <p>If the remaining backlog is 92 points, a simple forecast is approximately four sprints.</p>
+
+      <p>However, velocity can vary, and a range-based forecast is generally more reliable than a single date.</p>
+
+      <h2>15. Monte Carlo Estimation</h2>
+
+      <p>Monte Carlo forecasting simulates many possible delivery outcomes using historical throughput or task-duration distributions.</p>
+
+      <p>Historical delivery data → Build a probability model → Run simulations → Delivery-date distribution → P50, P85, and P95 forecasts.</p>
+
+      <p>For example, a simulation may estimate:</p>
+
+      <ul>
+<li>P50: 50% of modeled outcomes finish by a given date.</li>
+<li>P85: 85% finish by that date.</li>
+<li>P95: 95% finish by that date.</li>
+</ul>
+
+      <p>These probabilities are only as reliable as the input data and modeling assumptions.</p>
+
+      <h2>16. Estimation vs Commitment</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Estimation</th><th scope="col">Commitment</th></tr></thead>
+<tbody>
+<tr><td>Forecast based on uncertainty</td><td>Agreed delivery obligation</td></tr>
+<tr><td>May change with new evidence</td><td>Requires explicit scope and risk management</td></tr>
+<tr><td>Often expressed as a range</td><td>Often expressed as a date or milestone</td></tr>
+<tr><td>Used for planning</td><td>Used for coordination and accountability</td></tr>
+</tbody>
+</table></div>
+
+      <p>A good engineering process does not silently convert an uncertain estimate into a guaranteed deadline.</p>
+
+      <h2>17. Common Estimation Mistakes</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Mistake</th><th scope="col">Better Approach</th></tr></thead>
+<tbody>
+<tr><td>Estimating before clarifying requirements</td><td>Confirm acceptance criteria</td></tr>
+<tr><td>Ignoring testing</td><td>Include QA and regression</td></tr>
+<tr><td>Ignoring integration</td><td>Estimate end-to-end work</td></tr>
+<tr><td>Treating story points as hours</td><td>Keep relative and absolute estimation distinct</td></tr>
+<tr><td>Assuming perfect parallelism</td><td>Model dependencies</td></tr>
+<tr><td>Ignoring meetings and support</td><td>Use realistic capacity</td></tr>
+<tr><td>Giving a single precise date too early</td><td>Provide a range</td></tr>
+<tr><td>Applying arbitrary buffers</td><td>Identify specific risks</td></tr>
+<tr><td>Never reviewing estimates</td><td>Compare forecast vs actual</td></tr>
+<tr><td>Confusing effort and duration</td><td>Track separately</td></tr>
+</tbody>
+</table></div>
+
+      <h2>18. Real-World Feature Estimation Template</h2>
+
+      <pre><code># Software Feature Estimation
+
+## 1. Feature
+
+- Feature Name:
+- Owner:
+- Estimation Date:
+- Target Release:
+
+## 2. Requirements
+
+- Business Objective:
+- Functional Requirements:
+- Non-Functional Requirements:
+- Acceptance Criteria:
+
+## 3. Scope
+
+### In Scope
+
+- \
+
+
+### Out of Scope
+
+- \
+
+
+## 4. Task Breakdown
+
+| Task                 | Optimistic | Most Likely | Pessimistic | Dependencies |
+| -------------------- | ---------- | ----------- | ----------- | ------------ |
+| Requirement Analysis | &lt;br&gt;       | &lt;br&gt;        | &lt;br&gt;        | &lt;br&gt;         |
+| UI Development       | &lt;br&gt;       | &lt;br&gt;        | &lt;br&gt;        | &lt;br&gt;         |
+| Backend Development  | &lt;br&gt;       | &lt;br&gt;        | &lt;br&gt;        | &lt;br&gt;         |
+| Database Changes     | &lt;br&gt;       | &lt;br&gt;        | &lt;br&gt;        | &lt;br&gt;         |
+| Integration          | &lt;br&gt;       | &lt;br&gt;        | &lt;br&gt;        | &lt;br&gt;         |
+| Testing              | &lt;br&gt;       | &lt;br&gt;        | &lt;br&gt;        | &lt;br&gt;         |
+| Deployment           | &lt;br&gt;       | &lt;br&gt;        | &lt;br&gt;        | &lt;br&gt;         |
+
+## 5. Team Capacity
+
+- Developers:
+- QA Engineers:
+- Productive Hours per Day:
+- Parallel Work Constraints:
+
+## 6. Risk Analysis
+
+- Unknowns:
+- External Dependencies:
+- Technical Risks:
+- Mitigation:
+
+## 7. Estimates
+
+- Total Effort:
+- Expected Duration:
+- Forecast Range:
+- Estimated Cost:
+- Assumptions:
+
+## 8. Review
+
+- Estimator:
+- Reviewer:
+- Approved Scope:
+- Date:
+
+## 9. Actuals
+
+- Actual Effort:
+- Actual Duration:
+- Variance:
+- Lessons Learned:</code></pre>
+
+      <h2>19. Interactive Estimation Quiz — Score Out of 10</h2>
+
+      <p><strong>Question 1: What is the difference between effort and duration?</strong></p>
+
+      <p>They are always identical</p>
+
+      <p>Effort is total work; duration is elapsed time</p>
+
+      <p>Effort is always money</p>
+
+      <p><strong>Question 2: Which technique estimates individual tasks and aggregates them?</strong></p>
+
+      <p>Bottom-Up</p>
+
+      <p>Random Guessing</p>
+
+      <p>DNS Lookup</p>
+
+      <p><strong>Question 3: What is the traditional PERT formula?</strong></p>
+
+      <p>O + M + P</p>
+
+      <p>(O + 4M + P) / 6</p>
+
+      <p>O × M × P</p>
+
+      <p><strong>Question 4: What is the main purpose of Planning Poker?</strong></p>
+
+      <p>Choose database indexes</p>
+
+      <p>Deploy containers</p>
+
+      <p>Build shared understanding of relative work size</p>
+
+      <p><strong>Question 5: Why should dependencies be considered?</strong></p>
+
+      <p>They can determine the critical path</p>
+
+      <p>They always reduce effort</p>
+
+      <p>They eliminate uncertainty</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Effort is total work; duration is elapsed time</li>
+<li>Bottom-Up</li>
+<li>(O + 4M + P) / 6</li>
+<li>Build shared understanding of relative work size</li>
+<li>They can determine the critical path</li>
+</ol>
+</details>
+
+      <h2>20. Estimation Readiness Checklist</h2>
+
+      <p>Estimation Readiness</p>
+
+      <form class="estimation-checklist" aria-label="Estimation readiness checklist">
+<ul>
+<li><label><input type="checkbox"> Understand effort vs duration</label></li>
+<li><label><input type="checkbox"> Understand estimation uncertainty</label></li>
+<li><label><input type="checkbox"> Gather requirements</label></li>
+<li><label><input type="checkbox"> Define acceptance criteria</label></li>
+<li><label><input type="checkbox"> Break down work into tasks</label></li>
+<li><label><input type="checkbox"> Identify dependencies</label></li>
+<li><label><input type="checkbox"> Estimate frontend effort</label></li>
+<li><label><input type="checkbox"> Estimate backend effort</label></li>
+<li><label><input type="checkbox"> Estimate database changes</label></li>
+<li><label><input type="checkbox"> Estimate integration work</label></li>
+<li><label><input type="checkbox"> Include testing and QA</label></li>
+<li><label><input type="checkbox"> Include deployment and rollback</label></li>
+<li><label><input type="checkbox"> Use three-point estimates</label></li>
+<li><label><input type="checkbox"> Understand story points</label></li>
+<li><label><input type="checkbox"> Understand Planning Poker</label></li>
+<li><label><input type="checkbox"> Understand team capacity</label></li>
+<li><label><input type="checkbox"> Calculate critical path</label></li>
+<li><label><input type="checkbox"> Estimate labor and infrastructure costs</label></li>
+<li><label><input type="checkbox"> Identify risks and assumptions</label></li>
+<li><label><input type="checkbox"> Compare estimates with actual results</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>21. Codex Prompt — Software Estimation Audit</h2>
+
+      <p>Act as a Senior Software Engineering Manager, Technical Lead, and Software Estimation Specialist.</p>
+
+      <p>Perform a read-only effort, timeline, and risk estimation for a proposed feature in my existing project.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Inspect the relevant React Native Bare CLI, Node.js, database, and infrastructure code.</li>
+<li>Identify existing reusable components and APIs.</li>
+<li>Clarify functional and non-functional requirements.</li>
+<li>Break the feature into small implementation tasks.</li>
+<li>Estimate frontend, backend, database, integration, testing, and deployment effort.</li>
+<li>Provide optimistic, most likely, and pessimistic estimates for each task.</li>
+<li>Calculate PERT expected effort where appropriate.</li>
+<li>Identify dependencies and the likely critical path.</li>
+<li>Estimate realistic delivery duration using stated team capacity.</li>
+<li>Identify unknowns requiring technical spikes.</li>
+<li>Explain risks and possible scope changes.</li>
+<li>Provide an estimation range rather than an unsupported exact deadline.</li>
+<li>Produce a task breakdown table and implementation sequence.</li>
+<li>Mark assumptions clearly.</li>
+<li>Identify what information would improve estimate confidence.</li>
+</ol>
+
+      <p>Do not modify code or infrastructure. Do not invent historical productivity data, team capacity, or confirmed delivery commitments.</p>
+
+      <h2>22. Software Estimation Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Estimation Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Effort vs Duration</td><td>P0</td></tr>
+<tr><td>3</td><td>Requirement-Based Estimation</td><td>P0</td></tr>
+<tr><td>4</td><td>Work Breakdown Structure</td><td>P0</td></tr>
+<tr><td>5</td><td>Expert Judgment</td><td>P0</td></tr>
+<tr><td>6</td><td>Analogous Estimation</td><td>P0</td></tr>
+<tr><td>7</td><td>Bottom-Up Estimation</td><td>P0</td></tr>
+<tr><td>8</td><td>Top-Down Estimation</td><td>P0</td></tr>
+<tr><td>9</td><td>Three-Point Estimation</td><td>P0</td></tr>
+<tr><td>10</td><td>PERT</td><td>P0</td></tr>
+<tr><td>11</td><td>Story Points</td><td>P0</td></tr>
+<tr><td>12</td><td>Planning Poker</td><td>P0</td></tr>
+<tr><td>13</td><td>T-Shirt Sizing</td><td>P1</td></tr>
+<tr><td>14</td><td>Team Capacity</td><td>P0</td></tr>
+<tr><td>15</td><td>Critical Path Method</td><td>P0</td></tr>
+<tr><td>16</td><td>Cost Estimation</td><td>P0</td></tr>
+<tr><td>17</td><td>Risk-Based Estimation</td><td>P0</td></tr>
+<tr><td>18</td><td>Agile Velocity</td><td>P0</td></tr>
+<tr><td>19</td><td>Monte Carlo Forecasting</td><td>P1</td></tr>
+<tr><td>20</td><td>Production Estimation Review</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Software estimation predicts the effort, duration, cost, and uncertainty of delivering software. Strong estimates come from clear requirements, small tasks, historical evidence, realistic capacity, dependency analysis, and explicit risks.</p>
+
+      <p>Next recommended topic: 272. Project Planning — Work Breakdown Structure, Dependencies, Milestones, Critical Path, Resource Allocation, Sprint Planning, and Delivery Tracking. </p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

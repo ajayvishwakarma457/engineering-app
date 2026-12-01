@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Cost-Aware Architecture | Engineering-App</title>
+  <title>Cost-Aware Architecture — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .cost-checklist ul { list-style: none; padding-left: 0; }
+    .cost-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,520 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Cost-Aware Architecture</h1>
+    <article class="prose">
+      <h1>277. Cost-Aware Architecture — Complete Developer Guide</h1>
+
+      <h2>What is Cost-Aware Architecture?</h2>
+
+      <p>Cost-Aware Architecture is the practice of designing software systems that meet performance, scalability, security, and reliability requirements while minimizing unnecessary infrastructure and operational costs.</p>
+
+      <p>Instead of asking only, “Can this architecture handle 10,000 users?”, an engineer also asks, “What will it cost to handle 10,000 users, and can we achieve the same result more efficiently?”</p>
+
+      <p>Priority: P0 — Essential for Software Architects, AWS Engineers, Backend Developers, Tech Leads, and CTOs.</p>
+
+      <h2>1. How Cost-Aware Architecture Works</h2>
+
+      <p>Identify business requirements and workload → Design the architecture → Estimate infrastructure cost → Evaluate performance and reliability against budget and SLOs → Optimize or deploy → Monitor usage and cost → Continue improving.</p>
+
+      <p>The objective is not always to choose the cheapest infrastructure. It is to achieve the best balance of cost, performance, reliability, security, and maintainability.</p>
+
+      <h2>2. Five Pillars of Cost-Aware Architecture</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Pillar</th><th scope="col">Explanation</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Compute Efficiency</td><td>Avoid overprovisioned servers</td><td>Right-size EC2 instances</td></tr>
+<tr><td>Storage Efficiency</td><td>Select suitable storage and retention</td><td>S3 lifecycle policies</td></tr>
+<tr><td>Network Efficiency</td><td>Reduce unnecessary data transfer</td><td>CDN caching</td></tr>
+<tr><td>Database Efficiency</td><td>Optimize queries and capacity</td><td>Indexes and connection pooling</td></tr>
+<tr><td>Operational Efficiency</td><td>Reduce maintenance and engineering overhead</td><td>Managed services where justified</td></tr>
+</tbody>
+</table></div>
+
+      <p>These are practical cost categories rather than an official AWS framework.</p>
+
+      <h2>3. Traditional vs Cost-Aware Architecture</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Traditional Approach</th><th scope="col">Cost-Aware Approach</th></tr></thead>
+<tbody>
+<tr><td>Provision for maximum possible traffic</td><td>Scale according to measured demand</td></tr>
+<tr><td>Use large instances as a precaution</td><td>Right-size based on CPU, RAM, and latency</td></tr>
+<tr><td>Introduce many microservices</td><td>Start with appropriate service boundaries</td></tr>
+<tr><td>Keep all data indefinitely</td><td>Define retention and lifecycle rules</td></tr>
+<tr><td>Optimize performance only</td><td>Optimize cost per useful outcome</td></tr>
+<tr><td>Review costs after deployment</td><td>Estimate and monitor costs throughout design</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Example — Moviu Backend Architecture</h2>
+
+      <p>Consider two hypothetical approaches for a movie discovery application.</p>
+
+      <p>Architecture A — More Complex Deployment</p>
+
+      <p>React Native app → Application Load Balancer → EKS cluster with Movie, User, and Recommendation services → MongoDB Atlas, Redis, and Kafka.</p>
+
+      <p>Architecture B — Simpler Initial Deployment</p>
+
+      <p>React Native app → Modular Node.js backend → MongoDB Atlas. Add Redis or a background worker when the workload justifies caching or asynchronous jobs.</p>
+
+      <p>Architecture B may have lower initial infrastructure and operational overhead, assuming it meets the required availability, traffic, security, and scaling needs.</p>
+
+      <p>Architecture A may become justified by independent scaling, team boundaries, workload isolation, or Kubernetes requirements.</p>
+
+      <p>Technical leadership principle: Do not introduce expensive complexity without a measurable benefit.</p>
+
+      <h2>5. Understanding Cloud Cost Categories</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Cost Category</th><th scope="col">AWS Example</th><th scope="col">Billing Driver</th></tr></thead>
+<tbody>
+<tr><td>Compute</td><td>EC2, ECS, Lambda</td><td>Instance time, resources, or requests</td></tr>
+<tr><td>Storage</td><td>EBS, S3</td><td>GB stored and operations</td></tr>
+<tr><td>Database</td><td>RDS, DynamoDB</td><td>Capacity, storage, requests</td></tr>
+<tr><td>Networking</td><td>NAT Gateway, data transfer</td><td>Hours and GB processed/transferred</td></tr>
+<tr><td>Load Balancing</td><td>ALB</td><td>Hours and usage units</td></tr>
+<tr><td>Monitoring</td><td>CloudWatch</td><td>Logs, metrics, ingestion, retention</td></tr>
+<tr><td>Messaging</td><td>SQS, MSK</td><td>Requests or provisioned infrastructure</td></tr>
+<tr><td>AI</td><td>Model inference</td><td>Tokens, requests, or compute</td></tr>
+</tbody>
+</table></div>
+
+      <p>Actual pricing depends on region, configuration, usage, and provider terms.</p>
+
+      <h2>6. Total Cost of Ownership (TCO)</h2>
+
+      <p>Infrastructure cost is only one part of the total expense.</p>
+
+      <p><strong>TCO = Infrastructure + Operations + Engineering + Support + Other Costs</strong></p>
+
+      <p>For example, a self-managed Kafka cluster may have lower direct service charges in some circumstances but require substantially more engineering time than a managed messaging service.</p>
+
+      <p>A cost-aware decision compares the complete operational burden, not just the cloud invoice.</p>
+
+      <h2>7. Interactive Infrastructure Cost Calculator</h2>
+
+      <p>Use this simulator to estimate monthly infrastructure costs.</p>
+
+      <p>Monthly Infrastructure Budget — USD</p>
+
+      <p>Compute</p>
+
+      <p>$35/month</p>
+
+      <p>Database</p>
+
+      <p>$25/month</p>
+
+      <p>Network</p>
+
+      <p>$10/month</p>
+
+      <p>Storage</p>
+
+      <p>$8/month</p>
+
+      <p>Monitoring</p>
+
+      <p>$5/month</p>
+
+      <p>Monthly estimate</p>
+
+      <p><strong>$83</strong></p>
+
+      <p>Annual estimate</p>
+
+      <p><strong>$996</strong></p>
+
+      <p>These are user-adjustable hypothetical cost inputs, not live AWS prices. Taxes, engineering labor, support, and other charges are excluded.</p>
+
+      <h2>8. EC2 Cost Optimization</h2>
+
+      <p>EC2 is a common source of infrastructure expense.</p>
+
+      <h3>Strategies</h3>
+
+      <ul>
+<li>Right-size instances using actual utilization.</li>
+<li>Select suitable instance families.</li>
+<li>Consider Graviton where software compatibility allows.</li>
+<li>Use Savings Plans or Reserved Instances for predictable workloads.</li>
+<li>Use Spot Instances for interruption-tolerant workloads.</li>
+<li>Stop nonproduction resources when unused.</li>
+<li>Monitor CPU, RAM, disk, and network utilization.</li>
+<li>Avoid downsizing below safe memory and performance requirements.</li>
+</ul>
+
+      <h3>Example</h3>
+
+      <p>A Node.js application with low CPU usage but frequent out-of-memory crashes should not automatically move to a smaller instance.</p>
+
+      <p>Cost optimization must consider the actual bottleneck, not CPU utilization alone.</p>
+
+      <h2>9. ECS vs EKS vs EC2 vs Lambda</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Service</th><th scope="col">Potential Cost Advantage</th><th scope="col">Main Trade-off</th></tr></thead>
+<tbody>
+<tr><td>EC2</td><td>Direct control and efficient steady-state utilization</td><td>More infrastructure management</td></tr>
+<tr><td>ECS on EC2</td><td>Container orchestration using shared EC2 capacity</td><td>Cluster management</td></tr>
+<tr><td>ECS on Fargate</td><td>No server management; pay for provisioned task resources</td><td>Task pricing and minimum capacity</td></tr>
+<tr><td>EKS</td><td>Kubernetes flexibility and ecosystem</td><td>Cluster and operational overhead</td></tr>
+<tr><td>Lambda</td><td>Usage-based execution for intermittent workloads</td><td>Runtime limits, request-based cost, cold starts</td></tr>
+</tbody>
+</table></div>
+
+      <p>Important: ECS itself does not automatically make a workload cheaper. The launch type, workload utilization, networking, and operational costs determine the result.</p>
+
+      <h2>10. Interactive Compute Architecture Selector</h2>
+
+      <p>AWS Architecture Decision Lab</p>
+
+      <p>Traffic pattern</p>
+
+      <p>Mostly steady traffic</p>
+
+      <p>Intermittent or highly variable traffic</p>
+
+      <p>Infrastructure operations capacity</p>
+
+      <p>Small team / limited operations time</p>
+
+      <p>Dedicated infrastructure team</p>
+
+      <p>Is Kubernetes compatibility mandatory?</p>
+
+      <p>No</p>
+
+      <p>Yes</p>
+
+      <p>Suggested Starting Point</p>
+
+      <p>Start by comparing a right-sized EC2 instance with ECS Fargate. Prefer the simplest option that satisfies reliability and operational requirements.</p>
+
+      <p>Decision guidance only. A real selection also requires traffic, uptime, memory, network, and pricing data.</p>
+
+      <h2>11. Database Cost Optimization</h2>
+
+      <p>Databases can become expensive because of storage, query workloads, replication, and provisioned capacity.</p>
+
+      <h3>MongoDB example</h3>
+
+      <pre><code>db.movies.find({
+  genre: &quot;Action&quot;
+}).explain(&quot;executionStats&quot;)</code></pre>
+
+      <p>Look for inefficient scans and excessive document reads.</p>
+
+      <p>Potential improvements include:</p>
+
+      <ul>
+<li>Appropriate indexes</li>
+<li>Query projection</li>
+<li>Pagination</li>
+<li>Connection pooling</li>
+<li>Data retention policies</li>
+<li>Archiving infrequently accessed records</li>
+<li>Avoiding unnecessary replicas or oversized clusters</li>
+</ul>
+
+      <p>Indexes improve many queries but also consume storage and increase write overhead.</p>
+
+      <h2>12. Redis — Performance vs Cost</h2>
+
+      <p>Redis can reduce repeated database work, but Redis itself has a cost.</p>
+
+      <p>Node.js API → Redis lookup. On a hit, return cached data. On a miss, query MongoDB and cache the result with a TTL.</p>
+
+      <p>A caching decision should consider hit rate, saved database load, latency improvements, memory consumption, and invalidation complexity.</p>
+
+      <h3>Example</h3>
+
+      <p>If a movie catalog changes infrequently and receives many repeated reads, caching may be valuable.</p>
+
+      <p>If each request accesses unique data, the cache hit rate may be too low to justify the added infrastructure.</p>
+
+      <h2>13. CDN and Network Cost Optimization</h2>
+
+      <p>A Content Delivery Network (CDN) can cache static content closer to users.</p>
+
+      <p>Mobile user → CDN. A cache hit serves content at the edge. A cache miss fetches content from object storage or another origin.</p>
+
+      <p>Typical CDN candidates include movie posters, banners, thumbnails, and other static assets.</p>
+
+      <p>Benefits may include lower origin load and faster delivery. Total cost still depends on CDN requests, data transfer, cache hit rate, and regional pricing.</p>
+
+      <h2>14. Storage Lifecycle Optimization</h2>
+
+      <p>Not every file needs expensive, frequently accessed storage indefinitely.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Data Type</th><th scope="col">Possible Strategy</th></tr></thead>
+<tbody>
+<tr><td>Frequently viewed images</td><td>CDN and standard object storage</td></tr>
+<tr><td>Old application logs</td><td>Shorter retention or archival</td></tr>
+<tr><td>Database backups</td><td>Retention based on recovery requirements</td></tr>
+<tr><td>Historical exports</td><td>Lower-cost archival storage</td></tr>
+<tr><td>Temporary processing files</td><td>Automated expiration</td></tr>
+<tr><td>Audit records</td><td>Retention based on legal and security requirements</td></tr>
+</tbody>
+</table></div>
+
+      <p>Never reduce retention below recovery, compliance, or business requirements simply to save money.</p>
+
+      <h2>15. AWS Networking — Hidden Costs</h2>
+
+      <p>Cloud network architecture can create unexpected expenses.</p>
+
+      <p>Examples include:</p>
+
+      <ul>
+<li>NAT Gateway hourly charges</li>
+<li>NAT Gateway data processing</li>
+<li>Internet data transfer</li>
+<li>Cross-Availability Zone traffic</li>
+<li>Cross-region replication</li>
+<li>Load balancer usage</li>
+<li>Private connectivity services</li>
+</ul>
+
+      <h3>Example</h3>
+
+      <p>A private EC2 or ECS workload that frequently downloads data through a NAT Gateway may incur both NAT processing and other applicable transfer charges.</p>
+
+      <p>For supported AWS services, a VPC endpoint may reduce some NAT traffic, but endpoint costs must also be evaluated.</p>
+
+      <h2>16. Serverless Cost Awareness</h2>
+
+      <p>Serverless architectures are often economical for intermittent workloads, but they are not universally cheaper.</p>
+
+      <h3>Lambda cost factors</h3>
+
+      <ul>
+<li>Number of invocations</li>
+<li>Execution duration</li>
+<li>Allocated memory</li>
+<li>Architecture</li>
+<li>Provisioned concurrency, if enabled</li>
+<li>Networking and dependent services</li>
+</ul>
+
+      <p>For continuously busy services, container or instance-based hosting may be more cost-effective.</p>
+
+      <h2>17. Cost per Request</h2>
+
+      <p>One useful efficiency metric is infrastructure cost per request.</p>
+
+      <p><strong>Cost per request = Infrastructure cost ÷ Requests</strong></p>
+
+      <h3>Example</h3>
+
+      <p>Suppose a backend costs $100 per month and processes 2 million requests.</p>
+
+      <p><strong>100 ÷ 2,000,000 = $0.00005</strong></p>
+
+      <p>That equals $0.05 per 1,000 requests.</p>
+
+      <p>This is a simplified infrastructure allocation. It does not include every possible operational cost.</p>
+
+      <h2>18. Interactive Cost-per-Request Simulator</h2>
+
+      <p>API Cost Efficiency Simulator</p>
+
+      <p>Monthly API requests</p>
+
+      <p>2.0 million</p>
+
+      <p>Monthly allocated cost</p>
+
+      <p>$100</p>
+
+      <p>Target cost per 1,000 requests</p>
+
+      <p>$0.10</p>
+
+      <p>Estimated Cost per 1,000 Requests</p>
+
+      <p><strong>$0.0500</strong></p>
+
+      <p>Within selected target</p>
+
+      <p>Assumes all entered monthly cost is allocated to the selected requests.</p>
+
+      <h2>19. FinOps — Financial Operations for Cloud</h2>
+
+      <p>FinOps combines engineering, finance, and business practices to improve cloud spending decisions.</p>
+
+      <p>Inform: understand costs → Optimize: improve efficiency → Operate: establish controls.</p>
+
+      <p>Common FinOps activities include:</p>
+
+      <ul>
+<li>Cost allocation by service or team</li>
+<li>Budget monitoring</li>
+<li>Usage forecasting</li>
+<li>Rightsizing</li>
+<li>Commitment planning</li>
+<li>Cost anomaly detection</li>
+<li>Unit economics</li>
+<li>Continuous optimization</li>
+</ul>
+
+      <h2>20. Cost Monitoring and Alerts</h2>
+
+      <p>Useful AWS services and tools include:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Tool</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>AWS Cost Explorer</td><td>Analyze historical costs and usage</td></tr>
+<tr><td>AWS Budgets</td><td>Define spending or usage thresholds</td></tr>
+<tr><td>AWS Cost Anomaly Detection</td><td>Detect unusual spending patterns</td></tr>
+<tr><td>AWS Cost and Usage Report</td><td>Detailed billing analysis</td></tr>
+<tr><td>AWS Compute Optimizer</td><td>Rightsizing recommendations</td></tr>
+<tr><td>Amazon CloudWatch</td><td>Operational metrics and alarms</td></tr>
+<tr><td>AWS Pricing Calculator</td><td>Estimate planned architecture costs</td></tr>
+</tbody>
+</table></div>
+
+      <p>Billing alerts are useful, but they do not necessarily prevent charges from occurring.</p>
+
+      <h2>21. Cost-Aware Architecture Simulation</h2>
+
+      <p>Scenario: You have a Node.js CRUD API with modest traffic, a limited budget, and no requirement for Kubernetes.</p>
+
+      <p>Which architecture is the most reasonable starting point?</p>
+
+      <p>A. EKS with multiple microservices and a dedicated Kafka cluster</p>
+
+      <p>B. A right-sized Node.js deployment with a suitable database, monitoring, backups, and a scaling plan</p>
+
+      <p>C. A large EC2 instance with no monitoring or backups</p>
+
+      <details><summary>Evaluate My Architecture</summary><p>B. Start with a right-sized Node.js deployment, a suitable database, monitoring, backups, and a scaling plan. This meets the scenario’s modest traffic and operational needs.</p></details>
+
+      <h2>22. Cost Optimization Checklist</h2>
+
+      <p>Cost Optimization Readiness</p>
+
+      <form class="cost-checklist" aria-label="Cost optimization readiness checklist">
+<ul>
+<li><label><input type="checkbox"> Define performance and reliability SLOs</label></li>
+<li><label><input type="checkbox"> Measure actual traffic</label></li>
+<li><label><input type="checkbox"> Estimate peak and average load</label></li>
+<li><label><input type="checkbox"> Right-size compute resources</label></li>
+<li><label><input type="checkbox"> Review memory and CPU utilization</label></li>
+<li><label><input type="checkbox"> Evaluate EC2 vs containers vs serverless</label></li>
+<li><label><input type="checkbox"> Check idle nonproduction resources</label></li>
+<li><label><input type="checkbox"> Review database capacity</label></li>
+<li><label><input type="checkbox"> Optimize expensive queries</label></li>
+<li><label><input type="checkbox"> Evaluate Redis cache effectiveness</label></li>
+<li><label><input type="checkbox"> Review object storage lifecycle policies</label></li>
+<li><label><input type="checkbox"> Check CDN effectiveness</label></li>
+<li><label><input type="checkbox"> Analyze NAT Gateway usage</label></li>
+<li><label><input type="checkbox"> Review cross-AZ and cross-region traffic</label></li>
+<li><label><input type="checkbox"> Define log retention policies</label></li>
+<li><label><input type="checkbox"> Review messaging infrastructure costs</label></li>
+<li><label><input type="checkbox"> Set budgets and alerts</label></li>
+<li><label><input type="checkbox"> Track cost per request or transaction</label></li>
+<li><label><input type="checkbox"> Document architecture trade-offs</label></li>
+<li><label><input type="checkbox"> Review costs regularly</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>23. Codex Prompt — AWS Cost Optimization Audit</h2>
+
+      <p>Act as a Principal AWS Solutions Architect, FinOps Engineer, Senior DevOps Engineer, and Backend Performance Engineer.</p>
+
+      <p>Perform a read-only cost-aware architecture assessment of my software project.</p>
+
+      <p>Technology context may include:</p>
+
+      <ul>
+<li>Node.js and TypeScript</li>
+<li>React Native Bare CLI</li>
+<li>MongoDB Atlas</li>
+<li>Redis</li>
+<li>Kafka and BullMQ</li>
+<li>Docker</li>
+<li>AWS EC2, ECS, EKS, Lambda, ALB, VPC, S3, CloudWatch, and Route 53</li>
+<li>Terraform and GitHub Actions</li>
+</ul>
+
+      <p>Review:</p>
+
+      <ol>
+<li>Compute resource allocation and utilization.</li>
+<li>EC2 instance sizing and alternatives.</li>
+<li>ECS, EKS, and serverless trade-offs.</li>
+<li>Database capacity and query efficiency.</li>
+<li>Redis usage and cache effectiveness.</li>
+<li>Kafka and BullMQ infrastructure costs.</li>
+<li>Storage and backup retention.</li>
+<li>Network data transfer and NAT Gateway costs.</li>
+<li>Load balancer and monitoring costs.</li>
+<li>Idle or redundant resources.</li>
+<li>Scaling policies and workload patterns.</li>
+<li>Security, reliability, and availability requirements.</li>
+<li>Cost per request and unit economics where data exists.</li>
+<li>Opportunities for simplification.</li>
+<li>Cost monitoring, budgets, and anomaly alerts.</li>
+</ol>
+
+      <p>For each recommendation, provide:</p>
+
+      <ul>
+<li>Current configuration and evidence</li>
+<li>Potential cost issue</li>
+<li>Recommended improvement</li>
+<li>Expected benefit</li>
+<li>Performance and reliability trade-offs</li>
+<li>Migration risk</li>
+<li>Validation steps</li>
+</ul>
+
+      <p>Do not invent live AWS prices, billing data, or measured utilization.</p>
+
+      <p>If pricing or utilization data is unavailable, clearly state the assumptions and information required.</p>
+
+      <p>Do not modify infrastructure, delete resources, or apply Terraform changes without explicit approval.</p>
+
+      <p>Begin with a prioritized read-only cost optimization report.</p>
+
+      <h2>24. Cost-Aware Architecture Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Cost-Aware Architecture Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Cloud Pricing Models</td><td>P0</td></tr>
+<tr><td>3</td><td>Total Cost of Ownership</td><td>P0</td></tr>
+<tr><td>4</td><td>EC2 Rightsizing</td><td>P0</td></tr>
+<tr><td>5</td><td>Savings Plans and Reserved Instances</td><td>P0</td></tr>
+<tr><td>6</td><td>Spot Instances</td><td>P1</td></tr>
+<tr><td>7</td><td>ECS vs EKS vs Lambda Cost</td><td>P0</td></tr>
+<tr><td>8</td><td>Database Cost Optimization</td><td>P0</td></tr>
+<tr><td>9</td><td>Redis Cost and Cache Efficiency</td><td>P0</td></tr>
+<tr><td>10</td><td>CDN Optimization</td><td>P0</td></tr>
+<tr><td>11</td><td>S3 Lifecycle Management</td><td>P0</td></tr>
+<tr><td>12</td><td>Network Transfer Costs</td><td>P0</td></tr>
+<tr><td>13</td><td>NAT Gateway Cost Optimization</td><td>P0</td></tr>
+<tr><td>14</td><td>Serverless Cost Models</td><td>P0</td></tr>
+<tr><td>15</td><td>Cost per Request</td><td>P0</td></tr>
+<tr><td>16</td><td>FinOps Fundamentals</td><td>P0</td></tr>
+<tr><td>17</td><td>AWS Cost Explorer and Budgets</td><td>P0</td></tr>
+<tr><td>18</td><td>Cost Anomaly Detection</td><td>P0</td></tr>
+<tr><td>19</td><td>Cost-Aware Architecture Reviews</td><td>P0</td></tr>
+<tr><td>20</td><td>AWS Cost Optimization Simulation</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Cost-Aware Architecture means building systems that meet real business and technical requirements without paying for unnecessary infrastructure or complexity. The most cost-effective architecture is not necessarily the cheapest—it is the one that delivers the required value and reliability at a sustainable total cost.</p>
+
+      <p>Next recommended topic: 278. Engineering Trade-offs — Performance vs Cost, Scalability vs Complexity, Consistency vs Availability, Build vs Buy, and Architectural Decision-Making. </p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

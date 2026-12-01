@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Evaluating AI-Generated Code | Engineering-App</title>
+  <title>Evaluating AI-Generated Code — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .evaluation-checklist ul { list-style: none; padding-left: 0; }
+    .evaluation-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,634 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Evaluating AI-Generated Code</h1>
+    <article class="prose">
+      <h1>278. Evaluating AI-Generated Code — Complete Developer Guide</h1>
+
+      <h2>What is Evaluating AI-Generated Code?</h2>
+
+      <p>Evaluating AI-generated code is the process of reviewing, testing, and validating code produced by AI tools to ensure it is correct, secure, performant, maintainable, and suitable for production.</p>
+
+      <p>AI can generate working code quickly, but working code is not automatically production-ready code.</p>
+
+      <p>Priority: P0 — Essential for Software Engineers in the AI Era.</p>
+
+      <h2>1. How AI Code Evaluation Works</h2>
+
+      <p>Review code changes → Run static analysis and type checks → Review security and dependencies → Run automated tests → Review performance and architecture. Fix or regenerate changes that fail acceptance criteria. Changes that pass proceed to human approval, safe deployment, and monitoring.</p>
+
+      <p>The developer remains accountable for the code they approve and merge.</p>
+
+      <h2>2. Ten Important Evaluation Criteria</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Criterion</th><th scope="col">What to Verify</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>Correctness</td><td>Does the code solve the requested problem?</td><td>P0</td></tr>
+<tr><td>Security</td><td>Are there vulnerabilities or exposed secrets?</td><td>P0</td></tr>
+<tr><td>Performance</td><td>Is resource usage acceptable?</td><td>P0</td></tr>
+<tr><td>Architecture</td><td>Does it follow existing design patterns?</td><td>P0</td></tr>
+<tr><td>Maintainability</td><td>Is it readable and easy to modify?</td><td>P0</td></tr>
+<tr><td>Error Handling</td><td>Are expected failures handled?</td><td>P0</td></tr>
+<tr><td>Testing</td><td>Are important cases covered?</td><td>P0</td></tr>
+<tr><td>Dependencies</td><td>Are libraries appropriate and trustworthy?</td><td>P0</td></tr>
+<tr><td>Compatibility</td><td>Does it work with the project&#x27;s versions and platforms?</td><td>P0</td></tr>
+<tr><td>Observability</td><td>Can failures be diagnosed in production?</td><td>P1</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Common Problems in AI-Generated Code</h2>
+
+      <p>AI-generated code can contain subtle problems even when it looks professional.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Problem</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Hallucinated API</td><td>Calling a library method that does not exist</td></tr>
+<tr><td>Outdated Syntax</td><td>Using removed or deprecated methods</td></tr>
+<tr><td>Security Vulnerability</td><td>Building SQL queries through string concatenation</td></tr>
+<tr><td>Missing Validation</td><td>Trusting user-provided input</td></tr>
+<tr><td>Performance Issue</td><td>Fetching millions of database records</td></tr>
+<tr><td>Missing Cleanup</td><td>Leaving event listeners active</td></tr>
+<tr><td>Incorrect Error Handling</td><td>Silently ignoring exceptions</td></tr>
+<tr><td>Race Condition</td><td>Updating shared state without coordination</td></tr>
+<tr><td>Unnecessary Complexity</td><td>Introducing Kafka for a simple synchronous operation</td></tr>
+<tr><td>Weak Tests</td><td>Testing only the successful path</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Example — AI-Generated Node.js API</h2>
+
+      <p>Suppose AI generates:</p>
+
+      <pre><code>app.get(&quot;/movies&quot;, async (req, res) =&gt; {
+  const movies = await Movie.find({});
+  res.json(movies);
+});</code></pre>
+
+      <p>The endpoint may function correctly for a small dataset.</p>
+
+      <p>However, production review reveals potential issues:</p>
+
+      <ul>
+<li>Unbounded database query</li>
+<li>Missing pagination</li>
+<li>Missing explicit error handling</li>
+<li>No input validation for future filtering</li>
+<li>No field projection</li>
+<li>No defined response contract</li>
+</ul>
+
+      <h3>Improved example</h3>
+
+      <pre><code>import type {
+  Request,
+  Response,
+  NextFunction
+} from &quot;express&quot;;
+
+app.get(
+  &quot;/movies&quot;,
+  async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) =&gt; {
+    try {
+      const limit = Number(req.query.limit ?? 20);
+
+      if (
+        !Number.isInteger(limit) ||
+        limit &lt; 1 ||
+        limit &gt; 100
+      ) {
+        res.status(400).json({
+          error: &quot;Invalid limit&quot;
+        });
+        return;
+      }
+
+      const movies = await Movie.find({})
+        .select(&quot;title genre releaseDate&quot;)
+        .sort({ _id: 1 })
+        .limit(limit)
+        .lean();
+
+      res.json({ data: movies });
+    } catch (error) {
+      next(error);
+    }
+  }
+);</code></pre>
+
+      <p>This improves bounded retrieval, validation, and error forwarding. It still needs requirements-specific authorization, proper pagination, and appropriate tests.</p>
+
+      <h2>5. Security Evaluation</h2>
+
+      <p>Security review should be mandatory for AI-generated code that handles user input, authentication, databases, files, or infrastructure.</p>
+
+      <h3>Unsafe example</h3>
+
+      <pre><code>const query = `
+  SELECT * FROM users
+  WHERE email = &#x27;${email}&#x27;
+`;</code></pre>
+
+      <p>This is vulnerable to SQL injection.</p>
+
+      <h3>Safer implementation</h3>
+
+      <pre><code>const result = await pool.query(
+  &quot;SELECT * FROM users WHERE email = $1&quot;,
+  [email]
+);</code></pre>
+
+      <p>Parameterized queries prevent user input from being interpreted as SQL syntax.</p>
+
+      <h3>Security checks</h3>
+
+      <ul>
+<li>Input validation</li>
+<li>Authentication and authorization</li>
+<li>SQL/NoSQL injection risks</li>
+<li>Secrets management</li>
+<li>Dependency vulnerabilities</li>
+<li>File upload validation</li>
+<li>Path traversal risks</li>
+<li>Sensitive-data exposure</li>
+<li>Least-privilege permissions</li>
+<li>Unsafe shell command execution</li>
+</ul>
+
+      <h2>6. Performance Evaluation</h2>
+
+      <p>Consider AI-generated code:</p>
+
+      <pre><code>const users = await User.find();
+
+for (const user of users) {
+  const orders = await Order.find({
+    userId: user._id
+  });
+
+  console.log(orders.length);
+}</code></pre>
+
+      <p>This introduces an N+1 query pattern.</p>
+
+      <p>For 1,000 users, the implementation could perform 1,001 database queries.</p>
+
+      <p>A batched or aggregated query may be more efficient.</p>
+
+      <pre><code>const userIds = users.map(user =&gt; user._id);
+
+const orders = await Order.find({
+  userId: { $in: userIds }
+});</code></pre>
+
+      <p>This still requires bounded data access and grouping results correctly.</p>
+
+      <p>Evaluation principle: Don&#x27;t optimize based only on appearance. Measure query counts, latency, memory, and throughput where possible.</p>
+
+      <h2>7. React Native AI Code Evaluation</h2>
+
+      <p>For React Native Bare CLI, AI-generated code should be reviewed for lifecycle correctness, platform compatibility, and rendering performance.</p>
+
+      <h3>Problematic example</h3>
+
+      <pre><code>useEffect(() =&gt; {
+  const subscription = AppState.addEventListener(
+    &quot;change&quot;,
+    state =&gt; console.log(state)
+  );
+}, []);</code></pre>
+
+      <p>The event listener is never removed.</p>
+
+      <h3>Improved example</h3>
+
+      <pre><code>useEffect(() =&gt; {
+  const subscription = AppState.addEventListener(
+    &quot;change&quot;,
+    state =&gt; console.log(state)
+  );
+
+  return () =&gt; subscription.remove();
+}, []);</code></pre>
+
+      <h3>Important React Native checks</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Area</th><th scope="col">Evaluation</th></tr></thead>
+<tbody>
+<tr><td>Hooks</td><td>Correct dependencies and cleanup</td></tr>
+<tr><td>FlatList</td><td>Stable keys and suitable virtualization</td></tr>
+<tr><td>Navigation</td><td>Correct parameters and lifecycle</td></tr>
+<tr><td>Async Operations</td><td>Cancellation and stale-response handling</td></tr>
+<tr><td>Native Modules</td><td>Android/iOS compatibility</td></tr>
+<tr><td>Animations</td><td>Appropriate thread usage</td></tr>
+<tr><td>Memory</td><td>Listener and resource cleanup</td></tr>
+<tr><td>Security</td><td>Sensitive-data storage</td></tr>
+<tr><td>Builds</td><td>Native configuration compatibility</td></tr>
+</tbody>
+</table></div>
+
+      <p>For graphics-heavy features, compare the proposed implementation against existing rendering and animation patterns rather than automatically accepting a new library.</p>
+
+      <h2>8. Detecting Hallucinated Libraries and APIs</h2>
+
+      <p>AI may generate plausible-looking code using nonexistent methods.</p>
+
+      <p>Example:</p>
+
+      <pre><code>// Illustrative nonexistent API
+await redis.smartAutoOptimizeEverything();</code></pre>
+
+      <p>Before accepting unfamiliar APIs:</p>
+
+      <ol>
+<li>Check the installed package version.</li>
+<li>Inspect the library&#x27;s type definitions.</li>
+<li>Verify the method in official documentation.</li>
+<li>Run TypeScript type checking.</li>
+<li>Execute a focused test.</li>
+</ol>
+
+      <p>A successful type check helps but cannot prove the implementation behaves correctly at runtime.</p>
+
+      <h2>9. Automated Evaluation Pipeline</h2>
+
+      <p>AI-generated code → ESLint → TypeScript checks → Unit tests → Integration tests → Security scan → Human review → Merge.</p>
+
+      <h3>Example commands</h3>
+
+      <pre><code>npm run lint
+npx tsc --noEmit
+npm test
+npm audit</code></pre>
+
+      <p>Use the commands and tooling appropriate for the actual repository. <code>npm audit</code> reports known dependency advisories; it does not establish that the application is secure.</p>
+
+      <h2>10. Test AI-Generated Code at Multiple Levels</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Test Type</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Unit Test</td><td>Verify individual functions</td></tr>
+<tr><td>Integration Test</td><td>Verify interaction between components</td></tr>
+<tr><td>API Contract Test</td><td>Check request and response behavior</td></tr>
+<tr><td>E2E Test</td><td>Validate complete user workflows</td></tr>
+<tr><td>Regression Test</td><td>Ensure existing behavior still works</td></tr>
+<tr><td>Load Test</td><td>Measure performance under traffic</td></tr>
+<tr><td>Security Test</td><td>Identify exploitable behavior</td></tr>
+<tr><td>Property-Based Test</td><td>Check invariants across many inputs</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Example — Jest Unit Test</h3>
+
+      <pre><code>function calculateTotal(
+  price: number,
+  quantity: number
+): number {
+  if (
+    !Number.isFinite(price) ||
+    !Number.isInteger(quantity) ||
+    price &lt; 0 ||
+    quantity &lt; 0
+  ) {
+    throw new Error(&quot;Invalid input&quot;);
+  }
+
+  return price * quantity;
+}
+
+describe(&quot;calculateTotal&quot;, () =&gt; {
+  test(&quot;calculates valid totals&quot;, () =&gt; {
+    expect(calculateTotal(100, 3)).toBe(300);
+  });
+
+  test(&quot;rejects negative quantity&quot;, () =&gt; {
+    expect(() =&gt;
+      calculateTotal(100, -1)
+    ).toThrow(&quot;Invalid input&quot;);
+  });
+});</code></pre>
+
+      <p>Tests should validate expected behavior independently. If AI generates both implementation and tests, review both carefully to avoid tests that merely confirm the AI&#x27;s incorrect assumptions.</p>
+
+      <h2>11. AI-Generated Code Review Severity</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Severity</th><th scope="col">Example</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>Critical</td><td>Authentication bypass or exposed secret</td><td>Block merge</td></tr>
+<tr><td>High</td><td>Data corruption or serious reliability risk</td><td>Block merge</td></tr>
+<tr><td>Medium</td><td>Missing important error handling</td><td>Fix or explicitly accept risk</td></tr>
+<tr><td>Low</td><td>Minor naming or formatting issue</td><td>Improve when appropriate</td></tr>
+</tbody>
+</table></div>
+
+      <p>Severity should reflect real impact, exploitability, and the deployment environment.</p>
+
+      <h2>12. Interactive AI Code Evaluation Simulator</h2>
+
+      <p>Review this AI-generated API:</p>
+
+      <pre><code>app.delete(&quot;/users/:id&quot;, async (req, res) =&gt; {
+  await User.deleteOne({
+    _id: req.params.id
+  });
+
+  res.json({ success: true });
+});</code></pre>
+
+      <p>Assume the endpoint is publicly reachable and user deletion is a protected operation.</p>
+
+      <p>What is the most serious issue?</p>
+
+      <p>A. The function name is too short</p>
+
+      <p>B. Missing authentication and authorization checks</p>
+
+      <p>C. The response object is too small</p>
+
+      <details><summary>Evaluate My Review</summary><p>B. The endpoint needs authentication and authorization checks before processing a request to delete a user.</p></details>
+
+      <h2>13. Evaluating AI Architecture Decisions</h2>
+
+      <p>AI can recommend sophisticated infrastructure that may not be necessary.</p>
+
+      <h3>Example</h3>
+
+      <p>You ask AI to design a simple Node.js CRUD backend.</p>
+
+      <p>It recommends:</p>
+
+      <ul>
+<li>Kubernetes</li>
+<li>Kafka</li>
+<li>Redis</li>
+<li>Microservices</li>
+<li>Service mesh</li>
+<li>Multiple databases</li>
+</ul>
+
+      <p>Before accepting the architecture, ask:</p>
+
+      <ul>
+<li>What requirement justifies each component?</li>
+<li>What is the expected traffic?</li>
+<li>What are the availability requirements?</li>
+<li>What is the operational budget?</li>
+<li>What is the team&#x27;s expertise?</li>
+<li>Can a simpler architecture meet the requirements?</li>
+</ul>
+
+      <p>Good architecture solves actual constraints, not imagined ones.</p>
+
+      <h2>14. Evaluating AI-Generated Terraform</h2>
+
+      <p>Infrastructure code requires special attention because errors can create security risks, outages, or unexpected costs.</p>
+
+      <h3>Review areas</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Category</th><th scope="col">Check</th></tr></thead>
+<tbody>
+<tr><td>IAM</td><td>Least-privilege permissions</td></tr>
+<tr><td>Networking</td><td>Correct inbound/outbound rules</td></tr>
+<tr><td>Encryption</td><td>Encryption at rest and in transit</td></tr>
+<tr><td>State</td><td>Secure Terraform state storage</td></tr>
+<tr><td>Cost</td><td>Instance types and resource quantities</td></tr>
+<tr><td>Availability</td><td>Recovery and redundancy</td></tr>
+<tr><td>Destruction</td><td>Unexpected resource replacement/deletion</td></tr>
+<tr><td>Secrets</td><td>No hardcoded credentials</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Validation commands</h3>
+
+      <pre><code>terraform fmt -check -recursive
+terraform validate
+terraform plan -out=tfplan
+terraform show tfplan</code></pre>
+
+      <p>Inspect the plan before applying. A valid Terraform configuration can still be insecure, costly, or destructive.</p>
+
+      <h2>15. Evaluating AI-Generated CI/CD</h2>
+
+      <p>Review GitHub Actions workflows for:</p>
+
+      <ul>
+<li>Appropriate trigger events</li>
+<li>Least-privilege <code>permissions</code></li>
+<li>Secure secret handling</li>
+<li>Pinned action dependencies</li>
+<li>Safe handling of untrusted pull requests</li>
+<li>Correct deployment environment</li>
+<li>Approval requirements</li>
+<li>Rollback procedures</li>
+</ul>
+
+      <p>Never accept an AI-generated deployment workflow solely because its YAML syntax is valid.</p>
+
+      <h2>16. AI Code Evaluation Scorecard</h2>
+
+      <p>Use a weighted scorecard to organize review findings.</p>
+
+      <p>Interactive AI Code Quality Assessment</p>
+
+      <form class="evaluation-checklist" aria-label="AI code evaluation scorecard">
+<ul>
+<li><label>Correctness (25%) <select><option value="">Not rated</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+<li><label>Security (20%) <select><option value="">Not rated</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+<li><label>Performance (15%) <select><option value="">Not rated</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+<li><label>Maintainability (15%) <select><option value="">Not rated</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+<li><label>Testing (15%) <select><option value="">Not rated</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+<li><label>Compatibility (10%) <select><option value="">Not rated</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></li>
+</ul>
+<button type="reset">Reset Assessment</button>
+</form>
+
+      <p>This is a review aid, not a security certification or automatic merge decision. Critical defects block approval regardless of total score.</p>
+
+      <h2>17. Human Review vs AI Review</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">AI Review</th><th scope="col">Human Review</th></tr></thead>
+<tbody>
+<tr><td>Fast initial inspection</td><td>Understands organizational context</td></tr>
+<tr><td>Detects many common patterns</td><td>Evaluates business requirements</td></tr>
+<tr><td>Can suggest tests</td><td>Judges whether tests cover intended behavior</td></tr>
+<tr><td>May hallucinate issues</td><td>Can validate against actual systems</td></tr>
+<tr><td>Can miss subtle security flaws</td><td>Provides accountable approval</td></tr>
+<tr><td>Useful for repetitive analysis</td><td>Essential for high-impact decisions</td></tr>
+</tbody>
+</table></div>
+
+      <p>The strongest approach combines automated tools, AI assistance, and qualified human judgment.</p>
+
+      <h2>18. AI Code Evaluation Checklist</h2>
+
+      <p>AI Code Review Readiness</p>
+
+      <form class="evaluation-checklist" aria-label="AI code review readiness checklist">
+<ul>
+<li><label><input type="checkbox"> Understand the original requirements</label></li>
+<li><label><input type="checkbox"> Inspect the complete code diff</label></li>
+<li><label><input type="checkbox"> Check for hallucinated APIs</label></li>
+<li><label><input type="checkbox"> Verify package versions</label></li>
+<li><label><input type="checkbox"> Run linting</label></li>
+<li><label><input type="checkbox"> Run TypeScript checks</label></li>
+<li><label><input type="checkbox"> Review authentication and authorization</label></li>
+<li><label><input type="checkbox"> Validate untrusted input</label></li>
+<li><label><input type="checkbox"> Check secrets handling</label></li>
+<li><label><input type="checkbox"> Review database queries</label></li>
+<li><label><input type="checkbox"> Check performance implications</label></li>
+<li><label><input type="checkbox"> Review async and concurrency behavior</label></li>
+<li><label><input type="checkbox"> Check error handling</label></li>
+<li><label><input type="checkbox"> Check resource cleanup</label></li>
+<li><label><input type="checkbox"> Verify platform compatibility</label></li>
+<li><label><input type="checkbox"> Review unit tests</label></li>
+<li><label><input type="checkbox"> Run integration tests</label></li>
+<li><label><input type="checkbox"> Check backward compatibility</label></li>
+<li><label><input type="checkbox"> Review deployment risks</label></li>
+<li><label><input type="checkbox"> Approve only after evidence-based validation</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>19. AI Code Evaluation Quiz — Score Out of 10</h2>
+
+      <p><strong>Question 1: What is the main goal of evaluating AI-generated code?</strong></p>
+
+      <p>Verify correctness, security, and production suitability</p>
+
+      <p>Accept code faster without testing</p>
+
+      <p>Use as many libraries as possible</p>
+
+      <p><strong>Question 2: What is an AI hallucination in code?</strong></p>
+
+      <p>A performance improvement</p>
+
+      <p>A plausible but nonexistent API or behavior</p>
+
+      <p>A passing unit test</p>
+
+      <p><strong>Question 3: What should happen if code contains an authentication bypass?</strong></p>
+
+      <p>Merge with a comment</p>
+
+      <p>Ignore if tests pass</p>
+
+      <p>Block merge and fix it</p>
+
+      <p><strong>Question 4: Why should AI-generated tests be reviewed?</strong></p>
+
+      <p>They may reproduce incorrect assumptions</p>
+
+      <p>Tests never help</p>
+
+      <p>They always fail</p>
+
+      <p><strong>Question 5: What is the safest approach to AI-generated infrastructure code?</strong></p>
+
+      <p>Apply immediately</p>
+
+      <p>Inspect configuration and execution plans before approval</p>
+
+      <p>Disable all validation</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Verify correctness, security, and production suitability</li>
+<li>A plausible but nonexistent API or behavior</li>
+<li>Block merge and fix it</li>
+<li>They may reproduce incorrect assumptions</li>
+<li>Inspect configuration and execution plans before approval</li>
+</ol>
+</details>
+
+      <h2>20. Codex Prompt — Evaluate AI-Generated Code</h2>
+
+      <p>Act as a Principal Software Engineer, Application Security Engineer, Performance Engineer, and Senior Code Reviewer.</p>
+
+      <p>Perform a comprehensive read-only evaluation of AI-generated code in my existing project.</p>
+
+      <p>Review:</p>
+
+      <ol>
+<li>Functional correctness against requirements.</li>
+<li>Hallucinated APIs, libraries, and unsupported assumptions.</li>
+<li>TypeScript correctness and dependency compatibility.</li>
+<li>React Native Bare CLI lifecycle and performance.</li>
+<li>Node.js API security and error handling.</li>
+<li>MongoDB query efficiency and data integrity.</li>
+<li>Redis caching correctness and invalidation.</li>
+<li>Kafka and BullMQ processing reliability, if present.</li>
+<li>Concurrency, retries, and idempotency.</li>
+<li>Security vulnerabilities and sensitive-data exposure.</li>
+<li>CPU, memory, and database performance risks.</li>
+<li>Code readability and maintainability.</li>
+<li>Test quality and missing edge cases.</li>
+<li>Backward compatibility.</li>
+<li>AWS, Docker, Terraform, and CI/CD risks where relevant.</li>
+</ol>
+
+      <p>For each finding, provide:</p>
+
+      <ul>
+<li>Severity</li>
+<li>File path and line number</li>
+<li>Evidence</li>
+<li>Root cause</li>
+<li>Production impact</li>
+<li>Recommended correction</li>
+<li>Suggested verification test</li>
+<li>Confidence level</li>
+</ul>
+
+      <p>Clearly separate confirmed defects from potential concerns.</p>
+
+      <p>Do not invent findings or claim tests passed unless they were executed.</p>
+
+      <p>Do not modify files, run destructive commands, or deploy changes without approval.</p>
+
+      <p>First produce a prioritized review report.</p>
+
+      <h2>21. AI Code Evaluation Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>AI Code Evaluation Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Understanding AI Limitations</td><td>P0</td></tr>
+<tr><td>3</td><td>Requirement Validation</td><td>P0</td></tr>
+<tr><td>4</td><td>Detecting Hallucinated APIs</td><td>P0</td></tr>
+<tr><td>5</td><td>TypeScript Static Analysis</td><td>P0</td></tr>
+<tr><td>6</td><td>Security Code Review</td><td>P0</td></tr>
+<tr><td>7</td><td>Performance Evaluation</td><td>P0</td></tr>
+<tr><td>8</td><td>Database Query Review</td><td>P0</td></tr>
+<tr><td>9</td><td>React Native Code Evaluation</td><td>P0</td></tr>
+<tr><td>10</td><td>Node.js Backend Evaluation</td><td>P0</td></tr>
+<tr><td>11</td><td>Testing AI-Generated Code</td><td>P0</td></tr>
+<tr><td>12</td><td>Integration and E2E Testing</td><td>P0</td></tr>
+<tr><td>13</td><td>Dependency Evaluation</td><td>P0</td></tr>
+<tr><td>14</td><td>Architecture Trade-offs</td><td>P0</td></tr>
+<tr><td>15</td><td>Terraform and AWS Review</td><td>P0</td></tr>
+<tr><td>16</td><td>CI/CD Security Review</td><td>P0</td></tr>
+<tr><td>17</td><td>AI-Assisted Code Reviews</td><td>P0</td></tr>
+<tr><td>18</td><td>Human-in-the-Loop Approval</td><td>P0</td></tr>
+<tr><td>19</td><td>AI Code Quality Scorecards</td><td>P1</td></tr>
+<tr><td>20</td><td>Production AI Code Evaluation Simulation</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: The most important skill in AI-assisted software development is not simply generating code quickly. It is understanding what the code does, verifying its correctness, identifying hidden risks, and deciding whether it is safe to use in production.</p>
+
+      <p>Next recommended topic: 279. AI-Assisted Software Engineering — Prompt Engineering, Agentic Coding, Context Management, Testing, Code Review, and Human-in-the-Loop Development.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

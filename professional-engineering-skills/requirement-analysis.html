@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Requirement Analysis | Engineering-App</title>
+  <title>Requirement Analysis — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .requirements-checklist ul { list-style: none; padding-left: 0; }
+    .requirements-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,585 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Requirement Analysis</h1>
+    <article class="prose">
+      <h1>270. Requirement Analysis — Complete Developer Guide</h1>
+
+      <h2>What is Requirement Analysis?</h2>
+
+      <p>Requirement Analysis is the process of understanding, examining, clarifying, documenting, and validating what a software system must do before development begins.</p>
+
+      <p>Real-world example: Before building a movie recommendation feature in your Moviu application, you need to determine what users expect, what data is required, how recommendations should work, and what performance and security requirements must be met.</p>
+
+      <p>Priority: P0 — Essential for Software Engineers, Business Analysts, Product Managers, Tech Leads, and System Architects.</p>
+
+      <h2>1. Requirement Analysis Workflow</h2>
+
+      <p>Business idea → Gather requirements → Analyze feasibility → Document requirements → Validate with stakeholders. Approved requirements move to design, development, testing, and acceptance. Otherwise, revise them.</p>
+
+      <p>Requirement analysis helps teams avoid building the wrong feature, misunderstanding business expectations, and discovering important constraints too late.</p>
+
+      <h2>2. Types of Software Requirements</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Business Requirements</td><td>Why the project exists</td><td>Increase movie discovery engagement</td></tr>
+<tr><td>User Requirements</td><td>What users need</td><td>Search movies by title</td></tr>
+<tr><td>Functional Requirements</td><td>What the system must do</td><td>Return matching movies</td></tr>
+<tr><td>Non-Functional Requirements</td><td>How well the system must work</td><td>Meet an agreed latency target</td></tr>
+<tr><td>Technical Requirements</td><td>Technical constraints</td><td>Support existing React Native Bare CLI app</td></tr>
+<tr><td>Security Requirements</td><td>Security controls</td><td>Protect authenticated endpoints</td></tr>
+<tr><td>Integration Requirements</td><td>External communication</td><td>Integrate with a movie metadata provider</td></tr>
+<tr><td>Compliance Requirements</td><td>Applicable legal or regulatory obligations</td><td>Follow relevant privacy requirements</td></tr>
+<tr><td>Data Requirements</td><td>Data the system needs</td><td>Movie titles, genres, and release dates</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Functional vs Non-Functional Requirements</h2>
+
+      <p>Functional Requirements</p>
+
+      <p>Describe what the software must do.</p>
+
+      <p>Examples:</p>
+
+      <p>Search movies</p>
+
+      <p>Save favorites</p>
+
+      <p>Send notifications</p>
+
+      <p>Display recommendations</p>
+
+      <p>Non-Functional Requirements</p>
+
+      <p>Describe quality attributes and constraints.</p>
+
+      <p>Examples:</p>
+
+      <p>API response latency</p>
+
+      <p>Availability</p>
+
+      <p>Security</p>
+
+      <p>Scalability</p>
+
+      <p>Important: Non-functional requirements should be measurable whenever possible.</p>
+
+      <p>For example, instead of saying “The API must be fast,” specify “Under the agreed test workload, the API should achieve p95 response latency below 300 ms.”</p>
+
+      <p>The 300 ms figure is illustrative, not a confirmed project requirement.</p>
+
+      <h2>4. Requirement Gathering Techniques</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">When to Use</th></tr></thead>
+<tbody>
+<tr><td>Stakeholder Interviews</td><td>Understand business expectations</td></tr>
+<tr><td>Workshops</td><td>Resolve conflicting requirements</td></tr>
+<tr><td>Surveys</td><td>Collect feedback from many users</td></tr>
+<tr><td>Observation</td><td>Understand existing workflows</td></tr>
+<tr><td>Prototyping</td><td>Validate UI and user interactions</td></tr>
+<tr><td>Document Analysis</td><td>Understand existing systems</td></tr>
+<tr><td>User Story Mapping</td><td>Organize user journeys</td></tr>
+<tr><td>Competitor Analysis</td><td>Explore market conventions</td></tr>
+<tr><td>Technical Spikes</td><td>Investigate feasibility and uncertainty</td></tr>
+</tbody>
+</table></div>
+
+      <p>Requirement gathering and analysis are iterative. New information may require revisiting earlier assumptions.</p>
+
+      <h2>5. Stakeholder Identification</h2>
+
+      <p>Stakeholders are individuals or groups affected by the software.</p>
+
+      <p>The software product has several stakeholders: end users, product managers, UI/UX designers, developers, QA engineers, DevOps / operations, and business owners.</p>
+
+      <p>Different stakeholders have different concerns. Users focus on usability, business owners on outcomes, developers on implementation feasibility, and operations teams on reliability.</p>
+
+      <h2>6. Business Requirements Document (BRD)</h2>
+
+      <p>A BRD explains the business problem, objectives, scope, and expected outcomes.</p>
+
+      <h3>Example — Movie Recommendations</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Field</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Business Objective</td><td>Improve content discovery</td></tr>
+<tr><td>Target Users</td><td>Registered application users</td></tr>
+<tr><td>Business Problem</td><td>Users struggle to find relevant movies</td></tr>
+<tr><td>Proposed Capability</td><td>Personalized movie recommendations</td></tr>
+<tr><td>Success Metric</td><td>Recommendation click-through rate</td></tr>
+<tr><td>Scope</td><td>Recommendation section on Discover screen</td></tr>
+<tr><td>Out of Scope</td><td>Automatic video playback</td></tr>
+<tr><td>Dependencies</td><td>Movie metadata and user preferences</td></tr>
+</tbody>
+</table></div>
+
+      <p>This is a hypothetical BRD example. Actual targets and scope must be confirmed with stakeholders.</p>
+
+      <h2>7. Software Requirements Specification (SRS)</h2>
+
+      <p>An SRS describes the system requirements in a structured, testable format.</p>
+
+      <h3>Sample requirements</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">ID</th><th scope="col">Requirement</th><th scope="col">Type</th></tr></thead>
+<tbody>
+<tr><td>FR-001</td><td>Users can search movies by title</td><td>Functional</td></tr>
+<tr><td>FR-002</td><td>Users can filter movies by genre</td><td>Functional</td></tr>
+<tr><td>FR-003</td><td>Users can save favorite movies</td><td>Functional</td></tr>
+<tr><td>NFR-001</td><td>API p95 latency meets the agreed target</td><td>Performance</td></tr>
+<tr><td>NFR-002</td><td>Authenticated operations require authorization</td><td>Security</td></tr>
+<tr><td>NFR-003</td><td>The service meets its agreed availability objective</td><td>Reliability</td></tr>
+</tbody>
+</table></div>
+
+      <p>Every requirement should have a unique identifier so it can be traced through design, implementation, and testing.</p>
+
+      <h2>8. User Stories</h2>
+
+      <p>A user story describes a requirement from the user&#x27;s perspective.</p>
+
+      <p>Standard format:</p>
+
+      <blockquote><p>As a [user type], I want [capability], so that [benefit].</p></blockquote>
+
+      <h3>Example</h3>
+
+      <p>US-001</p>
+
+      <p>Movie Search</p>
+
+      <p>As a movie enthusiast, I want to search for movies by title so that I can quickly find content I am interested in.</p>
+
+      <p>Acceptance criteria</p>
+
+      <ul>
+<li>Users can enter a movie title.</li>
+<li>The system displays matching results.</li>
+<li>The system handles empty results.</li>
+<li>The interface displays a loading state.</li>
+<li>Network failures produce a recoverable error state.</li>
+</ul>
+
+      <p>A user story describes the need. Acceptance criteria make it testable.</p>
+
+      <h2>9. Acceptance Criteria — Given, When, Then</h2>
+
+      <p>Behavior-driven acceptance criteria describe expected system behavior.</p>
+
+      <pre><code>Feature: Movie Search
+
+Scenario: Search for an existing movie
+  Given the user is on the Discover screen
+  When the user searches for &quot;Example Movie&quot;
+  Then matching movies should be displayed
+
+Scenario: Search with no matching results
+  Given the user is on the Discover screen
+  When the user searches for an unknown title
+  Then an empty-state message should be displayed</code></pre>
+
+      <p>Acceptance criteria should cover successful flows, failures, boundaries, and relevant permissions.</p>
+
+      <h2>10. Requirement Prioritization — MoSCoW</h2>
+
+      <p>MoSCoW helps prioritize requirements.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Priority</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Must Have</td><td>Essential for the agreed release</td><td>Basic movie search</td></tr>
+<tr><td>Should Have</td><td>Important but not critical</td><td>Genre filtering</td></tr>
+<tr><td>Could Have</td><td>Desirable if capacity permits</td><td>Voice search</td></tr>
+<tr><td>Won&#x27;t Have (Now)</td><td>Explicitly excluded from current scope</td><td>Offline video downloads</td></tr>
+</tbody>
+</table></div>
+
+      <p>These are example priorities. The actual release priorities depend on business goals.</p>
+
+      <h2>11. Interactive Requirement Prioritization Lab</h2>
+
+      <p>Choose a feature and assign its release priority.</p>
+
+      <p>MoSCoW Planning Simulator</p>
+
+      <form class="requirements-checklist" aria-label="MoSCoW planning exercise">
+<ul>
+<li><label>Movie Search <select><option value="">Choose priority</option><option>Must</option><option>Should</option><option>Could</option><option>Won’t</option></select></label></li>
+<li><label>Genre Filtering <select><option value="">Choose priority</option><option>Must</option><option>Should</option><option>Could</option><option>Won’t</option></select></label></li>
+<li><label>Favorites <select><option value="">Choose priority</option><option>Must</option><option>Should</option><option>Could</option><option>Won’t</option></select></label></li>
+<li><label>Personalized Recommendations <select><option value="">Choose priority</option><option>Must</option><option>Should</option><option>Could</option><option>Won’t</option></select></label></li>
+<li><label>Voice Search <select><option value="">Choose priority</option><option>Must</option><option>Should</option><option>Could</option><option>Won’t</option></select></label></li>
+<li><label>Offline Downloads <select><option value="">Choose priority</option><option>Must</option><option>Should</option><option>Could</option><option>Won’t</option></select></label></li>
+</ul>
+<button type="reset">Reset Priorities</button>
+</form>
+
+      <p>Prioritization exercise only. Confirm priorities against business value, effort, risk, and release constraints.</p>
+
+      <h2>12. Feasibility Analysis</h2>
+
+      <p>Before approving a requirement, determine whether it is feasible.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Dimension</th><th scope="col">Question</th></tr></thead>
+<tbody>
+<tr><td>Technical</td><td>Can the current architecture support it?</td></tr>
+<tr><td>Economic</td><td>Is the expected value worth the cost?</td></tr>
+<tr><td>Operational</td><td>Can the team maintain and operate it?</td></tr>
+<tr><td>Schedule</td><td>Can it be delivered within the timeline?</td></tr>
+<tr><td>Legal</td><td>Are there applicable compliance constraints?</td></tr>
+<tr><td>Resource</td><td>Are the required people and tools available?</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Example</h3>
+
+      <p>For a real-time notification feature, evaluate push-notification infrastructure, backend event sources, user permissions, expected traffic, and operational costs before committing to a delivery date.</p>
+
+      <h2>13. Requirement Traceability Matrix (RTM)</h2>
+
+      <p>An RTM connects requirements to implementation and verification.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Requirement</th><th scope="col">Design Component</th><th scope="col">Test Case</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td>FR-001: Movie Search</td><td>Search API</td><td>TC-001</td><td>Planned</td></tr>
+<tr><td>FR-002: Genre Filter</td><td>Filter UI / API</td><td>TC-002</td><td>Planned</td></tr>
+<tr><td>FR-003: Favorites</td><td>Favorites Service</td><td>TC-003</td><td>Planned</td></tr>
+<tr><td>NFR-001: API Latency</td><td>API Infrastructure</td><td>PERF-001</td><td>Planned</td></tr>
+</tbody>
+</table></div>
+
+      <p>The statuses above are examples, not actual project progress.</p>
+
+      <p>Traceability helps teams identify missing tests and assess the impact of changes.</p>
+
+      <h2>14. Requirement Analysis vs System Design</h2>
+
+      <p>Requirement analysis defines what and why → System design defines how → Implementation → Verification.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Requirement Analysis</th><th scope="col">System Design</th></tr></thead>
+<tbody>
+<tr><td>Defines needs and constraints</td><td>Defines architecture and implementation approach</td></tr>
+<tr><td>Focuses on what and why</td><td>Focuses on how</td></tr>
+<tr><td>Produces SRS, stories, acceptance criteria</td><td>Produces diagrams, contracts, technical designs</td></tr>
+<tr><td>Validates stakeholder expectations</td><td>Validates technical feasibility and trade-offs</td></tr>
+</tbody>
+</table></div>
+
+      <p>Example: “Users must receive notifications about important movie events” is a requirement. Choosing Kafka, BullMQ, or a push-notification provider is a design decision.</p>
+
+      <h2>15. Requirement Analysis for APIs</h2>
+
+      <p>Before developing a new API, clarify its contract.</p>
+
+      <h3>Example: Movie Search API</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Requirement</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Endpoint</td><td><code>GET /api/v1/movies/search</code></td></tr>
+<tr><td>Query</td><td><code>q=action</code></td></tr>
+<tr><td>Pagination</td><td>Page or cursor</td></tr>
+<tr><td>Authentication</td><td>To be decided</td></tr>
+<tr><td>Sorting</td><td>Relevance</td></tr>
+<tr><td>Empty Result</td><td>Empty array</td></tr>
+<tr><td>Error Handling</td><td>Defined error response</td></tr>
+<tr><td>Performance</td><td>Agreed p95 latency target</td></tr>
+<tr><td>Rate Limiting</td><td>Defined by traffic and abuse requirements</td></tr>
+</tbody>
+</table></div>
+
+      <p>Do not implement an API based only on the endpoint name. Clarify expected inputs, outputs, edge cases, permissions, and performance.</p>
+
+      <h2>16. Non-Functional Requirements for AWS</h2>
+
+      <p>A production-ready requirements specification should address infrastructure behavior.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Category</th><th scope="col">Example Requirement</th></tr></thead>
+<tbody>
+<tr><td>Availability</td><td>Define an availability SLO</td></tr>
+<tr><td>Scalability</td><td>Define expected peak requests per second</td></tr>
+<tr><td>Performance</td><td>Define p95/p99 latency objectives</td></tr>
+<tr><td>Recovery</td><td>Define RTO and RPO</td></tr>
+<tr><td>Security</td><td>Define authentication, encryption, and access controls</td></tr>
+<tr><td>Observability</td><td>Define required logs, metrics, and traces</td></tr>
+<tr><td>Cost</td><td>Define infrastructure budget</td></tr>
+<tr><td>Deployment</td><td>Define rollback and release requirements</td></tr>
+<tr><td>Data</td><td>Define backup and retention requirements</td></tr>
+</tbody>
+</table></div>
+
+      <p>RTO is the target time to restore service after a disruption. RPO is the maximum acceptable data-loss window.</p>
+
+      <h2>17. Requirement Change Management</h2>
+
+      <p>Requirements frequently change during development.</p>
+
+      <p>New requirement or change request → Analyze impact and estimate cost, time, and risk → Stakeholder review. Update requirements and tests before implementation if approved. Otherwise, reject or defer the request.</p>
+
+      <p>A change request should explain what changed, why it changed, affected components, acceptance criteria, and any schedule or cost impact.</p>
+
+      <h2>18. Common Requirement Analysis Mistakes</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Mistake</th><th scope="col">Better Approach</th></tr></thead>
+<tbody>
+<tr><td>Starting development immediately</td><td>Clarify scope and acceptance criteria</td></tr>
+<tr><td>Vague requirements</td><td>Make them specific and testable</td></tr>
+<tr><td>Ignoring non-functional requirements</td><td>Define performance, security, and reliability</td></tr>
+<tr><td>No stakeholder review</td><td>Validate expectations early</td></tr>
+<tr><td>Missing edge cases</td><td>Document errors and boundary behavior</td></tr>
+<tr><td>Assuming technical solutions</td><td>Separate requirements from implementation choices</td></tr>
+<tr><td>No prioritization</td><td>Agree on release scope</td></tr>
+<tr><td>No traceability</td><td>Link requirements to tests</td></tr>
+<tr><td>Uncontrolled scope changes</td><td>Use change impact analysis</td></tr>
+<tr><td>No documentation updates</td><td>Keep requirements aligned with decisions</td></tr>
+</tbody>
+</table></div>
+
+      <h2>19. Interactive Requirement Quality Audit</h2>
+
+      <p>Requirement Quality Score</p>
+
+      <form class="requirements-checklist" aria-label="Requirement quality audit">
+<ul>
+<li><label><input type="checkbox"> Business objective is clear</label></li>
+<li><label><input type="checkbox"> Stakeholders are identified</label></li>
+<li><label><input type="checkbox"> Scope is defined</label></li>
+<li><label><input type="checkbox"> Functional requirements are documented</label></li>
+<li><label><input type="checkbox"> Non-functional requirements are measurable</label></li>
+<li><label><input type="checkbox"> User stories are written</label></li>
+<li><label><input type="checkbox"> Acceptance criteria are testable</label></li>
+<li><label><input type="checkbox"> Edge cases are covered</label></li>
+<li><label><input type="checkbox"> Dependencies are identified</label></li>
+<li><label><input type="checkbox"> Priorities are agreed</label></li>
+<li><label><input type="checkbox"> Feasibility has been assessed</label></li>
+<li><label><input type="checkbox"> Security and privacy are considered</label></li>
+<li><label><input type="checkbox"> Requirements are traceable to tests</label></li>
+<li><label><input type="checkbox"> Stakeholders have reviewed requirements</label></li>
+<li><label><input type="checkbox"> Changes have an approval process</label></li>
+</ul>
+<button type="reset">Reset Audit</button>
+</form>
+
+      <h2>20. Requirement Analysis Practice — Score Out of 10</h2>
+
+      <p><strong>Question 1: Which requirement describes what a system must do?</strong></p>
+
+      <p>Functional Requirement</p>
+
+      <p>Non-Functional Requirement</p>
+
+      <p>Infrastructure Diagram</p>
+
+      <p><strong>Question 2: Which requirement is measurable?</strong></p>
+
+      <p>The API must be fast</p>
+
+      <p>The UI must look good</p>
+
+      <p>p95 API latency must be below an agreed threshold under a defined workload</p>
+
+      <p><strong>Question 3: What is the purpose of acceptance criteria?</strong></p>
+
+      <p>Choose cloud vendors</p>
+
+      <p>Define testable completion conditions</p>
+
+      <p>Replace the source code</p>
+
+      <p><strong>Question 4: What does MoSCoW help with?</strong></p>
+
+      <p>Prioritization</p>
+
+      <p>Encryption</p>
+
+      <p>Database replication</p>
+
+      <p><strong>Question 5: What does an RTM connect?</strong></p>
+
+      <p>Only servers and networks</p>
+
+      <p>Only stakeholders</p>
+
+      <p>Requirements, implementation, and tests</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Functional Requirement</li>
+<li>p95 API latency must be below an agreed threshold under a defined workload</li>
+<li>Define testable completion conditions</li>
+<li>Prioritization</li>
+<li>Requirements, implementation, and tests</li>
+</ol>
+</details>
+
+      <h2>21. Requirement Analysis Document Template</h2>
+
+      <pre><code># Software Requirement Analysis
+
+## 1. Project Overview
+
+- Project Name:
+- Business Objective:
+- Stakeholders:
+- Target Users:
+
+## 2. Problem Statement
+
+Describe the problem and why it needs to be solved.
+
+## 3. Scope
+
+### In Scope
+
+- \
+
+
+### Out of Scope
+
+- \
+
+
+## 4. Functional Requirements
+
+- FR-001:
+- FR-002:
+- FR-003:
+
+## 5. Non-Functional Requirements
+
+- Performance:
+- Availability:
+- Security:
+- Scalability:
+- Accessibility:
+- Observability:
+
+## 6. User Stories
+
+**US-001:** As a user, I want ..., so that ...
+
+## 7. Acceptance Criteria
+
+- Given ...
+- When ...
+- Then ...
+
+## 8. Data Requirements
+
+- Required entities:
+- Data validation:
+- Data retention:
+
+## 9. Integrations
+
+- External APIs:
+- Third-party services:
+
+## 10. Dependencies and Assumptions
+
+- Dependencies:
+- Assumptions:
+- Open questions:
+
+## 11. Risks and Constraints
+
+- Technical risks:
+- Business risks:
+- Budget:
+- Timeline:
+
+## 12. Prioritization
+
+- Must Have:
+- Should Have:
+- Could Have:
+- Won&#x27;t Have Now:
+
+## 13. Verification
+
+- Requirement ID:
+- Test Case:
+- Acceptance Status:
+
+## 14. Approvals
+
+- Reviewer:
+- Date:
+- Decision:</code></pre>
+
+      <h2>22. Codex Prompt — Requirement Analysis Audit</h2>
+
+      <p>Act as a Senior Business Analyst, Product Manager, Software Architect, and Node.js/React Native Technical Lead.</p>
+
+      <p>Perform a read-only requirement analysis of my existing software project.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Inspect the existing features and application structure.</li>
+<li>Identify confirmed functional requirements from implementation and documentation.</li>
+<li>Identify non-functional requirements that are explicitly documented.</li>
+<li>Separate confirmed requirements from assumptions and inferred behavior.</li>
+<li>Identify missing acceptance criteria and edge cases.</li>
+<li>Document user journeys and important workflows.</li>
+<li>Identify API contracts, validation rules, and authentication requirements.</li>
+<li>Review database and integration requirements.</li>
+<li>Identify performance, availability, scalability, and security gaps.</li>
+<li>Create proposed user stories with Given/When/Then acceptance criteria.</li>
+<li>Categorize requirements using MoSCoW prioritization, marking unapproved priorities as proposals.</li>
+<li>Build a requirement traceability matrix.</li>
+<li>Identify dependencies, feasibility concerns, and technical risks.</li>
+<li>Produce a proposed BRD and SRS structure.</li>
+<li>List questions that require stakeholder confirmation.</li>
+</ol>
+
+      <p>Do not invent approved business requirements, priorities, or performance targets.</p>
+
+      <p>First present a read-only findings report and proposed documentation plan. Do not modify files until I approve.</p>
+
+      <h2>23. Requirement Analysis Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Requirement Analysis Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Stakeholder Identification</td><td>P0</td></tr>
+<tr><td>3</td><td>Requirement Gathering</td><td>P0</td></tr>
+<tr><td>4</td><td>Business Requirements</td><td>P0</td></tr>
+<tr><td>5</td><td>User Requirements</td><td>P0</td></tr>
+<tr><td>6</td><td>Functional Requirements</td><td>P0</td></tr>
+<tr><td>7</td><td>Non-Functional Requirements</td><td>P0</td></tr>
+<tr><td>8</td><td>Requirement Elicitation Techniques</td><td>P0</td></tr>
+<tr><td>9</td><td>User Stories</td><td>P0</td></tr>
+<tr><td>10</td><td>Acceptance Criteria</td><td>P0</td></tr>
+<tr><td>11</td><td>BRD Documentation</td><td>P0</td></tr>
+<tr><td>12</td><td>SRS Documentation</td><td>P0</td></tr>
+<tr><td>13</td><td>Requirement Prioritization</td><td>P0</td></tr>
+<tr><td>14</td><td>Feasibility Analysis</td><td>P0</td></tr>
+<tr><td>15</td><td>Requirement Traceability</td><td>P0</td></tr>
+<tr><td>16</td><td>Change Management</td><td>P0</td></tr>
+<tr><td>17</td><td>Risk and Dependency Analysis</td><td>P0</td></tr>
+<tr><td>18</td><td>Requirement Validation</td><td>P0</td></tr>
+<tr><td>19</td><td>AI-Assisted Requirement Analysis</td><td>P1</td></tr>
+<tr><td>20</td><td>Production Requirement Audit</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Requirement Analysis determines what needs to be built, why it matters, what constraints apply, and how success will be verified. Strong requirements reduce rework and provide a reliable foundation for architecture, development, and testing.</p>
+
+      <p>Next recommended topic: 271. Software Design Principles — SOLID, DRY, KISS, YAGNI, Separation of Concerns, Coupling, Cohesion, and Production Code Architecture. </p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

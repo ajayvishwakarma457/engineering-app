@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Mentoring | Engineering-App</title>
+  <title>Mentoring — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .mentoring-checklist ul { list-style: none; padding-left: 0; }
+    .mentoring-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,486 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Mentoring</h1>
+    <article class="prose">
+      <h1>276. Mentoring — Complete Developer Guide</h1>
+
+      <h2>What is Mentoring in Software Engineering?</h2>
+
+      <p>Mentoring is the process of guiding, supporting, and helping other developers improve their technical skills, problem-solving abilities, confidence, and career growth through experience sharing, feedback, and practical learning.</p>
+
+      <p>Real-world example: A senior Node.js developer helps a junior developer understand Redis caching, reviews their implementation, explains mistakes, and gradually enables them to build production-ready features independently.</p>
+
+      <p>Priority: P0 — Essential for Senior Software Engineers, Tech Leads, Staff Engineers, and Engineering Managers.</p>
+
+      <h2>1. How Technical Mentoring Works</h2>
+
+      <p>Set learning goals → Explain concepts → Demonstrate with examples → Assign practical tasks → Review code and give feedback. Provide targeted support until the developer can work independently, then increase ownership, measure growth, and set new goals.</p>
+
+      <p>The goal is not to make the mentee dependent on the mentor. It is to help them become an independent and capable engineer.</p>
+
+      <h2>2. Mentoring vs Coaching vs Training</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Approach</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Mentoring</td><td>Long-term guidance and professional development</td><td>Senior developer guides a junior engineer</td></tr>
+<tr><td>Coaching</td><td>Helps someone improve through questions and feedback</td><td>Tech lead helps debug a design decision</td></tr>
+<tr><td>Training</td><td>Structured teaching of a specific skill</td><td>TypeScript workshop</td></tr>
+<tr><td>Code Review</td><td>Feedback on a code change</td><td>Reviewing an API implementation</td></tr>
+<tr><td>Pair Programming</td><td>Collaborative development</td><td>Two engineers implement a feature together</td></tr>
+<tr><td>Sponsorship</td><td>Advocating for someone&#x27;s opportunities</td><td>Recommending an engineer for a high-impact project</td></tr>
+</tbody>
+</table></div>
+
+      <p>A strong technical leader uses different approaches depending on the situation.</p>
+
+      <h2>3. Five Core Principles of Effective Mentoring</h2>
+
+      <p>1\. Listen Before Teaching</p>
+
+      <p>Understand what the developer already knows, what they find difficult, and what they want to achieve.</p>
+
+      <p>2\. Set Clear Goals</p>
+
+      <p>Define measurable learning outcomes rather than vague objectives such as &quot;become better at backend development.&quot;</p>
+
+      <p>3\. Encourage Independent Thinking</p>
+
+      <p>Ask questions that help developers investigate and reason about problems.</p>
+
+      <p>4\. Give Constructive Feedback</p>
+
+      <p>Explain specific behaviors, their impact, and how to improve.</p>
+
+      <p>5\. Gradually Increase Ownership</p>
+
+      <p>Move from guided tasks to independent implementation, architectural decisions, and technical leadership.</p>
+
+      <h2>4. Mentoring Developers at Different Levels</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Developer Level</th><th scope="col">Mentoring Focus</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Junior</td><td>Fundamentals, debugging, testing</td><td>Build a REST API</td></tr>
+<tr><td>Mid-Level</td><td>Independent delivery, design, reliability</td><td>Implement Redis caching</td></tr>
+<tr><td>Senior</td><td>Architecture, trade-offs, ownership</td><td>Design a notification system</td></tr>
+<tr><td>Tech Lead</td><td>Mentorship, cross-team decisions</td><td>Lead an architecture review</td></tr>
+<tr><td>Staff Engineer</td><td>Organization-wide influence</td><td>Define engineering standards</td></tr>
+</tbody>
+</table></div>
+
+      <p>The mentoring approach should match the developer&#x27;s current capabilities and goals, not just their job title.</p>
+
+      <h2>5. Real-World Example — Mentoring a Node.js Developer</h2>
+
+      <p>A junior developer writes:</p>
+
+      <pre><code>app.get(&quot;/movies&quot;, async (req, res) =&gt; {
+  const movies = await Movie.find({});
+  res.json(movies);
+});</code></pre>
+
+      <p>Instead of immediately replacing the code, ask:</p>
+
+      <ul>
+<li>What happens if the database contains one million movies?</li>
+<li>Should the API return every field?</li>
+<li>How will the endpoint handle database errors?</li>
+<li>How can clients request the next page?</li>
+<li>What tests would demonstrate correct behavior?</li>
+</ul>
+
+      <h3>Learning outcome</h3>
+
+      <p>The developer should recognize the need for bounded queries, appropriate pagination, error handling, and testing.</p>
+
+      <p>Mentoring principle: Teach the reasoning behind the improvement, not just the final code.</p>
+
+      <h2>6. The Mentoring Feedback Loop</h2>
+
+      <p>Learn → Practice → Review → Feedback → Improve.</p>
+
+      <p>A useful mentoring cycle includes explanation, practice, observation, feedback, and repetition.</p>
+
+      <p>Avoid giving all the answers immediately. Allow enough productive struggle for the mentee to learn, while preventing prolonged frustration.</p>
+
+      <h2>7. Pair Programming for Mentoring</h2>
+
+      <p>Two common roles are:</p>
+
+      <p>Driver: Writes the code.</p>
+
+      <p>Navigator: Reviews the approach, asks questions, and considers broader implications.</p>
+
+      <p>The driver implements code and the navigator provides guidance and reviews. Test and validate the result, then switch roles.</p>
+
+      <p>For mentoring, let the less-experienced developer drive regularly. Otherwise, the mentor may end up doing all the work.</p>
+
+      <h2>8. Giving Constructive Feedback — SBI Model</h2>
+
+      <p>SBI stands for Situation, Behavior, Impact.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Element</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Situation</td><td>During yesterday&#x27;s pull request review</td></tr>
+<tr><td>Behavior</td><td>You merged without adding tests for the error path</td></tr>
+<tr><td>Impact</td><td>The team had less confidence that failures were handled correctly</td></tr>
+</tbody>
+</table></div>
+
+      <p>Then discuss the next improvement:</p>
+
+      <blockquote><p>For the next API change, include tests for both successful responses and expected failures before requesting review.</p></blockquote>
+
+      <p>Feedback should focus on observable actions, not assumptions about someone&#x27;s personality or motivation.</p>
+
+      <h2>9. Mentoring Through Code Reviews</h2>
+
+      <p>A code review can become a learning opportunity.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Weak Feedback</th><th scope="col">Mentoring-Oriented Feedback</th></tr></thead>
+<tbody>
+<tr><td>This is wrong</td><td>What happens when this query returns 100,000 records?</td></tr>
+<tr><td>Use Redis</td><td>What caching requirements would justify Redis here?</td></tr>
+<tr><td>Bad architecture</td><td>Which components would become tightly coupled with this approach?</td></tr>
+<tr><td>Fix your tests</td><td>Which failure scenario is currently untested?</td></tr>
+<tr><td>Don&#x27;t use this library</td><td>What are the maintenance and compatibility trade-offs?</td></tr>
+</tbody>
+</table></div>
+
+      <p>Not every review comment needs to be a question. When a serious security or correctness problem exists, explain it clearly and directly.</p>
+
+      <h2>10. Mentoring Roadmap — Junior to Independent Backend Developer</h2>
+
+      <p>Consider a hypothetical 12-week mentoring program.</p>
+
+      <ol>
+<li>Weeks 1–2: Fundamentals</li>
+</ol>
+
+      <p>JavaScript, TypeScript, async/await, Git, and debugging.</p>
+
+      <ol>
+<li>Weeks 3–4: API Development</li>
+</ol>
+
+      <p>Express.js, REST APIs, validation, error handling, and authentication basics.</p>
+
+      <ol>
+<li>Weeks 5–6: Databases</li>
+</ol>
+
+      <p>MongoDB queries, indexes, schema design, and data validation.</p>
+
+      <ol>
+<li>Weeks 7–8: Performance and Reliability</li>
+</ol>
+
+      <p>Redis, pagination, timeouts, retries, and idempotency.</p>
+
+      <ol>
+<li>Weeks 9–10: Testing and Deployment</li>
+</ol>
+
+      <p>Unit tests, integration tests, Docker, and CI/CD.</p>
+
+      <ol>
+<li>Weeks 11–12: Independent Feature Ownership</li>
+</ol>
+
+      <p>Design, implement, test, document, and present a complete backend feature.</p>
+
+      <p>Adjust the pace to the mentee&#x27;s starting point and available time. A fixed 12-week schedule does not guarantee mastery.</p>
+
+      <h2>11. Mentoring Through System Design</h2>
+
+      <p>A senior engineer can guide a developer through progressively harder architecture problems.</p>
+
+      <h3>Example — Design a Movie Notification System</h3>
+
+      <p>Node.js API → Message queue → Notification worker → Push notification provider. Record delivery status in the notification status database.</p>
+
+      <p>Start by asking the developer to identify requirements. Then discuss:</p>
+
+      <ul>
+<li>Why use asynchronous processing?</li>
+<li>What happens if the notification provider fails?</li>
+<li>How should retries work?</li>
+<li>How can duplicate notifications be prevented?</li>
+<li>How should failures be monitored?</li>
+<li>When would a message queue be unnecessary?</li>
+</ul>
+
+      <p>This teaches system design through trade-offs instead of memorizing diagrams.</p>
+
+      <h2>12. Mentoring Simulation — Choose Your Response</h2>
+
+      <p>Scenario: A junior developer deploys an API change that causes a performance regression. They are unsure what went wrong.</p>
+
+      <p>What should you do?</p>
+
+      <p>A. Take over all their future development tasks</p>
+
+      <p>B. Help stabilize production, then review evidence and investigate the regression together</p>
+
+      <p>C. Tell them to solve everything alone without assistance</p>
+
+      <details><summary>Evaluate My Mentoring Decision</summary><p>B. Help stabilize production first, then review the evidence and investigate the regression together. That gives the developer a chance to practice diagnosing the problem with support.</p></details>
+
+      <h2>13. Measuring Mentoring Effectiveness</h2>
+
+      <p>Mentoring should be evaluated through growth and outcomes, not only meeting attendance.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Indicator</th><th scope="col">What to Look For</th></tr></thead>
+<tbody>
+<tr><td>Independent Delivery</td><td>Can the mentee complete increasingly complex tasks?</td></tr>
+<tr><td>Code Quality</td><td>Are recurring mistakes decreasing?</td></tr>
+<tr><td>Problem Solving</td><td>Can they investigate issues systematically?</td></tr>
+<tr><td>Technical Communication</td><td>Can they explain design decisions?</td></tr>
+<tr><td>Ownership</td><td>Can they manage a feature end to end?</td></tr>
+<tr><td>Collaboration</td><td>Can they review and support peers?</td></tr>
+<tr><td>Confidence</td><td>Do they feel able to take appropriate responsibility?</td></tr>
+</tbody>
+</table></div>
+
+      <p>Use these as qualitative signals alongside the mentee&#x27;s own goals and feedback.</p>
+
+      <h2>14. Common Mentoring Mistakes</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Mistake</th><th scope="col">Better Approach</th></tr></thead>
+<tbody>
+<tr><td>Giving answers immediately</td><td>Guide problem-solving</td></tr>
+<tr><td>Taking over implementation</td><td>Let the mentee practice</td></tr>
+<tr><td>Giving vague feedback</td><td>Provide specific examples</td></tr>
+<tr><td>Comparing developers</td><td>Evaluate individual progress</td></tr>
+<tr><td>Overloading with topics</td><td>Focus on a few goals</td></tr>
+<tr><td>No practical assignments</td><td>Connect learning to real work</td></tr>
+<tr><td>No follow-up</td><td>Review progress regularly</td></tr>
+<tr><td>Only discussing mistakes</td><td>Recognize meaningful improvement</td></tr>
+<tr><td>Treating every developer identically</td><td>Adapt to skill level and goals</td></tr>
+<tr><td>Creating dependency</td><td>Encourage independent ownership</td></tr>
+</tbody>
+</table></div>
+
+      <h2>15. Interactive Mentoring Plan Builder</h2>
+
+      <p>This example shows a mentoring plan for a junior backend developer.</p>
+
+      <p>Personalized Mentoring Plan</p>
+
+      <p>Developer Level: Junior Developer</p>
+
+      <p>Learning Focus: Backend Development</p>
+
+      <p>Mentoring Cadence: Weekly</p>
+
+      <p>Suggested Goal</p>
+
+      <p>Implement and test a production-style API with validation, error handling, and database access.</p>
+
+      <p>Recommended Approach</p>
+
+      <p>Start with demonstrations and guided implementation, then gradually reduce assistance.</p>
+
+      <p>Check-in Schedule</p>
+
+      <p>One structured mentoring session per week, plus feedback during normal development.</p>
+
+      <h2>16. Mentoring Session Template</h2>
+
+      <pre><code># Software Engineering Mentoring Session
+
+**Date:**\
+**Mentor:**\
+**Mentee:**\
+**Current Skill Focus:**
+
+## 1. Progress Review
+
+- What was completed since the previous session?
+- What worked well?
+- What challenges occurred?
+
+## 2. Technical Discussion
+
+- Topic:
+- Key concepts:
+- Questions:
+
+## 3. Practical Review
+
+- Code, design, or debugging exercise:
+- Strengths observed:
+- Areas for improvement:
+
+## 4. Feedback
+
+- Specific observations:
+- Impact:
+- Suggested improvements:
+
+## 5. Next Actions
+
+- Practical assignment:
+- Learning resources:
+- Definition of completion:
+
+## 6. Follow-Up
+
+- Next session:
+- Questions to revisit:
+- Support needed:</code></pre>
+
+      <h2>17. Mentoring Quiz — Score Out of 10</h2>
+
+      <p><strong>Question 1: What is the primary goal of technical mentoring?</strong></p>
+
+      <p>Make developers dependent on senior engineers</p>
+
+      <p>Develop independent technical capability</p>
+
+      <p>Assign more meetings</p>
+
+      <p><strong>Question 2: What is a useful mentoring technique during code review?</strong></p>
+
+      <p>Explain the impact and guide problem-solving</p>
+
+      <p>Only say &#x27;wrong&#x27;</p>
+
+      <p>Rewrite every change personally</p>
+
+      <p><strong>Question 3: What does SBI stand for?</strong></p>
+
+      <p>System, Backend, Infrastructure</p>
+
+      <p>Security, Bugs, Integration</p>
+
+      <p>Situation, Behavior, Impact</p>
+
+      <p><strong>Question 4: What is effective delegation?</strong></p>
+
+      <p>Define outcomes and ownership with appropriate support</p>
+
+      <p>Control every implementation detail</p>
+
+      <p>Give tasks without context</p>
+
+      <p><strong>Question 5: How should mentoring progress be measured?</strong></p>
+
+      <p>Number of meetings only</p>
+
+      <p>Growing independence, quality, and ownership</p>
+
+      <p>Number of lines of code</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Develop independent technical capability</li>
+<li>Explain the impact and guide problem-solving</li>
+<li>Situation, Behavior, Impact</li>
+<li>Define outcomes and ownership with appropriate support</li>
+<li>Growing independence, quality, and ownership</li>
+</ol>
+</details>
+
+      <h2>18. Mentoring Readiness Checklist</h2>
+
+      <p>Mentoring Readiness</p>
+
+      <form class="mentoring-checklist" aria-label="Mentoring readiness checklist">
+<ul>
+<li><label><input type="checkbox"> Understand the mentee&#x27;s current skills</label></li>
+<li><label><input type="checkbox"> Agree on learning goals</label></li>
+<li><label><input type="checkbox"> Create a practical learning plan</label></li>
+<li><label><input type="checkbox"> Set realistic expectations</label></li>
+<li><label><input type="checkbox"> Schedule regular check-ins</label></li>
+<li><label><input type="checkbox"> Explain concepts clearly</label></li>
+<li><label><input type="checkbox"> Demonstrate good engineering practices</label></li>
+<li><label><input type="checkbox"> Assign progressively harder tasks</label></li>
+<li><label><input type="checkbox"> Use pair programming appropriately</label></li>
+<li><label><input type="checkbox"> Provide constructive code reviews</label></li>
+<li><label><input type="checkbox"> Encourage independent debugging</label></li>
+<li><label><input type="checkbox"> Teach system design trade-offs</label></li>
+<li><label><input type="checkbox"> Give specific feedback</label></li>
+<li><label><input type="checkbox"> Recognize improvements</label></li>
+<li><label><input type="checkbox"> Adjust guidance to skill level</label></li>
+<li><label><input type="checkbox"> Encourage documentation</label></li>
+<li><label><input type="checkbox"> Develop technical communication</label></li>
+<li><label><input type="checkbox"> Increase ownership gradually</label></li>
+<li><label><input type="checkbox"> Review progress against goals</label></li>
+<li><label><input type="checkbox"> Ask for feedback on mentoring quality</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>19. Codex Prompt — AI-Assisted Developer Mentoring</h2>
+
+      <p>Act as a Senior Software Engineer, Technical Mentor, Staff Engineer, and Engineering Educator.</p>
+
+      <p>Help me mentor a developer working on a React Native Bare CLI, Node.js, TypeScript, MongoDB, Redis, Kafka, BullMQ, Docker, or AWS project.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Assess the developer&#x27;s current understanding based only on evidence provided.</li>
+<li>Identify important knowledge gaps.</li>
+<li>Create a progressive learning plan.</li>
+<li>Explain concepts using practical project examples.</li>
+<li>Provide small coding or system design challenges.</li>
+<li>Review submitted solutions constructively.</li>
+<li>Explain mistakes without immediately replacing all the code.</li>
+<li>Ask questions that develop independent problem-solving.</li>
+<li>Identify security, performance, and maintainability concerns.</li>
+<li>Recommend tests and validation steps.</li>
+<li>Increase difficulty as demonstrated proficiency improves.</li>
+<li>Track learning goals and areas requiring practice.</li>
+<li>Provide specific, actionable feedback.</li>
+<li>Evaluate technical reasoning separately from code correctness.</li>
+<li>Suggest the next practical challenge.</li>
+</ol>
+
+      <p>Do not invent the developer&#x27;s experience or completed work.</p>
+
+      <p>Do not modify project files or infrastructure without approval.</p>
+
+      <p>Start by asking for the developer&#x27;s current level, learning goal, and a small example of their work.</p>
+
+      <h2>20. Mentoring Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Mentoring Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Mentoring vs Coaching</td><td>P0</td></tr>
+<tr><td>3</td><td>Assessing Developer Skill Levels</td><td>P0</td></tr>
+<tr><td>4</td><td>Setting Learning Goals</td><td>P0</td></tr>
+<tr><td>5</td><td>Technical Communication</td><td>P0</td></tr>
+<tr><td>6</td><td>Active Listening</td><td>P0</td></tr>
+<tr><td>7</td><td>Constructive Feedback</td><td>P0</td></tr>
+<tr><td>8</td><td>Code Review Mentoring</td><td>P0</td></tr>
+<tr><td>9</td><td>Pair Programming</td><td>P0</td></tr>
+<tr><td>10</td><td>Guided Debugging</td><td>P0</td></tr>
+<tr><td>11</td><td>Teaching System Design</td><td>P0</td></tr>
+<tr><td>12</td><td>Delegation and Ownership</td><td>P0</td></tr>
+<tr><td>13</td><td>Developer Learning Plans</td><td>P0</td></tr>
+<tr><td>14</td><td>Progress Measurement</td><td>P0</td></tr>
+<tr><td>15</td><td>Mentoring Junior Developers</td><td>P0</td></tr>
+<tr><td>16</td><td>Mentoring Mid-Level Developers</td><td>P0</td></tr>
+<tr><td>17</td><td>Mentoring Senior Engineers</td><td>P0</td></tr>
+<tr><td>18</td><td>Developing Future Tech Leads</td><td>P0</td></tr>
+<tr><td>19</td><td>AI-Assisted Mentoring</td><td>P1</td></tr>
+<tr><td>20</td><td>Real-World Mentoring Simulation</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Mentoring is not simply teaching someone how to write code. It means helping developers think independently, make better technical decisions, improve their engineering skills, and gradually take greater ownership.</p>
+
+      <p>Next recommended topic: 277. Cross-Team Collaboration — Engineering Communication, Stakeholder Alignment, Dependency Management, Conflict Resolution, and Technical Coordination.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

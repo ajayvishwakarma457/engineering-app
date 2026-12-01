@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Debugging Complex Systems | Engineering-App</title>
+  <title>Debugging Complex Systems — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .debugging-checklist ul { list-style: none; padding-left: 0; }
+    .debugging-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,597 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Debugging Complex Systems</h1>
+    <article class="prose">
+      <h1>273. Debugging Complex Systems — Complete Developer Guide</h1>
+
+      <h2>What is Debugging Complex Systems?</h2>
+
+      <p>Debugging complex systems is the process of identifying, isolating, understanding, and fixing problems across multiple interconnected components, such as APIs, databases, caches, message queues, networks, and cloud infrastructure.</p>
+
+      <p>Real-world example: Your Moviu app displays a loading spinner indefinitely. The problem could be in React Native, the Node.js API, Redis, MongoDB, DNS, Nginx, or AWS infrastructure.</p>
+
+      <p>Priority: P0 — Essential for Senior Software Engineers, Backend Developers, DevOps Engineers, SREs, and System Architects.</p>
+
+      <h2>1. Why Complex Systems Are Difficult to Debug</h2>
+
+      <p>In a simple application, an error may originate from one function.</p>
+
+      <p>In a distributed application, one user request can travel through several services.</p>
+
+      <p>Moviu React Native app → DNS → AWS load balancer or Nginx → Node.js API instances → Redis, MongoDB Atlas, Kafka, and a background worker.</p>
+
+      <p>If the user receives an HTTP 503 error, the backend might be stopped, the reverse proxy might be misconfigured, or the load balancer might have no healthy targets.</p>
+
+      <p>The main challenge is identifying which component is responsible without making random changes.</p>
+
+      <h2>2. The Seven-Step Debugging Process</h2>
+
+      <p>Identify symptoms → Measure impact → Collect evidence → Form hypotheses → Test one hypothesis at a time. Once the cause is found, fix and verify the change, document the incident, and prevent recurrence.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Step</th><th scope="col">What to Do</th></tr></thead>
+<tbody>
+<tr><td>Identify</td><td>Understand the exact error</td></tr>
+<tr><td>Measure</td><td>Determine which users and services are affected</td></tr>
+<tr><td>Collect</td><td>Gather logs, metrics, traces, and configuration</td></tr>
+<tr><td>Hypothesize</td><td>List possible causes</td></tr>
+<tr><td>Test</td><td>Validate causes with controlled experiments</td></tr>
+<tr><td>Fix</td><td>Apply the smallest safe correction</td></tr>
+<tr><td>Prevent</td><td>Add tests, alerts, and documentation</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Observability — Logs, Metrics, and Traces</h2>
+
+      <p>Three core observability signals help diagnose distributed failures.</p>
+
+      <p>Logs</p>
+
+      <p>What happened?</p>
+
+      <p>Errors, events, request IDs</p>
+
+      <p>Metrics</p>
+
+      <p>How much or how often?</p>
+
+      <p>CPU, latency, error rate</p>
+
+      <p>Traces</p>
+
+      <p>Where did time go?</p>
+
+      <p>Request path across services</p>
+
+      <h3>Example</h3>
+
+      <p>A movie search request takes 2.4 seconds.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Component</th><th scope="col">Duration</th></tr></thead>
+<tbody>
+<tr><td>Load balancer</td><td>20 ms</td></tr>
+<tr><td>Node.js processing</td><td>30 ms</td></tr>
+<tr><td>Redis lookup</td><td>10 ms</td></tr>
+<tr><td>MongoDB query</td><td>2,300 ms</td></tr>
+<tr><td>Other overhead</td><td>40 ms</td></tr>
+<tr><td>Total</td><td>2,400 ms</td></tr>
+</tbody>
+</table></div>
+
+      <p>This illustrative trace suggests investigating MongoDB first rather than optimizing React Native rendering.</p>
+
+      <h2>4. Distributed Tracing</h2>
+
+      <p>Distributed tracing connects work performed across multiple services.</p>
+
+      <p>Mobile app → Node.js API → Redis, MongoDB, and worker operations. Related spans share a trace ID.</p>
+
+      <p>A trace contains spans representing operations.</p>
+
+      <p>A trace ID identifies the overall request, while a span ID identifies an individual operation.</p>
+
+      <p>Useful tools include OpenTelemetry, Jaeger, and AWS X-Ray.</p>
+
+      <h2>5. Structured Logging in Node.js</h2>
+
+      <p>Unstructured logs can be difficult to search.</p>
+
+      <p>Instead of:</p>
+
+      <pre><code>console.log(&quot;Something failed&quot;);</code></pre>
+
+      <p>Use structured logs with contextual fields.</p>
+
+      <pre><code>import pino from &quot;pino&quot;;
+
+const logger = pino();
+
+logger.error({
+  requestId: &quot;req-123&quot;,
+  service: &quot;movie-api&quot;,
+  operation: &quot;searchMovies&quot;,
+  errorCode: &quot;DB_TIMEOUT&quot;
+}, &quot;Movie search failed&quot;);</code></pre>
+
+      <p>Avoid logging passwords, access tokens, sensitive personal data, or complete authentication headers.</p>
+
+      <h2>6. Request Correlation IDs</h2>
+
+      <p>Correlation IDs make it easier to follow a request across services.</p>
+
+      <pre><code>import { randomUUID } from &quot;node:crypto&quot;;
+
+app.use((req, res, next) =&gt; {
+  const requestId = randomUUID();
+
+  res.setHeader(&quot;X-Request-ID&quot;, requestId);
+  res.locals.requestId = requestId;
+
+  next();
+});</code></pre>
+
+      <p>For cross-service tracing, use standard trace-context propagation rather than relying solely on independently generated request IDs.</p>
+
+      <h2>7. Debugging HTTP Errors</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Common Investigation</th></tr></thead>
+<tbody>
+<tr><td>400</td><td>Bad request</td><td>Input validation</td></tr>
+<tr><td>401</td><td>Unauthenticated</td><td>Token or session</td></tr>
+<tr><td>403</td><td>Forbidden</td><td>Authorization</td></tr>
+<tr><td>404</td><td>Not found</td><td>Routing or resource lookup</td></tr>
+<tr><td>408</td><td>Request timeout</td><td>Client/server timeout</td></tr>
+<tr><td>429</td><td>Too many requests</td><td>Rate limiting</td></tr>
+<tr><td>500</td><td>Internal server error</td><td>Application logs</td></tr>
+<tr><td>502</td><td>Bad gateway</td><td>Proxy/upstream response</td></tr>
+<tr><td>503</td><td>Service unavailable</td><td>Service health/capacity</td></tr>
+<tr><td>504</td><td>Gateway timeout</td><td>Slow upstream/dependencies</td></tr>
+</tbody>
+</table></div>
+
+      <p>The status code identifies a failure category, not necessarily its root cause.</p>
+
+      <h2>8. Production Simulation — Domain Returns 503</h2>
+
+      <p>Suppose the following happens:</p>
+
+      <pre><code>http://203.0.113.10:3000/health → 200 OK
+
+https://api.example.com/health → 503</code></pre>
+
+      <p>The application responds through the direct IP and port, but the domain path fails.</p>
+
+      <p>Potential causes include:</p>
+
+      <ul>
+<li>Incorrect Nginx upstream port</li>
+<li>No healthy ALB targets</li>
+<li>Reverse proxy pointing to an unavailable service</li>
+<li>Container networking misconfiguration</li>
+<li>Incorrect health-check configuration</li>
+</ul>
+
+      <h3>Diagnostic commands</h3>
+
+      <pre><code>curl -i http://127.0.0.1:3000/health</code></pre>
+
+      <pre><code>sudo nginx -t</code></pre>
+
+      <pre><code>sudo systemctl status nginx</code></pre>
+
+      <pre><code>sudo tail -n 100 /var/log/nginx/error.log</code></pre>
+
+      <pre><code>sudo ss -tulnp</code></pre>
+
+      <p>Compare the backend&#x27;s listening address and port with the proxy&#x27;s upstream configuration.</p>
+
+      <p>Important: A successful direct-IP response does not prove that DNS, TLS, the load balancer, or the reverse proxy is configured correctly.</p>
+
+      <h2>9. Debugging Node.js Performance</h2>
+
+      <p>Node.js applications may slow down because of CPU-intensive JavaScript, blocked event loops, slow dependencies, or resource exhaustion.</p>
+
+      <h3>Monitor event-loop delay</h3>
+
+      <pre><code>import { monitorEventLoopDelay } from &quot;node:perf_hooks&quot;;
+
+const histogram = monitorEventLoopDelay({
+  resolution: 20
+});
+
+histogram.enable();
+
+setInterval(() =&gt; {
+  console.log({
+    p99EventLoopDelayMs:
+      histogram.percentile(99) / 1e6
+  });
+
+  histogram.reset();
+}, 10_000);</code></pre>
+
+      <p>High event-loop delay can indicate synchronous blocking work or CPU pressure.</p>
+
+      <p>Investigate with CPU profiles and application traces before choosing an optimization.</p>
+
+      <h2>10. Debugging Memory Leaks</h2>
+
+      <p>A memory leak occurs when memory remains reachable even though the application no longer needs it.</p>
+
+      <h3>Example</h3>
+
+      <pre><code>const cache: unknown[] = [];
+
+setInterval(() =&gt; {
+  cache.push(new Array(100_000).fill(&quot;data&quot;));
+}, 1000);</code></pre>
+
+      <p>This array grows indefinitely.</p>
+
+      <h3>Debugging approach</h3>
+
+      <ol>
+<li>Monitor heap usage over time.</li>
+<li>Compare memory before and after garbage collection.</li>
+<li>Capture heap snapshots.</li>
+<li>Identify retained objects.</li>
+<li>Inspect references keeping objects alive.</li>
+<li>Fix the retention source.</li>
+<li>Run a sustained load test.</li>
+</ol>
+
+      <p>Useful metrics include RSS, heap used, heap total, external memory, and garbage collection activity.</p>
+
+      <h2>11. Debugging MongoDB</h2>
+
+      <p>Common MongoDB performance issues include missing indexes, expensive aggregations, excessive document reads, and connection-pool saturation.</p>
+
+      <h3>Inspect query execution</h3>
+
+      <pre><code>db.movies.find({
+  genre: &quot;Action&quot;
+}).explain(&quot;executionStats&quot;)</code></pre>
+
+      <p>Look at:</p>
+
+      <ul>
+<li><code>executionTimeMillis</code></li>
+<li><code>totalDocsExamined</code></li>
+<li><code>totalKeysExamined</code></li>
+<li>Query execution stages</li>
+<li>Index usage</li>
+</ul>
+
+      <p>A collection scan is not always wrong, but examining a large number of documents for a highly selective query may indicate an indexing opportunity.</p>
+
+      <h2>12. Debugging Redis</h2>
+
+      <p>Redis problems can involve connectivity, memory pressure, eviction, cache stampedes, and latency.</p>
+
+      <h3>Useful commands</h3>
+
+      <pre><code>redis-cli PING</code></pre>
+
+      <pre><code>redis-cli INFO memory</code></pre>
+
+      <pre><code>redis-cli INFO stats</code></pre>
+
+      <pre><code>redis-cli SLOWLOG GET 10</code></pre>
+
+      <p>Avoid expensive keyspace scans or disruptive commands in production without understanding their impact.</p>
+
+      <h2>13. Debugging Kafka and BullMQ</h2>
+
+      <p>Background processing introduces asynchronous failure modes.</p>
+
+      <p>Node.js API → Kafka or BullMQ → Worker → Database.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Symptom</th><th scope="col">Possible Cause</th></tr></thead>
+<tbody>
+<tr><td>Messages delayed</td><td>Consumer lag or worker backlog</td></tr>
+<tr><td>Duplicate processing</td><td>Retry or at-least-once delivery</td></tr>
+<tr><td>Missing expected output</td><td>Processing failure or incorrect routing</td></tr>
+<tr><td>Worker crashes</td><td>Unhandled errors or resource limits</td></tr>
+<tr><td>Queue keeps growing</td><td>Incoming rate exceeds processing capacity</td></tr>
+<tr><td>Jobs stuck</td><td>Worker failure or dependency outage</td></tr>
+</tbody>
+</table></div>
+
+      <p>Check delivery semantics, retries, dead-letter handling, idempotency, and consumer or worker health.</p>
+
+      <h2>14. Debugging AWS Infrastructure</h2>
+
+      <p>For an AWS-hosted backend, investigate the relevant layers.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">AWS Component</th><th scope="col">Diagnostic Focus</th></tr></thead>
+<tbody>
+<tr><td>EC2</td><td>CPU, memory, disk, process health</td></tr>
+<tr><td>ECS</td><td>Task status, logs, health checks</td></tr>
+<tr><td>ALB</td><td>Target health, 5xx metrics, routing</td></tr>
+<tr><td>VPC</td><td>Routes, subnets, security groups</td></tr>
+<tr><td>CloudWatch</td><td>Logs, metrics, alarms</td></tr>
+<tr><td>ElastiCache</td><td>Redis latency, memory, connections</td></tr>
+<tr><td>SQS</td><td>Queue depth and message age</td></tr>
+<tr><td>Route 53</td><td>DNS records and resolution</td></tr>
+</tbody>
+</table></div>
+
+      <p>For a small EC2 instance, CPU, RAM, and disk pressure are especially important to inspect.</p>
+
+      <h2>15. Interactive Incident Diagnosis Simulator</h2>
+
+      <p>Choose the evidence discovered during an incident.</p>
+
+      <p>Production Debugging Lab</p>
+
+      <p>Select the observed symptom</p>
+
+      <p>Domain returns 503, direct API works</p>
+
+      <p>API latency suddenly increases</p>
+
+      <p>Memory keeps increasing</p>
+
+      <p>Kafka consumer lag grows</p>
+
+      <p>Only some API requests fail</p>
+
+      <p>Initial investigation area</p>
+
+      <h3>Reverse proxy or load balancer path</h3>
+
+      <p>Recommended diagnostics</p>
+
+      <p>Check Nginx upstream configuration, target health, listening ports, and proxy logs.</p>
+
+      <p>These are investigation hypotheses, not confirmed root causes.</p>
+
+      <h2>16. Binary Search Debugging</h2>
+
+      <p>When a regression appeared between two software versions, use Git bisect to identify the first bad commit.</p>
+
+      <pre><code>git bisect start
+git bisect bad
+git bisect good &lt;known-good-commit&gt;</code></pre>
+
+      <p>Test each selected revision and mark it:</p>
+
+      <pre><code>git bisect good</code></pre>
+
+      <p>or</p>
+
+      <pre><code>git bisect bad</code></pre>
+
+      <p>When finished:</p>
+
+      <pre><code>git bisect reset</code></pre>
+
+      <p>This is especially useful for large repositories with many commits.</p>
+
+      <h2>17. Fault Injection and Chaos Testing</h2>
+
+      <p>Fault injection intentionally introduces controlled failures to verify resilience.</p>
+
+      <p>Examples:</p>
+
+      <ul>
+<li>Stop one API instance.</li>
+<li>Add network latency.</li>
+<li>Make Redis temporarily unavailable.</li>
+<li>Simulate database timeouts.</li>
+<li>Restart a background worker.</li>
+<li>Introduce packet loss in a test environment.</li>
+</ul>
+
+      <p>Always define a safe scope, rollback procedure, and monitoring before running fault-injection experiments.</p>
+
+      <h2>18. Root Cause Analysis (RCA)</h2>
+
+      <p>RCA explains why an incident occurred and what will prevent recurrence.</p>
+
+      <h3>Example — HTTP 503 Incident</h3>
+
+      <p>Symptom</p>
+
+      <p>API requests through the domain returned HTTP 503.</p>
+
+      <p>Hypothetical root cause</p>
+
+      <p>Nginx forwarded traffic to an incorrect upstream port.</p>
+
+      <p>Resolution</p>
+
+      <p>Correct the upstream configuration, validate it, and reload Nginx.</p>
+
+      <p>Preventive actions</p>
+
+      <ul>
+<li>Add deployment-time configuration validation.</li>
+<li>Monitor upstream health.</li>
+<li>Add an external HTTPS health check.</li>
+<li>Document the troubleshooting procedure.</li>
+</ul>
+
+      <p>A good RCA distinguishes the immediate technical cause from deeper process or system weaknesses.</p>
+
+      <h2>19. Debugging Anti-Patterns</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Anti-Pattern</th><th scope="col">Better Practice</th></tr></thead>
+<tbody>
+<tr><td>Restart everything immediately</td><td>Preserve evidence first when safe</td></tr>
+<tr><td>Change multiple settings together</td><td>Test one hypothesis at a time</td></tr>
+<tr><td>Ignore metrics</td><td>Compare before and after</td></tr>
+<tr><td>Blame the last deployment automatically</td><td>Verify correlation and causation</td></tr>
+<tr><td>Fix symptoms only</td><td>Identify root cause</td></tr>
+<tr><td>Debug without request IDs</td><td>Add correlation and tracing</td></tr>
+<tr><td>Ignore downstream services</td><td>Inspect the complete request path</td></tr>
+<tr><td>Run destructive production commands</td><td>Prefer read-only diagnostics</td></tr>
+<tr><td>Skip post-incident review</td><td>Record lessons and prevention</td></tr>
+</tbody>
+</table></div>
+
+      <h2>20. Debugging Quiz — Score Out of 10</h2>
+
+      <p><strong>Question 1: Which observability signal shows a request&#x27;s path across services?</strong></p>
+
+      <p>Metrics</p>
+
+      <p>Distributed Traces</p>
+
+      <p>DNS Records</p>
+
+      <p><strong>Question 2: A domain returns 503 but the direct backend responds. What should you investigate first?</strong></p>
+
+      <p>Proxy/load balancer routing and health</p>
+
+      <p>UI colors</p>
+
+      <p>Database schema naming</p>
+
+      <p><strong>Question 3: What is the purpose of a correlation ID?</strong></p>
+
+      <p>Encrypt database fields</p>
+
+      <p>Increase CPU speed</p>
+
+      <p>Connect related events and logs</p>
+
+      <p><strong>Question 4: Which tool helps identify a regression-causing Git commit?</strong></p>
+
+      <p>Git bisect</p>
+
+      <p>Git stash</p>
+
+      <p>Git tag</p>
+
+      <p><strong>Question 5: What is the best approach to production debugging?</strong></p>
+
+      <p>Change many configurations at once</p>
+
+      <p>Collect evidence and test hypotheses</p>
+
+      <p>Disable all security checks</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Distributed Traces</li>
+<li>Proxy/load balancer routing and health</li>
+<li>Connect related events and logs</li>
+<li>Git bisect</li>
+<li>Collect evidence and test hypotheses</li>
+</ol>
+</details>
+
+      <h2>21. Production Debugging Checklist</h2>
+
+      <p>Debugging Readiness</p>
+
+      <form class="debugging-checklist" aria-label="Production debugging checklist">
+<ul>
+<li><label><input type="checkbox"> Identify the exact symptom</label></li>
+<li><label><input type="checkbox"> Determine incident impact</label></li>
+<li><label><input type="checkbox"> Establish incident timeline</label></li>
+<li><label><input type="checkbox"> Check recent deployments</label></li>
+<li><label><input type="checkbox"> Collect application logs</label></li>
+<li><label><input type="checkbox"> Check infrastructure metrics</label></li>
+<li><label><input type="checkbox"> Inspect distributed traces</label></li>
+<li><label><input type="checkbox"> Use correlation IDs</label></li>
+<li><label><input type="checkbox"> Inspect DNS and network paths</label></li>
+<li><label><input type="checkbox"> Check reverse proxy and load balancer</label></li>
+<li><label><input type="checkbox"> Inspect Node.js event-loop health</label></li>
+<li><label><input type="checkbox"> Inspect CPU and memory</label></li>
+<li><label><input type="checkbox"> Check database performance</label></li>
+<li><label><input type="checkbox"> Check Redis health</label></li>
+<li><label><input type="checkbox"> Check message queue lag</label></li>
+<li><label><input type="checkbox"> Form and rank hypotheses</label></li>
+<li><label><input type="checkbox"> Test changes safely</label></li>
+<li><label><input type="checkbox"> Verify recovery</label></li>
+<li><label><input type="checkbox"> Document root cause</label></li>
+<li><label><input type="checkbox"> Implement preventive actions</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <h2>22. Codex Prompt — Complex System Debugging</h2>
+
+      <p>Act as a Senior Site Reliability Engineer, Distributed Systems Architect, Node.js Performance Engineer, and AWS Solutions Architect.</p>
+
+      <p>Perform a read-only investigation of a production issue in my application.</p>
+
+      <p>System context may include:</p>
+
+      <ul>
+<li>React Native Bare CLI</li>
+<li>Node.js and TypeScript</li>
+<li>MongoDB Atlas</li>
+<li>Redis</li>
+<li>Kafka and BullMQ</li>
+<li>Docker</li>
+<li>AWS EC2, ECS, ALB, VPC, and CloudWatch</li>
+<li>Nginx and HTTPS</li>
+</ul>
+
+      <p>Investigation requirements:</p>
+
+      <ol>
+<li>Identify the exact symptoms and affected components.</li>
+<li>Determine the incident timeline and scope.</li>
+<li>Inspect available application and infrastructure logs.</li>
+<li>Analyze HTTP errors, request latency, and dependency failures.</li>
+<li>Review DNS, TLS, networking, reverse proxy, and load balancer configuration.</li>
+<li>Inspect Node.js CPU, memory, event-loop delay, and process health.</li>
+<li>Review MongoDB query performance and connection behavior.</li>
+<li>Review Redis connectivity, latency, and memory pressure.</li>
+<li>Review Kafka consumer lag and BullMQ job failures if relevant.</li>
+<li>Examine recent deployments and configuration changes.</li>
+<li>Produce ranked root-cause hypotheses with supporting evidence.</li>
+<li>Recommend safe commands to verify each hypothesis.</li>
+<li>Clearly separate confirmed findings from assumptions.</li>
+<li>Propose the smallest safe fix and rollback procedure.</li>
+<li>Recommend monitoring, tests, and preventive actions.</li>
+</ol>
+
+      <p>Do not restart services, modify configuration, delete data, deploy changes, or execute destructive commands without explicit approval.</p>
+
+      <p>Start with a read-only diagnostic report.</p>
+
+      <h2>23. Debugging Complex Systems Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Debugging Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Root Cause Analysis</td><td>P0</td></tr>
+<tr><td>3</td><td>Logs and Structured Logging</td><td>P0</td></tr>
+<tr><td>4</td><td>Metrics and Monitoring</td><td>P0</td></tr>
+<tr><td>5</td><td>Distributed Tracing</td><td>P0</td></tr>
+<tr><td>6</td><td>Correlation IDs</td><td>P0</td></tr>
+<tr><td>7</td><td>HTTP Error Debugging</td><td>P0</td></tr>
+<tr><td>8</td><td>DNS and TLS Debugging</td><td>P0</td></tr>
+<tr><td>9</td><td>Nginx and Load Balancer Debugging</td><td>P0</td></tr>
+<tr><td>10</td><td>Node.js Performance Debugging</td><td>P0</td></tr>
+<tr><td>11</td><td>Memory Leak Investigation</td><td>P0</td></tr>
+<tr><td>12</td><td>MongoDB Query Debugging</td><td>P0</td></tr>
+<tr><td>13</td><td>Redis Debugging</td><td>P0</td></tr>
+<tr><td>14</td><td>Kafka and BullMQ Debugging</td><td>P0</td></tr>
+<tr><td>15</td><td>Docker Debugging</td><td>P0</td></tr>
+<tr><td>16</td><td>AWS Infrastructure Debugging</td><td>P0</td></tr>
+<tr><td>17</td><td>Git Bisect and Regression Analysis</td><td>P0</td></tr>
+<tr><td>18</td><td>Fault Injection</td><td>P1</td></tr>
+<tr><td>19</td><td>Incident Response and RCA</td><td>P0</td></tr>
+<tr><td>20</td><td>Production Debugging Simulation</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Debugging complex systems means following evidence across multiple components, identifying the actual root cause, applying a safe fix, and preventing the same failure from happening again.</p>
+
+      <p>Next recommended topic: 274. Incident Management — Incident Detection, Severity Levels, On-Call, Escalation, Mitigation, Postmortems, and SRE Practices. </p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
