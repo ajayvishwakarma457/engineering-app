@@ -8,14 +8,119 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>LangGraph</h1>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide">
+    <h1>98. LangGraph — Complete Developer Guide</h1>
+    <p>LangGraph is a framework for building stateful, graph-based AI agents and workflows. It lets developers define how an AI application moves between tasks, maintains state, makes decisions, pauses for human approval, and resumes execution.</p>
+    <p>LangChain helps build AI-powered components; LangGraph controls how those components execute together. For example, a Moviu workflow can search movies, rank results, request approval, create a collection, verify the result, and respond.</p>
+    <h2>1. LangGraph Architecture</h2>
+    <p>A typical flow is: Moviu React Native app → user request → LangGraph workflow → search movies node → rank movies node → approval decision → create collection node → completed workflow.</p>
+    <p>Each operation is represented as a node. Connections between nodes are edges. The graph coordinates state, decisions, checkpoints, and resumable execution.</p>
+    <h2>2. Core LangGraph Concepts</h2>
+    <table><thead><tr><th>Concept</th><th>Explanation</th></tr></thead><tbody><tr><td>State</td><td>Shared information carried through the workflow.</td></tr><tr><td>Node</td><td>A function or operation that performs a step.</td></tr><tr><td>Edge</td><td>Defines which node executes next.</td></tr><tr><td>Conditional edge</td><td>Selects the next node based on state.</td></tr><tr><td>START / END</td><td>Graph entry and completion points.</td></tr><tr><td>Checkpointer</td><td>Persists execution state for continuation.</td></tr><tr><td>Thread ID</td><td>Identifies a workflow conversation or execution thread.</td></tr><tr><td>Interrupt</td><td>Pauses execution for external input or approval.</td></tr><tr><td>Command</td><td>Controls execution, including resuming an interrupted workflow.</td></tr><tr><td>Subgraph</td><td>A reusable graph inside another graph.</td></tr></tbody></table>
+    <p>The key idea is explicit execution flow rather than leaving every step to the LLM.</p>
+    <h2>3. LangChain vs LangGraph</h2>
+    <table><thead><tr><th>Feature</th><th>LangChain</th><th>LangGraph</th></tr></thead><tbody><tr><td>Primary purpose</td><td>Model and agent application development</td><td>Stateful workflow orchestration</td></tr><tr><td>Model integration</td><td>Yes</td><td>Through model integrations</td></tr><tr><td>Tool calling</td><td>Yes</td><td>Yes, within nodes or agents</td></tr><tr><td>Explicit workflow nodes</td><td>Not the main abstraction</td><td>Core feature</td></tr><tr><td>Conditional routing</td><td>Agent-driven or application logic</td><td>Graph edges and commands</td></tr><tr><td>Human approval</td><td>Possible</td><td>Built-in interrupt patterns</td></tr><tr><td>Checkpointing</td><td>Depends on architecture</td><td>Built-in checkpoint integration</td></tr><tr><td>Best for</td><td>Agents, tools, and RAG</td><td>Complex, stateful, long-running workflows</td></tr></tbody></table>
+    <p>LangGraph is not a replacement for LangChain. They work together.</p>
+    <h2>4. Types of LangGraph Workflows</h2>
+    <ul><li><strong>Sequential:</strong> Search → Rank → Save.</li><li><strong>Conditional:</strong> Search → enough results? → continue or ask.</li><li><strong>Parallel:</strong> Fetch ratings and reviews independently.</li><li><strong>Cyclic:</strong> Generate → Evaluate → Revise.</li><li><strong>Human-in-the-loop:</strong> Prepare action → wait for approval.</li><li><strong>Multi-agent:</strong> A coordinator delegates to specialized agents.</li><li><strong>Long-running:</strong> Save a checkpoint and resume after an external event.</li></ul>
+    <h2>5. Install LangGraph in Node.js</h2>
+    <pre><code>mkdir langgraph-practice
+cd langgraph-practice
+npm init -y
+npm install @langchain/langgraph @langchain/core zod
+npm install -D typescript tsx @types/node</code></pre>
+    <p>LangGraph does not require an LLM for every workflow. Ordinary TypeScript functions are enough to learn graph execution.</p>
+    <h2>6. Example 1 — Build Your First LangGraph Workflow</h2>
+    <p>The first graph is: START → Search Movies → Rank Movies → END.</p>
+    <pre><code>import { Annotation, StateGraph, START, END } from "@langchain/langgraph";
+
+const MovieState = Annotation.Root({
+  genre: Annotation&lt;string&gt;,
+  movies: Annotation&lt;string[]&gt;,
+  recommendations: Annotation&lt;string[]&gt;
+});
+
+async function searchMovies(state: typeof MovieState.State) {
+  console.log("Searching:", state.genre);
+  return { movies: ["Interstellar", "Arrival", "The Martian"] };
+}
+
+async function rankMovies(state: typeof MovieState.State) {
+  return { recommendations: state.movies.slice(0, 2) };
+}
+
+const workflow = new StateGraph(MovieState)
+  .addNode("search", searchMovies)
+  .addNode("rank", rankMovies)
+  .addEdge(START, "search")
+  .addEdge("search", "rank")
+  .addEdge("rank", END);
+
+const graph = workflow.compile();
+const result = await graph.invoke({ genre: "Sci-Fi", movies: [], recommendations: [] });
+console.log(result.recommendations);</code></pre>
+    <p>Run it with <code>npx tsx src/movieGraph.ts</code>. The example prints the search message and the first two recommendations. In Moviu, replace these functions with database queries and rating-based ranking.</p>
+    <h2>7. Example 2 — Conditional Routing</h2>
+    <p>If a search returns no movies, route to a fallback instead of ranking.</p>
+    <pre><code>function routeAfterSearch(state: typeof MovieState.State) {
+  return state.movies.length &gt; 0 ? "rank" : "no_results";
+}
+
+const graph = new StateGraph(MovieState)
+  .addNode("search", searchMovies)
+  .addNode("rank", rankMovies)
+  .addNode("no_results", () =&gt; ({ recommendations: [] }))
+  .addEdge(START, "search")
+  .addConditionalEdges("search", routeAfterSearch)
+  .addEdge("rank", END)
+  .addEdge("no_results", END)
+  .compile();</code></pre>
+    <h2>8. Interactive LangGraph Simulator</h2>
+    <p>A conceptual simulator can show the “Movies found” scenario as START → Step 1/5 → user requests movie recommendations → next step. It demonstrates workflow movement only; no backend or LLM is executed.</p>
+    <h2>9. Example 3 — Human-in-the-Loop with LangGraph</h2>
+    <p>Use <code>interrupt()</code> to pause and <code>Command({ resume: ... })</code> to continue with the same thread ID.</p>
+    <pre><code>import { Annotation, StateGraph, START, END, MemorySaver, Command, interrupt } from "@langchain/langgraph";
+
+const ApprovalState = Annotation.Root({
+  action: Annotation&lt;string&gt;,
+  status: Annotation&lt;string&gt;
+});
+
+const graph = new StateGraph(ApprovalState)
+  .addNode("approval", (state) =&gt; {
+    const approved = interrupt({ question: "Approve this action?", action: state.action });
+    return { status: approved ? "APPROVED" : "REJECTED" };
+  })
+  .addEdge(START, "approval")
+  .addEdge("approval", END)
+  .compile({ checkpointer: new MemorySaver() });
+
+const config = { configurable: { thread_id: "approval-123" } };
+const pending = await graph.invoke({ action: "Create Sci-Fi Favorites collection", status: "PENDING" }, config);
+console.log(pending.__interrupt__);
+const completed = await graph.invoke(new Command({ resume: true }), config);
+console.log(completed.status);</code></pre>
+    <p>This records an approval decision; it does not itself create a collection. Production APIs must verify who approved the action, what was approved, and whether approval remains valid. Avoid irreversible side effects before <code>interrupt()</code>, because interrupted nodes can execute again from the beginning when resumed.</p>
+    <h2>10. Checkpointing and Persistence</h2>
+    <table><thead><tr><th>Checkpointer</th><th>Use case</th></tr></thead><tbody><tr><td>MemorySaver</td><td>Local development and testing.</td></tr><tr><td>Durable database-backed checkpointer</td><td>Production workflows.</td></tr><tr><td>Managed persistence</td><td>Hosted workflow environments.</td></tr></tbody></table>
+    <p>Production checkpoints must survive ECS container restarts; an in-memory checkpointer cannot guarantee this. Use <code>thread_id</code> to associate invocations with saved state, but never treat it as an authentication credential. Verify that the requesting user can access the workflow. Checkpointing records state and execution progress at graph boundaries.</p>
+    <h2>11. LangGraph in Production on AWS</h2>
+    <p>A production topology can be: Moviu React Native app → AWS ALB → authenticated and authorized Node.js API → LangGraph on ECS Fargate → LLM API, MongoDB Atlas, durable checkpointer, SQS workers, and CloudWatch/LangSmith for logs, traces, and evaluation.</p>
+    <p>Production deployments should implement idempotent side effects, bounded retries, timeouts, approval enforcement, access-controlled checkpoints, and monitoring.</p>
+    <h2>12. When Should You Use LangGraph?</h2>
+    <ul><li><strong>One simple LLM request:</strong> Usually unnecessary.</li><li><strong>Simple CRUD API:</strong> Use ordinary Node.js.</li><li><strong>AI agent with tools:</strong> LangChain may be sufficient.</li><li><strong>Multi-step conditional AI workflow:</strong> LangGraph is useful.</li><li><strong>Human approval with pause/resume:</strong> LangGraph is useful.</li><li><strong>Stateful multi-agent coordination:</strong> LangGraph is useful.</li><li><strong>Long-running workflows:</strong> Use LangGraph with durable persistence.</li><li><strong>Strict deterministic business workflow:</strong> Also consider Temporal or AWS Step Functions.</li></ul>
+    <p>LangGraph does not automatically make a workflow more intelligent. Its value is giving developers control over execution.</p>
+    <h2>13. Common Mistakes</h2>
+    <ul><li>Using LangGraph for simple API calls that need no orchestration.</li><li>Treating <code>MemorySaver</code> as durable production storage.</li><li>Failing to provide the same <code>thread_id</code> when resuming.</li><li>Executing non-idempotent operations before an interrupt.</li><li>Trusting approval values without backend verification.</li><li>Allowing unlimited graph cycles.</li><li>Storing sensitive data unnecessarily in graph state.</li><li>Confusing application-data persistence with checkpoint persistence.</li><li>Assuming a graph guarantees correctness without testing.</li></ul>
+    <h2>14. Quick Knowledge Check</h2>
+    <ol><li>What is a node in LangGraph? <strong>A workflow operation or function.</strong></li><li>What does a conditional edge do? <strong>It chooses the next node based on state.</strong></li><li>How do you resume a paused workflow? <strong>Use <code>Command</code> with a resume value and the same thread ID.</strong></li></ol>
+    <p><strong>Priority:</strong> P1 — Important for complex production AI workflows.</p>
+    <h2>Key Takeaway</h2>
+    <p>LangGraph lets you build AI workflows with nodes, edges, shared state, conditional routing, checkpointing, and human approval. It is most useful when a workflow needs reliable execution control rather than a single LLM response.</p>
+    <p>For Moviu, start with a small graph that searches and ranks movies. Then add conditional routing, checkpointing, and approval-based collection creation.</p>
+    <p><strong>Next recommended topic:</strong> 99. LangSmith — AI Agent Monitoring, Tracing, and Evaluation.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

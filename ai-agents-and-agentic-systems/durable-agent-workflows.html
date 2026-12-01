@@ -8,14 +8,76 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Durable Agent Workflows</h1>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide">
+    <h1>102. Durable Agent Workflows — Complete Developer Guide</h1>
+    <p>A Durable Agent Workflow is an AI workflow designed to survive application crashes, server restarts, timeouts, and long waiting periods without losing progress. Instead of restarting everything after a failure, it persists progress and resumes from a safe recovery point.</p>
+    <p>For Moviu, a workflow can search and rank movies, create a “Sci-Fi Favorites” collection, and notify the user. If the Node.js server crashes before collection creation, the workflow should resume without repeating completed work or creating duplicates.</p>
+    <h2>1. Durable Agent Workflow Architecture</h2>
+    <p>A typical flow is: Moviu React Native app → workflow orchestrator → durable state store → step executor → recovery engine → completed workflow. The orchestrator may be LangGraph, Temporal, AWS Step Functions, or a custom engine. The state store tracks workflow ID, step status, checkpoints, and retry metadata.</p>
+    <p>Durable execution does not mean a workflow never fails. It means progress and recovery are managed explicitly so failures do not destroy the entire workflow.</p>
+    <h2>2. Why Durable Workflows Matter</h2>
+    <table><thead><tr><th>Problem</th><th>Durable solution</th></tr></thead><tbody><tr><td>Node.js process crashes</td><td>Resume using persisted state</td></tr><tr><td>ECS container restarts</td><td>Another worker continues</td></tr><tr><td>MongoDB is temporarily unavailable</td><td>Retry with backoff</td></tr><tr><td>User approval takes hours</td><td>Persist waiting state</td></tr><tr><td>Duplicate queue delivery</td><td>Use idempotency</td></tr><tr><td>External API timeout</td><td>Retry or reconcile outcome</td></tr><tr><td>Worker disappears</td><td>Reassign after lease expiration</td></tr><tr><td>Long-running agent</td><td>Save progress between steps</td></tr></tbody></table>
+    <h2>3. Normal vs Durable Workflow</h2>
+    <p><strong>Normal in-memory workflow:</strong> Search movies → Rank movies → server crashes → progress may be lost.</p>
+    <p><strong>Durable workflow:</strong> Search and checkpoint → rank and checkpoint → restart and resume → recover persisted progress.</p>
+    <h2>4. Core Components of Durable Execution</h2>
+    <table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Workflow ID</td><td>Uniquely identifies execution.</td></tr><tr><td>Persistent state</td><td>Stores workflow data.</td></tr><tr><td>Checkpoint</td><td>Records completed progress.</td></tr><tr><td>Step status</td><td>Tracks pending, running, completed, or failed work.</td></tr><tr><td>Retry policy</td><td>Controls transient failure recovery.</td></tr><tr><td>Idempotency key</td><td>Prevents duplicate business effects.</td></tr><tr><td>Worker lease</td><td>Detects abandoned execution.</td></tr><tr><td>Timeout</td><td>Prevents indefinite execution.</td></tr><tr><td>Dead-letter queue</td><td>Isolates repeatedly failing jobs.</td></tr><tr><td>Human approval</td><td>Pauses workflows safely.</td></tr><tr><td>Audit trail</td><td>Records significant transitions.</td></tr><tr><td>Recovery worker</td><td>Resumes interrupted workflows.</td></tr></tbody></table>
+    <h2>5. Workflow State Machine</h2>
+    <p>Use explicit states such as <code>PENDING</code>, <code>RUNNING</code>, <code>WAITING</code>, <code>RETRYING</code>, <code>FAILED</code>, and <code>COMPLETED</code>. A real state machine defines permitted transitions; a failed workflow should not become completed without authorized recovery or retry.</p>
+    <h2>6. Interactive Crash Recovery Simulator</h2>
+    <p>A conceptual simulator can show Search movies → checkpoint saved → Rank movies → checkpoint saved → Create collection → execution interrupted → Send notification not started. After a worker restart, completed steps remain in durable storage. Real failures during external side effects still require idempotency or reconciliation.</p>
+    <h2>7. Checkpointing vs Idempotency</h2>
+    <table><thead><tr><th>Checkpointing</th><th>Idempotency</th></tr></thead><tbody><tr><td>Records workflow progress</td><td>Prevents duplicate business effects</td></tr><tr><td>Helps resume after interruption</td><td>Makes retries safe</td></tr><tr><td>Example: ranking completed</td><td>Example: collection created only once</td></tr><tr><td>Stored in workflow state</td><td>Enforced at operation or database level</td></tr></tbody></table>
+    <p>If MongoDB confirms a collection write and the server crashes before recording a checkpoint, recovery may retry the write. Checkpointing alone cannot prevent duplicate collections.</p>
+    <h2>8. Implement a Durable Workflow with MongoDB</h2>
+    <p>A workflow document can store the user, status, current step, state, attempts, retry time, lease, and completion time.</p>
+    <pre><code>const WorkflowSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true },
+  status: { type: String, enum: ["PENDING", "RUNNING", "WAITING_APPROVAL", "RETRYING", "COMPLETED", "FAILED"], default: "PENDING" },
+  currentStep: { type: String, default: "search" },
+  state: { type: mongoose.Schema.Types.Mixed, default: {} },
+  attempts: { type: Number, default: 0 },
+  nextRetryAt: Date,
+  leaseUntil: Date,
+  completedAt: Date
+}, { timestamps: true });
+export const Workflow = mongoose.model("Workflow", WorkflowSchema);</code></pre>
+    <p>This is only a foundation. Production code needs atomic claiming, ownership, validated state, lease recovery, and controlled transitions.</p>
+    <p>Make collection creation idempotent with a unique index on <code>{ userId: 1, creationWorkflowId: 1 }</code>:</p>
+    <pre><code>async function createCollectionOnce({ userId, workflowId, name, movieIds }) {
+  return Collection.findOneAndUpdate(
+    { userId, creationWorkflowId: workflowId },
+    { $setOnInsert: { userId, creationWorkflowId: workflowId, name, movieIds } },
+    { upsert: true, new: true }
+  );
+}</code></pre>
+    <p>Save validated state and advance the step through a compare-and-update transition. A complete implementation should atomically store the state and use a lease-owner or version check so stale workers cannot commit progress. A mature workflow engine can reduce implementation and testing effort.</p>
+    <h2>9. Retry Strategies</h2>
+    <table><thead><tr><th>Failure</th><th>Recommended behavior</th></tr></thead><tbody><tr><td>Temporary database timeout</td><td>Retry with backoff</td></tr><tr><td>HTTP 429 rate limit</td><td>Respect retry guidance</td></tr><tr><td>Temporary network failure</td><td>Retry with limits</td></tr><tr><td>Invalid user input</td><td>Do not retry automatically</td></tr><tr><td>Missing permission</td><td>Deny and stop</td></tr><tr><td>Expired approval</td><td>Request new approval</td></tr><tr><td>Permanent deletion</td><td>Stop or reconcile</td></tr><tr><td>Unknown side-effect result</td><td>Check whether it already happened</td></tr></tbody></table>
+    <p>Use exponential backoff: <code>dₙ = min(dmax, d₀ × 2ⁿ)</code>. Add randomized jitter so many workers do not retry at the same time.</p>
+    <h2>10. Durable Human-in-the-Loop</h2>
+    <p>Durable workflows help when approval is delayed: agent proposes deletion → <code>WAITING_APPROVAL</code> → persist request and pause → user responds later → authenticate approval and recheck permissions → execute or cancel.</p>
+    <p>The approval record must be bound to the exact user, action, resource, and expiration time.</p>
+    <h2>11. Durable Workflow Technologies</h2>
+    <table><thead><tr><th>Technology</th><th>Strength</th><th>Best fit</th></tr></thead><tbody><tr><td>LangGraph</td><td>Stateful AI graphs and checkpoints</td><td>AI-heavy agent workflows</td></tr><tr><td>Temporal</td><td>Durable execution, retries, timers, signals</td><td>Complex backend processes</td></tr><tr><td>AWS Step Functions</td><td>Managed state-machine orchestration</td><td>AWS-native workflows</td></tr><tr><td>Inngest</td><td>Event-driven background workflows</td><td>Node.js/TypeScript applications</td></tr><tr><td>Trigger.dev</td><td>Background jobs and long-running tasks</td><td>TypeScript applications</td></tr><tr><td>Custom MongoDB + SQS</td><td>Full application control</td><td>Small, carefully scoped workflows</td></tr></tbody></table>
+    <p>LangGraph focuses on AI workflow state and graph execution. Temporal focuses on durable execution of general application workflows, including recovery and long waits. They can also be combined.</p>
+    <h2>12. Production Architecture on AWS</h2>
+    <p>A possible topology is: Moviu React Native app → ALB → Node.js API on ECS Fargate → durable workflow engine → MongoDB Atlas, durable state store, SQS/workers, and CloudWatch.</p>
+    <p>The exact components depend on the engine. AWS Step Functions manages its own execution state, while a custom worker system needs an explicitly designed persistence layer.</p>
+    <h2>13. Monitoring Durable Workflows</h2>
+    <table><thead><tr><th>Metric</th><th>Purpose</th></tr></thead><tbody><tr><td>Workflow completion rate</td><td>Measures successful completion.</td></tr><tr><td>Recovery success rate</td><td>Measures crash recovery.</td></tr><tr><td>Retry count</td><td>Detects unstable dependencies.</td></tr><tr><td>Stuck workflow count</td><td>Detects stalled executions.</td></tr><tr><td>P95 workflow duration</td><td>Measures end-to-end time.</td></tr><tr><td>Duplicate side effects</td><td>Detects idempotency failures.</td></tr><tr><td>Approval wait time</td><td>Measures human delays.</td></tr><tr><td>Dead-letter queue depth</td><td>Detects persistent failures.</td></tr><tr><td>Checkpoint errors</td><td>Measures persistence failures.</td></tr><tr><td>Workflow cost</td><td>Tracks model and infrastructure expense.</td></tr></tbody></table>
+    <p>Alert on stuck workflows, repeated failures, and duplicate business operations.</p>
+    <h2>14. Common Mistakes</h2>
+    <ul><li>Storing all workflow state in process memory.</li><li>Assuming a checkpoint guarantees exactly-once execution.</li><li>Retrying destructive operations without idempotency.</li><li>Failing to detect abandoned workers.</li><li>Allowing infinite retries.</li><li>Not persisting approval requests.</li><li>Treating queue delivery as exactly once.</li><li>Forgetting to validate permissions when resuming.</li><li>Storing API keys in workflow checkpoints.</li><li>Building a complex custom engine when a mature system would be safer.</li></ul>
+    <h2>15. Quick Knowledge Check</h2>
+    <ol><li>What is the main purpose of a durable workflow? <strong>Survive failures and resume safely.</strong></li><li>Why is idempotency important? <strong>To prevent duplicate business effects during retries.</strong></li><li>What should happen when a worker crashes? <strong>Recover from persisted state and reconcile incomplete effects.</strong></li></ol>
+    <p><strong>Priority:</strong> P0 — Critical for production agents that perform multi-step or long-running operations.</p>
+    <h2>Key Takeaway</h2>
+    <p>Durable Agent Workflows combine persistent state, checkpoints, retries, idempotency, recovery, and approval handling so agent tasks can continue safely despite failures.</p>
+    <p>For Moviu, use durable execution for background recommendations, multi-step collection creation, and approval-based operations. Simple read-only AI requests usually do not need a durable workflow engine.</p>
+    <p><strong>Next recommended topic:</strong> 103. Agent Observability — Monitoring, Tracing, and Debugging AI Agents in Production.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

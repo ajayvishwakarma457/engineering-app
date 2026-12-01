@@ -8,14 +8,100 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>OpenAI Agents SDK</h1>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide">
+    <h1>100. OpenAI Agents SDK — Complete Developer Guide</h1>
+    <p>The OpenAI Agents SDK is a framework for building AI agents that reason about tasks, call tools, delegate work to other agents, and complete multi-step workflows. It provides an execution framework so developers do not need to implement every tool-calling loop and handoff manually.</p>
+    <p>For Moviu, an agent can search the movie database, identify matching films, and prepare a collection. The backend still decides whether the agent is authorized to create that collection.</p>
+    <h2>1. OpenAI Agents SDK Architecture</h2>
+    <p>A typical architecture is: Moviu React Native app → Node.js/TypeScript API → authentication, rate limits, and validation → OpenAI Agents SDK → agent, runner, tools, handoffs, and guardrails → LLM → authorized operations and delegated tasks → final recommendation or authorized action.</p>
+    <h2>2. Core Components</h2>
+    <table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Agent</td><td>Defines an AI worker's instructions, tools, and behavior.</td></tr><tr><td>Runner</td><td>Executes an agent and manages the agent loop.</td></tr><tr><td>Tools</td><td>Let the agent interact with application functions.</td></tr><tr><td>Handoffs</td><td>Transfer control to specialized agents.</td></tr><tr><td>Guardrails</td><td>Validate inputs, outputs, or tool operations.</td></tr><tr><td>Context</td><td>Provides trusted application information to tools.</td></tr><tr><td>Sessions</td><td>Support conversation continuity.</td></tr><tr><td>Tracing</td><td>Records execution for debugging.</td></tr><tr><td>Structured output</td><td>Produces typed results.</td></tr><tr><td>Human approval</td><td>Pauses sensitive tool actions for review.</td></tr></tbody></table>
+    <p>SDK guardrails do not replace backend authorization. Tool handlers must still verify permissions and resource ownership.</p>
+    <h2>3. OpenAI Agents SDK vs LangChain vs LangGraph vs CrewAI</h2>
+    <table><thead><tr><th>Framework</th><th>Main focus</th><th>Fit for Node.js</th></tr></thead><tbody><tr><td>OpenAI Agents SDK</td><td>Agents, tools, handoffs, and execution</td><td>Excellent</td></tr><tr><td>LangChain</td><td>Model integrations, tools, and RAG</td><td>Excellent</td></tr><tr><td>LangGraph</td><td>Stateful graph workflows</td><td>Excellent</td></tr><tr><td>CrewAI</td><td>Role-based multi-agent collaboration</td><td>Typically requires a Python service</td></tr></tbody></table>
+    <p>For Moviu, the OpenAI Agents SDK is a practical option because the stack already uses TypeScript and OpenAI-powered features.</p>
+    <h2>4. Install the OpenAI Agents SDK</h2>
+    <p>The official TypeScript SDK supports Node.js 22 or later.</p>
+    <pre><code>node -v
+mkdir moviu-agents
+cd moviu-agents
+npm init -y
+npm install @openai/agents zod dotenv
+npm install -D typescript tsx @types/node</code></pre>
+    <p>Add <code>OPENAI_API_KEY=your_api_key</code> to <code>.env</code>. Keep the key on the backend, never in the React Native application.</p>
+    <h2>5. Example 1 — Create Your First Agent</h2>
+    <pre><code>import "dotenv/config";
+import { Agent, run } from "@openai/agents";
+
+const movieAgent = new Agent({
+  name: "Moviu Movie Assistant",
+  instructions: `You are a helpful movie assistant. Explain movie genres and recommendations clearly. Do not invent specific movie ratings.`
+});
+
+const result = await run(movieAgent, "Explain the science-fiction movie genre.");
+console.log(result.finalOutput);</code></pre>
+    <p>Run with <code>npx tsx src/basic-agent.ts</code>. The <code>run()</code> function handles model execution and returns the result. An explicit <code>Runner</code> can provide more control.</p>
+    <h2>6. Example 2 — Add a Custom Tool</h2>
+    <pre><code>import { Agent, run, tool } from "@openai/agents";
+import { z } from "zod";
+
+const searchMovies = tool({
+  name: "search_movies",
+  description: "Search published movies by genre.",
+  parameters: z.object({ genre: z.string(), limit: z.number().int().min(1).max(10) }),
+  execute: async ({ genre, limit }) =&gt; {
+    const movies = [{ title: "Interstellar", genre: "Sci-Fi" }, { title: "Arrival", genre: "Sci-Fi" }, { title: "The Martian", genre: "Sci-Fi" }];
+    return movies.filter(movie =&gt; movie.genre === genre).slice(0, limit);
+  }
+});
+
+const movieAgent = new Agent({
+  name: "Movie Search Agent",
+  instructions: "Use search_movies when searching the catalog. Recommend only movies returned by the tool.",
+  tools: [searchMovies]
+});
+const result = await run(movieAgent, "Recommend three sci-fi movies.");
+console.log(result.finalOutput);</code></pre>
+    <p>The SDK exposes the schema to the model, validates arguments, and invokes the <code>execute</code> function when the model selects the tool. Replace the sample array with an authenticated movie service in production.</p>
+    <h2>7. Example 3 — Multi-Agent Handoffs</h2>
+    <p>A coordinator can transfer a request to a Movie Search Agent or Collection Assistant.</p>
+    <pre><code>import { Agent, run } from "@openai/agents";
+
+const searchAgent = new Agent({ name: "Movie Search Agent", instructions: "Help users discover movies. Do not claim live data unless a search tool was used." });
+const collectionAgent = new Agent({ name: "Collection Assistant", instructions: "Explain collection organization. Do not claim to modify a collection unless an authorized tool succeeded." });
+const coordinator = Agent.create({
+  name: "Moviu Coordinator",
+  instructions: "Route movie discovery questions to Movie Search Agent and collection questions to Collection Assistant.",
+  handoffs: [searchAgent, collectionAgent]
+});
+const result = await run(coordinator, "How can I organize my favorite movies?");
+console.log(result.finalOutput);</code></pre>
+    <p>A handoff transfers control to another agent. This differs from calling a specialist as a tool, where the original agent remains responsible for the final answer.</p>
+    <h2>8. Interactive Agent Workflow Simulator</h2>
+    <p>A conceptual simulator can show a movie recommendation request reaching step 5/5 and returning recommendations. No real agent, tool, or deletion is executed.</p>
+    <h2>9. Human-in-the-Loop Approval</h2>
+    <p>When a tool requires approval, a run can pause and return an interruption. After an authorized decision, the application resumes the saved run state. A collection-deletion tool should verify the authenticated user's ownership and bind approval to the exact collection and action.</p>
+    <p>Approval flow: Agent requests a sensitive tool → approval required → pause and preserve run state → approve and resume after verification, or reject and do not execute the action.</p>
+    <h2>10. Sessions, Memory, and Tracing</h2>
+    <table><thead><tr><th>Approach</th><th>Purpose</th></tr></thead><tbody><tr><td>Run history</td><td>Reuse prior messages yourself.</td></tr><tr><td>Sessions</td><td>Automatically load and save conversation history.</td></tr><tr><td>Server-managed continuation</td><td>Continue with provider-managed conversation state.</td></tr><tr><td>Saved run state</td><td>Resume interrupted execution.</td></tr></tbody></table>
+    <p>The SDK includes a development-oriented <code>MemorySession</code>; production systems can use other session backends. Tracing helps inspect runs, tool calls, and handoffs. Do not record unnecessary personal data or secrets in traces.</p>
+    <h2>11. Production Architecture on AWS</h2>
+    <p>Initially keep the SDK inside the existing Node.js backend: Moviu React Native app → AWS ALB → Node.js API on ECS Fargate → OpenAI Agents SDK → secure tool gateway → MongoDB Atlas, Redis, SQS, and CloudWatch/tracing.</p>
+    <p>The API handles JWT validation, authorization, rate limiting, and business rules. The SDK handles agents, runners, tools, and handoffs. The secure tool gateway performs permission checks, validated arguments, and approvals. A separate AI microservice is unnecessary until there is a clear scaling, isolation, or operational reason.</p>
+    <h2>12. Production Security and Reliability</h2>
+    <table><thead><tr><th>Practice</th><th>Purpose</th></tr></thead><tbody><tr><td>Tool allowlists</td><td>Prevent unauthorized operations.</td></tr><tr><td>Zod validation</td><td>Validate tool arguments.</td></tr><tr><td>User-scoped queries</td><td>Prevent cross-user access.</td></tr><tr><td>Human approval</td><td>Protect sensitive actions.</td></tr><tr><td>Maximum turn limits</td><td>Prevent runaway loops.</td></tr><tr><td>Timeouts</td><td>Bound execution time.</td></tr><tr><td>Idempotency</td><td>Prevent duplicate writes.</td></tr><tr><td>Persistent sessions</td><td>Survive process restarts.</td></tr><tr><td>Audit logging</td><td>Record important actions.</td></tr><tr><td>Evaluation tests</td><td>Detect regressions.</td></tr><tr><td>Token budgets</td><td>Control AI cost.</td></tr></tbody></table>
+    <p>Use maximum-turn settings, request-level timeouts, and tool-specific limits to bound execution.</p>
+    <h2>13. When Should You Use the Agents SDK?</h2>
+    <ul><li><strong>One simple AI completion:</strong> Direct OpenAI API may be simpler.</li><li><strong>Agent calling several tools:</strong> Use the Agents SDK.</li><li><strong>Specialist handoffs:</strong> Use the Agents SDK.</li><li><strong>Movie recommendation agent:</strong> Use the Agents SDK.</li><li><strong>Human approval workflow:</strong> Use the SDK with durable state.</li><li><strong>Complex deterministic branching:</strong> Consider LangGraph or a workflow engine.</li><li><strong>Simple MongoDB CRUD:</strong> Use ordinary Node.js functions.</li><li><strong>Research across several services:</strong> Use the SDK with controlled tools.</li></ul>
+    <p>For Moviu, start with one Movie Recommendation Agent and a read-only movie-search tool. Add multiple agents only after identifying a genuine need for delegation.</p>
+    <h2>14. Quick Knowledge Check</h2>
+    <ol><li>What does the Runner do? <strong>Executes the agent loop and handles tool calls.</strong></li><li>What is an agent handoff? <strong>Transferring control to a specialist agent.</strong></li><li>Where must collection ownership be checked? <strong>Inside trusted backend authorization.</strong></li></ol>
+    <p><strong>Priority:</strong> P0 — Highly relevant for Node.js and TypeScript AI development.</p>
+    <h2>Key Takeaway</h2>
+    <p>The OpenAI Agents SDK simplifies building agents with tools, handoffs, sessions, guardrails, approvals, and tracing. The backend remains responsible for security, business rules, and reliable execution.</p>
+    <p><strong>Next recommended topic:</strong> 101. AI Agent Evaluation and Testing — How to measure whether agents are accurate, safe, and production-ready.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

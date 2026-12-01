@@ -8,14 +8,90 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>CrewAI</h1>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide">
+    <h1>99. CrewAI — Complete Developer Guide</h1>
+    <p>CrewAI is an open-source Python framework for building multi-agent AI systems where specialized agents collaborate to complete tasks. Agents can have different roles, goals, tools, and responsibilities.</p>
+    <p>For Moviu, a movie research agent can find relevant films, a movie analysis agent can compare ratings and reviews, and a recommendation agent can produce the final recommendations. CrewAI coordinates their work.</p>
+    <h2>1. CrewAI Architecture</h2>
+    <p>A typical flow is: Moviu React Native app → user request → CrewAI crew → agents, tasks, process, and collaboration → research → analysis → recommendation → authorized tools and data → combined recommendation.</p>
+    <h2>2. Core CrewAI Concepts</h2>
+    <table><thead><tr><th>Concept</th><th>Explanation</th></tr></thead><tbody><tr><td>Agent</td><td>AI worker with a defined role and goal.</td></tr><tr><td>Task</td><td>A specific job assigned to an agent.</td></tr><tr><td>Crew</td><td>A group of agents working together.</td></tr><tr><td>Process</td><td>Defines how tasks are coordinated.</td></tr><tr><td>Tools</td><td>Functions or services agents can use.</td></tr><tr><td>Delegation</td><td>Assigning work to another agent.</td></tr><tr><td>Memory</td><td>Retaining relevant information.</td></tr><tr><td>Flow</td><td>Event-driven, stateful workflow orchestration.</td></tr><tr><td>Guardrails</td><td>Validating task outputs.</td></tr><tr><td>Human feedback</td><td>Requesting review or approval.</td></tr></tbody></table>
+    <p>The central idea is specialization: assign different responsibilities instead of making one agent handle every part of a complex request.</p>
+    <h2>3. CrewAI vs LangChain vs LangGraph</h2>
+    <table><thead><tr><th>Framework</th><th>Main focus</th><th>Primary language</th></tr></thead><tbody><tr><td>CrewAI</td><td>Role-based multi-agent collaboration</td><td>Python</td></tr><tr><td>LangChain</td><td>LLM applications, tools, and retrieval</td><td>Python and JavaScript/TypeScript</td></tr><tr><td>LangGraph</td><td>Stateful graph-based orchestration</td><td>Python and JavaScript/TypeScript</td></tr></tbody></table>
+    <p>CrewAI is attractive when several agents have clearly separated responsibilities. Because Moviu uses Node.js and TypeScript, LangChain and LangGraph are more natural fits; CrewAI remains an option through a separate Python AI service.</p>
+    <h2>4. CrewAI Crews vs Flows</h2>
+    <table><thead><tr><th>Feature</th><th>Crews</th><th>Flows</th></tr></thead><tbody><tr><td>Main purpose</td><td>Multi-agent collaboration</td><td>Workflow orchestration</td></tr><tr><td>Control</td><td>Agent-oriented</td><td>Developer-defined</td></tr><tr><td>State management</td><td>Task and crew context</td><td>Explicit workflow state</td></tr><tr><td>Branching</td><td>Agent/process behavior</td><td>Event-driven routing</td></tr><tr><td>Best use</td><td>Research and analysis</td><td>Reliable business processes</td></tr><tr><td>Moviu example</td><td>Analyze movie reviews</td><td>Search → Approve → Save</td></tr></tbody></table>
+    <p>Use a Flow to control important business operations, and call a Crew when specialized AI collaboration is genuinely needed.</p>
+    <h2>5. CrewAI Execution Patterns</h2>
+    <p><strong>Sequential process:</strong> Research → Analyze → Recommend. This is easier to understand and debug.</p>
+    <p><strong>Hierarchical process:</strong> A manager agent delegates and reviews work from research, analysis, and writing agents. It adds coordination power but also complexity and model usage.</p>
+    <h2>6. Install CrewAI on macOS</h2>
+    <p>CrewAI documents Python 3.10 through 3.13 and recommends <code>uv</code>.</p>
+    <pre><code>python3 --version
+brew install uv
+uv tool install crewai
+crewai --help
+crewai create crew moviu_recommendations --classic
+cd moviu_recommendations
+crewai install
+crewai run</code></pre>
+    <p>Configure the model provider API key in <code>.env</code>. The classic scaffold is useful for learning the Python Agent, Task, and Crew APIs; newer scaffolds are JSON-first.</p>
+    <h2>7. Build Your First CrewAI Multi-Agent System</h2>
+    <p>Define three agents with focused responsibilities.</p>
+    <pre><code>from crewai import Agent, Task, Crew, Process
+
+research_agent = Agent(role="Movie Researcher", goal="Identify relevant movies from supplied data", backstory="Specialist in movie discovery", verbose=True, allow_delegation=False)
+analysis_agent = Agent(role="Movie Analyst", goal="Compare movie ratings and relevance", backstory="Specialist in evaluating movie information", verbose=True, allow_delegation=False)
+recommendation_agent = Agent(role="Movie Recommendation Writer", goal="Prepare clear movie recommendations", backstory="Specialist in movie recommendations", verbose=True, allow_delegation=False)</code></pre>
+    <p>Define tasks with clear inputs and expected outputs.</p>
+    <pre><code>research_task = Task(description="Identify sci-fi movies released after 2015 from the supplied catalog only.", expected_output="List of matching movies and years", agent=research_agent)
+analysis_task = Task(description="Analyze matching movies using only supplied information. Do not invent ratings.", expected_output="Comparison of eligible movies", agent=analysis_agent, context=[research_task])
+recommendation_task = Task(description="Create concise recommendations from the analysis.", expected_output="Final movie recommendations", agent=recommendation_agent, context=[analysis_task])
+
+movie_crew = Crew(agents=[research_agent, analysis_agent, recommendation_agent], tasks=[research_task, analysis_task, recommendation_task], process=Process.sequential, verbose=True)
+result = movie_crew.kickoff()
+print(result.raw)</code></pre>
+    <p>The crew runs tasks in sequence and passes relevant results between them. This example demonstrates coordination, not verified live movie research. Connect an authorized movie-search tool for real recommendations.</p>
+    <h2>8. Interactive CrewAI Simulator</h2>
+    <p>A conceptual simulator can show a Sequential Crew completing five steps and returning combined recommendations. No actual agents or model calls are executed.</p>
+    <h2>9. Integrate CrewAI with a Node.js Backend</h2>
+    <p>Because CrewAI is Python-based, run it as a separate service and call it from the Node.js backend. Keep authentication, business rules, and MongoDB access under trusted backend control.</p>
+    <pre><code>async function getMovieRecommendations(userId: string) {
+  const response = await fetch(process.env.CREWAI_SERVICE_URL!, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.INTERNAL_SERVICE_TOKEN}`
+    },
+    body: JSON.stringify({ userId, task: "recommend_sci_fi_movies" }),
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!response.ok) throw new Error("CrewAI service failed");
+  return response.json();
+}</code></pre>
+    <p>The Python service must expose a corresponding authenticated endpoint, validate the caller, and enforce authorization before accessing user data.</p>
+    <h2>10. Production Deployment on AWS</h2>
+    <p>A possible topology is: Moviu React Native app → AWS ALB → Node.js API on ECS → CrewAI Python service on ECS Fargate → LLM provider, MongoDB Atlas, Redis/SQS, and CloudWatch.</p>
+    <p>The CrewAI service contains agents, tasks, crews, and flows; the LLM provides inference; MongoDB stores movie and task data; Redis/SQS supports caching and jobs; CloudWatch collects logs and metrics.</p>
+    <p>A separate Python service adds operational cost and complexity. Introduce it only when CrewAI's multi-agent functionality provides a clear benefit.</p>
+    <h2>11. CrewAI Cost Considerations</h2>
+    <p>Multiple agents can increase token usage because each may make several model calls. An illustrative workflow with three agents, two calls per agent, and 2,500 tokens per call uses an estimated 15,000 tokens. A displayed blended rate of $2 per million tokens would be approximately $0.0300, but this is not a live provider quote.</p>
+    <p>The estimate excludes input/output pricing differences, retries, tool costs, infrastructure, and caching discounts. Avoid using an LLM agent for deterministic work such as sorting movies by numeric rating; ordinary TypeScript or Python is cheaper and more predictable.</p>
+    <h2>12. CrewAI Security Best Practices</h2>
+    <table><thead><tr><th>Practice</th><th>Why it matters</th></tr></thead><tbody><tr><td>Least-privilege tools</td><td>Limits each agent's capabilities.</td></tr><tr><td>Backend authorization</td><td>Prevents cross-user data access.</td></tr><tr><td>Tool input validation</td><td>Rejects malformed arguments.</td></tr><tr><td>Human approval</td><td>Protects sensitive operations.</td></tr><tr><td>Bounded execution</td><td>Prevents runaway agent loops.</td></tr><tr><td>Prompt-injection defenses</td><td>Protects against malicious retrieved content.</td></tr><tr><td>Secret isolation</td><td>Keeps credentials out of prompts.</td></tr><tr><td>Auditing</td><td>Records important agent actions.</td></tr><tr><td>Output verification</td><td>Detects unsupported conclusions.</td></tr><tr><td>Service authentication</td><td>Secures Node.js-to-Python communication.</td></tr></tbody></table>
+    <p>Role descriptions such as “Movie Researcher” are not security boundaries. Permissions must be enforced by trusted application code.</p>
+    <h2>13. Common Mistakes</h2>
+    <ul><li>Creating too many agents for a simple task.</li><li>Assuming agents always outperform one model.</li><li>Giving every agent unrestricted database access.</li><li>Using CrewAI when deterministic code would suffice.</li><li>Ignoring multi-agent token costs.</li><li>Running long workflows synchronously without suitable timeouts.</li><li>Trusting agent output without validation.</li><li>Forgetting to authenticate internal service requests.</li><li>Confusing Crews with Flows.</li><li>Adding a Python microservice without a clear operational benefit.</li></ul>
+    <h2>14. Quick Knowledge Check</h2>
+    <ol><li>What is CrewAI's main purpose? <strong>Coordinating specialized AI agents.</strong></li><li>Which component provides structured, event-driven control? <strong>Flow.</strong></li><li>What fits an existing Node.js app that needs CrewAI? <strong>Call an authenticated Python CrewAI service.</strong></li></ol>
+    <p><strong>Priority:</strong> P2 for the current Node.js stack; P1 if building Python-based multi-agent systems.</p>
+    <h2>Key Takeaway</h2>
+    <p>CrewAI lets specialized agents collaborate using Agents, Tasks, Crews, and Processes, while Flows provide more explicit workflow control.</p>
+    <p>For Moviu, start with LangGraph and TypeScript for stateful workflows. Explore CrewAI when specialized multi-agent collaboration justifies maintaining a Python service.</p>
+    <p><strong>Next recommended topic:</strong> 100. AutoGen — Multi-Agent Conversations and Collaboration.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

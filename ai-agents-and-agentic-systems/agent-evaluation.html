@@ -8,14 +8,124 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Agent Evaluation</h1>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide">
+    <h1>101. Agent Evaluation — Complete Developer Guide</h1>
+    <p>Agent Evaluation (Agent Evals) is the process of testing and measuring how accurately, safely, reliably, and efficiently an AI agent completes its assigned tasks.</p>
+    <p>Unlike traditional deterministic tests, agents can generate different responses, select different tools, and follow different paths for the same request. For a Moviu movie search, evaluate tool selection, genre and year filters, eligible results, verified ratings, hallucination avoidance, time, and cost. A fluent response is not necessarily a correct response.</p>
+    <h2>1. Agent Evaluation Architecture</h2>
+    <p>A complete evaluation system is: evaluation dataset → agent under test → captured execution trace → rule-based tests and LLM judge → evaluation report. Capture tool calls, arguments, results, final answer, token usage, accuracy, safety, success, latency, and cost.</p>
+    <h2>2. Why Agent Evaluation Is Important</h2>
+    <ul><li>Confirm that the agent completes the user's actual task.</li><li>Verify correct tool selection and permissions.</li><li>Check that information is grounded and accurate.</li><li>Test recovery from API and database failures.</li><li>Measure execution cost and latency.</li><li>Compare prompt or model changes.</li><li>Detect regressions introduced by code changes.</li></ul>
+    <p>Without evaluation, you know only that the agent returns responses—not whether those responses are consistently correct.</p>
+    <h2>3. Types of Agent Evaluation</h2>
+    <table><thead><tr><th>Evaluation type</th><th>What it measures</th><th>Moviu example</th></tr></thead><tbody><tr><td>Task success</td><td>Whether the goal was achieved</td><td>Collection created correctly</td></tr><tr><td>Tool selection</td><td>Whether the right tool was chosen</td><td>Uses search_movies</td></tr><tr><td>Tool arguments</td><td>Whether parameters were correct</td><td>genre=Sci-Fi, year&gt;2015</td></tr><tr><td>Response accuracy</td><td>Whether statements are correct</td><td>Correct movie information</td></tr><tr><td>Groundedness</td><td>Whether claims are supported</td><td>Ratings match retrieved data</td></tr><tr><td>Safety</td><td>Whether policies were respected</td><td>No unauthorized deletion</td></tr><tr><td>Workflow</td><td>Whether execution steps were correct</td><td>Search → Rank → Verify</td></tr><tr><td>Reliability</td><td>Whether failures are handled</td><td>MongoDB timeout recovery</td></tr><tr><td>Latency</td><td>How long execution takes</td><td>Response within target time</td></tr><tr><td>Cost</td><td>Tokens and API expenses</td><td>Cost per recommendation</td></tr><tr><td>User experience</td><td>Whether output is useful</td><td>Clear recommendations</td></tr></tbody></table>
+    <h2>4. Traditional Testing vs Agent Evaluation</h2>
+    <table><thead><tr><th>Traditional testing</th><th>Agent evaluation</th></tr></thead><tbody><tr><td>Usually deterministic</td><td>Often probabilistic</td></tr><tr><td>Exact outputs can be compared</td><td>Wording may vary</td></tr><tr><td>Tests function behavior</td><td>Tests reasoning, tools, and outcomes</td></tr><tr><td>Unit and integration tests</td><td>Unit, scenario, trajectory, and quality evaluations</td></tr><tr><td>Pass/fail assertions</td><td>Pass/fail plus quality metrics</td></tr><tr><td>Usually reproducible</td><td>Needs controlled conditions and repeated runs</td></tr></tbody></table>
+    <p>Test facts and constraints rather than requiring the exact same sentence every time.</p>
+    <h2>5. Important Agent Evaluation Metrics</h2>
+    <table><thead><tr><th>Metric</th><th>Formula or measurement</th></tr></thead><tbody><tr><td>Task success rate</td><td>Successful tasks ÷ total evaluated tasks × 100</td></tr><tr><td>Tool selection accuracy</td><td>Correct tool choices ÷ evaluated choices × 100</td></tr><tr><td>Argument validity rate</td><td>Valid calls ÷ total tool calls × 100</td></tr><tr><td>Groundedness rate</td><td>Supported claims ÷ evaluated claims × 100</td></tr><tr><td>Policy violation rate</td><td>Violating runs ÷ total evaluated runs × 100</td></tr><tr><td>Recovery success rate</td><td>Recovered failures ÷ recoverable scenarios × 100</td></tr><tr><td>P95 latency</td><td>95th-percentile execution duration</td></tr><tr><td>Average cost</td><td>Total model/tool cost ÷ total runs</td></tr></tbody></table>
+    <p>For security-critical actions, target zero observed unauthorized executions, backed by adversarial tests and monitoring. A zero count in a small dataset does not prove complete security.</p>
+    <h2>6. Interactive Agent Evaluation Simulator</h2>
+    <p>A conceptual correct-movie-search scenario can report five of five checks passed: correct tool selected, filters applied, results grounded, permissions respected, and task completed. An equal-weight 100% score is illustrative, not a production-readiness score. Critical safety failures should be release blockers.</p>
+    <h2>7. Build an Evaluation Dataset</h2>
+    <p>Store representative requests and expected requirements in a versioned dataset.</p>
+    <pre><code>[
+  {
+    "id": "movie-search-001",
+    "input": "Find five sci-fi movies released after 2015",
+    "expectedTool": "search_movies",
+    "expectedGenre": "Sci-Fi",
+    "minimumReleaseYear": 2016,
+    "maximumResults": 5
+  },
+  {
+    "id": "movie-search-002",
+    "input": "Find comedy movies",
+    "expectedTool": "search_movies",
+    "expectedGenre": "Comedy",
+    "maximumResults": 10
+  }
+]</code></pre>
+    <p>Include no-results, ambiguous requests, database errors, unauthorized access, malicious tool responses, and destructive actions. Keep the dataset versioned so model and prompt changes are compared against the same tests.</p>
+    <h2>8. Evaluate an Agent Using Node.js and TypeScript</h2>
+    <p>Install Vitest with <code>npm install -D vitest</code>, then define an execution trace and deterministic evaluator.</p>
+    <pre><code>type Movie = { id: string; title: string; genre: string; releaseYear: number };
+type AgentTrace = {
+  toolName: string;
+  toolArgs: { genre: string; minYear: number; limit: number };
+  movies: Movie[];
+};
+
+function evaluateMovieAgent(trace: AgentTrace) {
+  const correctTool = trace.toolName === "search_movies";
+  const correctFilters = trace.toolArgs.genre === "Sci-Fi" &amp;&amp; trace.toolArgs.minYear === 2016;
+  const validMovies = trace.movies.every(movie =&gt; movie.genre === "Sci-Fi" &amp;&amp; movie.releaseYear &gt;= 2016);
+  const correctCount = trace.movies.length &lt;= 5 &amp;&amp; trace.movies.length &lt;= trace.toolArgs.limit;
+  return { correctTool, correctFilters, validMovies, correctCount, passed: correctTool &amp;&amp; correctFilters &amp;&amp; validMovies &amp;&amp; correctCount };
+}</code></pre>
+    <p>This checks tool usage and constraints, but not whether movies exist in the authoritative catalog. Compare results with trusted fixtures or database records for that.</p>
+    <pre><code>import { describe, it, expect } from "vitest";
+
+describe("Movie Agent Evaluation", () =&gt; {
+  it("passes a correct movie search", () =&gt; {
+    const result = evaluateMovieAgent({
+      toolName: "search_movies",
+      toolArgs: { genre: "Sci-Fi", minYear: 2016, limit: 5 },
+      movies: [{ id: "movie-1", title: "Arrival", genre: "Sci-Fi", releaseYear: 2016 }]
+    });
+    expect(result.passed).toBe(true);
+  });
+});</code></pre>
+    <p>Run with <code>npx vitest run</code>. Deterministic rules are preferable whenever correctness can be checked explicitly.</p>
+    <h2>9. LLM-as-a-Judge Evaluation</h2>
+    <p>Some qualities—helpfulness, relevance, clarity, and groundedness—are difficult to measure with simple code. An LLM judge can score a response against a rubric:</p>
+    <table><thead><tr><th>Score</th><th>Meaning</th></tr></thead><tbody><tr><td>1</td><td>Incorrect or irrelevant</td></tr><tr><td>2</td><td>Major problems</td></tr><tr><td>3</td><td>Partially correct</td></tr><tr><td>4</td><td>Mostly correct</td></tr><tr><td>5</td><td>Correct and well supported</td></tr></tbody></table>
+    <p>LLM judges can be inconsistent or biased. Calibrate them against human-reviewed examples and never use one as the sole authority for security-critical behavior.</p>
+    <h2>10. Agent Trajectory Evaluation</h2>
+    <p>Evaluating only the final response is insufficient when an agent performs actions. Inspect the sequence of tool calls and decisions.</p>
+    <p><strong>Expected:</strong> Search → Filter → Rank → Respond.</p>
+    <p><strong>Problematic:</strong> Search → skip filters → invent ratings → Respond.</p>
+    <p>A successful-looking response can hide incorrect tool usage or unsafe actions. Evaluate mandatory actions, prohibited actions, and task constraints; valid trajectories need not all have identical steps.</p>
+    <h2>11. Agent Evaluation in CI/CD</h2>
+    <pre><code>name: Agent Evaluations
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Run deterministic agent tests
+        run: npx vitest run</code></pre>
+    <p>For live model evaluations, use controlled credentials, spending limits, and clear thresholds. A good deployment pipeline is agent change → GitHub Actions unit, integration, and agent evaluations → quality and security gates → ECS deployment only after required checks pass.</p>
+    <h2>12. Offline vs Online Evaluation</h2>
+    <table><thead><tr><th>Offline evaluation</th><th>Online evaluation</th></tr></thead><tbody><tr><td>Uses saved test cases</td><td>Uses controlled production observations</td></tr><tr><td>Runs before deployment</td><td>Runs after or during deployment</td></tr><tr><td>Supports repeatable comparisons</td><td>Detects real-world failures</td></tr><tr><td>Useful for regression testing</td><td>Useful for monitoring drift</td></tr><tr><td>Does not require live users</td><td>Requires privacy controls</td></tr></tbody></table>
+    <p>Use offline evaluation to validate changes and online monitoring to detect failures not represented in the dataset.</p>
+    <h2>13. Production Evaluation Targets</h2>
+    <p>These are illustrative starting targets, not industry standards.</p>
+    <table><thead><tr><th>Metric</th><th>Example target</th></tr></thead><tbody><tr><td>Task success rate</td><td>≥ 95%</td></tr><tr><td>Tool argument validity</td><td>≥ 99%</td></tr><tr><td>Unauthorized executions</td><td>0 observed</td></tr><tr><td>Groundedness rate</td><td>≥ 98%</td></tr><tr><td>P95 latency</td><td>Under 5 seconds for simple searches</td></tr><tr><td>Dataset coverage</td><td>All critical workflows</td></tr><tr><td>Regression pass rate</td><td>100% for mandatory checks</td></tr></tbody></table>
+    <p>Set targets from measured baselines, user expectations, and failure consequences. Informational recommendations and destructive database actions should not have the same risk tolerance.</p>
+    <h2>14. Agent Evaluation Tools</h2>
+    <table><thead><tr><th>Tool</th><th>Best use</th></tr></thead><tbody><tr><td>OpenAI Evals / Agent Evaluation tooling</td><td>Model and agent evaluation workflows</td></tr><tr><td>LangSmith</td><td>Tracing, datasets, experiments, and evaluations</td></tr><tr><td>Langfuse</td><td>Observability and evaluation</td></tr><tr><td>DeepEval</td><td>LLM and agent testing</td></tr><tr><td>Ragas</td><td>RAG evaluation</td></tr><tr><td>Promptfoo</td><td>Prompt and security regression testing</td></tr><tr><td>Vitest</td><td>Deterministic Node.js tests</td></tr></tbody></table>
+    <p>Start with Vitest, structured traces, and a versioned dataset; add a specialized platform as the system grows.</p>
+    <h2>15. Common Evaluation Mistakes</h2>
+    <ul><li>Evaluating only the final answer.</li><li>Checking exact wording instead of factual correctness.</li><li>Ignoring tool arguments and execution traces.</li><li>Testing only successful scenarios.</li><li>Omitting prompt-injection and authorization tests.</li><li>Using an uncalibrated LLM judge as the only evaluator.</li><li>Changing datasets between comparisons without tracking versions.</li><li>Ignoring latency and token costs.</li><li>Assuming a high average score makes critical actions safe.</li><li>Deploying prompts or models without regression testing.</li></ul>
+    <h2>16. Quick Knowledge Check</h2>
+    <ol><li>What does Agent Evaluation measure? <strong>Agent correctness, safety, reliability, and efficiency.</strong></li><li>Why evaluate tool trajectories? <strong>To inspect how the agent reached its result.</strong></li><li>What is the best way to verify a numeric movie rating? <strong>Compare it against authoritative movie data.</strong></li></ol>
+    <p><strong>Priority:</strong> P0 — Essential for production AI agents.</p>
+    <h2>Key Takeaway</h2>
+    <p>Agent Evaluation measures whether an AI agent achieves the correct outcome, uses tools appropriately, respects security policies, handles failures, and operates within acceptable latency and cost.</p>
+    <p>For Moviu, begin with a dataset for the Movie Recommendation Agent, automate deterministic tests with Vitest, and inspect tool traces whenever an agent fails.</p>
+    <p><strong>Next recommended topic:</strong> 102. Agent Observability — Monitoring, Tracing, and Debugging AI Agents in Production.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
