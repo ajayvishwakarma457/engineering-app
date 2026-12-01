@@ -1,23 +1,82 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Deployment Strategies | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deployment Strategies | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Deployment Strategies</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Deployment Strategies — Complete Developer Guide</h1>
+<p>Deployment strategies control how software updates reach production. They determine traffic movement, risk exposure, rollback speed, capacity requirements, and user impact.</p>
+<p><strong>Priority:</strong> P0 — Essential for backend development, AWS, Docker, Kubernetes, DevOps, CI/CD, and production system design.</p>
+<h2>1. Production Deployment Architecture</h2>
+<p>A production release includes an artifact or image, deployment controller, traffic router, health checks, observability, approvals, rollback automation, and compatible application and database changes.</p>
+<h2>2. Types of Deployment Strategies</h2>
+<h3>1. Recreate Deployment</h3><p>Stop the old version and start the new version. It is simple but causes downtime.</p>
+<h3>2. Rolling Deployment</h3><p>Gradually replace old instances with new ones while keeping part of the service available.</p>
+<h3>3. Blue-Green Deployment</h3><p>Run old and new environments side by side, validate the new environment, then switch traffic.</p>
+<h3>4. Canary Deployment</h3><p>Send a small percentage of traffic to the new version, evaluate metrics, and increase exposure gradually.</p>
+<h3>5. Shadow Deployment</h3><p>Copy production traffic to a new version without returning its responses to users.</p>
+<h3>6. A/B Deployment</h3><p>Route selected users or cohorts to different versions to compare behavior or product outcomes.</p>
+<h2>3. Deployment Strategy Comparison</h2>
+<table><thead><tr><th>Strategy</th><th>Downtime</th><th>Risk control</th><th>Operational cost</th></tr></thead><tbody><tr><td>Recreate</td><td>Possible</td><td>Low</td><td>Low</td></tr><tr><td>Rolling</td><td>Usually none</td><td>Moderate</td><td>Moderate</td></tr><tr><td>Blue-green</td><td>Usually none</td><td>High</td><td>High during overlap</td></tr><tr><td>Canary</td><td>None</td><td>Very high</td><td>Moderate to high</td></tr><tr><td>Shadow</td><td>None</td><td>Validation-focused</td><td>High traffic cost</td></tr><tr><td>A/B</td><td>None</td><td>Experiment-focused</td><td>Moderate</td></tr></tbody></table>
+<h2>4. Rolling Deployment — Step by Step</h2>
+<ol><li>Build and publish an immutable artifact.</li><li>Start a small number of new instances.</li><li>Run readiness and smoke checks.</li><li>Replace old instances gradually.</li><li>Monitor errors, latency, capacity, and health.</li><li>Pause or roll back when thresholds are exceeded.</li></ol>
+<p>Rolling deployments require capacity headroom and backward-compatible application and database changes.</p>
+<h2>5. Blue-Green Deployment — Step by Step</h2>
+<ol><li>Keep the blue environment serving traffic.</li><li>Deploy the green environment with the new version.</li><li>Run tests and health checks against green.</li><li>Switch the load balancer or service route.</li><li>Monitor the new environment.</li><li>Keep blue available for a defined rollback window.</li></ol>
+<h2>6. Canary Deployment — Step by Step</h2>
+<ol><li>Deploy the candidate version alongside the stable version.</li><li>Route a small, representative traffic percentage to it.</li><li>Compare error rate, latency, saturation, and business metrics.</li><li>Increase traffic in controlled stages.</li><li>Promote or automatically roll back.</li></ol>
+<h2>7. Deployment Simulator</h2>
+<p>Practice changing traffic weights, checking health, advancing a rollout, pausing, and rolling back. A deployment should not advance when readiness or error thresholds fail.</p>
+<h2>8. Deployment Strategies in AWS</h2>
+<table><thead><tr><th>AWS service</th><th>Deployment support</th></tr></thead><tbody><tr><td>ECS</td><td>Rolling and blue-green service deployments</td></tr><tr><td>CodeDeploy</td><td>Traffic shifting and deployment automation</td></tr><tr><td>ALB</td><td>Listeners, target groups, health checks, routing</td></tr><tr><td>Lambda</td><td>Versions, aliases, and weighted traffic</td></tr><tr><td>CloudWatch</td><td>Metrics, alarms, and rollback signals</td></tr><tr><td>ECR</td><td>Immutable application images</td></tr></tbody></table>
+<h2>9. AWS ECS Fargate Rolling Deployment</h2>
+<p>Update the task definition with a new image, deploy the service, wait for healthy tasks, drain old tasks, and monitor target health and service events. Configure minimum and maximum healthy percentages carefully.</p>
+<h2>10. AWS Blue-Green Deployment</h2>
+<p>Run blue and green target groups or services behind an ALB, validate green, shift traffic through the listener, and retain blue for rollback until the release is trusted.</p>
+<h2>11. Kubernetes Deployment Strategies</h2>
+<pre><code>spec:
+  replicas: 4
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  template:
+    spec:
+      containers:
+        - name: api
+          image: movie-api:1.0
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000</code></pre>
+<p>Kubernetes supports rolling updates natively. Blue-green and canary releases can use separate Deployments, Services, Ingress, service meshes, or progressive-delivery controllers.</p>
+<h2>12. Database Migration Compatibility</h2>
+<p>Use expand-and-contract migrations: add backward-compatible schema first, deploy code that supports both versions, migrate data, then remove old fields only after all old instances are gone. Never assume application rollback automatically rolls back database changes.</p>
+<h2>13. Feature Flags vs Deployment Strategies</h2>
+<table><thead><tr><th>Feature flags</th><th>Deployment strategies</th></tr></thead><tbody><tr><td>Control feature behavior in running code</td><td>Control which version receives traffic</td></tr><tr><td>Can separate release from activation</td><td>Can replace or route application instances</td></tr><tr><td>Require flag lifecycle management</td><td>Require deployment and traffic controls</td></tr></tbody></table>
+<h2>14. Automated Rollback Conditions</h2>
+<ul><li>Elevated HTTP 5xx or application error rate.</li><li>Readiness or liveness failures.</li><li>Latency or timeout threshold breaches.</li><li>Target health degradation.</li><li>Crash loops, task failures, or resource exhaustion.</li><li>Critical business or payment metric regression.</li></ul>
+<h2>15. Deployment Monitoring</h2>
+<table><thead><tr><th>Metric</th><th>Purpose</th></tr></thead><tbody><tr><td>Error rate</td><td>Detect failed requests</td></tr><tr><td>Latency</td><td>Detect performance regression</td></tr><tr><td>Healthy target count</td><td>Detect capacity and readiness issues</td></tr><tr><td>CPU and memory</td><td>Detect saturation</td></tr><tr><td>Deployment duration</td><td>Detect rollout stalls</td></tr><tr><td>Rollback rate</td><td>Measure release stability</td></tr><tr><td>Business metrics</td><td>Detect user impact</td></tr></tbody></table>
+<h2>16. Production Deployment Best Practices</h2>
+<ul><li>Use immutable, traceable artifact and image versions.</li><li>Automate tests, scans, health checks, and smoke tests.</li><li>Use approvals and protected environments for production.</li><li>Make application and database changes backward compatible.</li><li>Define rollback conditions before deployment.</li><li>Maintain capacity headroom and verify autoscaling.</li><li>Monitor technical and business metrics.</li><li>Test rollback and disaster recovery regularly.</li><li>Keep a release record and communicate user impact.</li></ul>
+<h2>17. Deployment Strategy Selector</h2>
+<table><thead><tr><th>Need</th><th>Recommended starting strategy</th></tr></thead><tbody><tr><td>Simple stateless service</td><td>Rolling deployment</td></tr><tr><td>Controlled cutover and fast rollback</td><td>Blue-green</td></tr><tr><td>Gradual exposure with metrics</td><td>Canary</td></tr><tr><td>Model or performance validation</td><td>Shadow</td></tr><tr><td>Product experiment</td><td>A/B or feature flags</td></tr><tr><td>Planned maintenance window</td><td>Recreate</td></tr></tbody></table>
+<h2>18. Deployment Knowledge Check</h2>
+<ol><li>Rolling deployment gradually replaces old application instances.</li><li>Blue-green runs two environments and switches traffic.</li><li>Canary provides gradual exposure and metric-driven validation.</li><li>Backward-compatible migrations allow old and new versions to coexist.</li><li>Error rate, latency, health, and saturation are useful rollback signals.</li></ol>
+<h2>19. Codex Prompt — Production Deployment Strategies</h2>
+<p>Act as a senior release, AWS, Kubernetes, Docker, CI/CD, database, and DevOps engineer. Help choose, design, monitor, and roll back a production deployment strategy.</p>
+<ul><li>Explain rolling, blue-green, canary, shadow, A/B, ECS, Kubernetes, ALB, database compatibility, feature flags, metrics, approvals, and recovery.</li><li>Provide safe configurations, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not deploy, shift production traffic, or roll back services without explicit approval.</li></ul>
+<h2>20. Deployment Strategies Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Deployment Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Recreate and Rolling</td><td>P0</td></tr><tr><td>3</td><td>Blue-Green</td><td>P0</td></tr><tr><td>4</td><td>Canary</td><td>P0</td></tr><tr><td>5</td><td>Shadow and A/B</td><td>P1</td></tr><tr><td>6</td><td>Health Checks</td><td>P0</td></tr><tr><td>7</td><td>AWS ECS and ALB</td><td>P0</td></tr><tr><td>8</td><td>Kubernetes Rollouts</td><td>P0</td></tr><tr><td>9</td><td>Database Compatibility</td><td>P0</td></tr><tr><td>10</td><td>Feature Flags</td><td>P0</td></tr><tr><td>11</td><td>Monitoring</td><td>P0</td></tr><tr><td>12</td><td>Automated Rollback</td><td>P0</td></tr><tr><td>13</td><td>Production Operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Deployment strategies control how software updates reach production. For most stateless Node.js services, start with Rolling Deployment. Use Blue-Green for controlled cutover and Canary when gradual exposure and metric-driven validation are important.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

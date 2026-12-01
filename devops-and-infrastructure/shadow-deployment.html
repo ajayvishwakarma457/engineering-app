@@ -1,23 +1,72 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Shadow Deployment | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shadow Deployment | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Shadow Deployment</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Shadow Deployment — Complete Developer Guide</h1>
+<p>Shadow Deployment mirrors realistic production traffic to a new application version without using its responses for real users. It validates behavior, performance, compatibility, and capacity while the stable version continues serving responses.</p>
+<p><strong>Priority:</strong> P1 — Important for high-traffic systems, microservices, performance testing, Kubernetes, AWS, and production engineering.</p>
+<h2>1. Production Shadow Deployment Architecture</h2>
+<p>Requests are served by the stable application and copied or replayed to the shadow application. Shadow responses are discarded or recorded for comparison, and side effects must be prevented or isolated.</p>
+<h2>2. How Shadow Deployment Works</h2>
+<ol><li>Deploy the candidate version in an isolated environment.</li><li>Mirror safe production requests to it.</li><li>Prevent duplicate writes, messages, payments, emails, and external side effects.</li><li>Record shadow latency, errors, logs, traces, and outputs.</li><li>Compare stable and shadow results.</li><li>Use findings to improve the release before canary or full deployment.</li></ol>
+<h2>3. Shadow Deployment vs Other Strategies</h2>
+<table><thead><tr><th>Strategy</th><th>Real users receive new response?</th><th>Primary purpose</th></tr></thead><tbody><tr><td>Shadow</td><td>No</td><td>Realistic validation without user-visible impact</td></tr><tr><td>Canary</td><td>Small percentage</td><td>Gradual production exposure</td></tr><tr><td>Blue-green</td><td>After cutover</td><td>Controlled switch and rollback</td></tr><tr><td>Load test</td><td>No</td><td>Synthetic capacity testing</td></tr></tbody></table>
+<h2>4. Shadow Traffic Simulator</h2>
+<p>Practice mirroring requests, discarding shadow responses, comparing latency and errors, and blocking unsafe request types. The simulator should make side effects and sensitive-data risks visible.</p>
+<h2>5. Shadow Deployment with Nginx</h2>
+<pre><code>location / {
+  proxy_pass http://stable_backend;
+
+  mirror /shadow_request;
+  mirror_request_body on;
+}
+
+location = /shadow_request {
+  internal;
+  proxy_pass http://shadow_backend$request_uri;
+  proxy_set_header X-Shadow-Request true;
+}</code></pre>
+<p>Configure the shadow route to avoid returning its response and ensure mirrored requests cannot create real side effects.</p>
+<h2>6. Shadow Deployment with AWS ECS Fargate</h2>
+<p>Run a shadow ECS service or task set in isolated networking and route copied traffic through a controlled proxy, service mesh, or application mechanism. ALB weighted forwarding alone does not automatically mirror the same request; it splits traffic instead.</p>
+<h2>7. Shadow Deployment with Kubernetes</h2>
+<p>Use an ingress controller or service mesh to copy traffic to a shadow Service. Keep the shadow Deployment isolated, resource-limited, and unable to write to production data or external systems.</p>
+<pre><code>stable Service → v1 response
+              ↘ shadow Service → v2 response discarded</code></pre>
+<h2>8. Node.js Shadow-Safe Application Design</h2>
+<ul><li>Make shadow mode explicit through a request header or runtime configuration.</li><li>Use read-only or isolated data sources for shadow requests.</li><li>Disable emails, payments, notifications, writes, and external mutations.</li><li>Use separate queues, namespaces, and credentials.</li><li>Add correlation IDs and version labels to logs and traces.</li></ul>
+<h2>9. Shadow Deployment and Database Safety</h2>
+<p>Shadow traffic must not duplicate writes or corrupt production state. Prefer read replicas, sanitized snapshots, transaction rollbacks, mock services, or a dedicated database. Never assume a mirrored POST is safe just because its response is discarded.</p>
+<h2>10. Shadow Deployment and Sensitive Data</h2>
+<ul><li>Minimize and sanitize mirrored payloads.</li><li>Mask personal, payment, authentication, and health data.</li><li>Restrict shadow logs and traces.</li><li>Use encryption, retention limits, and access audits.</li><li>Do not send sensitive production data to an untrusted environment.</li></ul>
+<h2>11. Comparing Production and Shadow Results</h2>
+<table><thead><tr><th>Signal</th><th>Comparison</th></tr></thead><tbody><tr><td>Status</td><td>Response codes and error classes</td></tr><tr><td>Latency</td><td>p50, p95, and p99 response time</td></tr><tr><td>Output</td><td>Normalized response differences</td></tr><tr><td>Resource usage</td><td>CPU, memory, connections, and queue depth</td></tr><tr><td>Dependencies</td><td>Database, cache, and external-call behavior</td></tr><tr><td>Logs and traces</td><td>Exceptions, spans, and correlation paths</td></tr></tbody></table>
+<h2>12. Shadow Performance Comparison</h2>
+<p>Compare stable and shadow results over representative traffic windows. Account for cache warmth, data differences, request sampling, network placement, and shadow-specific disabled side effects.</p>
+<h2>13. Shadow Deployment with Kafka and BullMQ</h2>
+<p>Do not blindly duplicate production messages into workers that send email, charge customers, or mutate shared data. Use separate topics or queues, test consumers, read-only processing, idempotency keys, and explicit shadow-job routing. HTTP shadow percentage does not automatically limit queue-worker job percentage.</p>
+<h2>14. Shadow Deployment vs Load Testing</h2>
+<table><thead><tr><th>Shadow deployment</th><th>Load testing</th></tr></thead><tbody><tr><td>Uses realistic production request patterns</td><td>Uses controlled synthetic scenarios</td></tr><tr><td>Finds compatibility and behavior differences</td><td>Finds capacity and saturation limits</td></tr><tr><td>Requires privacy and side-effect controls</td><td>Runs in a controlled test environment</td></tr></tbody></table>
+<h2>15. When Should You Use Shadow Deployment?</h2>
+<ul><li>High-traffic or high-risk service changes.</li><li>Major performance, runtime, or dependency changes.</li><li>New search, recommendation, inference, or serialization paths.</li><li>Changes where realistic input diversity is difficult to synthesize.</li><li>Validation before canary exposure.</li></ul>
+<h2>16. Common Shadow Deployment Mistakes</h2>
+<ul><li>Mirroring POST requests with live side effects.</li><li>Sending sensitive data to an unsecured environment.</li><li>Assuming discarded responses mean no impact.</li><li>Comparing only aggregate latency and ignoring version labels.</li><li>Sharing production credentials or databases.</li><li>Ignoring queue workers, scheduled jobs, and WebSockets.</li><li>Allowing shadow traffic to exhaust production dependencies.</li></ul>
+<h2>17. Shadow Deployment Knowledge Check</h2>
+<ol><li>The shadow response is not returned to the real user.</li><li>Mirrored POST requests can duplicate side effects.</li><li>ALB weighted forwarding splits traffic; it does not automatically mirror requests.</li><li>BullMQ shadow workers should receive isolated test jobs or a separate queue.</li><li>The key benefit is realistic validation without exposing users to shadow responses.</li></ol>
+<h2>18. Codex Prompt — Production Shadow Deployment</h2>
+<p>Act as a senior release, AWS, Kubernetes, Nginx, Node.js, Kafka, BullMQ, privacy, and DevOps engineer. Help design a safe production shadow deployment.</p>
+<ul><li>Explain traffic mirroring, response handling, side-effect isolation, sensitive data, ECS, Kubernetes, queues, metrics, comparison, cost, and rollback.</li><li>Provide safe configurations, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not mirror production traffic or expose data without explicit approval.</li></ul>
+<h2>19. Shadow Deployment Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Shadow Fundamentals</td><td>P1</td></tr><tr><td>2</td><td>Traffic Mirroring</td><td>P1</td></tr><tr><td>3</td><td>Response Isolation</td><td>P1</td></tr><tr><td>4</td><td>Nginx and Proxies</td><td>P1</td></tr><tr><td>5</td><td>AWS ECS</td><td>P1</td></tr><tr><td>6</td><td>Kubernetes and Service Mesh</td><td>P1</td></tr><tr><td>7</td><td>Side-Effect Safety</td><td>P0</td></tr><tr><td>8</td><td>Privacy and Data Masking</td><td>P0</td></tr><tr><td>9</td><td>Kafka and BullMQ</td><td>P1</td></tr><tr><td>10</td><td>Performance Comparison</td><td>P1</td></tr><tr><td>11</td><td>Monitoring</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Shadow Deployment validates a new version against realistic production traffic without using its responses for real users. Prevent duplicate side effects, protect sensitive data, isolate dependencies, and compare results accurately.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

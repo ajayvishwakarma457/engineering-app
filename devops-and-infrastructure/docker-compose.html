@@ -1,23 +1,131 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Docker Compose | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docker Compose | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Docker Compose</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Docker Compose — Complete Developer Guide</h1>
+<p>Docker Compose defines, configures, and runs multiple Docker containers together using a single YAML file. Instead of manually starting Node.js, Redis, PostgreSQL, and Kafka, one command can start and connect the entire development environment.</p>
+<p><strong>Priority:</strong> P0 — Essential for backend development, microservices, Docker, DevOps, and local infrastructure testing.</p>
+<h2>1. Docker Compose Architecture</h2>
+<p>Compose manages the lifecycle of related services as one application. A Node.js API can run alongside Redis, PostgreSQL, Kafka, Nginx, and other dependencies.</p>
+<h2>2. Important Docker Compose Components</h2>
+<table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>services</td><td>Defines containers to run</td></tr><tr><td>image</td><td>Specifies an existing image</td></tr><tr><td>build</td><td>Builds from a Dockerfile</td></tr><tr><td>ports</td><td>Publishes container ports to the host</td></tr><tr><td>environment</td><td>Supplies environment variables</td></tr><tr><td>env_file</td><td>Loads variables from a file</td></tr><tr><td>volumes</td><td>Provides persistent storage or mounts</td></tr><tr><td>networks</td><td>Connects containers</td></tr><tr><td>depends_on</td><td>Defines startup dependencies</td></tr><tr><td>healthcheck</td><td>Checks service health</td></tr><tr><td>restart</td><td>Controls restart behavior</td></tr><tr><td>profiles</td><td>Enables optional service groups</td></tr><tr><td>secrets and configs</td><td>Supplies sensitive files and configuration</td></tr></tbody></table>
+<h2>3. Docker vs Docker Compose</h2>
+<table><thead><tr><th>Docker</th><th>Docker Compose</th></tr></thead><tbody><tr><td>Manages individual containers</td><td>Manages multi-container applications</td></tr><tr><td>Uses <code>docker run</code></td><td>Uses <code>docker compose up</code></td></tr><tr><td>Requires manual coordination</td><td>Uses declarative YAML configuration</td></tr><tr><td>Good for individual operations</td><td>Good for development environments and related services</td></tr></tbody></table>
+<p>Compose is not a replacement for Kubernetes or Amazon ECS when multi-host production orchestration is required.</p>
+<h2>4. First Docker Compose Example</h2>
+<pre><code>services:
+  web:
+    image: nginx:stable
+    ports:
+      - "8080:80"
+    restart: unless-stopped</code></pre>
+<pre><code>docker compose up -d
+docker compose down</code></pre>
+<p>Open <code>http://localhost:8080</code>. The <code>-d</code> flag runs services in detached mode.</p>
+<h2>5. Node.js + Redis + PostgreSQL Example</h2>
+<pre><code>services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD}@postgres:5432/moviedb
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: moviedb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d moviedb"]
+      interval: 10s
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+
+volumes:
+  postgres_data:</code></pre>
+<h2>6. Docker Compose Networking</h2>
+<p>Compose automatically creates a default project network. Containers communicate using service names: the Redis hostname is <code>redis</code> and the PostgreSQL hostname is <code>postgres</code>.</p>
+<p><strong>Important:</strong> <code>localhost</code> inside a container refers to that container itself, not another Compose service.</p>
+<h2>7. Ports vs Expose</h2>
+<pre><code>services:
+  api:
+    ports:
+      - "3000:3000"
+  redis:
+    expose:
+      - "6379"</code></pre>
+<table><thead><tr><th>Configuration</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ports</code></td><td>Publishes a port to the host</td></tr><tr><td><code>expose</code></td><td>Documents internal ports without publishing them</td></tr></tbody></table>
+<p>For databases and Redis, avoid publishing ports to the host unless direct access is needed.</p>
+<h2>8. Docker Compose Volumes</h2>
+<p>Volumes persist data outside an individual container's writable layer.</p>
+<pre><code>services:
+  postgres:
+    image: postgres:17
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:</code></pre>
+<pre><code>docker volume ls
+docker compose down
+docker compose down -v</code></pre>
+<p><strong>Warning:</strong> <code>docker compose down -v</code> removes Compose-managed volumes and can permanently delete local database data.</p>
+<h2>9. depends_on vs healthcheck</h2>
+<p><code>depends_on</code> alone does not guarantee that a dependency is ready. With <code>condition: service_healthy</code>, Compose waits for the configured health check before starting the dependent service. The application still needs retry and reconnection handling.</p>
+<h2>10. Environment Variables</h2>
+<table><thead><tr><th>Method</th><th>Example</th></tr></thead><tbody><tr><td>Inline environment</td><td><code>NODE_ENV: production</code></td></tr><tr><td>Interpolation</td><td><code>${PORT}</code></td></tr><tr><td>env_file</td><td><code>env_file: .env</code></td></tr><tr><td>Shell variables</td><td><code>PORT=3000 docker compose up</code></td></tr><tr><td>Compose secrets</td><td>File-based secret mounts</td></tr></tbody></table>
+<pre><code>docker compose config</code></pre>
+<p>Inspect resolved configuration carefully because it may reveal sensitive values.</p>
+<h2>11. Docker Compose Profiles</h2>
+<p>Profiles start optional services only when needed, such as local observability or administrative tools.</p>
+<pre><code>services:
+  api:
+    image: movie-api:latest
+  adminer:
+    image: adminer
+    profiles: ["tools"]</code></pre>
+<pre><code>docker compose --profile tools up -d</code></pre>
+<h2>12. Docker Compose Commands</h2>
+<table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody><tr><td><code>docker compose up -d</code></td><td>Start services</td></tr><tr><td><code>docker compose up -d --build</code></td><td>Build and start</td></tr><tr><td><code>docker compose down</code></td><td>Stop and remove services</td></tr><tr><td><code>docker compose ps</code></td><td>List services</td></tr><tr><td><code>docker compose logs -f</code></td><td>Follow logs</td></tr><tr><td><code>docker compose exec api sh</code></td><td>Open a shell</td></tr><tr><td><code>docker compose run --rm api sh</code></td><td>Run a one-off command</td></tr><tr><td><code>docker compose restart api</code></td><td>Restart a service</td></tr><tr><td><code>docker compose build</code></td><td>Build images</td></tr><tr><td><code>docker compose pull</code></td><td>Pull images</td></tr><tr><td><code>docker compose config</code></td><td>Validate configuration</td></tr><tr><td><code>docker compose stats</code></td><td>Monitor resources</td></tr><tr><td><code>docker compose down -v</code></td><td>Remove services and volumes</td></tr></tbody></table>
+<h2>13. Compose Service Simulator</h2>
+<p>A conceptual service manager can practice starting, stopping, and restarting services. It does not run containers, evaluate dependencies, or model health checks.</p>
+<h2>14. Docker Compose for Microservices</h2>
+<p>Compose can run an API, gateway, authentication service, worker, Redis, PostgreSQL, Kafka, and a frontend together for local development and integration testing. In production, use ECS, Kubernetes, or another suitable orchestrator.</p>
+<h2>15. Production Best Practices</h2>
+<ul><li>Pin image versions or immutable digests.</li><li>Use health checks and retry logic.</li><li>Use named volumes for persistent state.</li><li>Keep secrets out of source control.</li><li>Run containers as non-root.</li><li>Use restart policies and resource limits.</li><li>Use structured logs and separate development/production configuration.</li><li>Scan images and test graceful shutdown, recovery, and backups.</li></ul>
+<h2>16. Troubleshooting</h2>
+<table><thead><tr><th>Problem</th><th>Check</th></tr></thead><tbody><tr><td>Container exits</td><td><code>docker compose logs service</code></td></tr><tr><td>Port already in use</td><td><code>docker ps</code>, <code>ss -tuln</code></td></tr><tr><td>API cannot reach Redis</td><td>Use service hostname <code>redis:6379</code>, not localhost</td></tr><tr><td>Database is not ready</td><td>Health check and retry logic</td></tr><tr><td>Changes are not reflected</td><td>Rebuild or recreate containers</td></tr><tr><td>Data disappears</td><td>Check volume configuration</td></tr><tr><td>Permission denied</td><td>Container user and mounted file permissions</td></tr><tr><td>Out of memory</td><td><code>docker stats</code> and resource limits</td></tr></tbody></table>
+<h2>17. Codex Prompt — Production-Ready Docker Compose</h2>
+<p>Act as a senior Docker, AWS, DevOps, and backend engineer. Help design, build, secure, monitor, and troubleshoot a production-ready Node.js and TypeScript environment using Docker Compose.</p>
+<ul><li>Explain YAML, services, networking, volumes, environment variables, profiles, secrets, health checks, logging, resource limits, security, and recovery.</li><li>Provide safe commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not delete resources, expose secrets, or modify production infrastructure without explicit approval.</li></ul>
+<h2>18. Docker Compose Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Compose Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>YAML Structure</td><td>P0</td></tr><tr><td>3</td><td>Services and Images</td><td>P0</td></tr><tr><td>4</td><td>Build Configuration</td><td>P0</td></tr><tr><td>5</td><td>Ports and Networking</td><td>P0</td></tr><tr><td>6</td><td>Environment Variables</td><td>P0</td></tr><tr><td>7</td><td>Volumes and Persistence</td><td>P0</td></tr><tr><td>8</td><td>depends_on</td><td>P0</td></tr><tr><td>9</td><td>Health Checks</td><td>P0</td></tr><tr><td>10</td><td>Restart Policies</td><td>P0</td></tr><tr><td>11</td><td>Profiles</td><td>P1</td></tr><tr><td>12</td><td>Secrets and Configs</td><td>P0</td></tr><tr><td>13</td><td>Resource Limits</td><td>P1</td></tr><tr><td>14</td><td>Logging</td><td>P0</td></tr><tr><td>15</td><td>Redis and PostgreSQL</td><td>P0</td></tr><tr><td>16</td><td>Kafka Integration</td><td>P1</td></tr><tr><td>17</td><td>Microservices Development</td><td>P0</td></tr><tr><td>18</td><td>Troubleshooting</td><td>P0</td></tr><tr><td>19</td><td>Production Compose Architecture</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Docker Compose manages related containers with a single YAML file. Master services, networking, volumes, environment variables, health checks, profiles, and troubleshooting to build reliable development environments.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

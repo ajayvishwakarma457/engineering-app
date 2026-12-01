@@ -1,23 +1,81 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Canary Deployment | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canary Deployment | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Canary Deployment</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Canary Deployment — Complete Developer Guide</h1>
+<p>Canary Deployment exposes a new application version to a small percentage of users or traffic, measures its behavior, and gradually increases exposure only when it performs correctly.</p>
+<p><strong>Priority:</strong> P0 — Essential for AWS, Kubernetes, microservices, CI/CD, DevOps, and production system design.</p>
+<h2>1. Canary Deployment Architecture</h2>
+<p>Stable version v1 continues serving most traffic while candidate v2 receives a controlled slice. A traffic router, service mesh, load balancer, or application layer controls the split and monitoring compares versions.</p>
+<h2>2. How Canary Deployment Works</h2>
+<ol><li>Build and publish an immutable v2 artifact.</li><li>Deploy v2 alongside stable v1.</li><li>Route a small percentage of representative traffic to v2.</li><li>Measure version-specific technical and business metrics.</li><li>Advance traffic in stages when thresholds pass.</li><li>Promote v2 or roll back to v1 when thresholds fail.</li></ol>
+<h2>3. Canary Traffic Simulator</h2>
+<p>Practice changing traffic weights such as 1%, 5%, 25%, 50%, and 100%, observing errors and latency, pausing the rollout, promoting the candidate, and returning traffic to stable.</p>
+<h2>4. Canary vs Rolling vs Blue-Green</h2>
+<table><thead><tr><th>Strategy</th><th>Exposure</th><th>Strength</th></tr></thead><tbody><tr><td>Rolling</td><td>Gradual instance replacement</td><td>Simple and efficient</td></tr><tr><td>Blue-green</td><td>Complete cutover</td><td>Fast rollback</td></tr><tr><td>Canary</td><td>Gradual traffic increase</td><td>Metric-driven risk reduction</td></tr></tbody></table>
+<h2>5. Canary Deployment with AWS ECS Fargate</h2>
+<p>Use two ECS task sets or services behind an ALB, then shift listener traffic between target groups with CodeDeploy or controlled routing.</p>
+<pre><code>ALB listener :443
+  95% → stable target group → v1
+   5% → canary target group → v2</code></pre>
+<p>Configure deployment alarms, target health checks, task roles, security groups, capacity, bake time, and automatic rollback.</p>
+<h2>6. Canary Deployment with Kubernetes</h2>
+<p>Basic Kubernetes Services do not provide percentage routing by themselves. Use separate Deployments with an ingress controller, service mesh, or progressive-delivery controller such as Argo Rollouts.</p>
+<pre><code>apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: movie-api
+spec:
+  replicas: 10
+  strategy:
+    canary:
+      steps:
+        - setWeight: 5
+        - pause: {duration: 5m}
+        - setWeight: 25
+        - pause: {duration: 10m}
+        - setWeight: 50
+        - pause: {duration: 15m}
+      stableService: movie-api-stable
+      canaryService: movie-api-canary</code></pre>
+<h2>7. Automated Canary Analysis</h2>
+<p>Automated analysis can compare error rate, latency, saturation, availability, logs, traces, conversion, payment success, and other business metrics. Define thresholds and observation windows before the release.</p>
+<pre><code>canary_pass_when:
+  http_5xx_rate: < 1%
+  p95_latency: < 500ms
+  availability: > 99.9%</code></pre>
+<h2>8. Canary Failure Simulator</h2>
+<p>Simulate elevated errors, slow responses, crash loops, failed health checks, dependency failures, and business regression. The safe result is to pause or roll back rather than increase traffic.</p>
+<h2>9. Why Monitoring Must Be Version-Specific</h2>
+<p>Aggregate metrics can hide a failing canary because healthy v1 traffic dominates the sample. Tag metrics, logs, and traces with version, deployment, region, tenant, and route so v1 and v2 can be compared fairly.</p>
+<h2>10. Canary Deployment and Database Migrations</h2>
+<p>Both versions may access the same schema. Use backward-compatible expand-and-contract migrations, tolerate old and new fields, and delay destructive cleanup until the canary is fully promoted.</p>
+<h2>11. Canary Deployment and Feature Flags</h2>
+<table><thead><tr><th>Canary</th><th>Feature flag</th></tr></thead><tbody><tr><td>Controls traffic to an application version</td><td>Controls feature behavior inside a version</td></tr><tr><td>Useful for infrastructure and release validation</td><td>Useful for product rollout and emergency disablement</td></tr><tr><td>Requires traffic and version metrics</td><td>Requires flag ownership and cleanup</td></tr></tbody></table>
+<h2>12. Canary Deployment with Background Workers</h2>
+<p>HTTP traffic percentage does not automatically limit queue workers to the same percentage. Configure worker concurrency, queue routing, consumer groups, job partitioning, or separate queues explicitly. Prevent duplicate processing and coordinate scheduled jobs.</p>
+<h2>13. Canary Rollback</h2>
+<ol><li>Stop traffic promotion immediately.</li><li>Set canary weight to zero or route all traffic to stable.</li><li>Confirm stable health and user recovery.</li><li>Preserve logs, metrics, traces, and artifacts.</li><li>Investigate and fix before retrying.</li></ol>
+<h2>14. When Should You Use Canary Deployment?</h2>
+<ul><li>High-risk or high-traffic releases.</li><li>Systems with reliable version-specific observability.</li><li>Services where a small failure population is acceptable.</li><li>Changes requiring real production behavior validation.</li><li>Applications with progressive-delivery or traffic-splitting support.</li></ul>
+<h2>15. Common Canary Deployment Mistakes</h2>
+<ul><li>Using a canary percentage without representative traffic.</li><li>Monitoring only aggregate metrics.</li><li>Promoting too quickly or with no bake time.</li><li>Failing to define automatic rollback thresholds.</li><li>Ignoring background workers and scheduled jobs.</li><li>Using incompatible database migrations.</li><li>Changing multiple risky dimensions at once.</li><li>Deleting the stable version before confidence is established.</li></ul>
+<h2>16. Canary Deployment Knowledge Check</h2>
+<ol><li>Canary reduces risk through small exposure and measurement.</li><li>Monitoring must distinguish v1 and v2 to reveal candidate failures.</li><li>Argo Rollouts supports advanced Kubernetes canary rollouts.</li><li>A failed canary should pause promotion and roll back or route traffic to stable.</li><li>Five percent HTTP traffic does not automatically limit BullMQ or other workers to five percent of jobs.</li></ol>
+<h2>17. Codex Prompt — Production Canary Deployment</h2>
+<p>Act as a senior release, AWS, Kubernetes, Argo Rollouts, Docker, database, CI/CD, and DevOps engineer. Help design, analyze, promote, pause, and roll back a production canary deployment.</p>
+<ul><li>Explain traffic splitting, ECS, ALB, Kubernetes, metrics, automated analysis, feature flags, migrations, workers, alarms, bake time, and rollback.</li><li>Provide safe configurations, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not shift production traffic or promote a release without explicit approval.</li></ul>
+<h2>18. Canary Deployment Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Canary Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Traffic Splitting</td><td>P0</td></tr><tr><td>3</td><td>Version Metrics</td><td>P0</td></tr><tr><td>4</td><td>Health Checks</td><td>P0</td></tr><tr><td>5</td><td>AWS ECS and ALB</td><td>P0</td></tr><tr><td>6</td><td>Kubernetes Ingress</td><td>P0</td></tr><tr><td>7</td><td>Argo Rollouts</td><td>P0</td></tr><tr><td>8</td><td>Automated Analysis</td><td>P0</td></tr><tr><td>9</td><td>Database Compatibility</td><td>P0</td></tr><tr><td>10</td><td>Feature Flags and Workers</td><td>P0</td></tr><tr><td>11</td><td>Rollback</td><td>P0</td></tr><tr><td>12</td><td>Production Operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Canary Deployment reduces release risk by exposing a new version to a small percentage of users, measuring its behavior, and gradually increasing traffic only when it performs correctly.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

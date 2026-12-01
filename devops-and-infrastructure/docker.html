@@ -1,23 +1,153 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Docker | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docker | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Docker</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Docker — Complete Developer Guide</h1>
+<p>Docker is a platform for packaging applications and their dependencies into lightweight, portable units called containers. A Node.js and TypeScript backend can run consistently on a Mac, Linux server, AWS EC2, or ECS Fargate.</p>
+<p><strong>Priority:</strong> P0 — Essential for backend development, microservices, AWS, DevOps, CI/CD, and production deployments.</p>
+<h2>1. Docker Production Architecture</h2>
+<p>A common production flow is: develop locally → build a Docker image → push it to Amazon ECR → deploy it to ECS Fargate. Docker solves inconsistent application environments, but does not automatically solve scaling, monitoring, security, or high availability.</p>
+<h2>2. Important Docker Components</h2>
+<table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Docker Engine</td><td>Builds and runs containers</td></tr><tr><td>Docker CLI</td><td>Runs Docker commands</td></tr><tr><td>Dockerfile</td><td>Defines how to build an image</td></tr><tr><td>Docker image</td><td>Packages the application and dependencies</td></tr><tr><td>Docker container</td><td>Running instance of an image</td></tr><tr><td>Registry</td><td>Stores and distributes images</td></tr><tr><td>Amazon ECR</td><td>AWS-managed container registry</td></tr><tr><td>Volume</td><td>Stores persistent container data</td></tr><tr><td>Network</td><td>Enables container communication</td></tr><tr><td>Docker Compose</td><td>Runs multi-container applications</td></tr><tr><td>BuildKit</td><td>Modern Docker build engine</td></tr><tr><td>Multi-stage build</td><td>Produces smaller production images</td></tr><tr><td>.dockerignore</td><td>Excludes unnecessary build context</td></tr><tr><td>Health check</td><td>Tests container or application health</td></tr></tbody></table>
+<h2>3. Docker Image vs Container</h2>
+<p>A Docker image is a packaged, reusable template containing an application and its dependencies, such as <code>movie-api:1.0</code>. A container is a running instance created from that image, such as a Node.js API listening on port 3000. One image can create multiple containers.</p>
+<h2>4. Docker vs Virtual Machine</h2>
+<table><thead><tr><th>Feature</th><th>Docker container</th><th>Virtual machine</th></tr></thead><tbody><tr><td>Operating system</td><td>Shares host or VM kernel</td><td>Has its own guest OS</td></tr><tr><td>Startup</td><td>Usually fast</td><td>Generally slower</td></tr><tr><td>Resource overhead</td><td>Generally lower</td><td>Generally higher</td></tr><tr><td>Isolation</td><td>Process-level</td><td>Hardware virtualization</td></tr><tr><td>Packaging</td><td>Images</td><td>VM images</td></tr><tr><td>Typical use</td><td>Microservices and app deployment</td><td>Full OS workloads</td></tr></tbody></table>
+<p>On macOS, Docker Desktop normally runs Linux containers inside a lightweight Linux VM because Linux containers require a Linux kernel.</p>
+<h2>5. Essential Docker Commands</h2>
+<table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody><tr><td><code>docker --version</code></td><td>Check Docker version</td></tr><tr><td><code>docker info</code></td><td>Inspect Docker environment</td></tr><tr><td><code>docker images</code></td><td>List local images</td></tr><tr><td><code>docker ps</code></td><td>List running containers</td></tr><tr><td><code>docker ps -a</code></td><td>List all containers</td></tr><tr><td><code>docker pull nginx</code></td><td>Download an image</td></tr><tr><td><code>docker build -t movie-api .</code></td><td>Build an image</td></tr><tr><td><code>docker run nginx</code></td><td>Start a container</td></tr><tr><td><code>docker stop &lt;id&gt;</code></td><td>Stop a container</td></tr><tr><td><code>docker logs &lt;id&gt;</code></td><td>View logs</td></tr><tr><td><code>docker exec -it &lt;id&gt; sh</code></td><td>Open a shell</td></tr><tr><td><code>docker inspect &lt;id&gt;</code></td><td>Inspect configuration</td></tr><tr><td><code>docker stats</code></td><td>Monitor resource usage</td></tr><tr><td><code>docker compose up -d</code></td><td>Start Compose services</td></tr><tr><td><code>docker compose down</code></td><td>Stop and remove Compose services</td></tr></tbody></table>
+<h2>6. Create Your First Docker Container</h2>
+<pre><code>docker run -d \
+  --name my-nginx \
+  -p 8080:80 \
+  nginx:stable</code></pre>
+<p>Open <code>http://localhost:8080</code>. The flags run in the background, assign a name, and map host port 8080 to container port 80.</p>
+<pre><code>docker stop my-nginx
+docker rm my-nginx</code></pre>
+<h2>7. Dockerize a Node.js + TypeScript Application</h2>
+<p>Example project: <code>src/server.ts</code>, <code>package.json</code>, <code>package-lock.json</code>, <code>tsconfig.json</code>, <code>Dockerfile</code>, and <code>.dockerignore</code>. Assume TypeScript builds to <code>dist/</code> and the server runs from <code>dist/server.js</code>.</p>
+<pre><code># Stage 1: Build application
+FROM node:24-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY tsconfig.json ./
+COPY src ./src
+RUN npm run build
+
+# Stage 2: Production dependencies
+FROM node:24-alpine AS dependencies
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+# Stage 3: Runtime
+FROM node:24-alpine
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY --from=builder /app/dist ./dist
+COPY package*.json ./
+USER node
+EXPOSE 3000
+CMD ["node", "dist/server.js"]</code></pre>
+<p>Adjust the image for Prisma clients, templates, static files, native dependencies, or other runtime assets. For reproducible production deployments, pin the base image to a tested immutable digest.</p>
+<h3>.dockerignore</h3>
+<pre><code>node_modules
+dist
+.git
+.env
+.env.*
+coverage
+npm-debug.log
+Dockerfile*
+docker-compose*</code></pre>
+<h2>8. Build and Run Your Application</h2>
+<pre><code>docker build -t movie-api:1.0 .
+docker run -d \
+  --name movie-api \
+  -p 3000:3000 \
+  movie-api:1.0</code></pre>
+<h2>9. Docker Container Lifecycle</h2>
+<p>Images are built or pulled, containers are created and started, logs and health are monitored, and containers are stopped or removed when replaced. Keep image tags and deployment history traceable.</p>
+<pre><code>docker ps
+docker logs -f movie-api
+docker exec -it movie-api sh
+docker restart movie-api
+docker stop movie-api
+docker rm movie-api</code></pre>
+<h2>10. Docker Networking</h2>
+<p>Containers on the same user-defined network can reach each other by service name. Published ports expose a container port to the host; internal service communication does not require publishing every port.</p>
+<pre><code>docker network create app-network
+docker run -d --name api --network app-network movie-api:1.0
+docker run -d --name proxy --network app-network -p 8080:80 nginx:stable</code></pre>
+<h2>11. Docker Volumes</h2>
+<p>Container filesystems are ephemeral. Use named volumes or external storage for data that must survive container replacement.</p>
+<pre><code>docker volume create app-data
+docker run -v app-data:/var/lib/app movie-api:1.0
+docker volume ls</code></pre>
+<p>Databases in production commonly use managed storage rather than relying only on container-local data.</p>
+<h2>12. Docker Compose</h2>
+<pre><code>services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+  redis:
+    image: redis:7-alpine
+  nginx:
+    image: nginx:stable-alpine
+    ports:
+      - "80:80"
+    depends_on:
+      - api</code></pre>
+<pre><code>docker compose up -d
+docker compose logs -f
+docker compose down</code></pre>
+<h2>13. Docker Compose vs Kubernetes vs ECS</h2>
+<table><thead><tr><th>Technology</th><th>Best fit</th></tr></thead><tbody><tr><td>Docker Compose</td><td>Local development and small deployments</td></tr><tr><td>Kubernetes</td><td>Portable orchestration with advanced scheduling</td></tr><tr><td>AWS ECS</td><td>AWS-managed container orchestration</td></tr><tr><td>ECS Fargate</td><td>Run ECS tasks without managing servers</td></tr></tbody></table>
+<h2>14. Docker Image Layers and Caching</h2>
+<p>Each Dockerfile instruction can create a layer. Put stable dependency instructions before frequently changing source code to improve build caching.</p>
+<pre><code>COPY package*.json ./
+RUN npm ci
+COPY src ./src
+RUN npm run build</code></pre>
+<h2>15. Docker Security Best Practices</h2>
+<ul><li>Use trusted, minimal, patched base images.</li><li>Pin tested image versions or digests.</li><li>Do not copy secrets into images or commit them to the repository.</li><li>Use a non-root user such as <code>USER node</code>.</li><li>Scan images and dependencies for vulnerabilities.</li><li>Use read-only filesystems and drop capabilities where practical.</li><li>Expose only necessary ports and apply least privilege.</li><li>Keep Docker socket access restricted.</li></ul>
+<h2>16. Docker + AWS ECR + ECS Deployment</h2>
+<pre><code>docker build -t movie-api:1.0 .
+docker tag movie-api:1.0 ACCOUNT.dkr.ecr.REGION.amazonaws.com/movie-api:1.0
+aws ecr get-login-password --region REGION | docker login --username AWS --password-stdin ACCOUNT.dkr.ecr.REGION.amazonaws.com
+docker push ACCOUNT.dkr.ecr.REGION.amazonaws.com/movie-api:1.0</code></pre>
+<p>ECS then pulls the image through a task definition. Configure CPU, memory, port mappings, environment, secrets, health checks, logs, networking, and deployment strategy.</p>
+<h2>17. Docker Monitoring and Troubleshooting</h2>
+<pre><code>docker ps -a
+docker logs --tail 200 movie-api
+docker inspect movie-api
+docker stats movie-api
+docker events
+docker system df</code></pre>
+<table><thead><tr><th>Symptom</th><th>Checks</th></tr></thead><tbody><tr><td>Container exits</td><td>Inspect logs, command, environment, and exit code</td></tr><tr><td>Port unavailable</td><td>Check published ports and host listeners</td></tr><tr><td>Cannot connect to service</td><td>Check network, service name, and application bind address</td></tr><tr><td>Image build fails</td><td>Check Dockerfile context, dependencies, and cache</td></tr><tr><td>Out of memory</td><td>Inspect <code>docker stats</code> and container limits</td></tr></tbody></table>
+<h2>18. Docker Troubleshooting Simulator</h2>
+<p>When a containerized API is unavailable, check container status and logs, verify port mappings and network connectivity, confirm environment variables, and test the health endpoint. Do not delete the application or restart unrelated services before identifying the cause.</p>
+<h2>19. Docker Knowledge Check</h2>
+<ol><li>A Docker image is a packaged, reusable template.</li><li><code>docker build</code> builds an image.</li><li>Volumes provide persistent container data.</li><li>Docker Compose mainly runs multi-container applications.</li></ol>
+<h2>20. Codex Prompt — Production Docker Architecture</h2>
+<p>Act as a senior Docker, AWS, DevOps, and backend engineer. Help design, build, secure, monitor, and deploy a production Node.js and TypeScript application using Docker, ECR, ECS, and CI/CD.</p>
+<ul><li>Explain Dockerfiles, image layers, multi-stage builds, networking, volumes, Compose, health checks, security scanning, ECR, ECS, Fargate, logging, monitoring, rollback, and troubleshooting.</li><li>Provide safe commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not delete resources, expose secrets, or modify production infrastructure without explicit approval.</li></ul>
+<h2>21. Docker Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Docker Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Images and Containers</td><td>P0</td></tr><tr><td>3</td><td>Docker CLI</td><td>P0</td></tr><tr><td>4</td><td>Dockerfiles</td><td>P0</td></tr><tr><td>5</td><td>Multi-stage Builds</td><td>P0</td></tr><tr><td>6</td><td>.dockerignore</td><td>P0</td></tr><tr><td>7</td><td>Networking</td><td>P0</td></tr><tr><td>8</td><td>Volumes</td><td>P0</td></tr><tr><td>9</td><td>Compose</td><td>P0</td></tr><tr><td>10</td><td>Image Security</td><td>P0</td></tr><tr><td>11</td><td>Health Checks</td><td>P0</td></tr><tr><td>12</td><td>CI/CD</td><td>P0</td></tr><tr><td>13</td><td>ECR and ECS</td><td>P0</td></tr><tr><td>14</td><td>Fargate</td><td>P0</td></tr><tr><td>15</td><td>Monitoring and Rollbacks</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Docker packages applications into portable containers. To become production-ready, master Dockerfiles, images, containers, networking, volumes, Compose, multi-stage builds, security, CI/CD, and ECS deployment.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

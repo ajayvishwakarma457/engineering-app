@@ -1,23 +1,92 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Recreate Deployment | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recreate Deployment | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Recreate Deployment</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Recreate Deployment — Complete Developer Guide</h1>
+<p>Recreate Deployment stops all old application instances before starting the new version. It is simple and useful when downtime is acceptable or running two versions at once is unsafe, but it normally causes an availability gap.</p>
+<p><strong>Priority:</strong> P0 — Important for Docker, Kubernetes, AWS, CI/CD, deployment strategies, and production downtime.</p>
+<h2>1. Recreate Deployment Architecture</h2>
+<p>The sequence is: stop old version → release resources → start new version → wait for readiness → route traffic → monitor. Unlike rolling and blue-green deployments, old and new versions do not overlap.</p>
+<h2>2. How Recreate Deployment Works</h2>
+<ol><li>Build and validate the new artifact.</li><li>Drain or stop the old service.</li><li>Remove old containers, Pods, or tasks.</li><li>Deploy the new version.</li><li>Run startup, readiness, and smoke checks.</li><li>Restore traffic and monitor.</li></ol>
+<p>If the new version fails to start, the service may remain unavailable until the old version is restored or the failure is fixed.</p>
+<h2>3. Real-World Example — Node.js API</h2>
+<pre><code>docker stop movie-api
+docker rm movie-api
+docker pull REGISTRY/movie-api:2.0
+docker run -d   --name movie-api   -p 3000:3000   REGISTRY/movie-api:2.0
+
+curl --fail http://127.0.0.1:3000/health</code></pre>
+<p>Use a maintenance window, a known-good previous image, health checks, and a tested restore procedure.</p>
+<h2>4. Recreate Deployment with Kubernetes</h2>
+<pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: movie-api
+spec:
+  replicas: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: movie-api
+  template:
+    metadata:
+      labels:
+        app: movie-api
+    spec:
+      containers:
+        - name: api
+          image: movie-api:2.0
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000</code></pre>
+<p>Kubernetes terminates old Pods before creating new ones when the strategy is <code>Recreate</code>.</p>
+<h2>5. Recreate Deployment with Docker Compose</h2>
+<pre><code>docker compose down
+docker compose pull
+docker compose up -d
+docker compose ps
+docker compose logs -f api
+curl --fail http://localhost:3000/health</code></pre>
+<p>Do not use <code>down -v</code> unless deleting local volumes is intentional.</p>
+<h2>6. Recreate Deployment Simulator</h2>
+<p>Practice stopping old instances, observing the downtime state, starting the new version, checking health, and restoring traffic. A failed startup should lead to an explicit recovery decision.</p>
+<h2>7. How Much Downtime Does Recreate Cause?</h2>
+<p>Downtime includes connection draining, process shutdown, image download, startup, migrations, readiness checks, and routing recovery.</p>
+<pre><code>estimated downtime =
+  drain time + startup time + readiness time + routing time</code></pre>
+<p>Actual duration depends on image size, application startup, infrastructure, health checks, and deployment automation.</p>
+<h2>8. Advantages and Disadvantages</h2>
+<table><thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody><tr><td>Simple to understand and operate</td><td>Normally causes downtime</td></tr><tr><td>Only one application version runs</td><td>No gradual traffic validation</td></tr><tr><td>Avoids incompatible version overlap</td><td>Failed startup can extend outage</td></tr><tr><td>Uses fewer temporary resources</td><td>Rollback requires another deployment</td></tr></tbody></table>
+<h2>9. Recreate vs Rolling vs Blue-Green</h2>
+<table><thead><tr><th>Strategy</th><th>Version overlap</th><th>Downtime</th><th>Typical use</th></tr></thead><tbody><tr><td>Recreate</td><td>No</td><td>Expected</td><td>Development, maintenance, incompatible transitions</td></tr><tr><td>Rolling</td><td>Yes</td><td>Usually none</td><td>Stateless production services</td></tr><tr><td>Blue-green</td><td>Yes</td><td>Usually none</td><td>Controlled cutover and fast rollback</td></tr></tbody></table>
+<h2>10. When Should You Use Recreate?</h2>
+<ul><li>Development and test environments.</li><li>Scheduled maintenance windows.</li><li>Applications that cannot safely run two versions together.</li><li>Major platform changes where overlap is unsafe.</li><li>Stateful or tightly coupled systems with controlled downtime.</li></ul>
+<p>For continuously available public APIs, rolling, blue-green, or canary deployment is usually preferable.</p>
+<h2>11. Recreate Deployment on AWS ECS</h2>
+<p>Stop or scale down the old service, update the task definition, start new tasks, wait for target health, and restore desired capacity. Coordinate the change with an ALB, alarms, maintenance window, and rollback image.</p>
+<h2>12. Risks During Recreate Deployment</h2>
+<ul><li>New version fails to start.</li><li>Database migration is incompatible.</li><li>Health checks are too weak or too strict.</li><li>Image pull, registry, or network access fails.</li><li>Secrets or configuration are missing.</li><li>Rollback artifact is unavailable.</li><li>Users experience longer downtime than planned.</li></ul>
+<h2>13. Recreate Deployment Best Practices</h2>
+<ul><li>Announce and schedule the maintenance window.</li><li>Back up data and verify restore procedures.</li><li>Build and test the exact release artifact beforehand.</li><li>Keep the previous image and configuration available.</li><li>Use readiness and smoke checks before restoring traffic.</li><li>Make migrations backward compatible where possible.</li><li>Define abort, rollback, and escalation conditions.</li><li>Monitor logs, errors, latency, and availability throughout.</li></ul>
+<h2>14. Recreate Deployment Knowledge Check</h2>
+<ol><li>Recreate first stops all old instances.</li><li>Its biggest disadvantage is downtime.</li><li>Kubernetes uses <code>strategy.type: Recreate</code>.</li><li>Development, test, or scheduled maintenance commonly suit Recreate.</li><li>If the new version fails, the service can remain unavailable until recovery or rollback.</li></ol>
+<h2>15. Codex Prompt — Recreate Deployment</h2>
+<p>Act as a senior release, Docker, Kubernetes, AWS, database, and DevOps engineer. Help plan, execute, monitor, and recover a safe Recreate Deployment.</p>
+<ul><li>Explain downtime, draining, Docker, Compose, Kubernetes, ECS, health checks, migrations, backups, rollback, monitoring, and user communication.</li><li>Provide safe commands, configurations, explanations, validation steps, and production-ready recommendations.</li><li>Do not stop production services or change infrastructure without explicit approval.</li></ul>
+<h2>16. Recreate Deployment Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Deployment Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Recreate Lifecycle</td><td>P0</td></tr><tr><td>3</td><td>Downtime Planning</td><td>P0</td></tr><tr><td>4</td><td>Docker and Compose</td><td>P0</td></tr><tr><td>5</td><td>Kubernetes Strategy</td><td>P0</td></tr><tr><td>6</td><td>ECS Operations</td><td>P0</td></tr><tr><td>7</td><td>Health Checks</td><td>P0</td></tr><tr><td>8</td><td>Database Compatibility</td><td>P0</td></tr><tr><td>9</td><td>Backups and Rollback</td><td>P0</td></tr><tr><td>10</td><td>Monitoring</td><td>P0</td></tr><tr><td>11</td><td>Production Operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Recreate Deployment is simple but normally causes downtime because it stops all old instances before starting the new version. Use it when downtime is acceptable or version overlap is unsafe; it is usually not preferred for continuously available production APIs.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

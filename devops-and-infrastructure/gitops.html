@@ -1,23 +1,91 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>GitOps | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitOps | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>GitOps</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>GitOps — Complete Developer Guide</h1>
+<p>GitOps is a software delivery and operations model that uses Git as the source of truth for the desired state of applications and infrastructure. Automated controllers reconcile the actual environment with that state.</p>
+<p><strong>Priority:</strong> P0 for Kubernetes, Amazon EKS, DevOps, platform engineering, and production deployment automation.</p>
+<h2>1. GitOps Production Architecture</h2>
+<p>Developers change application or infrastructure configuration through pull requests. CI validates and publishes artifacts, while a GitOps controller such as Argo CD or Flux pulls approved state and reconciles a Kubernetes cluster.</p>
+<h2>2. GitOps vs Traditional CI/CD</h2>
+<table><thead><tr><th>Traditional push deployment</th><th>GitOps pull deployment</th></tr></thead><tbody><tr><td>Pipeline connects to the target cluster</td><td>Controller inside the cluster pulls Git</td></tr><tr><td>Pipeline needs cluster credentials</td><td>Cluster credentials stay inside the cluster boundary</td></tr><tr><td>Deployment is an external command</td><td>Desired state is continuously reconciled</td></tr><tr><td>Drift may remain hidden</td><td>Drift is visible and correctable</td></tr></tbody></table>
+<h2>3. Four Core GitOps Principles</h2>
+<ol><li>The entire system is declaratively described.</li><li>The desired state is versioned in Git.</li><li>Approved changes are applied automatically.</li><li>Software agents continuously reconcile actual state with desired state.</li></ol>
+<h2>4. GitOps vs Infrastructure as Code</h2>
+<table><thead><tr><th>Practice</th><th>Focus</th></tr></thead><tbody><tr><td>Infrastructure as Code</td><td>Provision and configure infrastructure resources</td></tr><tr><td>GitOps</td><td>Use Git and reconciliation to operate desired state</td></tr><tr><td>Terraform</td><td>Common IaC provisioning tool</td></tr><tr><td>Argo CD / Flux</td><td>Common Kubernetes GitOps controllers</td></tr></tbody></table>
+<p>They complement each other: Terraform can provision a cluster and Argo CD can deploy applications into it.</p>
+<h2>5. Popular GitOps Tools</h2>
+<table><thead><tr><th>Tool</th><th>Use</th></tr></thead><tbody><tr><td>Argo CD</td><td>Kubernetes continuous delivery and reconciliation</td></tr><tr><td>Flux</td><td>Kubernetes GitOps toolkit</td></tr><tr><td>Rancher Fleet</td><td>Multi-cluster delivery</td></tr><tr><td>Jenkins X</td><td>Kubernetes-oriented CI/CD</td></tr><tr><td>GitHub Actions</td><td>CI, artifact publishing, and workflow automation</td></tr></tbody></table>
+<h2>6. GitOps Repository Structure</h2>
+<pre><code>gitops/
+  apps/
+    movie-api/
+      base/
+      overlays/
+        dev/
+        staging/
+        production/
+  clusters/
+    dev/
+    production/
+  infrastructure/
+  charts/
+  policies/
+  .github/workflows/</code></pre>
+<p>Keep environment differences explicit, reviewable, and easy to trace to a deployment.</p>
+<h2>7. Real-World GitOps Deployment Flow</h2>
+<ol><li>Developer opens a pull request.</li><li>CI runs tests, scans, builds an image, and publishes it to a registry.</li><li>The GitOps repository is updated with the immutable image reference.</li><li>Reviewers approve the desired-state change.</li><li>Argo CD or Flux detects the commit.</li><li>The controller applies resources and monitors health.</li><li>Metrics and alerts report the result.</li></ol>
+<h2>8. GitOps Example with Helm</h2>
+<pre><code>apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: movie-api-production
+spec:
+  source:
+    repoURL: https://github.com/example/gitops.git
+    targetRevision: main
+    path: charts/movie-api
+    helm:
+      valueFiles:
+        - values-production.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: movie
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true</code></pre>
+<h2>9. GitOps Reconciliation and Drift Detection</h2>
+<p>Drift occurs when actual cluster state differs from the desired Git state. The controller reports the difference and, when configured, changes the cluster back to the approved state.</p>
+<table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody><tr><td>Synced</td><td>Live state matches Git</td></tr><tr><td>OutOfSync</td><td>Live state differs from Git</td></tr><tr><td>Healthy</td><td>Resources are operating normally</td></tr><tr><td>Degraded</td><td>Resources are unhealthy</td></tr><tr><td>Unknown</td><td>Health cannot be determined</td></tr></tbody></table>
+<h2>10. GitOps Simulator</h2>
+<p>Practice states such as Pending, Synced, OutOfSync, Progressing, Healthy, Degraded, and Reconciled. Investigate the Git diff, events, resource status, and controller logs before taking action.</p>
+<h2>11. GitOps Deployment Strategies</h2>
+<table><thead><tr><th>Strategy</th><th>Approach</th></tr></thead><tbody><tr><td>Rolling</td><td>Gradually replace old instances</td></tr><tr><td>Blue-green</td><td>Switch traffic between complete environments</td></tr><tr><td>Canary</td><td>Send limited traffic to a new version first</td></tr><tr><td>Feature flags</td><td>Separate deployment from feature activation</td></tr><tr><td>Progressive delivery</td><td>Use metrics and policy to advance traffic</td></tr></tbody></table>
+<h2>12. GitOps Rollback</h2>
+<p>The preferred rollback is to revert Git to a known-good commit and let the controller reconcile it. Keep previous image tags, manifests, and chart versions available for emergency recovery.</p>
+<h2>13. GitOps Security Best Practices</h2>
+<ul><li>Protect main and production branches with reviews and status checks.</li><li>Use least-privilege repository, cluster, and controller access.</li><li>Keep secrets out of Git; use sealed or external secret systems.</li><li>Pin image, chart, controller, and dependency versions.</li><li>Scan manifests, images, dependencies, and policies.</li><li>Restrict allowed repositories, namespaces, and clusters.</li><li>Use NetworkPolicies, Pod security controls, and audit logging.</li><li>Test rollback, backup, recovery, and disaster scenarios.</li></ul>
+<h2>14. GitOps vs GitHub Actions vs Terraform vs Helm</h2>
+<table><thead><tr><th>Tool</th><th>Primary responsibility</th></tr></thead><tbody><tr><td>GitHub Actions</td><td>Build, test, scan, and publish artifacts</td></tr><tr><td>Terraform</td><td>Provision infrastructure</td></tr><tr><td>Helm</td><td>Package and template Kubernetes resources</td></tr><tr><td>GitOps controller</td><td>Reconcile Kubernetes resources from Git</td></tr></tbody></table>
+<h2>15. GitOps Failure Scenarios</h2>
+<table><thead><tr><th>Failure</th><th>Checks</th></tr></thead><tbody><tr><td>Controller cannot access Git</td><td>Repository URL, credentials, network, and revision</td></tr><tr><td>Application is OutOfSync</td><td>Diff, ignored fields, and external changes</td></tr><tr><td>Sync fails</td><td>Manifest rendering, permissions, quotas, and events</td></tr><tr><td>New Pods are unhealthy</td><td>Image, probes, configuration, Services, and logs</td></tr><tr><td>Prune removes resources</td><td>Review paths and prune policy before approval</td></tr><tr><td>Rollback is incomplete</td><td>Database migrations, persistent data, and dependencies</td></tr></tbody></table>
+<h2>16. GitOps Knowledge Check</h2>
+<ol><li>The main principle is declarative desired state stored in Git and reconciled automatically.</li><li>Argo CD is commonly used as a Kubernetes GitOps controller.</li><li>Configuration drift is a difference between desired and actual state.</li><li>Usually roll back by reverting Git to a known-good revision.</li><li>GitOps does not eliminate CI; CI still builds, tests, scans, and publishes artifacts.</li></ol>
+<h2>17. Codex Prompt — Production GitOps Architecture</h2>
+<p>Act as a senior GitOps, Kubernetes, Argo CD, AWS, DevOps, and security engineer. Help design, secure, deploy, monitor, and troubleshoot production GitOps workflows.</p>
+<ul><li>Explain repository structure, CI integration, Helm, Applications, reconciliation, drift, self-healing, progressive delivery, RBAC, secrets, observability, and rollback.</li><li>Provide safe manifests, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not delete applications or modify production clusters without explicit approval.</li></ul>
+<h2>18. GitOps Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>GitOps Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Declarative Configuration</td><td>P0</td></tr><tr><td>3</td><td>Git Repository Design</td><td>P0</td></tr><tr><td>4</td><td>CI and Artifact Publishing</td><td>P0</td></tr><tr><td>5</td><td>Argo CD or Flux</td><td>P0</td></tr><tr><td>6</td><td>Reconciliation and Drift</td><td>P0</td></tr><tr><td>7</td><td>Helm and Kustomize</td><td>P0</td></tr><tr><td>8</td><td>Environments</td><td>P0</td></tr><tr><td>9</td><td>Self-Healing and Pruning</td><td>P0</td></tr><tr><td>10</td><td>Security and Secrets</td><td>P0</td></tr><tr><td>11</td><td>Progressive Delivery</td><td>P1</td></tr><tr><td>12</td><td>Monitoring</td><td>P0</td></tr><tr><td>13</td><td>Rollback and Recovery</td><td>P0</td></tr><tr><td>14</td><td>Production Operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>GitOps uses Git to define desired infrastructure or application state while automated controllers reconcile the actual environment. Master declarative configuration, Git-based change control, reconciliation, drift detection, self-healing, and rollback.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

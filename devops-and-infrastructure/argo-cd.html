@@ -1,23 +1,140 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Argo CD | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Argo CD | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Argo CD</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Argo CD — Complete Developer Guide</h1>
+<p>Argo CD is a declarative, GitOps continuous delivery tool for Kubernetes. It watches Git repositories, compares desired manifests with cluster state, and reconciles approved changes.</p>
+<p><strong>Priority:</strong> P0 for Kubernetes GitOps and platform engineering; P1 for teams deploying exclusively through AWS ECS Fargate.</p>
+<h2>1. Argo CD Production Architecture</h2>
+<p>Developers commit Kubernetes manifests or Helm values to Git. Argo CD reads the repository, renders the desired resources, compares them with the cluster, and synchronizes the application using Kubernetes APIs.</p>
+<h2>2. Why Do We Need Argo CD?</h2>
+<ul><li>Git becomes the auditable source of desired deployment state.</li><li>Deployments are repeatable and environment-specific.</li><li>Drift is visible and can be corrected automatically.</li><li>Rollback is a Git revert or a known-good revision.</li><li>Application health and sync status are visible from one system.</li></ul>
+<h2>3. Important Argo CD Components</h2>
+<table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>API server</td><td>Exposes UI, CLI, and API</td></tr><tr><td>Repository server</td><td>Fetches and renders Git sources</td></tr><tr><td>Application controller</td><td>Compares and reconciles resources</td></tr><tr><td>Application</td><td>Connects a Git source to a cluster destination</td></tr><tr><td>Project</td><td>Groups applications and restricts sources and destinations</td></tr><tr><td>Repo credentials</td><td>Authenticates to Git repositories</td></tr><tr><td>Sync policy</td><td>Controls manual or automated synchronization</td></tr><tr><td>ApplicationSet</td><td>Generates applications from templates</td></tr></tbody></table>
+<h2>4. Argo CD vs GitHub Actions vs Helm vs Terraform</h2>
+<table><thead><tr><th>Tool</th><th>Primary responsibility</th></tr></thead><tbody><tr><td>GitHub Actions</td><td>Build, test, scan, and publish artifacts</td></tr><tr><td>Helm</td><td>Package and render Kubernetes resources</td></tr><tr><td>Terraform</td><td>Provision infrastructure and cloud resources</td></tr><tr><td>Argo CD</td><td>Reconcile Kubernetes deployments from Git</td></tr></tbody></table>
+<h2>5. GitOps: Push vs Pull Deployment</h2>
+<table><thead><tr><th>Push model</th><th>Pull model</th></tr></thead><tbody><tr><td>CI system connects to the cluster</td><td>Argo CD inside the cluster pulls Git state</td></tr><tr><td>Pipeline requires cluster credentials</td><td>Cluster credentials remain inside the cluster boundary</td></tr><tr><td>Deployment is an external command</td><td>Controller continuously reconciles desired state</td></tr></tbody></table>
+<h2>6. Production GitOps Repository Structure</h2>
+<pre><code>gitops/
+  apps/
+    movie-api/
+      base/
+      overlays/
+        dev/
+        staging/
+        production/
+  clusters/
+    dev/
+    production/
+  charts/
+  projects/
+  README.md</code></pre>
+<h2>7. Argo CD Application YAML</h2>
+<pre><code>apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: movie-api-production
+  namespace: argocd
+spec:
+  project: production
+  source:
+    repoURL: https://github.com/example/gitops.git
+    targetRevision: main
+    path: apps/movie-api/overlays/production
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: movie
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true</code></pre>
+<p>Review the repository, revision, path, destination, pruning, and self-healing settings carefully before enabling automation.</p>
+<h2>8. Sync Status vs Health Status</h2>
+<table><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody><tr><td>Synced</td><td>Cluster matches the desired Git state</td></tr><tr><td>OutOfSync</td><td>Cluster differs from the desired Git state</td></tr><tr><td>Healthy</td><td>Resources are functioning according to health checks</td></tr><tr><td>Degraded</td><td>One or more resources are unhealthy</td></tr><tr><td>Unknown</td><td>Argo CD cannot determine health</td></tr></tbody></table>
+<h2>9. Argo CD Reconciliation Simulator</h2>
+<p>Practice transitions between Synced, OutOfSync, Progressing, Healthy, Degraded, and Missing. Reconciliation should be investigated through Git diffs, events, resource status, and logs.</p>
+<h2>10. Installing Argo CD on Kubernetes</h2>
+<pre><code>kubectl create namespace argocd
+kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+kubectl get pods -n argocd
+kubectl port-forward svc/argocd-server -n argocd 8080:443</code></pre>
+<p>Use a controlled installation method, pinned versions, TLS, SSO, network restrictions, and backups for production.</p>
+<h2>11. Argo CD CLI Commands</h2>
+<pre><code>argocd login argocd.example.com
+argocd app list
+argocd app get movie-api-production
+argocd app diff movie-api-production
+argocd app sync movie-api-production
+argocd app history movie-api-production
+argocd app rollback movie-api-production REVISION
+argocd app terminate-op movie-api-production</code></pre>
+<h2>12. Argo CD + Helm</h2>
+<pre><code>spec:
+  source:
+    repoURL: https://github.com/example/charts.git
+    targetRevision: main
+    path: charts/movie-api
+    helm:
+      valueFiles:
+        - values-production.yaml</code></pre>
+<p>Argo CD renders Helm charts and applies the resulting Kubernetes resources. Helm remains the packaging and templating layer; Argo CD manages delivery and reconciliation.</p>
+<h2>13. Argo CD ApplicationSet</h2>
+<pre><code>apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: movie-api-environments
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            namespace: movie-dev
+          - env: production
+            namespace: movie
+  template:
+    metadata:
+      name: movie-api-{{env}}
+    spec:
+      source:
+        repoURL: https://github.com/example/gitops.git
+        path: apps/movie-api/overlays/{{env}}
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{namespace}}'</code></pre>
+<h2>14. Argo CD Sync Policies</h2>
+<table><thead><tr><th>Policy</th><th>Effect</th></tr></thead><tbody><tr><td>Manual sync</td><td>Operator reviews and starts synchronization</td></tr><tr><td>Automated sync</td><td>Controller applies Git changes automatically</td></tr><tr><td>Self-heal</td><td>Corrects unauthorized live-state changes</td></tr><tr><td>Prune</td><td>Removes resources deleted from Git</td></tr><tr><td>Sync waves</td><td>Controls ordering of resource application</td></tr></tbody></table>
+<h2>15. Argo CD Rollback Strategy</h2>
+<p>The preferred GitOps rollback is to revert Git to a known-good commit and let Argo CD reconcile it. Use application history for emergency recovery, then restore Git as the source of truth.</p>
+<h2>16. Argo CD Security Best Practices</h2>
+<ul><li>Use SSO, RBAC, and least-privilege Projects.</li><li>Restrict repository sources and cluster destinations.</li><li>Protect repository credentials and use deploy keys or tokens with limited scope.</li><li>Run Argo CD in a protected namespace with network policies.</li><li>Pin manifests, charts, images, and Argo CD versions.</li><li>Review generated manifests and scan images and configuration.</li><li>Protect production Git branches and require approvals.</li><li>Audit sync operations and administrative access.</li></ul>
+<h2>17. Argo CD Monitoring</h2>
+<p>Monitor sync failures, health status, reconciliation latency, controller errors, API availability, repository access, Kubernetes events, deployment frequency, and time to recovery. Export Argo CD and cluster metrics to the observability platform.</p>
+<h2>18. Common Argo CD Problems</h2>
+<table><thead><tr><th>Problem</th><th>Checks</th></tr></thead><tbody><tr><td>OutOfSync</td><td>Diff, ignored fields, external changes, and Git revision</td></tr><tr><td>Sync fails</td><td>Manifest rendering, permissions, quotas, and events</td></tr><tr><td>Application degraded</td><td>Pod logs, probes, Services, Ingress, and dependencies</td></tr><tr><td>Repository unavailable</td><td>Credentials, URL, network, and repository revision</td></tr><tr><td>Prune removes resources</td><td>Review Git paths and prune policy before sync</td></tr><tr><td>Helm values ignored</td><td>Chart path, value file order, and rendered manifests</td></tr></tbody></table>
+<pre><code>argocd app get movie-api-production
+argocd app diff movie-api-production
+kubectl get events -n movie --sort-by=.lastTimestamp
+kubectl describe application movie-api-production -n argocd
+kubectl logs -n argocd deploy/argocd-application-controller</code></pre>
+<h2>19. Argo CD Knowledge Check</h2>
+<ol><li>Argo CD is mainly used for GitOps delivery to Kubernetes.</li><li>OutOfSync means live resources differ from desired Git state.</li><li><code>selfHeal</code> corrects unauthorized live-state changes.</li><li>CI tools commonly build and publish Docker images.</li><li>The preferred rollback is usually a Git revert to a known-good revision.</li></ol>
+<h2>20. Codex Prompt — Production Argo CD GitOps</h2>
+<p>Act as a senior Kubernetes, Argo CD, GitOps, AWS, security, and platform engineer. Help design, secure, deploy, monitor, and troubleshoot production GitOps workflows.</p>
+<ul><li>Explain Applications, Projects, repositories, sync policies, self-healing, pruning, Helm, ApplicationSet, RBAC, observability, and rollback.</li><li>Provide safe manifests, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not delete applications or modify production clusters without explicit approval.</li></ul>
+<h2>21. Argo CD Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>GitOps Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Argo CD Architecture</td><td>P0</td></tr><tr><td>3</td><td>Applications and Projects</td><td>P0</td></tr><tr><td>4</td><td>Sync and Health Status</td><td>P0</td></tr><tr><td>5</td><td>Repositories and Credentials</td><td>P0</td></tr><tr><td>6</td><td>Manual and Automated Sync</td><td>P0</td></tr><tr><td>7</td><td>Self-Heal and Prune</td><td>P0</td></tr><tr><td>8</td><td>Helm Integration</td><td>P0</td></tr><tr><td>9</td><td>ApplicationSet</td><td>P0</td></tr><tr><td>10</td><td>RBAC and Security</td><td>P0</td></tr><tr><td>11</td><td>Monitoring</td><td>P0</td></tr><tr><td>12</td><td>Rollback and Recovery</td><td>P0</td></tr><tr><td>13</td><td>Production Operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Argo CD turns Git into the desired-state source for Kubernetes deployments. Master Applications, sync policies, health status, self-healing, pruning, Helm integration, ApplicationSet, RBAC, and Git-based rollback.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

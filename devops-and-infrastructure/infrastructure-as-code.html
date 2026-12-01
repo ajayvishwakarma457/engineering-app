@@ -1,23 +1,86 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Infrastructure as Code (IaC) | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infrastructure as Code | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Infrastructure as Code (IaC)</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Infrastructure as Code (IaC) — Complete Developer Guide</h1>
+<p>Infrastructure as Code defines and manages cloud infrastructure through version-controlled configuration instead of manual console actions. It makes infrastructure repeatable, reviewable, testable, and automatable.</p>
+<p><strong>Priority:</strong> P0 — Essential for AWS, DevOps, cloud engineering, platform engineering, and production infrastructure.</p>
+<h2>1. IaC Production Architecture</h2>
+<p>A production IaC workflow defines networking, IAM, compute, containers, databases, storage, monitoring, and security in code. Engineers review changes, run validation and plans, approve them, and apply them through controlled automation.</p>
+<h2>2. Manual Infrastructure vs IaC</h2>
+<table><thead><tr><th>Manual infrastructure</th><th>Infrastructure as Code</th></tr></thead><tbody><tr><td>Console clicks and undocumented changes</td><td>Versioned, documented configuration</td></tr><tr><td>Difficult to reproduce</td><td>Repeatable environments</td></tr><tr><td>Limited review history</td><td>Pull requests and audit trail</td></tr><tr><td>Drift is easy to miss</td><td>Plans reveal differences</td></tr><tr><td>Slow recovery</td><td>Automated recreation</td></tr></tbody></table>
+<h2>3. Types of Infrastructure as Code</h2>
+<table><thead><tr><th>Type</th><th>Description</th></tr></thead><tbody><tr><td>Declarative</td><td>Describe the desired end state</td></tr><tr><td>Imperative</td><td>Describe the steps to perform</td></tr><tr><td>Provisioning</td><td>Creates cloud and infrastructure resources</td></tr><tr><td>Configuration management</td><td>Configures operating systems and applications</td></tr><tr><td>Container orchestration</td><td>Manages container workloads</td></tr></tbody></table>
+<h2>4. Popular IaC Tools</h2>
+<table><thead><tr><th>Tool</th><th>Primary use</th></tr></thead><tbody><tr><td>Terraform</td><td>Multi-provider infrastructure provisioning</td></tr><tr><td>AWS CloudFormation</td><td>AWS-native infrastructure</td></tr><tr><td>Pulumi</td><td>Infrastructure with general-purpose languages</td></tr><tr><td>Ansible</td><td>Configuration management and automation</td></tr><tr><td>CDK</td><td>Cloud infrastructure defined with code</td></tr><tr><td>Kubernetes manifests</td><td>Container platform desired state</td></tr></tbody></table>
+<h2>5. Real-World IaC Example — Node.js on AWS</h2>
+<p>A typical application stack includes a VPC, subnets, security groups, load balancer, ECS or EC2 compute, ECR, database, Redis, IAM roles, CloudWatch, DNS, and backups. IaC can define the complete dependency graph.</p>
+<pre><code>module "network" {
+  source      = "./modules/network"
+  environment = var.environment
+  cidr_block  = "10.0.0.0/16"
+}
+
+module "api" {
+  source        = "./modules/api"
+  vpc_id        = module.network.vpc_id
+  image_uri     = var.image_uri
+  environment   = var.environment
+}</code></pre>
+<h2>6. IaC Workflow</h2>
+<pre><code>git checkout -b infrastructure/change
+terraform fmt
+terraform init
+terraform validate
+terraform plan -out=tfplan
+# Review and approve the plan
+terraform apply tfplan</code></pre>
+<p>Use separate state and credentials for environments, protect production branches, and keep plan and apply outputs available for audit.</p>
+<h2>7. IaC Change Simulator</h2>
+<p>A plan preview should classify resources as create, update, replace, or destroy. Destructive changes require explicit review and an understanding of dependencies, backups, and recovery.</p>
+<h2>8. IaC Project Structure</h2>
+<pre><code>infrastructure/
+  versions.tf
+  providers.tf
+  backend.tf
+  main.tf
+  variables.tf
+  outputs.tf
+  modules/
+    network/
+    compute/
+    database/
+  environments/
+    dev/
+    staging/
+    production/
+  .github/workflows/terraform.yml</code></pre>
+<h2>9. Core IaC Principles</h2>
+<ul><li>Infrastructure is version-controlled in Git.</li><li>Configuration is declarative, repeatable, and reviewable.</li><li>Modules reduce duplication without hiding ownership.</li><li>State is protected, backed up, and locked.</li><li>Changes are validated and planned before application.</li><li>Environments are isolated and reproducible.</li><li>Observability, rollback, and disaster recovery are designed in.</li></ul>
+<h2>10. IaC Security and Production Best Practices</h2>
+<ul><li>Use least-privilege IAM and short-lived CI credentials.</li><li>Keep secrets out of repositories, state where possible, and build logs.</li><li>Encrypt and restrict remote state access.</li><li>Pin providers, modules, and image versions.</li><li>Scan IaC for public storage, broad IAM, exposed ports, and insecure defaults.</li><li>Require plan review and approvals for production.</li><li>Use separate AWS accounts or strong state boundaries for environments.</li><li>Test backup, restore, rollback, and failure scenarios.</li></ul>
+<h2>11. IaC and GitOps</h2>
+<p>GitOps treats Git as the source of truth. Pull requests propose changes, automated checks validate them, and a controlled agent or pipeline reconciles approved configuration with the target environment.</p>
+<h2>12. IaC vs CI/CD vs Configuration Management</h2>
+<table><thead><tr><th>Practice</th><th>Primary responsibility</th></tr></thead><tbody><tr><td>IaC</td><td>Provision infrastructure resources</td></tr><tr><td>CI</td><td>Build and test changes</td></tr><tr><td>CD</td><td>Deliver application or infrastructure changes</td></tr><tr><td>Configuration management</td><td>Configure hosts and installed software</td></tr><tr><td>GitOps</td><td>Reconcile approved Git state with environments</td></tr></tbody></table>
+<h2>13. Real-World IaC Failure Scenarios</h2>
+<table><thead><tr><th>Failure</th><th>Prevention or response</th></tr></thead><tbody><tr><td>Accidental resource deletion</td><td>Review plans, use lifecycle protection, and maintain backups</td></tr><tr><td>State lock or corruption</td><td>Use a remote backend, locking, versioning, and recovery procedures</td></tr><tr><td>Credential exposure</td><td>Use secret managers, OIDC, and secret scanning</td></tr><tr><td>Configuration drift</td><td>Run plans and investigate external changes</td></tr><tr><td>Unreviewed production change</td><td>Protected branches and approval gates</td></tr><tr><td>Provider breaking change</td><td>Pin and test provider versions</td></tr></tbody></table>
+<h2>14. IaC Knowledge Check</h2>
+<ol><li>The main purpose of IaC is repeatable, reviewable infrastructure management.</li><li>Terraform is primarily designed for infrastructure provisioning.</li><li>A production Terraform apply should follow validation, plan review, and approval.</li><li>Infrastructure code belongs in Git for history, collaboration, review, and recovery.</li></ol>
+<h2>15. Codex Prompt — IaC Production Architecture</h2>
+<p>Act as a senior AWS, Terraform, DevOps, security, and platform engineer. Help design, provision, secure, review, and troubleshoot production infrastructure as code.</p>
+<ul><li>Explain providers, modules, state, remote backends, IAM, networking, compute, databases, CI/CD, GitOps, drift, testing, monitoring, backup, and recovery.</li><li>Provide safe code, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not destroy resources or modify production infrastructure without explicit approval.</li></ul>
+<h2>16. IaC Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>IaC Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Declarative Configuration</td><td>P0</td></tr><tr><td>3</td><td>Terraform and Providers</td><td>P0</td></tr><tr><td>4</td><td>Resources and Data Sources</td><td>P0</td></tr><tr><td>5</td><td>Variables and Outputs</td><td>P0</td></tr><tr><td>6</td><td>Modules</td><td>P0</td></tr><tr><td>7</td><td>State and Backends</td><td>P0</td></tr><tr><td>8</td><td>Plan and Apply</td><td>P0</td></tr><tr><td>9</td><td>IAM and Security</td><td>P0</td></tr><tr><td>10</td><td>CI/CD and OIDC</td><td>P0</td></tr><tr><td>11</td><td>GitOps</td><td>P1</td></tr><tr><td>12</td><td>Drift Detection</td><td>P0</td></tr><tr><td>13</td><td>Testing and Scanning</td><td>P0</td></tr><tr><td>14</td><td>Recovery and Operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Infrastructure as Code makes cloud infrastructure repeatable, reviewable, and manageable through code. Master Terraform, Git, modules, remote state, security, automated validation, and CI/CD to manage AWS infrastructure reliably.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

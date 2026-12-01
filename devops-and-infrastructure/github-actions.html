@@ -1,23 +1,135 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>GitHub Actions | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitHub Actions | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>GitHub Actions</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>GitHub Actions — Complete Developer Guide</h1>
+<p>GitHub Actions is a CI/CD and automation platform integrated with GitHub repositories. It can build, test, scan, package, release, and deploy applications and infrastructure.</p>
+<p><strong>Priority:</strong> P0 — Essential for software engineers, DevOps, AWS, Docker, Terraform, and production deployments.</p>
+<h2>1. GitHub Actions Production Architecture</h2><p>A pull request can trigger formatting, linting, tests, security scans, Docker image builds, Terraform plans, and deployment jobs. Approved changes can publish to ECR and deploy to ECS Fargate.</p>
+<h2>2. Core GitHub Actions Components</h2>
+<table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Workflow</td><td>YAML automation definition</td></tr><tr><td>Event</td><td>Starts a workflow</td></tr><tr><td>Job</td><td>Group of steps on a runner</td></tr><tr><td>Step</td><td>Individual command or action</td></tr><tr><td>Action</td><td>Reusable automation unit</td></tr><tr><td>Runner</td><td>Machine that executes jobs</td></tr><tr><td>Secret</td><td>Protected sensitive value</td></tr><tr><td>Variable</td><td>Non-secret configuration</td></tr><tr><td>Environment</td><td>Deployment target with protection rules</td></tr><tr><td>Artifact</td><td>Saved workflow output</td></tr><tr><td>Cache</td><td>Reusable dependency data</td></tr></tbody></table>
+<h2>3. Workflow Structure</h2>
+<pre><code>name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm test</code></pre>
+<p>Workflow files belong in <code>.github/workflows/</code>.</p>
+<h2>4. First CI Workflow</h2>
+<pre><code>name: Node CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build</code></pre>
+<h2>5. GitHub Actions Events</h2>
+<table><thead><tr><th>Event</th><th>Use</th></tr></thead><tbody><tr><td><code>push</code></td><td>Validate committed changes</td></tr><tr><td><code>pull_request</code></td><td>Run checks before merge</td></tr><tr><td><code>workflow_dispatch</code></td><td>Run manually</td></tr><tr><td><code>schedule</code></td><td>Run on a cron schedule</td></tr><tr><td><code>release</code></td><td>Publish or deploy releases</td></tr><tr><td><code>workflow_call</code></td><td>Reuse workflows</td></tr></tbody></table>
+<h2>6. Jobs and Dependencies</h2>
+<pre><code>jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm ci
+      - run: npm test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: ./scripts/deploy.sh</code></pre>
+<p><code>needs</code> prevents deployment when the required job fails.</p>
+<h2>7. CI/CD Pipeline Simulator</h2><p>A typical pipeline moves through checkout, install, lint, tests, build, security scan, package, publish, approval, deploy, and smoke-test stages.</p>
+<h2>8. GitHub Actions Runners</h2><p>GitHub-hosted runners are ephemeral virtual machines. Self-hosted runners provide custom hardware or network access but require patching, isolation, monitoring, and lifecycle management.</p>
+<h2>9. GitHub Actions + Docker</h2>
+<pre><code>- name: Build image
+  run: docker build -t movie-api:github-sha .
+
+- name: Scan image
+  uses: aquasecurity/trivy-action@master
+  with:
+    image-ref: movie-api:github-sha</code></pre>
+<p>Pin action versions or commit SHAs where appropriate, and never embed secrets in image layers.</p>
+<h2>10. GitHub Actions + AWS OIDC</h2>
+<p>Use GitHub's OIDC identity token with an AWS IAM role instead of long-lived AWS access keys. Scope the trust policy to the intended repository, branch, tag, or environment.</p>
+<pre><code>- name: Configure AWS credentials
+  uses: aws-actions/configure-aws-credentials@v4
+  with:
+    role-to-assume: arn:aws:iam::123456789012:role/github-actions
+    aws-region: ap-south-1</code></pre>
+<h2>11. GitHub Actions + Amazon ECR</h2>
+<pre><code>- uses: aws-actions/amazon-ecr-login@v2
+- name: Build and push
+  run: |
+    docker build -t ACCOUNT.dkr.ecr.REGION.amazonaws.com/movie-api:github-sha .
+    docker push ACCOUNT.dkr.ecr.REGION.amazonaws.com/movie-api:github-sha</code></pre>
+<h2>12. GitHub Actions + ECS Fargate</h2><p>Build and push an immutable image tag, update the ECS task definition, deploy the service, wait for stability, and run a smoke test. Configure task roles, networking, secrets, logs, health checks, and rollback.</p>
+<h2>13. GitHub Actions + Terraform</h2>
+<pre><code>- name: Terraform format
+  run: terraform fmt -check -recursive
+- name: Terraform init
+  run: terraform init
+- name: Terraform validate
+  run: terraform validate
+- name: Terraform plan
+  run: terraform plan -out=tfplan</code></pre>
+<p>Run plans on pull requests and apply only from protected branches with approvals.</p>
+<h2>14. Secrets vs Variables vs Environments</h2>
+<table><thead><tr><th>Feature</th><th>Use</th></tr></thead><tbody><tr><td>Secrets</td><td>Tokens, keys, passwords, and sensitive values</td></tr><tr><td>Variables</td><td>Non-sensitive configuration</td></tr><tr><td>Environments</td><td>Deployment-specific secrets and approval rules</td></tr></tbody></table>
+<h2>15. Matrix Builds</h2>
+<pre><code>strategy:
+  matrix:
+    node: [20, 22]
+    os: [ubuntu-latest, windows-latest]
+runs-on: matrix.os</code></pre>
+<p>Matrices test multiple versions and platforms, but increase runtime and cost.</p>
+<h2>16. Artifacts vs Cache</h2>
+<table><thead><tr><th>Feature</th><th>Purpose</th></tr></thead><tbody><tr><td>Artifact</td><td>Stores build outputs, reports, or binaries</td></tr><tr><td>Cache</td><td>Speeds up repeated dependency or build work</td></tr></tbody></table>
+<h2>17. GitHub Actions Concurrency</h2>
+<pre><code>concurrency:
+  group: deploy-production
+  cancel-in-progress: false</code></pre>
+<p>Concurrency prevents conflicting deployments and can cancel obsolete validation runs when appropriate.</p>
+<h2>18. GitHub Actions Security Best Practices</h2>
+<ul><li>Set minimal <code>permissions</code>.</li><li>Use OIDC and short-lived cloud credentials.</li><li>Pin third-party actions and review their source.</li><li>Protect environments and production branches.</li><li>Validate untrusted pull-request inputs.</li><li>Do not run untrusted code on privileged self-hosted runners.</li><li>Scan dependencies, images, and IaC.</li><li>Mask, rotate, and audit secrets.</li></ul>
+<h2>19. GitHub Actions Cost Optimization</h2><ul><li>Cache dependencies and avoid duplicate jobs.</li><li>Use path filters and sensible matrix sizes.</li><li>Cancel obsolete pull-request runs when safe.</li><li>Retain artifacts for a defined period.</li><li>Choose runner sizes based on workload and monitor minutes.</li></ul>
+<h2>20. GitHub Actions Knowledge Check</h2>
+<ol><li>Workflow files are stored in <strong><code>.github/workflows/</code></strong>.</li><li><code>workflow_dispatch</code> allows manual execution.</li><li>OIDC with an AWS IAM role is the recommended AWS authentication approach.</li><li><code>needs</code> defines job dependencies.</li><li>Environments provide production secrets and approval protection.</li></ol>
+<h2>21. Codex Prompt — Production GitHub Actions CI/CD</h2><p>Act as a senior CI/CD, GitHub Actions, AWS, Docker, Terraform, DevOps, and security engineer. Help design a production delivery pipeline for a Node.js and TypeScript application.</p>
+<ul><li>Explain workflows, triggers, jobs, runners, permissions, caching, artifacts, Docker, OIDC, ECR, ECS, Terraform, environments, approvals, observability, rollback, and cost.</li><li>Provide safe YAML, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not deploy to production or expose secrets without explicit approval.</li></ul>
+<h2>22. GitHub Actions Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Workflow YAML</td><td>P0</td></tr><tr><td>2</td><td>Events and Triggers</td><td>P0</td></tr><tr><td>3</td><td>Jobs and Steps</td><td>P0</td></tr><tr><td>4</td><td>Runners</td><td>P0</td></tr><tr><td>5</td><td>Actions and Reuse</td><td>P0</td></tr><tr><td>6</td><td>Node.js CI</td><td>P0</td></tr><tr><td>7</td><td>Docker Builds</td><td>P0</td></tr><tr><td>8</td><td>Artifacts and Cache</td><td>P0</td></tr><tr><td>9</td><td>Secrets and Environments</td><td>P0</td></tr><tr><td>10</td><td>AWS OIDC</td><td>P0</td></tr><tr><td>11</td><td>ECR and ECS</td><td>P0</td></tr><tr><td>12</td><td>Terraform CI/CD</td><td>P0</td></tr><tr><td>13</td><td>Security</td><td>P0</td></tr><tr><td>14</td><td>Approvals and Rollback</td><td>P0</td></tr><tr><td>15</td><td>Cost and Operations</td><td>P1</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>GitHub Actions automates the software delivery lifecycle. To become production-ready, master workflow YAML, triggers, jobs, runners, caching, Docker builds, AWS OIDC, ECR, ECS deployment, Terraform validation, and production approval controls.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

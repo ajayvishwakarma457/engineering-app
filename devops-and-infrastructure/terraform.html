@@ -1,23 +1,166 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Terraform | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terraform | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Terraform</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Terraform — Complete Developer Guide</h1>
+<p>Terraform is an infrastructure-as-code tool for defining, provisioning, changing, and versioning cloud and infrastructure resources through declarative configuration.</p>
+<p><strong>Priority:</strong> P0 — Essential for AWS engineers, DevOps, platform engineering, and production infrastructure automation.</p>
+<h2>1. Terraform Production Architecture</h2>
+<p>A typical workflow defines AWS networking, IAM, compute, databases, storage, and observability in HCL, reviews a plan, applies approved changes, and stores state in a protected remote backend.</p>
+<h2>2. Important Terraform Components</h2>
+<table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Terraform CLI</td><td>Initializes, plans, applies, and destroys infrastructure</td></tr><tr><td>HCL</td><td>Configuration language</td></tr><tr><td>Provider</td><td>Connects Terraform to a platform or API</td></tr><tr><td>Resource</td><td>Manages an infrastructure object</td></tr><tr><td>Data source</td><td>Reads existing information</td></tr><tr><td>Variable</td><td>Parameterizes configuration</td></tr><tr><td>Output</td><td>Exposes useful values</td></tr><tr><td>Module</td><td>Reusable infrastructure package</td></tr><tr><td>State</td><td>Maps configuration to real resources</td></tr><tr><td>Backend</td><td>Stores state and locking configuration</td></tr></tbody></table>
+<h2>3. Terraform vs Ansible vs Kubernetes</h2>
+<table><thead><tr><th>Tool</th><th>Primary focus</th></tr></thead><tbody><tr><td>Terraform</td><td>Provision infrastructure</td></tr><tr><td>Ansible</td><td>Configure hosts and run operational tasks</td></tr><tr><td>Kubernetes</td><td>Orchestrate container workloads</td></tr></tbody></table>
+<h2>4. Terraform Workflow</h2>
+<pre><code>terraform init
+terraform fmt
+terraform validate
+terraform plan
+terraform apply
+terraform output
+terraform destroy</code></pre>
+<p>Review plans carefully, especially before applying or destroying production resources. Use approval gates for shared environments.</p>
+<h2>5. Terraform Project Structure</h2>
+<pre><code>infrastructure/
+  versions.tf
+  providers.tf
+  main.tf
+  variables.tf
+  outputs.tf
+  locals.tf
+  backend.tf
+  modules/
+    network/
+    compute/
+    database/
+  environments/
+    dev/
+    staging/
+    production/</code></pre>
+<h2>6. First Terraform Example — Create an S3 Bucket</h2>
+<pre><code>terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+resource "aws_s3_bucket" "assets" {
+  bucket = "example-engineering-assets"
+}
+
+output "bucket_name" {
+  value = aws_s3_bucket.assets.bucket
+}</code></pre>
+<pre><code>terraform init
+terraform plan
+terraform apply</code></pre>
+<h2>7. Resource vs Data Source</h2>
+<p>A resource creates or manages an object. A data source reads an object managed elsewhere.</p>
+<pre><code>data "aws_vpc" "default" {
+  default = true
+}
+
+resource "aws_security_group" "api" {
+  name   = "api"
+  vpc_id = data.aws_vpc.default.id
+}</code></pre>
+<h2>8. Terraform Variables</h2>
+<pre><code>variable "environment" {
+  type    = string
+  default = "dev"
+}
+
+variable "instance_count" {
+  type = number
+}
+
+resource "aws_instance" "api" {
+  count = var.instance_count
+  tags = {
+    Environment = var.environment
+  }
+}</code></pre>
+<p>Use variable validation, environment-specific values, and sensitive variables for secrets. Do not commit secret values in <code>.tfvars</code> files.</p>
+<h2>9. Terraform State — Critical Concept</h2>
+<p>State records resource identities, attributes, dependencies, and metadata so Terraform can compare desired configuration with real infrastructure. Protect it like sensitive production data.</p>
+<h2>10. Remote State Using Amazon S3</h2>
+<pre><code>terraform {
+  backend "s3" {
+    bucket         = "company-terraform-state"
+    key            = "production/terraform.tfstate"
+    region         = "ap-south-1"
+    dynamodb_table = "terraform-locks"
+    encrypt        = true
+  }
+}</code></pre>
+<p>Use a protected bucket, encryption, access controls, versioning, and state locking. Never edit shared state manually without a recovery plan.</p>
+<h2>11. Terraform Plan Simulator</h2>
+<p><code>terraform plan</code> previews additions, changes, and destructions. Treat the plan as the review artifact and confirm that every destructive action is intentional.</p>
+<h2>12. Terraform Modules</h2>
+<pre><code>module "network" {
+  source              = "./modules/network"
+  environment         = var.environment
+  cidr_block          = "10.0.0.0/16"
+  availability_zones  = ["ap-south-1a", "ap-south-1b"]
+}
+
+output "vpc_id" {
+  value = module.network.vpc_id
+}</code></pre>
+<p>Modules should have clear inputs, outputs, documentation, versioning, and ownership.</p>
+<h2>13. count vs for_each</h2>
+<table><thead><tr><th>Meta-argument</th><th>Use</th></tr></thead><tbody><tr><td><code>count</code></td><td>Simple numeric repetition</td></tr><tr><td><code>for_each</code></td><td>Stable keys and maps or sets</td></tr></tbody></table>
+<p><code>for_each</code> is often safer when individual instances need stable identities.</p>
+<h2>14. Terraform Dependencies</h2>
+<p>Terraform infers dependencies from references. Use <code>depends_on</code> only when an implicit dependency cannot express the ordering requirement.</p>
+<h2>15. Terraform Lifecycle Rules</h2>
+<pre><code>resource "aws_instance" "api" {
+  lifecycle {
+    create_before_destroy = true
+    prevent_destroy       = true
+    ignore_changes        = [tags]
+  }
+}</code></pre>
+<p>Use lifecycle rules carefully; <code>prevent_destroy</code> can block legitimate changes and <code>ignore_changes</code> can hide drift.</p>
+<h2>16. Terraform Drift Detection</h2>
+<p>Drift occurs when infrastructure changes outside Terraform. Run plans regularly, investigate differences, and decide whether to import, update code, or revert the external change.</p>
+<h2>17. Terraform Import</h2>
+<pre><code>terraform import aws_s3_bucket.assets existing-bucket
+terraform plan</code></pre>
+<p>Import associates an existing resource with a Terraform address; it does not automatically produce complete configuration.</p>
+<h2>18. Terraform + GitHub Actions + AWS OIDC</h2>
+<p>CI should run formatting, validation, security checks, and plans on pull requests. Apply only from protected branches with approval. Prefer short-lived AWS OIDC credentials instead of long-lived access keys.</p>
+<pre><code>terraform fmt -check
+terraform init -backend=false
+terraform validate
+terraform plan -out=tfplan</code></pre>
+<h2>19. Terraform Security Best Practices</h2>
+<ul><li>Use least-privilege IAM for Terraform and workloads.</li><li>Protect remote state with encryption, locking, versioning, and access controls.</li><li>Keep secrets out of source control and plans where possible.</li><li>Pin provider and module versions.</li><li>Scan configuration for misconfigurations and exposed secrets.</li><li>Review plans and require approvals for production.</li><li>Use separate accounts or state for environments.</li><li>Enable audit logging and back up state.</li></ul>
+<h2>20. Terraform vs CloudFormation vs Pulumi</h2>
+<table><thead><tr><th>Tool</th><th>Characteristics</th></tr></thead><tbody><tr><td>Terraform</td><td>Multi-provider, declarative HCL, broad ecosystem</td></tr><tr><td>CloudFormation</td><td>AWS-native service and resource integration</td></tr><tr><td>Pulumi</td><td>Infrastructure using general-purpose languages</td></tr></tbody></table>
+<h2>21. Terraform Knowledge Check</h2>
+<ol><li>The command that previews infrastructure changes is <strong><code>terraform plan</code></strong>.</li><li>Terraform state tracks managed resources and their attributes.</li><li>A remote backend supports collaboration, protection, and locking.</li><li>Before applying production changes, review and approve the plan.</li></ol>
+<h2>22. Codex Prompt — Production Terraform Infrastructure</h2>
+<p>Act as a senior Terraform, AWS, DevOps, security, and platform engineer. Help design, provision, secure, review, and troubleshoot production infrastructure as code.</p>
+<ul><li>Explain providers, resources, data sources, variables, modules, state, remote backends, IAM, drift, imports, CI/CD, testing, and rollback.</li><li>Provide safe HCL, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not destroy resources, rotate credentials, or modify production infrastructure without explicit approval.</li></ul>
+<h2>23. Terraform Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Terraform Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>HCL Syntax</td><td>P0</td></tr><tr><td>3</td><td>Providers</td><td>P0</td></tr><tr><td>4</td><td>Resources and Data Sources</td><td>P0</td></tr><tr><td>5</td><td>Variables and Outputs</td><td>P0</td></tr><tr><td>6</td><td>Plan and Apply</td><td>P0</td></tr><tr><td>7</td><td>State</td><td>P0</td></tr><tr><td>8</td><td>Remote Backends and Locking</td><td>P0</td></tr><tr><td>9</td><td>Modules</td><td>P0</td></tr><tr><td>10</td><td>count and for_each</td><td>P0</td></tr><tr><td>11</td><td>Dependencies and Lifecycle</td><td>P0</td></tr><tr><td>12</td><td>Drift and Import</td><td>P0</td></tr><tr><td>13</td><td>Security</td><td>P0</td></tr><tr><td>14</td><td>CI/CD and OIDC</td><td>P0</td></tr><tr><td>15</td><td>Production Operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Terraform manages cloud infrastructure through code. To become production-ready, master HCL, providers, resources, variables, modules, state, remote backends, plan/apply workflows, drift detection, IAM security, and CI/CD.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

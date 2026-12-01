@@ -1,23 +1,94 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>A/B Deployment | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A/B Deployment | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>A/B Deployment</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>A/B Deployment — Complete Developer Guide</h1>
+<p>A/B Deployment routes different users or cohorts to different application experiences so teams can compare outcomes under controlled conditions. It combines traffic assignment, feature flags, analytics, statistical evaluation, and safety guardrails.</p>
+<p><strong>Priority:</strong> P0 — Important for software engineering, product experimentation, feature flags, analytics, CI/CD, and production systems.</p>
+<h2>1. A/B Deployment Architecture</h2>
+<p>Users are assigned to a stable control group A or treatment group B. The assignment service or feature-flag system preserves the cohort, while the application records exposure and outcome events.</p>
+<h2>2. How A/B Deployment Works</h2>
+<ol><li>Define the hypothesis, audience, variants, duration, and success metrics.</li><li>Assign users deterministically to A or B.</li><li>Serve the assigned experience consistently.</li><li>Track exposure, conversion, latency, errors, and guardrails.</li><li>Analyze results for practical and statistical significance.</li><li>Promote, iterate, or disable the treatment.</li></ol>
+<h2>3. Real-World Example — Movie Recommendations</h2>
+<p>Group A receives the existing recommendation ranking and Group B receives a new ranking model. Measure click-through, watch-start rate, completion, latency, error rate, and user retention while protecting against poor-quality or harmful recommendations.</p>
+<h2>4. A/B Traffic Split Simulator</h2>
+<p>Practice assigning stable users to control and treatment, changing traffic percentages, recording exposures, and observing conversion and guardrail metrics. Random reassignment can contaminate results.</p>
+<h2>5. A/B Deployment vs Canary vs Blue-Green</h2>
+<table><thead><tr><th>Strategy</th><th>Assignment</th><th>Primary goal</th></tr></thead><tbody><tr><td>A/B</td><td>Users or cohorts</td><td>Compare product or behavior outcomes</td></tr><tr><td>Canary</td><td>Traffic percentage</td><td>Validate a release gradually</td></tr><tr><td>Blue-green</td><td>Complete environment</td><td>Controlled cutover and rollback</td></tr></tbody></table>
+<h2>6. A/B Deployment with Node.js and TypeScript</h2>
+<pre><code>function assignVariant(userId: string): "A" | "B" {
+  const bucket = stableHash(userId + ":recommendation-test") % 100;
+  return bucket < 50 ? "A" : "B";
+}
+
+const variant = assignVariant(user.id);
+const recommendations = variant === "B"
+  ? getNewRecommendations(user)
+  : getControlRecommendations(user);</code></pre>
+<p>Use a stable identity, experiment key, assignment version, exposure event, and server-side enforcement for sensitive decisions.</p>
+<h2>7. React Native Bare CLI Feature Flag Example</h2>
+<pre><code>const variant = await featureFlags.get("recommendation-test", {
+  userId,
+  defaultValue: "A"
+});
+
+return variant === "B"
+  ? <NewRecommendations />
+  : <ControlRecommendations />;</code></pre>
+<p>Keep defaults safe, avoid exposing secret rules in the client, and handle offline and assignment failures deterministically.</p>
+<h2>8. A/B Deployment with AWS</h2>
+<p>Use CloudFront, ALB, API Gateway, Lambda aliases, ECS routing, or a feature-flag service to assign users. Store assignments and events in a durable analytics system, and use CloudWatch for technical guardrails.</p>
+<h2>9. A/B Testing Metrics</h2>
+<table><thead><tr><th>Metric type</th><th>Examples</th></tr></thead><tbody><tr><td>Primary outcome</td><td>Conversion, watch start, purchase, retention</td></tr><tr><td>Engagement</td><td>Clicks, sessions, completion, time spent</td></tr><tr><td>Technical</td><td>Latency, errors, crashes, availability</td></tr><tr><td>Guardrail</td><td>Uninstalls, complaints, failed payments, support contacts</td></tr><tr><td>Data quality</td><td>Exposure count, assignment stability, event completeness</td></tr></tbody></table>
+<h2>10. A/B Experiment Results Simulator</h2>
+<p>Compare sample counts, conversion rates, confidence intervals, technical health, and guardrail regressions. Do not stop an experiment only because an early random fluctuation looks favorable.</p>
+<h2>11. Statistical Significance Explained</h2>
+<p>Statistical significance estimates whether an observed difference is unlikely under a no-effect assumption. Also consider effect size, confidence intervals, power, sample ratio mismatch, multiple comparisons, experiment duration, and practical value.</p>
+<h2>12. A/B Deployment with Feature Flags</h2>
+<pre><code>if (flags.isEnabled("new-checkout", {
+  userId,
+  percentage: 10
+})) {
+  return newCheckout();
+}
+return existingCheckout();</code></pre>
+<p>Feature flags separate code deployment from activation. Give every flag an owner, expiry date, audit trail, safe default, and removal plan.</p>
+<h2>13. Event Tracking for A/B Experiments</h2>
+<pre><code>track("experiment_exposure", {
+  experiment: "recommendation-test",
+  variant: "B",
+  userId,
+  assignmentVersion: "2026-12-01"
+});
+
+track("recommendation_clicked", {
+  experiment: "recommendation-test",
+  variant: "B",
+  itemId
+});</code></pre>
+<p>Record exposure before outcome events, use consistent identifiers, avoid duplicate events, and protect personal data.</p>
+<h2>14. A/B Deployment and Backend Compatibility</h2>
+<p>Both variants may call the same backend and database. Use backward-compatible APIs, additive schema changes, versioned contracts, idempotency, and careful handling of caches, queues, and scheduled jobs.</p>
+<h2>15. Common A/B Deployment Mistakes</h2>
+<ul><li>Reassigning users between variants.</li><li>Starting without a hypothesis or primary metric.</li><li>Changing the experiment while it is running.</li><li>Ignoring guardrail metrics and technical regressions.</li><li>Counting users without confirmed exposure.</li><li>Stopping early based on noisy results.</li><li>Running overlapping experiments that interfere.</li><li>Keeping stale feature flags indefinitely.</li></ul>
+<h2>16. When Should You Use A/B Deployment?</h2>
+<ul><li>Product and UX experiments.</li><li>Recommendation, ranking, search, or pricing changes.</li><li>Feature rollout where user outcomes matter.</li><li>Performance or implementation comparisons with safe metrics.</li><li>Changes where stable cohort assignment is possible.</li></ul>
+<h2>17. A/B Deployment Knowledge Check</h2>
+<ol><li>The primary purpose is controlled comparison of application experiences.</li><li>Stable assignment prevents users from switching variants and contaminating results.</li><li>Define hypothesis, audience, variants, metrics, guardrails, sample size, and duration first.</li><li>A guardrail metric protects against unacceptable side effects or regressions.</li><li>Higher observed conversion alone does not prove B is better.</li></ol>
+<h2>18. Codex Prompt — Production A/B Deployment</h2>
+<p>Act as a senior experimentation, product, analytics, Node.js, React Native, AWS, CI/CD, and DevOps engineer. Help design, implement, analyze, and safely operate a production A/B deployment.</p>
+<ul><li>Explain stable assignment, feature flags, event tracking, metrics, statistical evaluation, guardrails, privacy, backend compatibility, rollout, and cleanup.</li><li>Provide safe code, configurations, explanations, validation steps, and production-ready recommendations.</li><li>Do not expose user data or activate production experiments without explicit approval.</li></ul>
+<h2>19. A/B Deployment Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Experiment Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Hypotheses and Metrics</td><td>P0</td></tr><tr><td>3</td><td>Stable Assignment</td><td>P0</td></tr><tr><td>4</td><td>Feature Flags</td><td>P0</td></tr><tr><td>5</td><td>Node.js Implementation</td><td>P0</td></tr><tr><td>6</td><td>React Native Implementation</td><td>P0</td></tr><tr><td>7</td><td>Event Tracking</td><td>P0</td></tr><tr><td>8</td><td>Statistical Evaluation</td><td>P0</td></tr><tr><td>9</td><td>Guardrails</td><td>P0</td></tr><tr><td>10</td><td>AWS Delivery</td><td>P0</td></tr><tr><td>11</td><td>Privacy and Data Quality</td><td>P0</td></tr><tr><td>12</td><td>Experiment Operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>A/B Deployment determines which application experience performs better through controlled experiments. It is most valuable with stable user assignment, feature flags, reliable analytics, statistical evaluation, and safety guardrails.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

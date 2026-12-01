@@ -1,23 +1,69 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Load Balancers | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Load Balancers | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Load Balancers</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Load Balancers — Complete Developer Guide</h1>
+<p>A load balancer distributes client traffic across backend targets such as servers, containers, Pods, or functions. It improves availability, capacity, failover, and controlled scaling.</p>
+<p><strong>Priority:</strong> P0 — Essential for system design, Node.js backend development, AWS, microservices, Kubernetes, and production infrastructure.</p>
+<h2>1. Production Load Balancer Architecture</h2>
+<p>A typical architecture is clients → DNS → load balancer → target group → application instances across multiple availability zones → databases and supporting services.</p>
+<h2>2. Why Do We Need Load Balancers?</h2>
+<ul><li>Distribute traffic across multiple targets.</li><li>Remove unhealthy targets from service.</li><li>Support horizontal scaling and rolling deployments.</li><li>Provide a stable public endpoint.</li><li>Terminate TLS and route by host or path.</li><li>Improve availability across zones.</li><li>Centralize access logs, metrics, and connection policies.</li></ul>
+<h2>3. Types of Load Balancers</h2>
+<table><thead><tr><th>Type</th><th>Layer</th><th>Typical use</th></tr></thead><tbody><tr><td>Layer 4</td><td>Transport</td><td>TCP/UDP connections and high-throughput pass-through</td></tr><tr><td>Layer 7</td><td>Application</td><td>HTTP/HTTPS routing, headers, cookies, and paths</td></tr><tr><td>Global</td><td>Cross-region or edge</td><td>Global routing and latency-aware traffic management</td></tr><tr><td>Internal</td><td>Private network</td><td>Service-to-service traffic</td></tr><tr><td>External</td><td>Public network</td><td>Internet-facing applications</td></tr></tbody></table>
+<h2>4. AWS Load Balancer Types</h2>
+<table><thead><tr><th>AWS service</th><th>Best fit</th></tr></thead><tbody><tr><td>Application Load Balancer</td><td>HTTP/HTTPS host and path routing</td></tr><tr><td>Network Load Balancer</td><td>High-performance TCP/UDP and static IP needs</td></tr><tr><td>Gateway Load Balancer</td><td>Inline security appliances</td></tr><tr><td>Classic Load Balancer</td><td>Legacy workloads; avoid for new designs where possible</td></tr></tbody></table>
+<h2>5. Load Balancing Algorithms</h2>
+<table><thead><tr><th>Algorithm</th><th>Behavior</th></tr></thead><tbody><tr><td>Round robin</td><td>Cycles through targets</td></tr><tr><td>Weighted routing</td><td>Sends traffic in configured proportions</td></tr><tr><td>Least connections</td><td>Prefers targets with fewer active connections</td></tr><tr><td>IP hash</td><td>Uses client identity for stable distribution</td></tr><tr><td>Latency or geography</td><td>Chooses based on location or response time</td></tr></tbody></table>
+<h2>6. Load Balancing Simulator</h2>
+<p>Practice sending requests across healthy targets, changing weights, marking a target unhealthy, and observing traffic redistribution.</p>
+<h2>7. Health Checks and Failover</h2>
+<pre><code>GET /health
+200 OK</code></pre>
+<p>Health checks should be fast, dependency-aware, and designed to represent whether the target can safely receive traffic. When a target becomes unhealthy, the balancer should stop routing new requests to it and restore it only after recovery checks pass.</p>
+<h2>8. Load Balancers and High Availability</h2>
+<p>Use multiple availability zones, redundant targets, autoscaling, capacity headroom, zone-aware design, backups, and tested recovery procedures. A load balancer is not a substitute for resilient databases or healthy application code.</p>
+<h2>9. Load Balancer + AWS ECS Fargate</h2>
+<p>An ALB can route to ECS target groups while Fargate tasks scale horizontally. Configure listeners, target groups, health checks, security groups, deployment behavior, task ports, and graceful shutdown.</p>
+<pre><code>Client → ALB listener :443 → target group → ECS task :3000</code></pre>
+<h2>10. Load Balancer + Kubernetes</h2>
+<p>Kubernetes Services expose workloads inside or outside the cluster. Ingress controllers provide Layer 7 routing, while cloud integrations can provision external load balancers.</p>
+<pre><code>kubectl get svc
+kubectl get ingress
+kubectl describe ingress movie-api</code></pre>
+<h2>11. Load Balancer vs Reverse Proxy vs API Gateway</h2>
+<table><thead><tr><th>Component</th><th>Primary role</th></tr></thead><tbody><tr><td>Load balancer</td><td>Distribute traffic and perform health-based failover</td></tr><tr><td>Reverse proxy</td><td>Proxy requests and apply edge policies</td></tr><tr><td>API gateway</td><td>Manage API authentication, quotas, transformations, and lifecycle</td></tr></tbody></table>
+<p>Products can combine these responsibilities. Choose based on protocol, routing, policy, scale, and operations.</p>
+<h2>12. Load Balancer Performance Calculations</h2>
+<p>At constant traffic, if three identical servers share traffic evenly and one fails, the remaining two receive approximately half the total traffic each. Capacity planning must include peak requests, concurrent connections, response size, TLS overhead, target latency, and failure headroom.</p>
+<pre><code>average target load = total traffic / healthy target count
+required capacity = peak traffic × safety factor</code></pre>
+<h2>13. Security Best Practices</h2>
+<ul><li>Use HTTPS and modern TLS for public traffic.</li><li>Restrict listener and target security-group rules.</li><li>Keep targets private where possible.</li><li>Validate forwarded headers and preserve client identity correctly.</li><li>Apply WAF, rate limiting, request-size limits, and authentication where needed.</li><li>Use health endpoints that do not disclose sensitive information.</li><li>Enable access logs, audit trails, and alerting.</li><li>Patch self-managed components and use least privilege.</li></ul>
+<h2>14. AWS Load Balancer Monitoring</h2>
+<table><thead><tr><th>Metric</th><th>What it reveals</th></tr></thead><tbody><tr><td>HealthyHostCount</td><td>Available targets</td></tr><tr><td>UnHealthyHostCount</td><td>Failed health checks</td></tr><tr><td>RequestCount</td><td>Traffic volume</td></tr><tr><td>TargetResponseTime</td><td>Backend latency</td></tr><tr><td>HTTPCode_Target_5XX_Count</td><td>Backend failures</td></tr><tr><td>RejectedConnectionCount</td><td>Connection pressure or policy issues</td></tr></tbody></table>
+<h2>15. Common Load Balancer Problems</h2>
+<table><thead><tr><th>Problem</th><th>Checks</th></tr></thead><tbody><tr><td>503 unavailable</td><td>Healthy targets, listeners, and target registration</td></tr><tr><td>502 bad gateway</td><td>Target port, protocol, network, and application process</td></tr><tr><td>504 timeout</td><td>Target latency, timeouts, database, and network paths</td></tr><tr><td>Health checks fail</td><td>Path, status code, security groups, and bind address</td></tr><tr><td>Uneven traffic</td><td>Algorithm, weights, keep-alive, and target capacity</td></tr><tr><td>TLS error</td><td>Certificate, listener, hostname, and protocol settings</td></tr></tbody></table>
+<pre><code>curl -v https://api.example.com/health
+ss -tuln
+kubectl get endpoints movie-api
+aws elbv2 describe-target-health --target-group-arn TARGET_GROUP_ARN</code></pre>
+<h2>16. Load Balancer Knowledge Check</h2>
+<ol><li>The primary purpose is distributing traffic across backend targets.</li><li>AWS ALB is commonly used for HTTP path routing.</li><li>Unhealthy targets should be removed from routing until recovery.</li><li>Layer 4 is primarily associated with TCP and UDP balancing.</li><li>If one of three identical servers fails, the remaining servers receive more traffic at constant demand.</li></ol>
+<h2>17. Codex Prompt — Production Load Balancer Architecture</h2>
+<p>Act as a senior AWS, networking, system design, Kubernetes, Docker, and DevOps engineer. Help design, secure, monitor, and troubleshoot production load-balancing architecture.</p>
+<ul><li>Explain Layer 4 and Layer 7, algorithms, health checks, target groups, TLS, failover, multi-AZ design, ECS, Kubernetes, WAF, monitoring, and capacity planning.</li><li>Provide safe configurations, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not change production listeners, target groups, security groups, or infrastructure without explicit approval.</li></ul>
+<h2>18. Load Balancer Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Load Balancer Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Layer 4 vs Layer 7</td><td>P0</td></tr><tr><td>3</td><td>Algorithms</td><td>P0</td></tr><tr><td>4</td><td>Health Checks</td><td>P0</td></tr><tr><td>5</td><td>Failover</td><td>P0</td></tr><tr><td>6</td><td>AWS ALB</td><td>P0</td></tr><tr><td>7</td><td>AWS NLB</td><td>P0</td></tr><tr><td>8</td><td>ECS and Fargate</td><td>P0</td></tr><tr><td>9</td><td>Kubernetes Ingress</td><td>P0</td></tr><tr><td>10</td><td>TLS and Security</td><td>P0</td></tr><tr><td>11</td><td>Monitoring</td><td>P0</td></tr><tr><td>12</td><td>Capacity Planning</td><td>P0</td></tr><tr><td>13</td><td>Troubleshooting</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Load balancers improve reliability by distributing traffic among backend instances and avoiding targets detected as unhealthy. Master Layer 4 vs Layer 7, algorithms, health checks, target groups, failover, autoscaling, and multi-AZ architecture.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

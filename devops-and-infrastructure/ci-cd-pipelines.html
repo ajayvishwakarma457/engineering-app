@@ -1,23 +1,76 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>CI/CD Pipelines | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CI/CD Pipelines | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>CI/CD Pipelines</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>CI/CD Pipelines — Complete Developer Guide</h1>
+<p>A CI/CD pipeline automates the process of moving code from development through validation, packaging, release, deployment, and production monitoring.</p>
+<p><strong>Priority:</strong> P0 — Essential for software engineering, AWS, DevOps, Docker, Kubernetes, and production deployments.</p>
+<h2>1. Production CI/CD Architecture</h2>
+<p>A production pipeline commonly runs on pull requests and protected branches: checkout → install → lint → test → security scan → build → package → publish → approval → deploy → smoke test → monitor and roll back when necessary.</p>
+<h2>2. CI vs Continuous Delivery vs Continuous Deployment</h2>
+<table><thead><tr><th>Practice</th><th>Meaning</th></tr></thead><tbody><tr><td>Continuous Integration</td><td>Frequently merge code and automatically validate it</td></tr><tr><td>Continuous Delivery</td><td>Keep changes deployable and ready for an approved release</td></tr><tr><td>Continuous Deployment</td><td>Automatically deploy passing changes to production</td></tr></tbody></table>
+<h2>3. Important CI/CD Components</h2>
+<table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Source control</td><td>Stores code and change history</td></tr><tr><td>Trigger</td><td>Starts a pipeline</td></tr><tr><td>Runner</td><td>Executes pipeline jobs</td></tr><tr><td>Build</td><td>Compiles and packages code</td></tr><tr><td>Test</td><td>Verifies behavior</td></tr><tr><td>Artifact</td><td>Stores deployable output</td></tr><tr><td>Registry</td><td>Stores images and packages</td></tr><tr><td>Environment</td><td>Represents a deployment target</td></tr><tr><td>Approval</td><td>Controls sensitive releases</td></tr><tr><td>Observability</td><td>Measures pipeline and application health</td></tr></tbody></table>
+<h2>4. Types of CI/CD Tools</h2>
+<table><thead><tr><th>Tool</th><th>Use</th></tr></thead><tbody><tr><td>GitHub Actions</td><td>Repository-integrated automation</td></tr><tr><td>GitLab CI/CD</td><td>GitLab pipeline automation</td></tr><tr><td>Jenkins</td><td>Extensible self-managed automation</td></tr><tr><td>CircleCI</td><td>Hosted CI/CD</td></tr><tr><td>AWS CodePipeline</td><td>AWS delivery orchestration</td></tr><tr><td>Argo CD</td><td>Kubernetes GitOps delivery</td></tr></tbody></table>
+<h2>5. CI/CD Pipeline Stages</h2>
+<ol><li>Checkout source code.</li><li>Install deterministic dependencies.</li><li>Run formatting, linting, and static analysis.</li><li>Run unit, integration, and end-to-end tests.</li><li>Scan dependencies, source, images, and IaC.</li><li>Build and package the application.</li><li>Publish immutable artifacts or images.</li><li>Deploy with approvals and health checks.</li><li>Monitor and roll back when required.</li></ol>
+<h2>6. CI/CD for Node.js + TypeScript</h2>
+<pre><code>name: Node CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build</code></pre>
+<p>Use lockfiles, reproducible installs, test databases or service containers where needed, and publish build output only after validation passes.</p>
+<h2>7. Docker Build Stage</h2>
+<pre><code>docker build -t movie-api:release .
+docker run --rm -p 3000:3000 movie-api:release
+docker tag movie-api:release REGISTRY/movie-api:release
+docker push REGISTRY/movie-api:release</code></pre>
+<p>Use multi-stage builds, non-root users, pinned base images, image scanning, and immutable commit-based tags.</p>
+<h2>8. CI/CD + AWS Deployment Architecture</h2>
+<p>A common AWS flow is GitHub Actions → OIDC IAM role → ECR image → ECS task definition → ECS service or Fargate deployment → load balancer health checks → CloudWatch logs and metrics.</p>
+<h2>9. CI/CD Pipeline Simulator</h2>
+<p>Practice the state transitions from pending to running, passed or failed, approved, deployed, healthy, and rolled back. A failed test must stop later release stages.</p>
+<h2>10. CI/CD Deployment Strategies</h2>
+<table><thead><tr><th>Strategy</th><th>Approach</th></tr></thead><tbody><tr><td>Rolling</td><td>Gradually replace old instances</td></tr><tr><td>Blue-green</td><td>Switch traffic between complete environments</td></tr><tr><td>Canary</td><td>Initially send limited traffic to the new release</td></tr><tr><td>Recreate</td><td>Stop the old version before starting the new one</td></tr><tr><td>Feature flags</td><td>Deploy code separately from feature activation</td></tr></tbody></table>
+<h2>11. CI/CD Rollback Architecture</h2>
+<p>Keep previous images and artifacts available, record deployment versions, use health checks and alarms, and make rollback an tested operation. Roll back application code, configuration, and infrastructure safely as a coordinated change.</p>
+<h2>12. CI/CD Security Best Practices</h2>
+<ul><li>Use least-privilege pipeline permissions.</li><li>Prefer OIDC and short-lived cloud credentials.</li><li>Protect branches, environments, and production approvals.</li><li>Pin and review third-party actions.</li><li>Keep secrets out of logs, artifacts, repositories, and images.</li><li>Scan dependencies, containers, IaC, and source code.</li><li>Do not run untrusted code on privileged self-hosted runners.</li><li>Audit pipeline changes and restrict deployment roles.</li></ul>
+<h2>13. CI/CD Monitoring and Production Metrics</h2>
+<table><thead><tr><th>Metric</th><th>Why it matters</th></tr></thead><tbody><tr><td>Deployment frequency</td><td>Delivery throughput</td></tr><tr><td>Lead time for changes</td><td>Speed from commit to production</td></tr><tr><td>Change failure rate</td><td>Release quality</td></tr><tr><td>Mean time to recovery</td><td>Recovery effectiveness</td></tr><tr><td>Pipeline duration</td><td>Developer feedback speed</td></tr><tr><td>Queue time</td><td>Runner capacity</td></tr><tr><td>Rollback rate</td><td>Deployment stability</td></tr></tbody></table>
+<h2>14. CI/CD for React Native</h2>
+<p>Mobile pipelines can install dependencies, run tests and lint, build Android and iOS artifacts, sign them securely, upload to internal testing, and release through controlled stores. Protect signing keys and separate development, staging, and production credentials.</p>
+<h2>15. Common CI/CD Failures</h2>
+<table><thead><tr><th>Failure</th><th>Checks</th></tr></thead><tbody><tr><td>Dependency installation fails</td><td>Lockfile, Node version, registry, and cache</td></tr><tr><td>Tests fail only in CI</td><td>Environment variables, time zones, services, and isolation</td></tr><tr><td>Image cannot start</td><td>Command, port, user, environment, and logs</td></tr><tr><td>Deployment is unhealthy</td><td>Task status, target health, routes, probes, and logs</td></tr><tr><td>Credentials fail</td><td>OIDC trust, IAM permissions, region, and secrets</td></tr><tr><td>Pipeline is too slow</td><td>Cache, parallel jobs, artifacts, and runner capacity</td></tr></tbody></table>
+<h2>16. CI/CD Knowledge Check</h2>
+<ol><li>Continuous Integration automates validation of frequently merged changes.</li><li>Amazon ECR stores Docker images in AWS.</li><li>Canary deployment initially sends limited traffic to a new release.</li><li>OIDC avoids long-lived AWS credentials in GitHub Actions.</li><li>A failed health check should stop or roll back the deployment.</li></ol>
+<h2>17. Codex Prompt — Production CI/CD Pipeline</h2>
+<p>Act as a senior CI/CD, AWS, Docker, Kubernetes, Terraform, security, and DevOps engineer. Help design a production release pipeline for a Node.js and TypeScript application.</p>
+<ul><li>Explain tests, builds, artifacts, image registries, OIDC, ECR, ECS, approvals, deployment strategies, rollback, monitoring, and cost.</li><li>Provide safe pipeline YAML, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not deploy to production or expose secrets without explicit approval.</li></ul>
+<h2>18. CI/CD Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>CI/CD Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Git Branching</td><td>P0</td></tr><tr><td>3</td><td>Workflow YAML</td><td>P0</td></tr><tr><td>4</td><td>Testing Automation</td><td>P0</td></tr><tr><td>5</td><td>Builds and Artifacts</td><td>P0</td></tr><tr><td>6</td><td>Docker Pipelines</td><td>P0</td></tr><tr><td>7</td><td>Security Scanning</td><td>P0</td></tr><tr><td>8</td><td>AWS OIDC</td><td>P0</td></tr><tr><td>9</td><td>ECR and ECS</td><td>P0</td></tr><tr><td>10</td><td>Terraform Pipelines</td><td>P0</td></tr><tr><td>11</td><td>Approvals and Environments</td><td>P0</td></tr><tr><td>12</td><td>Deployment Strategies</td><td>P0</td></tr><tr><td>13</td><td>Rollback</td><td>P0</td></tr><tr><td>14</td><td>Monitoring</td><td>P0</td></tr><tr><td>15</td><td>Production Operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>CI/CD pipelines automate moving code from development to production. Master automated testing, Docker builds, artifact management, AWS OIDC, ECR, ECS deployments, approvals, rollback strategies, and monitoring to build reliable release pipelines.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

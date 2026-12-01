@@ -1,23 +1,91 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>SSL/TLS | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSL/TLS | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>SSL/TLS</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>SSL/TLS — Complete Developer Guide</h1>
+<p>SSL/TLS secures network communication through encryption, authentication, and integrity protection. Modern applications use TLS for HTTPS, APIs, databases, internal services, mobile applications, and cloud infrastructure.</p>
+<p><strong>Priority:</strong> P0 — Essential for backend developers, AWS engineers, DevOps, system design, mobile applications, and production security.</p>
+<h2>1. SSL/TLS Production Architecture</h2>
+<p>A typical flow is client → DNS → TLS endpoint such as an AWS ALB, Nginx, or CDN → backend service. Certificates authenticate the endpoint while TLS protects data in transit.</p>
+<h2>2. Why Do We Need TLS?</h2>
+<ul><li>Encrypt traffic from eavesdroppers.</li><li>Authenticate the server identity.</li><li>Detect tampering through integrity protection.</li><li>Protect login credentials, tokens, personal data, and API payloads.</li><li>Meet browser, mobile, compliance, and production security requirements.</li></ul>
+<h2>3. HTTP vs HTTPS</h2>
+<table><thead><tr><th>HTTP</th><th>HTTPS</th></tr></thead><tbody><tr><td>Plain application traffic</td><td>HTTP protected by TLS</td></tr><tr><td>Vulnerable to interception and tampering</td><td>Provides confidentiality and integrity</td></tr><tr><td>Uses an HTTP URL</td><td>Uses an HTTPS URL and certificate</td></tr><tr><td>Usually port 80</td><td>Usually port 443</td></tr></tbody></table>
+<h2>4. SSL vs TLS</h2>
+<p>SSL is the older predecessor and is obsolete. Use modern TLS versions, normally TLS 1.2 or TLS 1.3, with current libraries and secure cipher configuration.</p>
+<h2>5. How the TLS Handshake Works</h2>
+<ol><li>Client sends supported protocol versions and cryptographic options.</li><li>Server selects parameters and sends its certificate.</li><li>Client validates the certificate chain, hostname, and validity.</li><li>Both sides establish shared session keys through the handshake.</li><li>Application data is exchanged using authenticated encryption.</li></ol>
+<h2>6. TLS Certificates</h2>
+<table><thead><tr><th>Certificate concept</th><th>Purpose</th></tr></thead><tbody><tr><td>Private key</td><td>Proves control of the certificate identity; keep secret</td></tr><tr><td>Leaf certificate</td><td>Identifies the hostname</td></tr><tr><td>Intermediate CA</td><td>Builds trust to a root CA</td></tr><tr><td>Root CA</td><td>Trusted anchor in clients and operating systems</td></tr><tr><td>SAN</td><td>Lists hostnames covered by a certificate</td></tr></tbody></table>
+<p>Certificates have expiration dates and must be renewed before expiry. Always configure the complete chain where required.</p>
+<h2>7. TLS Termination</h2>
+<p>TLS termination decrypts client traffic at a proxy, load balancer, CDN, or web server. Traffic to the backend may remain encrypted or use a private trusted connection depending on the threat model.</p>
+<h2>8. TLS with AWS Application Load Balancer</h2>
+<p>Attach an ACM certificate to an HTTPS listener, forward traffic to a target group, and redirect HTTP to HTTPS. Configure security groups, target health checks, TLS policies, and certificate renewal.</p>
+<pre><code>Client → ALB :443 → target group → ECS task :3000</code></pre>
+<h2>9. TLS with Nginx</h2>
+<pre><code>server {
+  listen 443 ssl;
+  server_name api.example.com;
+
+  ssl_certificate     /etc/letsencrypt/live/api.example.com/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/api.example.com/privkey.pem;
+
+  location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+}
+
+server {
+  listen 80;
+  server_name api.example.com;
+  return 301 https://$host$request_uri;
+}</code></pre>
+<pre><code>sudo nginx -t
+sudo systemctl reload nginx</code></pre>
+<h2>10. TLS with Node.js</h2>
+<pre><code>import https from "node:https";
+import fs from "node:fs";
+import app from "./app.js";
+
+https.createServer({
+  key: fs.readFileSync("/etc/tls/private/server.key"),
+  cert: fs.readFileSync("/etc/tls/certs/server.crt")
+}, app).listen(443);</code></pre>
+<p>Many production systems terminate TLS at a managed load balancer or reverse proxy and keep the application on a private network.</p>
+<h2>11. TLS 1.2 vs TLS 1.3</h2>
+<table><thead><tr><th>Version</th><th>Characteristics</th></tr></thead><tbody><tr><td>TLS 1.2</td><td>Widely supported and secure with modern configuration</td></tr><tr><td>TLS 1.3</td><td>Faster handshake and removes older insecure options</td></tr><tr><td>SSLv2, SSLv3, TLS 1.0, TLS 1.1</td><td>Obsolete; disable them</td></tr></tbody></table>
+<h2>12. TLS Configuration Simulator</h2>
+<p>Practice selecting a certificate, protocol policy, cipher configuration, redirect behavior, and renewal status. Production configurations should fail closed when certificates are invalid or expired.</p>
+<h2>13. What Is Mutual TLS (mTLS)?</h2>
+<p>In ordinary TLS, the client validates the server. With mTLS, the server also validates a client certificate. mTLS is useful for service-to-service authentication, private APIs, device identity, and zero-trust architectures.</p>
+<h2>14. TLS Certificate Pinning</h2>
+<p>Certificate or public-key pinning restricts a client to an expected identity. It can reduce some interception risks but makes certificate rotation and incident recovery harder. Use it only with a carefully designed update strategy.</p>
+<h2>15. Common SSL/TLS Errors</h2>
+<table><thead><tr><th>Error</th><th>Typical cause</th></tr></thead><tbody><tr><td>Certificate expired</td><td>Renewal or deployment was missed</td></tr><tr><td>Hostname mismatch</td><td>Certificate SAN does not cover the requested host</td></tr><tr><td>Unknown CA</td><td>Trust chain is missing or untrusted</td></tr><tr><td>Incomplete chain</td><td>Intermediate certificate was not served</td></tr><tr><td>Protocol version error</td><td>Client and server do not share an enabled version</td></tr><tr><td>Handshake failure</td><td>Incompatible policy, cipher, certificate, or client identity</td></tr><tr><td>Mixed content</td><td>HTTPS page requests HTTP resources</td></tr><tr><td>Connection refused</td><td>TLS listener is unavailable or blocked</td></tr></tbody></table>
+<pre><code>openssl s_client -connect api.example.com:443 -servername api.example.com
+curl -Iv https://api.example.com/health
+nginx -t
+openssl x509 -in server.crt -noout -text -dates</code></pre>
+<h2>16. SSL/TLS Security Best Practices</h2>
+<ul><li>Use TLS 1.2 or TLS 1.3 and disable obsolete protocols.</li><li>Use trusted certificates with correct hostnames and complete chains.</li><li>Automate renewal and monitor expiration.</li><li>Protect private keys with least-privilege access and secure storage.</li><li>Redirect HTTP to HTTPS and use HSTS only after validating the deployment.</li><li>Use secure cookies, certificate validation, and correct proxy headers.</li><li>Encrypt sensitive internal connections where the threat model requires it.</li><li>Never disable certificate verification in production.</li></ul>
+<h2>17. SSL/TLS Knowledge Check</h2>
+<ol><li>Modern HTTPS should use TLS 1.2 or TLS 1.3.</li><li>A certificate helps verify the server identity and hostname.</li><li>TLS termination means decrypting client traffic at a proxy or endpoint.</li><li>mTLS authenticates both the server and the client.</li><li>Production applications should not disable certificate verification.</li></ol>
+<h2>18. Codex Prompt — Production SSL/TLS Configuration</h2>
+<p>Act as a senior security, TLS, AWS, Nginx, Node.js, mobile, and DevOps engineer. Help design, configure, renew, monitor, and troubleshoot production TLS.</p>
+<ul><li>Explain certificates, trust chains, handshakes, TLS termination, ALB, Nginx, Node.js, mTLS, pinning, headers, renewal, and errors.</li><li>Provide safe configurations, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not expose private keys or disable certificate validation without explicit approval.</li></ul>
+<h2>19. SSL/TLS Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>HTTP and HTTPS</td><td>P0</td></tr><tr><td>2</td><td>TLS Handshake</td><td>P0</td></tr><tr><td>3</td><td>Certificates and CAs</td><td>P0</td></tr><tr><td>4</td><td>Certificate Chains</td><td>P0</td></tr><tr><td>5</td><td>TLS 1.2 and 1.3</td><td>P0</td></tr><tr><td>6</td><td>TLS Termination</td><td>P0</td></tr><tr><td>7</td><td>ALB and Nginx</td><td>P0</td></tr><tr><td>8</td><td>Node.js TLS</td><td>P0</td></tr><tr><td>9</td><td>mTLS</td><td>P0</td></tr><tr><td>10</td><td>Certificate Renewal</td><td>P0</td></tr><tr><td>11</td><td>Pinning</td><td>P1</td></tr><tr><td>12</td><td>Security and Monitoring</td><td>P0</td></tr><tr><td>13</td><td>Troubleshooting</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>TLS secures communication through encryption, authentication, and integrity protection. For production applications, understand certificates, handshakes, HTTPS termination, certificate renewal, mTLS, and secure backend connections.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

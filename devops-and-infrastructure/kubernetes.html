@@ -1,23 +1,180 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Kubernetes | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kubernetes | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Kubernetes</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Kubernetes (K8s) — Complete Developer Guide</h1>
+<p>Kubernetes is an open-source platform for automating deployment, scaling, networking, and management of containerized applications.</p>
+<p><strong>Priority:</strong> P0 for Kubernetes-based cloud infrastructure, DevOps, microservices, and platform engineering.</p>
+<h2>1. Kubernetes Production Architecture</h2>
+<p>A typical platform runs container images in Pods on worker nodes, managed by a control plane. Deployments maintain replicas, Services provide stable discovery, Ingress exposes HTTP routes, and observability tools collect logs and metrics.</p>
+<h2>2. Important Kubernetes Components</h2>
+<table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Cluster</td><td>Collection of control-plane and worker resources</td></tr><tr><td>Control plane</td><td>Stores desired state and schedules workloads</td></tr><tr><td>Node</td><td>Runs Pods and node agents</td></tr><tr><td>Pod</td><td>Smallest deployable unit</td></tr><tr><td>Deployment</td><td>Manages stateless replicas and rollouts</td></tr><tr><td>Service</td><td>Stable network endpoint for Pods</td></tr><tr><td>Ingress</td><td>Routes external HTTP/HTTPS traffic</td></tr><tr><td>ConfigMap</td><td>Non-sensitive configuration</td></tr><tr><td>Secret</td><td>Sensitive configuration data</td></tr><tr><td>Namespace</td><td>Logical isolation within a cluster</td></tr><tr><td>PersistentVolume</td><td>Durable storage</td></tr><tr><td>Helm</td><td>Packages and templates Kubernetes resources</td></tr></tbody></table>
+<h2>3. Docker vs Docker Compose vs Kubernetes</h2>
+<table><thead><tr><th>Technology</th><th>Best use</th></tr></thead><tbody><tr><td>Docker</td><td>Build and run individual containers</td></tr><tr><td>Docker Compose</td><td>Run related containers locally or on one host</td></tr><tr><td>Kubernetes</td><td>Orchestrate containers across nodes with scaling and self-healing</td></tr></tbody></table>
+<h2>4. Kubernetes Architecture Explained</h2>
+<table><thead><tr><th>Control plane</th><th>Responsibility</th></tr></thead><tbody><tr><td>API server</td><td>Entry point for Kubernetes operations</td></tr><tr><td>etcd</td><td>Stores cluster state</td></tr><tr><td>Scheduler</td><td>Assigns Pods to suitable nodes</td></tr><tr><td>Controller manager</td><td>Reconciles desired and actual state</td></tr><tr><td>Cloud controller</td><td>Integrates cloud provider resources</td></tr><tr><td>kubelet</td><td>Runs and reports node workloads</td></tr><tr><td>kube-proxy</td><td>Supports Service networking</td></tr></tbody></table>
+<h2>5. Pod — The Most Important Kubernetes Concept</h2>
+<p>A Pod is the smallest deployable unit. It can contain one or more tightly coupled containers that share networking and storage.</p>
+<pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: movie-api
+spec:
+  containers:
+    - name: api
+      image: movie-api:1.0
+      ports:
+        - containerPort: 3000</code></pre>
+<p>Production applications generally use Deployments rather than creating individual Pods directly.</p>
+<h2>6. Deployment — Run Multiple Replicas</h2>
+<pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: movie-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: movie-api
+  template:
+    metadata:
+      labels:
+        app: movie-api
+    spec:
+      containers:
+        - name: api
+          image: movie-api:1.0
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000</code></pre>
+<p>Deployments support rolling updates, replica reconciliation, and rollback.</p>
+<h2>7. Kubernetes Self-Healing</h2>
+<p>If a container or Pod fails, the kubelet and controllers work to restart it or create a replacement so the actual state returns toward the declared desired state.</p>
+<h2>8. Kubernetes Services</h2>
+<table><thead><tr><th>Service type</th><th>Use</th></tr></thead><tbody><tr><td>ClusterIP</td><td>Internal cluster access</td></tr><tr><td>NodePort</td><td>Exposes a port on each node</td></tr><tr><td>LoadBalancer</td><td>Requests an external cloud load balancer</td></tr><tr><td>ExternalName</td><td>Maps a service name to an external DNS name</td></tr></tbody></table>
+<pre><code>apiVersion: v1
+kind: Service
+metadata:
+  name: movie-api
+spec:
+  selector:
+    app: movie-api
+  ports:
+    - port: 80
+      targetPort: 3000
+  type: ClusterIP</code></pre>
+<h2>9. Kubernetes Ingress</h2>
+<pre><code>apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: movie-api
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: api.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: movie-api
+                port:
+                  number: 80</code></pre>
+<p>Ingress requires an ingress controller. Configure TLS, authentication, rate limits, and security policies for public applications.</p>
+<h2>10. ConfigMap vs Secret</h2>
+<pre><code>apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: movie-api-config
+data:
+  NODE_ENV: production
+  LOG_LEVEL: info
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: movie-api-secret
+type: Opaque
+stringData:
+  DATABASE_URL: postgres://user:password@db:5432/app</code></pre>
+<p>Do not commit real credentials. Use external secret management and restrict access with RBAC where appropriate.</p>
+<h2>11. Kubernetes Autoscaling</h2>
+<pre><code>apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: movie-api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: movie-api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70</code></pre>
+<p>Autoscaling requires resource requests/limits and a functioning metrics pipeline.</p>
+<h2>12. Persistent Storage</h2>
+<p>PersistentVolumes and PersistentVolumeClaims separate storage provisioning from Pod lifecycle. Use StatefulSets or managed databases for stateful workloads.</p>
+<pre><code>apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 10Gi</code></pre>
+<h2>13. StatefulSet vs Deployment</h2>
+<table><thead><tr><th>Deployment</th><th>StatefulSet</th></tr></thead><tbody><tr><td>Stateless replicas</td><td>Stable identity and storage</td></tr><tr><td>Pods are interchangeable</td><td>Pods have ordered identities</td></tr><tr><td>APIs and web workers</td><td>Databases and clustered stateful services</td></tr></tbody></table>
+<h2>14. Helm — Kubernetes Package Manager</h2>
+<p>Helm packages Kubernetes manifests into charts with reusable templates and configurable values.</p>
+<pre><code>helm create movie-api
+helm install movie-api ./movie-api
+helm upgrade movie-api ./movie-api
+helm history movie-api
+helm rollback movie-api 1</code></pre>
+<h2>15. Kubernetes Deployment Strategies</h2>
+<ul><li>Rolling deployment gradually replaces old Pods.</li><li>Blue-green deployment switches traffic between complete environments.</li><li>Canary deployment sends a small percentage of traffic to the new version.</li><li>Rollback restores a known-good revision.</li></ul>
+<h2>16. Kubernetes Security Best Practices</h2>
+<ul><li>Use RBAC and least-privilege service accounts.</li><li>Run containers as non-root and use restrictive security contexts.</li><li>Scan images and pin trusted versions.</li><li>Use NetworkPolicies to limit Pod traffic.</li><li>Protect Secrets with encryption and external secret management.</li><li>Restrict API-server access and audit administrative actions.</li><li>Set resource requests and limits.</li><li>Keep the control plane, nodes, and add-ons patched.</li></ul>
+<h2>17. Essential kubectl Commands</h2>
+<table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody><tr><td><code>kubectl get pods</code></td><td>List Pods</td></tr><tr><td><code>kubectl get deploy,svc,ingress</code></td><td>Inspect common resources</td></tr><tr><td><code>kubectl describe pod NAME</code></td><td>Inspect events and configuration</td></tr><tr><td><code>kubectl logs POD</code></td><td>Read logs</td></tr><tr><td><code>kubectl exec -it POD -- sh</code></td><td>Open a shell</td></tr><tr><td><code>kubectl apply -f manifest.yaml</code></td><td>Apply desired state</td></tr><tr><td><code>kubectl rollout status deployment/movie-api</code></td><td>Monitor rollout</td></tr><tr><td><code>kubectl rollout undo deployment/movie-api</code></td><td>Rollback deployment</td></tr><tr><td><code>kubectl top pods</code></td><td>View resource usage</td></tr></tbody></table>
+<h2>18. Kubernetes Troubleshooting</h2>
+<table><thead><tr><th>Symptom</th><th>Checks</th></tr></thead><tbody><tr><td>Pod pending</td><td>Resources, node selectors, taints, and events</td></tr><tr><td>CrashLoopBackOff</td><td>Logs, exit code, configuration, and probes</td></tr><tr><td>ImagePullBackOff</td><td>Image name, registry access, and pull secret</td></tr><tr><td>Service unavailable</td><td>Selectors, endpoints, ports, and readiness</td></tr><tr><td>Ingress failure</td><td>Controller, DNS, TLS, rules, and Service</td></tr><tr><td>Out of memory</td><td>Requests, limits, usage, and application behavior</td></tr></tbody></table>
+<pre><code>kubectl get events --sort-by=.lastTimestamp
+kubectl describe pod POD_NAME
+kubectl logs POD_NAME --previous
+kubectl get endpoints movie-api
+kubectl describe ingress movie-api</code></pre>
+<h2>19. Kubernetes Troubleshooting Practice</h2>
+<p>When an API cannot connect to a dependency, verify the Service name and port from inside the cluster, inspect endpoints, review NetworkPolicies, and check readiness. Do not restart unrelated workloads before identifying the failure.</p>
+<h2>20. Codex Prompt — Production Kubernetes</h2>
+<p>Act as a senior Kubernetes, AWS, DevOps, security, and platform engineer. Help design, deploy, secure, monitor, and troubleshoot a production Node.js and TypeScript application on Kubernetes.</p>
+<ul><li>Explain Pods, Deployments, Services, Ingress, ConfigMaps, Secrets, RBAC, NetworkPolicies, storage, autoscaling, Helm, observability, rollouts, and recovery.</li><li>Provide safe manifests, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not delete resources or modify production infrastructure without explicit approval.</li></ul>
+<h2>21. Kubernetes Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Containers and Linux</td><td>P0</td></tr><tr><td>2</td><td>Cluster Architecture</td><td>P0</td></tr><tr><td>3</td><td>Pods</td><td>P0</td></tr><tr><td>4</td><td>Deployments</td><td>P0</td></tr><tr><td>5</td><td>Services</td><td>P0</td></tr><tr><td>6</td><td>Ingress</td><td>P0</td></tr><tr><td>7</td><td>ConfigMaps and Secrets</td><td>P0</td></tr><tr><td>8</td><td>Namespaces and RBAC</td><td>P0</td></tr><tr><td>9</td><td>Health Probes</td><td>P0</td></tr><tr><td>10</td><td>Volumes and StatefulSets</td><td>P0</td></tr><tr><td>11</td><td>Autoscaling</td><td>P0</td></tr><tr><td>12</td><td>Helm</td><td>P0</td></tr><tr><td>13</td><td>Security</td><td>P0</td></tr><tr><td>14</td><td>Observability</td><td>P0</td></tr><tr><td>15</td><td>Troubleshooting</td><td>P0</td></tr><tr><td>16</td><td>Production Operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Kubernetes automates management of containerized applications. To become production-ready, master Pods, Deployments, Services, Ingress, ConfigMaps, Secrets, autoscaling, Helm, security, and troubleshooting.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

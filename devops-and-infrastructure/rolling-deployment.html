@@ -1,23 +1,110 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Rolling Deployment | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rolling Deployment | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Rolling Deployment</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Rolling Deployment — Complete Developer Guide</h1>
+<p>Rolling Deployment gradually replaces old application instances with a new version while keeping part of the service available. It is one of the most practical production strategies for Node.js applications on Kubernetes or AWS ECS.</p>
+<p><strong>Priority:</strong> P0 — Essential for Docker, Kubernetes, AWS ECS, CI/CD, DevOps, and production system design.</p>
+<h2>1. Rolling Deployment Architecture</h2>
+<p>Old and new instances temporarily run together behind a Service or load balancer. Readiness checks determine when new instances can receive traffic, while graceful shutdown lets old instances finish in-flight requests.</p>
+<h2>2. How Rolling Deployment Works</h2>
+<ol><li>Build and publish an immutable artifact.</li><li>Start a small number of new instances.</li><li>Wait for readiness and health checks.</li><li>Route traffic to healthy new instances.</li><li>Terminate old instances gradually.</li><li>Monitor and pause or roll back on failure.</li></ol>
+<p>Capacity headroom is required because old and new instances overlap during the rollout.</p>
+<h2>3. Rolling vs Recreate Deployment</h2>
+<table><thead><tr><th>Rolling</th><th>Recreate</th></tr></thead><tbody><tr><td>Gradually replaces instances</td><td>Stops all old instances first</td></tr><tr><td>Usually avoids downtime</td><td>Downtime is expected</td></tr><tr><td>Old and new versions overlap</td><td>No version overlap</td></tr><tr><td>Requires compatibility and capacity</td><td>Useful when overlap is unsafe</td></tr></tbody></table>
+<h2>4. Rolling Deployment with Kubernetes</h2>
+<pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: movie-api
+spec:
+  replicas: 4
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: movie-api
+  template:
+    metadata:
+      labels:
+        app: movie-api
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: api
+          image: movie-api:2.0
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000</code></pre>
+<p><code>maxUnavailable</code> limits unavailable replicas. <code>maxSurge</code> controls how many extra replicas can be created above the desired count.</p>
+<h2>5. Kubernetes RollingUpdate Simulator</h2>
+<p>Practice adding new Pods, waiting for readiness, shifting traffic, terminating old Pods, pausing the rollout, and rolling back when health or error thresholds fail.</p>
+<h2>6. Kubernetes Rolling Deployment Commands</h2>
+<pre><code>kubectl apply -f deployment.yaml
+kubectl rollout status deployment/movie-api
+kubectl rollout history deployment/movie-api
+kubectl rollout pause deployment/movie-api
+kubectl rollout resume deployment/movie-api
+kubectl rollout undo deployment/movie-api
+kubectl get pods -w</code></pre>
+<h2>7. Rolling Deployment with AWS ECS Fargate</h2>
+<p>ECS updates the service task definition, starts new tasks, waits for target health, drains old tasks, and maintains configured minimum and maximum healthy percentages.</p>
+<pre><code>New task definition → ECS service → ALB target group
+Healthy new tasks → drain old tasks → rollout complete</code></pre>
+<p>Monitor ECS service events, ALB target health, task exits, deployment circuit breakers, and CloudWatch alarms.</p>
+<h2>8. Node.js Graceful Shutdown</h2>
+<pre><code>const server = app.listen(3000);
+
+const shutdown = (signal) => {
+  console.log(signal, "received");
+  server.close(() => {
+    console.log("HTTP server closed");
+    process.exit(0);
+  });
+};
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));</code></pre>
+<p>Stop accepting new requests, finish in-flight work within a timeout, close connections, and exit cleanly.</p>
+<h2>9. Health Checks During Rolling Deployment</h2>
+<table><thead><tr><th>Check</th><th>Purpose</th></tr></thead><tbody><tr><td>Readiness</td><td>Whether the instance can receive traffic</td></tr><tr><td>Liveness</td><td>Whether the process should be restarted</td></tr><tr><td>Startup</td><td>Whether a slow application has finished starting</td></tr><tr><td>Load balancer health</td><td>Whether the target responds correctly through the edge</td></tr></tbody></table>
+<p>Readiness checks should be fast and meaningful. Avoid making liveness depend on fragile external services in a way that creates restart loops.</p>
+<h2>10. Rolling Deployment Failure Simulation</h2>
+<p>Common failures include image pull errors, readiness failures, crash loops, incompatible configuration, exhausted capacity, failed migrations, and elevated error rates. Pause the rollout, inspect logs and events, and roll back to a known-good version when required.</p>
+<h2>11. Rolling Deployment and Database Migrations</h2>
+<p>Old and new application versions coexist, so schema changes must be backward compatible. Use expand-and-contract migrations: add new structures, deploy compatible code, migrate data, then remove old structures later.</p>
+<h2>12. Rolling vs Blue-Green vs Canary</h2>
+<table><thead><tr><th>Strategy</th><th>Best fit</th></tr></thead><tbody><tr><td>Rolling</td><td>Default for many stateless services</td></tr><tr><td>Blue-green</td><td>Controlled cutover and fast rollback</td></tr><tr><td>Canary</td><td>Gradual exposure and metric-driven validation</td></tr></tbody></table>
+<h2>13. Common Rolling Deployment Problems</h2>
+<table><thead><tr><th>Problem</th><th>Checks</th></tr></thead><tbody><tr><td>Rollout stuck</td><td>Readiness, events, image pulls, and capacity</td></tr><tr><td>Requests fail</td><td>Graceful shutdown, connection draining, and target health</td></tr><tr><td>New Pods crash</td><td>Logs, environment, secrets, command, and resources</td></tr><tr><td>Old version remains</td><td>Replica counts, selector labels, and rollout status</td></tr><tr><td>Database errors</td><td>Migration compatibility and connection behavior</td></tr></tbody></table>
+<h2>14. Production Best Practices</h2>
+<ul><li>Use immutable image tags and reproducible builds.</li><li>Configure readiness, liveness, and startup checks.</li><li>Implement graceful shutdown and connection draining.</li><li>Set <code>maxUnavailable</code> and <code>maxSurge</code> deliberately.</li><li>Maintain capacity headroom and resource requests.</li><li>Use backward-compatible migrations.</li><li>Monitor errors, latency, saturation, and target health.</li><li>Define deployment circuit breakers and rollback conditions.</li><li>Test rollouts and rollbacks regularly.</li></ul>
+<h2>15. Rolling Deployment Knowledge Check</h2>
+<ol><li>Rolling Deployment updates instances gradually without stopping the entire service.</li><li><code>maxSurge</code> controls extra Pods above the desired count.</li><li>Readiness checks prevent traffic from reaching unready instances.</li><li>Graceful shutdown and connection draining prevent request failures during termination.</li><li>Backward-compatible migrations allow old and new versions to coexist.</li></ol>
+<h2>16. Codex Prompt — Production Rolling Deployment</h2>
+<p>Act as a senior Kubernetes, AWS ECS, Docker, Node.js, database, CI/CD, and DevOps engineer. Help design, execute, monitor, pause, and roll back a production rolling deployment.</p>
+<ul><li>Explain rollout settings, health probes, graceful shutdown, ECS, ALB, database compatibility, capacity, monitoring, circuit breakers, and recovery.</li><li>Provide safe manifests, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not deploy or change production traffic without explicit approval.</li></ul>
+<h2>17. Rolling Deployment Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Deployment Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Rolling Lifecycle</td><td>P0</td></tr><tr><td>3</td><td>Kubernetes RollingUpdate</td><td>P0</td></tr><tr><td>4</td><td>maxUnavailable and maxSurge</td><td>P0</td></tr><tr><td>5</td><td>Readiness and Liveness</td><td>P0</td></tr><tr><td>6</td><td>Graceful Shutdown</td><td>P0</td></tr><tr><td>7</td><td>AWS ECS and ALB</td><td>P0</td></tr><tr><td>8</td><td>Database Compatibility</td><td>P0</td></tr><tr><td>9</td><td>Monitoring and Rollback</td><td>P0</td></tr><tr><td>10</td><td>Production Operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Rolling Deployment gradually updates application instances without stopping the entire service. It is one of the most practical deployment strategies for production Node.js applications using Kubernetes or AWS ECS.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

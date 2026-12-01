@@ -1,23 +1,164 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Helm | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helm | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Helm</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Helm — Complete Developer Guide</h1>
+<p>Helm is a package manager for Kubernetes. It packages Kubernetes manifests into reusable, configurable charts and manages application releases through installation, upgrades, history, and rollback.</p>
+<p><strong>Priority:</strong> P0 for developers working with Kubernetes, Amazon EKS, DevOps, microservices, and production container orchestration.</p>
+<h2>1. Helm Production Architecture</h2>
+<p>A Helm chart defines an application once. Environment-specific values customize it for development, staging, and production while Kubernetes remains responsible for scheduling and running Pods.</p>
+<h2>2. Why Do We Need Helm?</h2>
+<ul><li>Package related Kubernetes resources together.</li><li>Reuse templates across applications and environments.</li><li>Keep configuration separate from templates.</li><li>Track release revisions and roll back failed upgrades.</li><li>Share applications through repositories or OCI registries.</li></ul>
+<h2>3. Kubernetes vs Helm</h2>
+<table><thead><tr><th>Technology</th><th>Responsibility</th></tr></thead><tbody><tr><td>Kubernetes</td><td>Schedules, runs, and reconciles workloads</td></tr><tr><td>Helm</td><td>Packages, renders, installs, and upgrades Kubernetes resources</td></tr></tbody></table>
+<h2>4. Important Helm Components</h2>
+<table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>Chart</td><td>Package of Kubernetes templates and metadata</td></tr><tr><td>Chart.yaml</td><td>Chart name, version, and metadata</td></tr><tr><td>values.yaml</td><td>Default configuration values</td></tr><tr><td>templates/</td><td>Parameterized Kubernetes manifests</td></tr><tr><td>Release</td><td>Installed instance of a chart</td></tr><tr><td>Repository</td><td>Publishes and distributes charts</td></tr><tr><td>OCI registry</td><td>Stores charts alongside container artifacts</td></tr><tr><td>Hooks</td><td>Run Jobs at lifecycle events</td></tr><tr><td>helm CLI</td><td>Creates, renders, installs, and manages charts</td></tr></tbody></table>
+<h2>5. Helm Chart Structure</h2>
+<pre><code>movie-api/
+  Chart.yaml
+  values.yaml
+  charts/
+  templates/
+    _helpers.tpl
+    deployment.yaml
+    service.yaml
+    ingress.yaml
+    configmap.yaml
+    secret.yaml
+    hpa.yaml
+    NOTES.txt
+  .helmignore</code></pre>
+<pre><code>apiVersion: v2
+name: movie-api
+description: A Helm chart for the Movie API
+type: application
+version: 0.1.0
+appVersion: "1.0.0"</code></pre>
+<h2>6. Understanding values.yaml</h2>
+<pre><code>replicaCount: 2
+
+image:
+  repository: example/movie-api
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 3000
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi</code></pre>
+<p>Keep safe defaults in the chart and override environment-specific values with files or <code>--set</code>. Avoid storing real credentials in values files.</p>
+<h2>7. Helm Templates</h2>
+<pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "movie-api.fullname" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "movie-api.name" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "movie-api.name" . }}
+    spec:
+      containers:
+        - name: api
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.service.targetPort }}</code></pre>
+<p>Use named helpers, consistent labels, validation, and readable templates. Quote values when their type can be ambiguous.</p>
+<h2>8. How Helm Rendering Works</h2>
+<pre><code>helm template movie-api ./movie-api
+helm lint ./movie-api
+helm template movie-api ./movie-api -f values-production.yaml</code></pre>
+<p>Helm combines chart templates, default values, override files, and command-line values to render Kubernetes manifests. Inspect rendered output before installation.</p>
+<h2>9. Installing a Helm Chart</h2>
+<pre><code>helm install movie-api ./movie-api --namespace movie --create-namespace
+helm list --namespace movie
+kubectl get pods -n movie
+kubectl get services -n movie</code></pre>
+<p>A release name identifies the installed chart instance in a namespace.</p>
+<h2>10. Helm Upgrade and Rollback</h2>
+<pre><code>helm upgrade movie-api ./movie-api -f values-production.yaml
+helm history movie-api
+helm status movie-api
+helm rollback movie-api 1
+helm uninstall movie-api</code></pre>
+<p>Use a tested image tag, review rendered changes, monitor rollout health, and keep previous revisions available.</p>
+<h2>11. Helm Release Simulator</h2>
+<p>A release progresses through rendered, installed, upgraded, healthy, failed, or rolled-back states. A failed upgrade should be investigated before rollback or retry.</p>
+<h2>12. Multiple Environments with Helm</h2>
+<pre><code>values.yaml
+values-dev.yaml
+values-staging.yaml
+values-production.yaml
+
+helm upgrade --install movie-api ./movie-api   -f values-production.yaml   --namespace production</code></pre>
+<p>Keep shared defaults in the chart and environment differences explicit. Use external secret systems for credentials.</p>
+<h2>13. Helm and Kubernetes Autoscaling</h2>
+<pre><code>autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70</code></pre>
+<p>Templates should conditionally create an HPA, while Kubernetes metrics and resource requests make autoscaling effective.</p>
+<h2>14. Helm Dependencies</h2>
+<pre><code>dependencies:
+  - name: redis
+    version: 19.0.0
+    repository: https://charts.bitnami.com/bitnami</code></pre>
+<pre><code>helm dependency update
+helm dependency build</code></pre>
+<p>Pin dependency versions, review transitive resources, and avoid unnecessary subcharts.</p>
+<h2>15. Helm Repositories and OCI Registries</h2>
+<pre><code>helm repo add bitnami https://charts.bitnami.com/bitnami
+helm repo update
+helm search repo bitnami/redis
+helm pull oci://registry.example.com/charts/movie-api --version 1.0.0
+helm push movie-api-1.0.0.tgz oci://registry.example.com/charts</code></pre>
+<h2>16. Helm Hooks</h2>
+<p>Hooks can run Jobs before or after install, upgrade, or deletion. Use them sparingly because failed or long-running hooks can block releases and complicate rollback.</p>
+<h2>17. Helm + Terraform + GitHub Actions</h2>
+<pre><code>terraform apply
+helm lint ./movie-api
+helm template movie-api ./movie-api -f values-staging.yaml
+helm upgrade --install movie-api ./movie-api -f values-staging.yaml --wait --timeout 10m</code></pre>
+<p>Terraform can provision the cluster and infrastructure, while Helm deploys Kubernetes applications. CI should validate and render charts before approved deployment.</p>
+<h2>18. Helm Security Best Practices</h2>
+<ul><li>Do not commit secrets or expose them in rendered output and CI logs.</li><li>Use RBAC and least-privilege service accounts.</li><li>Pin chart, dependency, image, and action versions.</li><li>Review templates before installation and scan images and manifests.</li><li>Use signed or trusted charts and verify provenance where supported.</li><li>Restrict cluster access and protect production namespaces.</li><li>Define Pod security contexts, NetworkPolicies, and resource limits.</li><li>Control Helm repository and OCI registry permissions.</li></ul>
+<h2>19. Common Helm Problems</h2>
+<table><thead><tr><th>Problem</th><th>Checks</th></tr></thead><tbody><tr><td>Template rendering fails</td><td>Values, indentation, names, and <code>helm lint</code></td></tr><tr><td>Release is pending</td><td>Hooks, Jobs, Pods, events, and timeout</td></tr><tr><td>Pods fail after upgrade</td><td>Rendered image, configuration, probes, and logs</td></tr><tr><td>Values are ignored</td><td>File order, key paths, and <code>helm get values</code></td></tr><tr><td>Rollback does not recover</td><td>Database migrations, persistent data, and incompatible changes</td></tr><tr><td>Chart dependency fails</td><td>Repository, version, lock file, and credentials</td></tr></tbody></table>
+<pre><code>helm status movie-api
+helm get values movie-api
+helm get manifest movie-api
+kubectl get events --sort-by=.lastTimestamp
+kubectl describe pod POD_NAME
+kubectl logs POD_NAME</code></pre>
+<h2>20. Helm Knowledge Check</h2>
+<ol><li>A Helm Chart is a package of Kubernetes templates and metadata.</li><li><code>helm template</code> previews rendered Kubernetes manifests.</li><li><code>helm rollback</code> restores a previous release revision.</li><li><code>values.yaml</code> provides default configurable values.</li><li>Kubernetes, not Helm, schedules application Pods.</li></ol>
+<h2>21. Codex Prompt — Production Helm Chart</h2>
+<p>Act as a senior Kubernetes, Helm, AWS, DevOps, security, and platform engineer. Help design, package, deploy, secure, upgrade, and troubleshoot a production Helm chart.</p>
+<ul><li>Explain chart structure, values, templates, helpers, dependencies, hooks, releases, environments, autoscaling, secrets, CI/CD, rollback, and observability.</li><li>Provide safe YAML, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not delete releases or modify production clusters without explicit approval.</li></ul>
+<h2>22. Helm Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Helm Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Chart Structure</td><td>P0</td></tr><tr><td>3</td><td>Chart.yaml</td><td>P0</td></tr><tr><td>4</td><td>values.yaml</td><td>P0</td></tr><tr><td>5</td><td>Templates and Helpers</td><td>P0</td></tr><tr><td>6</td><td>Rendering and Linting</td><td>P0</td></tr><tr><td>7</td><td>Install and Upgrade</td><td>P0</td></tr><tr><td>8</td><td>Rollback and History</td><td>P0</td></tr><tr><td>9</td><td>Environment Values</td><td>P0</td></tr><tr><td>10</td><td>Dependencies</td><td>P0</td></tr><tr><td>11</td><td>Repositories and OCI</td><td>P0</td></tr><tr><td>12</td><td>Hooks</td><td>P1</td></tr><tr><td>13</td><td>Security</td><td>P0</td></tr><tr><td>14</td><td>CI/CD and GitOps</td><td>P0</td></tr><tr><td>15</td><td>Troubleshooting</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Helm simplifies Kubernetes application deployment by packaging manifests into reusable, configurable charts. Master Charts, values, templates, releases, upgrades, rollbacks, environment configuration, security, and CI/CD integration.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

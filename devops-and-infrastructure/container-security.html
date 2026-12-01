@@ -1,23 +1,120 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Container Security | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Container Security | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Container Security</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Container Security — Complete Developer Guide</h1>
+<p>Container security protects the entire container lifecycle: source code, dependencies, Dockerfiles, images, registries, runtime privileges, secrets, networking, orchestration, and monitoring.</p>
+<p><strong>Priority:</strong> P0 — Essential for Docker, Kubernetes, AWS ECS/EKS, DevOps, CI/CD, microservices, and production engineering.</p>
+<h2>1. Production Container Security Architecture</h2>
+<p>Secure containers by scanning source and dependencies, building minimal images, signing and storing them in a protected registry, deploying with least privilege, injecting secrets securely, restricting network access, and monitoring runtime behavior.</p>
+<h2>2. Container Security Layers</h2>
+<table><thead><tr><th>Layer</th><th>Controls</th></tr></thead><tbody><tr><td>Source</td><td>Code review, dependency updates, secret scanning</td></tr><tr><td>Build</td><td>Minimal base, pinned versions, multi-stage Dockerfile</td></tr><tr><td>Image</td><td>Vulnerability scan, SBOM, signing, provenance</td></tr><tr><td>Registry</td><td>Access control, encryption, retention, immutability</td></tr><tr><td>Runtime</td><td>Non-root user, seccomp, read-only filesystem, limits</td></tr><tr><td>Network</td><td>Private subnets, segmentation, firewall, NetworkPolicy</td></tr><tr><td>Orchestration</td><td>RBAC, admission controls, secure configuration</td></tr><tr><td>Operations</td><td>Logs, alerts, incident response, patching</td></tr></tbody></table>
+<h2>3. Common Container Security Threats</h2>
+<ul><li>Vulnerable or unmaintained base images.</li><li>Running as root or granting excessive Linux capabilities.</li><li>Secrets embedded in images, environment files, or logs.</li><li>Untrusted or unsigned images.</li><li>Container escape or exposed Docker socket.</li><li>Overly broad network access or host mounts.</li><li>Resource exhaustion and denial of service.</li><li>Insecure Kubernetes or ECS permissions.</li></ul>
+<h2>4. Insecure vs Secure Dockerfile</h2>
+<pre><code># Avoid
+FROM node:latest
+COPY . .
+RUN npm install
+CMD ["node", "server.js"]
+
+# Prefer
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY --from=build /app/dist ./dist
+USER node
+CMD ["node", "dist/server.js"]</code></pre>
+<h2>5. Dockerfile Security Best Practices</h2>
+<ul><li>Use minimal, trusted, pinned base images.</li><li>Use multi-stage builds and omit development dependencies.</li><li>Run as a non-root user.</li><li>Copy only required files and set a clear working directory.</li><li>Do not use <code>latest</code> for production releases.</li><li>Do not add secrets with <code>ENV</code>, <code>ARG</code>, or <code>COPY</code>.</li><li>Use a health check, explicit command, and appropriate signal handling.</li><li>Scan and rebuild regularly for security updates.</li></ul>
+<h2>6. .dockerignore Security</h2>
+<pre><code>node_modules
+.git
+.env
+.env.*
+coverage
+npm-debug.log
+Dockerfile*
+docker-compose*
+*.pem
+*.key</code></pre>
+<p>A good <code>.dockerignore</code> prevents local credentials, source-control metadata, keys, and unnecessary files from entering the build context.</p>
+<h2>7. Container Image Vulnerability Scanning</h2>
+<pre><code>trivy image movie-api:1.0
+docker scout cves movie-api:1.0
+grype movie-api:1.0</code></pre>
+<p>Review severity, exploitability, reachability, affected packages, and available fixes. A clean scan is useful evidence but does not prove overall security.</p>
+<h2>8. Container Security Risk Simulator</h2>
+<p>Assess an image and runtime configuration for root execution, exposed secrets, vulnerable packages, privileged mode, host mounts, open ports, missing limits, unsigned images, and weak network controls.</p>
+<h2>9. Running Containers with Restricted Privileges</h2>
+<pre><code>docker run --read-only   --cap-drop=ALL   --security-opt=no-new-privileges:true   --pids-limit=200   --memory=512m   --cpus=1   movie-api:1.0</code></pre>
+<p>Grant only the capabilities and writable paths the application needs. Test restrictions against real application behavior.</p>
+<h2>10. Why Running as Root Is Dangerous</h2>
+<p>If an attacker compromises a root process, the impact can be much greater. Non-root execution reduces privilege and helps limit damage from application or dependency compromise.</p>
+<h2>11. Container Secrets Management</h2>
+<p>Use AWS Secrets Manager, SSM Parameter Store, Vault, Kubernetes external secrets, ECS secret injection, or CI/CD secret stores. Do not commit secrets, bake them into images, place them in public artifacts, or print them in logs.</p>
+<h2>12. Container Security with AWS ECS Fargate</h2>
+<ul><li>Use separate task execution and task roles.</li><li>Pull images from protected ECR repositories.</li><li>Use private subnets and restrictive security groups.</li><li>Inject secrets from Secrets Manager or Parameter Store.</li><li>Set task CPU, memory, and ephemeral-storage limits.</li><li>Use non-root images and read-only filesystems where supported.</li><li>Send logs to CloudWatch and monitor task events.</li></ul>
+<h2>13. Container Security with Kubernetes</h2>
+<pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: movie-api
+spec:
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: api
+      image: movie-api:1.0
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]</code></pre>
+<p>Combine Pod security, RBAC, NetworkPolicies, admission controls, image policies, resource limits, and encrypted secrets.</p>
+<h2>14. Kubernetes Pod Security Standards</h2>
+<table><thead><tr><th>Profile</th><th>Meaning</th></tr></thead><tbody><tr><td>Privileged</td><td>Unrestricted; use only for exceptional trusted workloads</td></tr><tr><td>Baseline</td><td>Blocks known privilege escalations</td></tr><tr><td>Restricted</td><td>Strong least-privilege controls for production workloads</td></tr></tbody></table>
+<h2>15. Container Image Signing and SBOM</h2>
+<p>An SBOM describes the packages, libraries, and components contained in an image. Signing provides evidence of image origin and integrity. Verify signatures and enforce trusted provenance in the deployment pipeline where possible.</p>
+<h2>16. Container Security in CI/CD</h2>
+<pre><code>docker build -t movie-api:release .
+trivy image --exit-code 1 --severity HIGH,CRITICAL movie-api:release
+docker scout cves movie-api:release
+docker push REGISTRY/movie-api:release</code></pre>
+<p>Run dependency, secret, IaC, image, and license checks before publishing. Use OIDC for cloud authentication and protect production deployment environments.</p>
+<h2>17. Runtime Security Monitoring</h2>
+<table><thead><tr><th>Signal</th><th>Investigate</th></tr></thead><tbody><tr><td>Unexpected process</td><td>Possible compromise or image drift</td></tr><tr><td>Privilege escalation</td><td>Capability, user, or runtime violation</td></tr><tr><td>Unexpected network connection</td><td>Data exfiltration or compromised dependency</td></tr><tr><td>Resource spike</td><td>Abuse, leak, or denial of service</td></tr><tr><td>Image digest change</td><td>Unapproved deployment or supply-chain issue</td></tr><tr><td>Repeated restarts</td><td>Crash, health failure, or resource pressure</td></tr></tbody></table>
+<h2>18. Container Security vs Kubernetes Security</h2>
+<table><thead><tr><th>Container security</th><th>Kubernetes security</th></tr></thead><tbody><tr><td>Images, Dockerfiles, runtime users, capabilities</td><td>Cluster API, RBAC, namespaces, admission, and network policy</td></tr><tr><td>Protects a container workload</td><td>Protects orchestration and multi-tenant control</td></tr><tr><td>Applies to Docker and container runtimes</td><td>Applies to Kubernetes resources and control plane</td></tr></tbody></table>
+<h2>19. Common Container Security Mistakes</h2>
+<ul><li>Assuming a vulnerability-free scan guarantees safety.</li><li>Using a large, floating, or untrusted base image.</li><li>Running as root or using privileged mode unnecessarily.</li><li>Mounting the Docker socket or host filesystem.</li><li>Using wildcard IAM or Kubernetes permissions.</li><li>Exposing databases and internal ports publicly.</li><li>Skipping image signing, SBOMs, or runtime monitoring.</li><li>Failing to patch and rotate dependencies and credentials.</li></ul>
+<h2>20. Container Security Knowledge Check</h2>
+<ol><li>Containers should usually run as non-root to reduce privilege.</li><li>Trivy is commonly used to scan container images.</li><li>An SBOM describes software components inside an image.</li><li>Production credentials should come from a managed secret system or secure workload injection.</li><li>A vulnerability-free scan does not guarantee a secure container.</li></ol>
+<h2>21. Codex Prompt — Production Container Security</h2>
+<p>Act as a senior container, Docker, Kubernetes, AWS, DevOps, CI/CD, and security engineer. Help secure a production container lifecycle from source code through runtime.</p>
+<ul><li>Explain Dockerfiles, minimal images, scanning, SBOMs, signing, ECR, ECS, Kubernetes, non-root execution, capabilities, secrets, networking, monitoring, and incident response.</li><li>Provide safe configurations, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not expose secrets or modify production workloads without explicit approval.</li></ul>
+<h2>22. Container Security Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Container Threat Model</td><td>P0</td></tr><tr><td>2</td><td>Secure Dockerfiles</td><td>P0</td></tr><tr><td>3</td><td>Minimal Images</td><td>P0</td></tr><tr><td>4</td><td>.dockerignore</td><td>P0</td></tr><tr><td>5</td><td>Image Scanning</td><td>P0</td></tr><tr><td>6</td><td>Non-root Runtime</td><td>P0</td></tr><tr><td>7</td><td>Capabilities and Seccomp</td><td>P0</td></tr><tr><td>8</td><td>Secrets</td><td>P0</td></tr><tr><td>9</td><td>ECS and Fargate</td><td>P0</td></tr><tr><td>10</td><td>Kubernetes Security</td><td>P0</td></tr><tr><td>11</td><td>SBOM and Signing</td><td>P0</td></tr><tr><td>12</td><td>CI/CD Controls</td><td>P0</td></tr><tr><td>13</td><td>Runtime Monitoring</td><td>P0</td></tr><tr><td>14</td><td>Incident Response</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Container security protects the entire lifecycle, from source code and Docker images to registries, runtime permissions, secrets, networking, and monitoring. Master non-root execution, minimal images, vulnerability scanning, least privilege, secure secrets, and runtime monitoring.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>

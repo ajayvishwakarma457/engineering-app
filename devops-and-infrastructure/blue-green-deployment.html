@@ -1,23 +1,69 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Blue-Green Deployment | Engineering-App</title>
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blue-Green Deployment | Engineering-App</title>
+<link rel="stylesheet" href="../css/styles.css"><link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Blue-Green Deployment</h1>
-  </main>
-  <script src="../includes/navigation.generated.js"></script>
-  <script src="../js/navigation.js"></script>
+<header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+<aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+<main class="main prose os-guide">
+<h1>Blue-Green Deployment — Complete Developer Guide</h1>
+<p>Blue-Green Deployment runs the current version in a Blue environment and prepares the new version in a separate Green environment. After validation, production traffic switches to Green, while Blue remains available for rapid rollback.</p>
+<p><strong>Priority:</strong> P0 — Essential for AWS, Docker, Kubernetes, CI/CD, DevOps, and production system design.</p>
+<h2>1. Blue-Green Deployment Architecture</h2>
+<p>Traffic is routed through a load balancer, listener, Service, or DNS layer to either Blue or Green. Both environments are provisioned with compatible capacity and configuration.</p>
+<h2>2. How Blue-Green Deployment Works</h2>
+<ol><li>Blue serves production traffic.</li><li>Deploy the candidate version to Green.</li><li>Run tests, smoke checks, and health validation against Green.</li><li>Switch the router or listener to Green.</li><li>Monitor production metrics and logs.</li><li>Keep Blue for a defined rollback window.</li><li>Decommission Blue only after confidence and retention requirements are met.</li></ol>
+<h2>3. Blue-Green vs Rolling Deployment</h2>
+<table><thead><tr><th>Blue-green</th><th>Rolling</th></tr></thead><tbody><tr><td>Complete environments run side by side</td><td>Old and new instances overlap gradually</td></tr><tr><td>Fast traffic-switch rollback</td><td>Rollback is another rollout</td></tr><tr><td>Higher temporary capacity cost</td><td>Usually lower capacity overhead</td></tr><tr><td>Strong cutover isolation</td><td>Requires version compatibility during overlap</td></tr></tbody></table>
+<h2>4. Blue-Green Deployment Simulator</h2>
+<p>Practice deploying Green, running validation, switching traffic, monitoring, and reverting the route to Blue when error, latency, or health thresholds fail.</p>
+<h2>5. Blue-Green Deployment with AWS ECS Fargate</h2>
+<p>Use two ECS task sets or services and two ALB target groups. CodeDeploy or a controlled listener action can shift traffic from Blue to Green while monitoring target health and alarms.</p>
+<pre><code>Client → ALB listener :443 → Blue target group
+                         → Green target group</code></pre>
+<p>Configure deployment hooks, minimum healthy capacity, CloudWatch alarms, task roles, secrets, security groups, and a rollback target.</p>
+<h2>6. Blue-Green Deployment with Kubernetes</h2>
+<pre><code>apiVersion: v1
+kind: Service
+metadata:
+  name: movie-api
+spec:
+  selector:
+    app: movie-api
+    version: blue
+  ports:
+    - port: 80
+      targetPort: 3000</code></pre>
+<p>Deploy Green with a different version label, validate it, then update the Service selector or Ingress route from <code>version: blue</code> to <code>version: green</code>.</p>
+<pre><code>kubectl patch service movie-api -p '{"spec":{"selector":{"app":"movie-api","version":"green"}}}'
+kubectl rollout status deployment/movie-api-green
+kubectl get endpoints movie-api</code></pre>
+<h2>7. Blue-Green Deployment and Database Compatibility</h2>
+<p>Blue and Green may access the same database during the transition. Use expand-and-contract migrations, backward-compatible fields, careful feature flags, and staged cleanup. Application rollback does not automatically undo database changes.</p>
+<h2>8. Zero-Downtime Requirements</h2>
+<ul><li>Green must pass readiness and smoke tests before cutover.</li><li>Blue and Green must have compatible APIs and schema access.</li><li>Connections should drain gracefully.</li><li>Traffic switching must be atomic or carefully controlled.</li><li>Capacity, secrets, certificates, and network policies must exist in both environments.</li><li>Rollback routing must be tested before the release.</li></ul>
+<h2>9. Blue-Green Cost Simulator</h2>
+<p>Blue-Green temporarily requires capacity for two environments. Estimate compute, load balancer, storage, observability, data-transfer, and test traffic costs before adopting it for every service.</p>
+<h2>10. Blue-Green Rollback</h2>
+<ol><li>Detect failed health, technical, or business metrics.</li><li>Stop or pause Green promotion.</li><li>Switch traffic back to Blue.</li><li>Confirm Blue health and user recovery.</li><li>Investigate Green and preserve artifacts and logs.</li><li>Fix and retry only after approval.</li></ol>
+<h2>11. Blue-Green Deployment Monitoring</h2>
+<table><thead><tr><th>Metric</th><th>Purpose</th></tr></thead><tbody><tr><td>Target health</td><td>Confirm both environments can serve traffic</td></tr><tr><td>5xx and error rate</td><td>Detect failed requests</td></tr><tr><td>Latency</td><td>Detect performance regression</td></tr><tr><td>Traffic split</td><td>Confirm the intended environment receives traffic</td></tr><tr><td>CPU and memory</td><td>Detect saturation</td></tr><tr><td>Business metrics</td><td>Detect user-impacting regressions</td></tr><tr><td>Rollback duration</td><td>Measure recovery effectiveness</td></tr></tbody></table>
+<h2>12. Common Blue-Green Deployment Mistakes</h2>
+<ul><li>Switching traffic before Green is fully validated.</li><li>Using incompatible database migrations.</li><li>Failing to copy environment variables, secrets, or policies.</li><li>Not monitoring after cutover.</li><li>Deleting Blue before the rollback window ends.</li><li>Assuming DNS changes are instant or atomic.</li><li>Forgetting background workers, queues, scheduled jobs, or WebSockets.</li><li>Underestimating double-environment cost.</li></ul>
+<h2>13. Blue-Green vs Canary Deployment</h2>
+<table><thead><tr><th>Blue-green</th><th>Canary</th></tr></thead><tbody><tr><td>Switches traffic between complete environments</td><td>Gradually increases traffic to the new version</td></tr><tr><td>Fast full rollback</td><td>Fine-grained exposure control</td></tr><tr><td>Needs duplicate capacity</td><td>Needs traffic weighting and strong metrics</td></tr><tr><td>Good for controlled cutover</td><td>Good for gradual production validation</td></tr></tbody></table>
+<h2>14. Blue-Green Knowledge Check</h2>
+<ol><li>The core idea is to prepare and validate Green separately, then switch traffic.</li><li>Blue remains available to enable quick rollback.</li><li>Incompatible database changes can prevent safe rollback.</li><li>Temporary infrastructure and capacity costs increase.</li><li>An AWS ALB can route between Blue and Green target groups.</li></ol>
+<h2>15. Codex Prompt — Production Blue-Green Deployment</h2>
+<p>Act as a senior release, AWS, ECS, Kubernetes, Docker, database, CI/CD, and DevOps engineer. Help design, validate, cut over, monitor, and roll back a production Blue-Green deployment.</p>
+<ul><li>Explain environments, target groups, listeners, Services, traffic switches, health checks, migrations, cost, alarms, rollback, and recovery.</li><li>Provide safe configurations, commands, explanations, validation steps, and production-ready recommendations.</li><li>Do not shift production traffic or modify infrastructure without explicit approval.</li></ul>
+<h2>16. Blue-Green Deployment Learning Roadmap</h2>
+<table><thead><tr><th>Lesson</th><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>1</td><td>Blue-Green Fundamentals</td><td>P0</td></tr><tr><td>2</td><td>Environment Design</td><td>P0</td></tr><tr><td>3</td><td>Traffic Switching</td><td>P0</td></tr><tr><td>4</td><td>Health Checks</td><td>P0</td></tr><tr><td>5</td><td>AWS ALB and ECS</td><td>P0</td></tr><tr><td>6</td><td>Kubernetes Services</td><td>P0</td></tr><tr><td>7</td><td>Database Compatibility</td><td>P0</td></tr><tr><td>8</td><td>Monitoring and Alarms</td><td>P0</td></tr><tr><td>9</td><td>Rollback</td><td>P0</td></tr><tr><td>10</td><td>Cost and Operations</td><td>P0</td></tr></tbody></table>
+<h2>Key Takeaway</h2><p>Blue-Green Deployment prepares and tests a new version separately, switches production traffic when ready, and quickly reverts to the previous environment when needed. It is especially useful for critical services where controlled cutover and rollback matter.</p>
+</main>
+<script src="../includes/navigation.generated.js"></script><script src="../js/navigation.js"></script>
 </body>
 </html>
