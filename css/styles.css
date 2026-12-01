@@ -6,6 +6,7 @@ body{margin:0;background:#0b1120;color:#dce6f7;font:16px Arial,sans-serif}header
 .topic-button{font-size:12px}.sub{font-size:10px}
 .topic{padding-bottom:8px;margin-bottom:8px}.topic-button{padding:8px 6px}.subsections{margin-left:0;padding-left:0}.sub{padding:6px 8px;margin:1px 0}.topic-symbol{width:22px;font-size:18px}.topic-chevron{font-size:18px}
 .subsections:before,.sub:before{display:none}
+.os-guide{max-width:1000px}.os-guide table{border-collapse:collapse;width:100%;margin:18px 0 30px}.os-guide th,.os-guide td{border-bottom:1px solid #303a4e;text-align:left;padding:9px 12px;font-size:14px}.os-guide th{color:#edf2fb}.os-guide pre{white-space:pre-wrap;line-height:1.6}.os-guide h2{margin-top:30px}
 .learning-table{border-collapse:collapse;width:min(100%,760px);margin:12px 0 34px;color:#b9c3d3;font-size:14px}.learning-table th,.learning-table td{border-bottom:1px solid #303745;text-align:left;padding:9px 12px}.learning-table th{color:#e0e6f1;font-weight:700}.learning-table td:first-child{min-width:220px}.prose h2{margin-top:28px;color:#e7edf8;font-size:22px}
 #crumb,#eyebrow,#title{display:none}.main{padding-top:28px}
 .topic.expanded:not(:has(.subsections))::after{content:'No subsections yet';display:block;padding:8px 20px 12px 58px;color:#647695;font-size:14px;font-style:italic}
