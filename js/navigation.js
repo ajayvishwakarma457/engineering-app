@@ -70,3 +70,69 @@ loadNavigation().catch(error => {
   console.error(error);
   sidebar.textContent = 'Navigation could not load.';
 });
+
+const pageContent = document.querySelector('main');
+
+if (pageContent) {
+  const layout = document.createElement('div');
+  layout.className = 'page-with-outline';
+  pageContent.before(layout);
+
+  const outline = document.createElement('nav');
+  outline.className = 'page-outline';
+  outline.setAttribute('aria-label', 'On this page');
+
+  const disclosure = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = 'On this page';
+
+  const list = document.createElement('ul');
+  const sections = [];
+  for (const heading of pageContent.querySelectorAll('h2:not([hidden]), h3:not([hidden])')) {
+    if (heading.tagName === 'H2') {
+      sections.push({ heading, subsections: [] });
+    } else {
+      sections.at(-1)?.subsections.push(heading);
+    }
+  }
+
+  function createOutlineItem(label, target, anchor) {
+    const item = document.createElement('li');
+    const entry = document.createElement(target ? 'a' : 'span');
+    entry.textContent = label;
+    if (target) {
+      if (!target.id) {
+        let id = 'page-outline-' + anchor;
+        while (document.getElementById(id)) id += '-anchor';
+        target.id = id;
+      }
+      entry.href = '#' + encodeURIComponent(target.id);
+    }
+    item.append(entry);
+    return item;
+  }
+
+  list.append(createOutlineItem('Overview', pageContent, 0));
+  for (let number = 1; number <= 10; number++) {
+    const section = sections[number - 1];
+    const item = createOutlineItem('Section ' + number, section?.heading, number);
+    const subsections = document.createElement('ul');
+    for (let child = 1; child <= 2; child++) {
+      const subsectionNumber = number + '.' + child;
+      const target = section?.subsections[child - 1];
+      subsections.append(createOutlineItem('Subsection ' + subsectionNumber, target, number + '-' + child));
+    }
+    item.append(subsections);
+    list.append(item);
+  }
+
+  disclosure.append(summary, list);
+  outline.append(disclosure);
+  layout.append(outline, pageContent);
+
+  const wideLayout = window.matchMedia('(min-width: 1100px)');
+  disclosure.open = wideLayout.matches;
+  wideLayout.addEventListener('change', event => {
+    disclosure.open = event.matches;
+  });
+}
