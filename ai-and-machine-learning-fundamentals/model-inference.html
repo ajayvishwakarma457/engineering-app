@@ -6,6 +6,12 @@
   <title>Model Inference | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,365 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Model Inference</h1>
+    <article class="prose">
+      <h1>51. Model Inference (AI &amp; Machine Learning)</h1>
+
+      <h2>What is Model Inference?</h2>
+
+      <p>Model Inference is the process of using an already-trained AI model to make predictions, classify information, or generate responses from new input data.</p>
+
+      <p>In simple terms:</p>
+
+      <ul>
+<li>Training: The AI model learns from data.</li>
+<li>Inference: The trained AI model uses what it learned to produce an output.</li>
+</ul>
+
+      <p>Example in Moviu: A user asks, &quot;Recommend some emotional science fiction movies.&quot; The trained AI model processes the request and generates recommendations. This process is called AI Inference.</p>
+
+      <h2>1. How Model Inference works</h2>
+
+      <p>User Input</p>
+
+      <p>&quot;Recommend space adventure movies&quot;</p>
+
+      <p>Input Processing</p>
+
+      <p>Tokenization and input preparation</p>
+
+      <p>Trained AI Model</p>
+
+      <p>Forward computation using learned parameters</p>
+
+      <p>Output Processing</p>
+
+      <p>Decode, validate, and format results</p>
+
+      <p>AI Response</p>
+
+      <p>During ordinary inference, the model&#x27;s trained weights remain unchanged.</p>
+
+      <h2>2. Model Training vs Model Inference</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Model Training</th><th scope="col">Model Inference</th></tr></thead>
+<tbody>
+<tr><td>Purpose</td><td>Learn patterns</td><td>Generate predictions</td></tr>
+<tr><td>Model weights</td><td>Updated</td><td>Normally fixed</td></tr>
+<tr><td>Computation</td><td>Forward + backward passes</td><td>Primarily forward passes</td></tr>
+<tr><td>Data</td><td>Training dataset</td><td>New input</td></tr>
+<tr><td>Resource requirements</td><td>Often very high</td><td>Depends on model and workload</td></tr>
+<tr><td>Frequency</td><td>Periodic or continuous</td><td>Every prediction request</td></tr>
+<tr><td>Example</td><td>Train movie recommendation model</td><td>Recommend movies to a user</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Types of Model Inference</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Explanation</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Real-Time Inference</td><td>Process requests immediately</td><td>AI chatbot</td></tr>
+<tr><td>Batch Inference</td><td>Process many inputs together</td><td>Classify 100,000 reviews</td></tr>
+<tr><td>Streaming Inference</td><td>Deliver output incrementally</td><td>ChatGPT-style text streaming</td></tr>
+<tr><td>Edge Inference</td><td>Run model on user devices</td><td>On-device image classification</td></tr>
+<tr><td>Cloud Inference</td><td>Run model on remote infrastructure</td><td>Hosted LLM API</td></tr>
+<tr><td>Serverless Inference</td><td>Execute inference using managed, demand-based infrastructure</td><td>Event-driven image analysis</td></tr>
+<tr><td>Offline Inference</td><td>Precompute predictions ahead of time</td><td>Nightly movie recommendations</td></tr>
+</tbody>
+</table></div>
+
+      <p>These categories can overlap. For example, cloud inference can support both real-time and streaming responses.</p>
+
+      <h2>4. Real-Time vs Batch Inference</h2>
+
+      <p>Real-Time</p>
+
+      <p>User Request</p>
+
+      <p>AI Model</p>
+
+      <p>Immediate Response</p>
+
+      <p>Batch</p>
+
+      <p>Many Requests</p>
+
+      <p>AI Model</p>
+
+      <p>Multiple Results</p>
+
+      <p>For Moviu, real-time inference is appropriate for interactive AI chat, while batch inference is useful for generating movie summaries or embeddings in bulk.</p>
+
+      <h2>5. Important Inference Concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Latency</td><td>Time required to complete a request</td></tr>
+<tr><td>Throughput</td><td>Number of requests or tokens processed per second</td></tr>
+<tr><td>TTFT</td><td>Time to First Token</td></tr>
+<tr><td>Tokens/Second</td><td>Speed of token generation</td></tr>
+<tr><td>Prefill</td><td>Initial processing of the input context</td></tr>
+<tr><td>Decode</td><td>Autoregressive generation of new tokens</td></tr>
+<tr><td>KV Cache</td><td>Stores reusable attention keys and values</td></tr>
+<tr><td>Batching</td><td>Processes multiple requests together</td></tr>
+<tr><td>Quantization</td><td>Uses lower-precision representations</td></tr>
+<tr><td>Model Serving</td><td>Makes a model accessible to applications</td></tr>
+<tr><td>GPU Utilization</td><td>How effectively GPU resources are used</td></tr>
+<tr><td>Cold Start</td><td>Delay when loading or initializing a model</td></tr>
+<tr><td>Context Window</td><td>Maximum supported model context</td></tr>
+<tr><td>Model Routing</td><td>Selects models based on request complexity</td></tr>
+<tr><td>Autoscaling</td><td>Adjusts serving capacity based on demand</td></tr>
+</tbody>
+</table></div>
+
+      <h2>6. Prefill vs Decode</h2>
+
+      <p>LLM inference commonly consists of two important phases.</p>
+
+      <p>Input Prompt</p>
+
+      <p>&quot;Explain the movie Interstellar&quot;</p>
+
+      <p>Prefill Phase</p>
+
+      <p>Process input tokens and build attention state</p>
+
+      <p>Decode Phase</p>
+
+      <p>Generate output tokens sequentially</p>
+
+      <p>Generated Response</p>
+
+      <p>Prefill processes the initial prompt. Decode generates the continuation, typically one token at a time for an autoregressive model.</p>
+
+      <p>This distinction is important when optimizing response latency.</p>
+
+      <h2>7. Interactive Inference Latency Calculator</h2>
+
+      <p>Explore how model speed and request volume affect inference time.</p>
+
+      <p>Estimated inference time</p>
+
+      <p>Input tokens</p>
+
+      <p>1,000</p>
+
+      <p>Output tokens</p>
+
+      <p>300</p>
+
+      <p>Prefill speed (tokens/sec)</p>
+
+      <p>2,000</p>
+
+      <p>Decode speed (tokens/sec)</p>
+
+      <p>50</p>
+
+      <p>Prefill</p>
+
+      <p><strong>0.5s</strong></p>
+
+      <p>Decode</p>
+
+      <p><strong>6.0s</strong></p>
+
+      <p>Total</p>
+
+      <p><strong>6.5s</strong></p>
+
+      <p>Prefill</p>
+
+      <p>Decode</p>
+
+      <p>Simplified estimate assuming fixed speeds. Actual inference latency also includes queuing, network overhead, batching effects, and model-specific behavior.</p>
+
+      <h2>8. Model Inference using Node.js and TypeScript</h2>
+
+      <p>You can perform inference by calling a hosted AI model.</p>
+
+      <h3>Install</h3>
+
+      <pre><code>npm install openai</code></pre>
+
+      <h3>Example</h3>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const client = new OpenAI();
+
+async function recommendMovies(query: string) {
+  const response = await client.responses.create({
+    model: &quot;gpt-5-mini&quot;,
+    instructions:
+      &quot;Recommend movies based on user preferences. &quot; +
+      &quot;Be concise and avoid inventing movie facts.&quot;,
+    input: query,
+    max_output_tokens: 300
+  });
+
+  return {
+    answer: response.output_text,
+    usage: response.usage
+  };
+}
+
+const result = await recommendMovies(
+  &quot;Suggest emotional science fiction movies&quot;
+);
+
+console.log(result.answer);
+console.log(result.usage);</code></pre>
+
+      <p>In this example, the model provider runs inference on its infrastructure. Your Node.js backend sends the request and receives the result.</p>
+
+      <p>For reliable recommendations, retrieve real movie records from MongoDB and provide them as grounding context.</p>
+
+      <h2>9. Hosted Inference vs Self-Hosted Inference</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Hosted API</th><th scope="col">Self-Hosted Model</th></tr></thead>
+<tbody>
+<tr><td>Provider manages model infrastructure</td><td>You manage infrastructure</td></tr>
+<tr><td>Faster initial integration</td><td>More operational control</td></tr>
+<tr><td>Usage-based pricing</td><td>Infrastructure and operating costs</td></tr>
+<tr><td>No direct GPU management</td><td>Requires suitable CPU/GPU resources</td></tr>
+<tr><td>Provider handles model serving</td><td>You handle deployment and scaling</td></tr>
+<tr><td>Example: OpenAI API</td><td>Example: vLLM or Ollama</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Popular inference technologies</h3>
+
+      <ul>
+<li>vLLM: High-throughput LLM serving.</li>
+<li>Ollama: Convenient local model execution.</li>
+<li>Hugging Face Transformers: Model loading and inference.</li>
+<li>ONNX Runtime: Optimized cross-platform model inference.</li>
+<li>TensorRT-LLM: NVIDIA GPU-optimized LLM inference.</li>
+<li>llama.cpp: Efficient inference for compatible models, including quantized models.</li>
+</ul>
+
+      <h2>10. Production inference architecture — Moviu</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>AWS Application Load Balancer</p>
+
+      <p>Node.js API — Amazon ECS</p>
+
+      <p>Authentication, validation, rate limiting</p>
+
+      <p>Redis Cache</p>
+
+      <p>Return cached responses when appropriate</p>
+
+      <p>Inference Service</p>
+
+      <p>Hosted API or self-hosted model</p>
+
+      <p>Response Validation + Monitoring</p>
+
+      <p>AI Response to Moviu</p>
+
+      <p>If you use a hosted AI API, your ECS containers do not need GPUs for the model inference itself.</p>
+
+      <h2>11. Model Inference Optimization</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Quantization</td><td>Reduce model memory usage</td></tr>
+<tr><td>KV Caching</td><td>Accelerate autoregressive generation</td></tr>
+<tr><td>Continuous Batching</td><td>Improve serving throughput</td></tr>
+<tr><td>FlashAttention</td><td>Improve attention efficiency</td></tr>
+<tr><td>Prompt Caching</td><td>Reduce repeated prompt processing</td></tr>
+<tr><td>AI Response Caching</td><td>Avoid repeated inference</td></tr>
+<tr><td>Model Distillation</td><td>Use smaller trained models</td></tr>
+<tr><td>Model Routing</td><td>Choose model based on task complexity</td></tr>
+<tr><td>Speculative Decoding</td><td>Accelerate generation in suitable setups</td></tr>
+<tr><td>Streaming Responses</td><td>Improve perceived responsiveness</td></tr>
+<tr><td>Autoscaling</td><td>Adjust capacity with traffic</td></tr>
+<tr><td>Context Optimization</td><td>Reduce unnecessary input tokens</td></tr>
+</tbody>
+</table></div>
+
+      <h2>12. Inference performance metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">What to monitor</th></tr></thead>
+<tbody>
+<tr><td>P50 Latency</td><td>Typical response time</td></tr>
+<tr><td>P95/P99 Latency</td><td>Slow requests and tail latency</td></tr>
+<tr><td>TTFT</td><td>Time before first generated token</td></tr>
+<tr><td>Tokens per Second</td><td>Generation speed</td></tr>
+<tr><td>Requests per Second</td><td>Serving throughput</td></tr>
+<tr><td>Error Rate</td><td>Failed inference requests</td></tr>
+<tr><td>Timeout Rate</td><td>Requests exceeding deadlines</td></tr>
+<tr><td>GPU Utilization</td><td>Hardware usage</td></tr>
+<tr><td>Queue Wait Time</td><td>Delay before processing</td></tr>
+<tr><td>Cost per Request</td><td>Average inference cost</td></tr>
+<tr><td>Cache Hit Rate</td><td>Responses served without new inference</td></tr>
+</tbody>
+</table></div>
+
+      <h2>13. Common mistakes</h2>
+
+      <ul>
+<li>Confusing model training with inference.</li>
+<li>Assuming inference always requires GPUs.</li>
+<li>Using large models for simple classification tasks.</li>
+<li>Ignoring response streaming.</li>
+<li>Not measuring P95 and P99 latency.</li>
+<li>Sending unnecessary context with every request.</li>
+<li>Assuming a generated answer is always factually correct.</li>
+<li>Not handling model timeouts and rate limits.</li>
+<li>Scaling API servers without considering inference-provider capacity.</li>
+<li>Failing to monitor token usage and cost.</li>
+</ul>
+
+      <h2>14. Quick knowledge check</h2>
+
+      <p><strong>1. What is Model Inference?</strong></p>
+
+      <p>Training a model from scratch</p>
+
+      <p>Using a trained model to produce outputs</p>
+
+      <p>Storing files in S3</p>
+
+      <p><strong>2. What is the decode phase in autoregressive LLM inference?</strong></p>
+
+      <p>Generating output tokens sequentially</p>
+
+      <p>Updating model weights</p>
+
+      <p>Creating a database index</p>
+
+      <p><strong>3. What does KV caching improve?</strong></p>
+
+      <p>Database backups</p>
+
+      <p>Model training labels</p>
+
+      <p>Efficiency of autoregressive generation</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Using a trained model to produce outputs</li>
+<li>Generating output tokens sequentially</li>
+<li>Efficiency of autoregressive generation</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for building, deploying, and optimizing production AI applications.</p>
+
+      <p>Key takeaway: Model Inference is the process of running trained AI models to produce predictions or generated responses. For Moviu, focus on hosted inference APIs, prefill vs decode, streaming, latency, throughput, KV caching, Redis caching, and cost optimization.</p>
+
+      <p>Next recommended topic: 52. Model Fine-Tuning.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

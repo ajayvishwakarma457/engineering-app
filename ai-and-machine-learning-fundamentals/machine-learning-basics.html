@@ -6,6 +6,11 @@
   <title>Machine Learning Basics | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,350 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Machine Learning Basics</h1>
+    <article class="prose">
+      <h1>41. Machine Learning Basics (ML)</h1>
+
+      <h2>What is Machine Learning?</h2>
+
+      <p>Machine Learning (ML) is a branch of Artificial Intelligence that allows computers to learn patterns from data and make predictions without explicitly programming every decision.</p>
+
+      <p>Example in Moviu: Instead of manually defining which movies a user might enjoy, a machine learning model can analyze their watch history, ratings, and preferences to predict which movies they are likely to enjoy.</p>
+
+      <h2>1. How Machine Learning works</h2>
+
+      <p>Collect Data</p>
+
+      <p>User ratings, movie genres, watch history</p>
+
+      <p>Data Preprocessing</p>
+
+      <p>Clean missing values, transform features</p>
+
+      <p>Train ML Model</p>
+
+      <p>Learn relationships from training data</p>
+
+      <p>Evaluate Model</p>
+
+      <p>Measure performance on unseen data</p>
+
+      <p>Make Predictions</p>
+
+      <p>Recommend movies to users</p>
+
+      <h2>2. Traditional Programming vs Machine Learning</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Traditional Programming</th><th scope="col">Machine Learning</th></tr></thead>
+<tbody>
+<tr><td>Developer writes explicit rules</td><td>Model learns patterns from data</td></tr>
+<tr><td>Rules + Data → Output</td><td>Data + Examples → Trained Model</td></tr>
+<tr><td>Best for deterministic tasks</td><td>Best for pattern recognition and prediction</td></tr>
+<tr><td>Example: Filter movies by genre</td><td>Example: Predict which movies a user will like</td></tr>
+</tbody>
+</table></div>
+
+      <p>Traditional programming and ML often work together in the same application.</p>
+
+      <h2>3. Types of Machine Learning</h2>
+
+      <p><strong>1. Supervised Learning</strong></p>
+
+      <p>Learns from labeled examples where the expected output is known.</p>
+
+      <p>Example: Predict whether a user will like a movie based on their previous ratings.</p>
+
+      <p><strong>2. Unsupervised Learning</strong></p>
+
+      <p>Finds patterns or groups in data without predefined labels.</p>
+
+      <p>Example: Group Moviu users into clusters based on similar movie interests.</p>
+
+      <p><strong>3. Reinforcement Learning</strong></p>
+
+      <p>Learns strategies through interactions and reward signals.</p>
+
+      <p>Example: An experimental recommendation system learns which sequence of suggestions improves long-term user satisfaction.</p>
+
+      <p><strong>4. Self-Supervised Learning</strong></p>
+
+      <p>Learns from signals derived from the data itself.</p>
+
+      <p>Example: A language model learns to predict missing or subsequent text tokens.</p>
+
+      <h2>4. Important Machine Learning concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Dataset</td><td>Collection of examples</td></tr>
+<tr><td>Feature</td><td>Input variable used for prediction</td></tr>
+<tr><td>Label</td><td>Expected output</td></tr>
+<tr><td>Model</td><td>Learned mathematical function</td></tr>
+<tr><td>Training</td><td>Learning model parameters</td></tr>
+<tr><td>Inference</td><td>Generating predictions using the model</td></tr>
+<tr><td>Epoch</td><td>One full pass through training data</td></tr>
+<tr><td>Batch</td><td>Group of examples processed together</td></tr>
+<tr><td>Loss Function</td><td>Measures prediction error</td></tr>
+<tr><td>Optimizer</td><td>Updates model parameters to reduce loss</td></tr>
+<tr><td>Learning Rate</td><td>Controls update size</td></tr>
+<tr><td>Overfitting</td><td>Model memorizes training patterns too closely</td></tr>
+<tr><td>Underfitting</td><td>Model fails to learn useful patterns</td></tr>
+<tr><td>Generalization</td><td>Performance on unseen data</td></tr>
+<tr><td>Hyperparameters</td><td>Settings chosen for model training</td></tr>
+<tr><td>Feature Engineering</td><td>Preparing useful model inputs</td></tr>
+<tr><td>Model Evaluation</td><td>Measuring prediction quality</td></tr>
+</tbody>
+</table></div>
+
+      <h2>5. Supervised Learning: Classification vs Regression</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Classification</th><th scope="col">Regression</th></tr></thead>
+<tbody>
+<tr><td>Predicts a category</td><td>Predicts a numerical value</td></tr>
+<tr><td>Like / Dislike</td><td>Predicted rating: 4.3</td></tr>
+<tr><td>Spam / Not Spam</td><td>Estimated movie revenue</td></tr>
+<tr><td>Fraud / Legitimate</td><td>Expected viewing duration</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Example dataset</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">User</th><th scope="col">Sci-Fi preference</th><th scope="col">Drama preference</th><th scope="col">Liked movie?</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>0.9</td><td>0.7</td><td>Yes</td></tr>
+<tr><td>B</td><td>0.2</td><td>0.3</td><td>No</td></tr>
+<tr><td>C</td><td>0.8</td><td>0.6</td><td>Yes</td></tr>
+<tr><td>D</td><td>0.3</td><td>0.9</td><td>Yes</td></tr>
+</tbody>
+</table></div>
+
+      <p>The model learns relationships between preference features and whether users liked movies.</p>
+
+      <h2>6. Popular Machine Learning algorithms</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Algorithm</th><th scope="col">Main use</th></tr></thead>
+<tbody>
+<tr><td>Linear Regression</td><td>Predict continuous values</td></tr>
+<tr><td>Logistic Regression</td><td>Classification</td></tr>
+<tr><td>Decision Tree</td><td>Classification and regression</td></tr>
+<tr><td>Random Forest</td><td>Ensemble predictions</td></tr>
+<tr><td>Gradient Boosting</td><td>High-performing structured-data models</td></tr>
+<tr><td>K-Means</td><td>Clustering</td></tr>
+<tr><td>K-Nearest Neighbors</td><td>Classification and similarity</td></tr>
+<tr><td>Naive Bayes</td><td>Probabilistic classification</td></tr>
+<tr><td>Support Vector Machine</td><td>Classification and regression</td></tr>
+<tr><td>Neural Networks</td><td>Complex nonlinear relationships</td></tr>
+<tr><td>Collaborative Filtering</td><td>Recommendation systems</td></tr>
+<tr><td>Matrix Factorization</td><td>User-item recommendations</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, collaborative filtering, content-based recommendations, and gradient-boosted ranking models are particularly relevant.</p>
+
+      <h2>7. Training, Validation, and Test Data</h2>
+
+      <p>A common starting split is:</p>
+
+      <p>70%</p>
+
+      <p>15%</p>
+
+      <p>15%</p>
+
+      <p>Training</p>
+
+      <p>Learn parameters</p>
+
+      <p>Validation</p>
+
+      <p>Tune model</p>
+
+      <p>Testing</p>
+
+      <p>Final evaluation</p>
+
+      <p>Illustrative 70/15/15 split, not a universal rule. Time-based splits are often better for movie recommendations to prevent future information leaking into training.</p>
+
+      <h2>8. Overfitting vs Underfitting</h2>
+
+      <p>Underfitting</p>
+
+      <p>Model is too simple to capture patterns.</p>
+
+      <p>Overfitting</p>
+
+      <p>Model fits training noise too closely.</p>
+
+      <p>Conceptual illustration. A good model balances fit and generalization.</p>
+
+      <p>Goal: Build a model that performs well on unseen data, not just the training dataset.</p>
+
+      <h2>9. Interactive classification example</h2>
+
+      <p>Imagine a simplified Moviu model that predicts whether a user will like a movie based on a compatibility score.</p>
+
+      <p>Movie compatibility score</p>
+
+      <p>User–movie compatibility</p>
+
+      <p><strong>100/100</strong></p>
+
+      <p>Illustrative predicted probability of liking the movie</p>
+
+      <p><strong>98.5%</strong></p>
+
+      <p>Predicted: Likely to enjoy</p>
+
+      <p>This is a demonstration using a logistic function, not a trained model or a real prediction about a Moviu user.</p>
+
+      <h2>10. Model evaluation metrics</h2>
+
+      <p>Different ML problems require different metrics.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Used for</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Accuracy</td><td>Classification</td><td>Percentage of correct predictions</td></tr>
+<tr><td>Precision</td><td>Classification</td><td>How many predicted positives were correct</td></tr>
+<tr><td>Recall</td><td>Classification</td><td>How many actual positives were found</td></tr>
+<tr><td>F1 Score</td><td>Classification</td><td>Balance of precision and recall</td></tr>
+<tr><td>ROC-AUC</td><td>Classification</td><td>Ranking quality across thresholds</td></tr>
+<tr><td>MAE</td><td>Regression</td><td>Mean absolute prediction error</td></tr>
+<tr><td>RMSE</td><td>Regression</td><td>Root mean squared error</td></tr>
+<tr><td>Precision@K</td><td>Recommendations</td><td>Relevant results among top K</td></tr>
+<tr><td>Recall@K</td><td>Recommendations</td><td>Relevant items retrieved among top K</td></tr>
+<tr><td>NDCG@K</td><td>Ranking</td><td>Quality of result ordering</td></tr>
+</tbody>
+</table></div>
+
+      <p>For movie recommendations, Precision@K, Recall@K, and NDCG@K are often more useful than simple classification accuracy.</p>
+
+      <h2>11. Machine Learning implementation with Node.js</h2>
+
+      <p>You can run inference using JavaScript/TypeScript, although Python is more commonly used for model training and experimentation.</p>
+
+      <p>A practical architecture is:</p>
+
+      <p>Moviu React Native App</p>
+
+      <p>Node.js / TypeScript API</p>
+
+      <p>MongoDB</p>
+
+      <p>User and movie features</p>
+
+      <p>ML Inference</p>
+
+      <p>Predict recommendations</p>
+
+      <p>Ranked Movie Recommendations</p>
+
+      <h3>Simple TypeScript prediction example</h3>
+
+      <pre><code>type MovieFeatures = {
+  genreMatch: number;
+  actorPreference: number;
+  popularity: number;
+};
+
+function predictMovieScore(
+  features: MovieFeatures
+): number {
+  const score =
+    0.5 * features.genreMatch +
+    0.3 * features.actorPreference +
+    0.2 * features.popularity;
+
+  return Math.round(score * 100);
+}
+
+const result = predictMovieScore({
+  genreMatch: 0.9,
+  actorPreference: 0.8,
+  popularity: 0.7
+});
+
+console.log(result); // 83</code></pre>
+
+      <p>This is a manually weighted scoring algorithm, not a trained machine learning model. It is a useful baseline that a learned ranking model can later replace.</p>
+
+      <p>For actual ML training, you can use Python libraries such as scikit-learn or PyTorch, export a model, and serve predictions to your Node.js backend.</p>
+
+      <h2>12. Machine Learning in production (MLOps)</h2>
+
+      <p>MLOps is the practice of managing ML models throughout their lifecycle.</p>
+
+      <p>Collect and Validate Data</p>
+
+      <p>Train and Evaluate Model</p>
+
+      <p>Version Model and Features</p>
+
+      <p>Deploy Model on AWS</p>
+
+      <p>Monitor Accuracy, Latency, and Drift</p>
+
+      <p>Retrain when new data or performance changes justify it</p>
+
+      <p>For Moviu, an ML recommendation service could run on AWS ECS, or you could use managed ML services such as Amazon SageMaker when their capabilities justify the additional complexity.</p>
+
+      <h2>13. Common ML production mistakes</h2>
+
+      <ul>
+<li>Training with poor-quality or biased data.</li>
+<li>Evaluating only on training data.</li>
+<li>Leaking future information into training features.</li>
+<li>Using accuracy as the only evaluation metric.</li>
+<li>Ignoring users with little or no interaction history (cold start).</li>
+<li>Failing to version datasets and models.</li>
+<li>Deploying without latency and resource benchmarks.</li>
+<li>Retraining without checking whether quality actually improved.</li>
+<li>Using complex ML when a simple rule-based system is sufficient.</li>
+<li>Ignoring privacy, consent, and data retention requirements.</li>
+</ul>
+
+      <h2>14. Quick knowledge check</h2>
+
+      <p><strong>1. Which type of ML learns from labeled examples?</strong></p>
+
+      <p>Unsupervised Learning</p>
+
+      <p>Supervised Learning</p>
+
+      <p>Reinforcement Learning</p>
+
+      <p><strong>2. What is overfitting?</strong></p>
+
+      <p>A model learns training noise and generalizes poorly</p>
+
+      <p>A model has too little data storage</p>
+
+      <p>A model always predicts correctly</p>
+
+      <p><strong>3. Which metric is useful for ranking movie recommendations?</strong></p>
+
+      <p>CPU temperature</p>
+
+      <p>Database connection count</p>
+
+      <p>NDCG@K</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Supervised Learning</li>
+<li>A model learns training noise and generalizes poorly</li>
+<li>NDCG@K</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Foundational for developers working with AI-powered applications.</p>
+
+      <p>Key takeaway: Machine Learning enables applications to learn from data and make predictions. For Moviu, prioritize supervised learning, recommendation algorithms, feature engineering, model evaluation, overfitting, and production inference. Understanding these fundamentals will prepare you for Deep Learning, LLMs, and advanced AI systems.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -6,6 +6,11 @@
   <title>Attention Mechanisms | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,378 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Attention Mechanisms</h1>
+    <article class="prose">
+      <h1>49. Attention Mechanisms (AI &amp; Deep Learning)</h1>
+
+      <h2>What is an Attention Mechanism?</h2>
+
+      <p>An Attention Mechanism is a Deep Learning technique that allows a neural network to focus on the most relevant parts of input data when producing an output.</p>
+
+      <p>Attention is a core component of Transformer architectures and modern Large Language Models (LLMs).</p>
+
+      <p>Example in Moviu: When a user searches for &quot;movies where an astronaut tries to save his daughter,&quot; attention helps the model capture relationships between astronaut, save, and daughter, rather than treating each word independently.</p>
+
+      <h2>1. How Attention works</h2>
+
+      <p>Input Sentence</p>
+
+      <p>&quot;The astronaut explored a distant planet&quot;</p>
+
+      <p>Token Embeddings</p>
+
+      <p>Convert tokens into numerical representations</p>
+
+      <p>Attention Layer</p>
+
+      <p>Calculate relevance scores between tokens</p>
+
+      <p>Weighted Combination</p>
+
+      <p>Combine information according to attention weights</p>
+
+      <p>Context-Aware Token Representations</p>
+
+      <p>The attention mechanism determines how much information each token should incorporate from other tokens.</p>
+
+      <h2>2. Understanding Self-Attention</h2>
+
+      <p>Consider this sentence:</p>
+
+      <blockquote><p>&quot;The astronaut entered the spaceship because it was ready.&quot;</p></blockquote>
+
+      <p>The word &quot;it&quot; may refer to &quot;spaceship&quot;.</p>
+
+      <p>Self-attention helps the model learn relationships like this.</p>
+
+      <h3>Interactive Attention Visualizer</h3>
+
+      <p>Select a token to see which other tokens it attends to in this simplified example.</p>
+
+      <p>Select a token</p>
+
+      <p>Theastronautenteredthespaceship</p>
+
+      <p>Attention weights from &quot;astronaut&quot;</p>
+
+      <p>The</p>
+
+      <p>5%</p>
+
+      <p>astronaut</p>
+
+      <p>20%</p>
+
+      <p>entered</p>
+
+      <p>40%</p>
+
+      <p>the</p>
+
+      <p>5%</p>
+
+      <p>spaceship</p>
+
+      <p>30%</p>
+
+      <p>Illustrative weights, not actual model outputs. A real Transformer uses multiple attention heads and layers, and attention weights alone do not fully explain its decisions.</p>
+
+      <h2>3. Query, Key, and Value (Q, K, V)</h2>
+
+      <p>Attention uses three important vectors.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Component</th><th scope="col">Meaning</th><th scope="col">Simple analogy</th></tr></thead>
+<tbody>
+<tr><td>Query (Q)</td><td>What information am I looking for?</td><td>Search request</td></tr>
+<tr><td>Key (K)</td><td>What information do I represent?</td><td>Search index</td></tr>
+<tr><td>Value (V)</td><td>What information should I contribute?</td><td>Retrieved content</td></tr>
+</tbody>
+</table></div>
+
+      <p>Every token produces Query, Key, and Value representations using learned transformations.</p>
+
+      <h3>Attention formula</h3>
+
+      <p><strong>Attention(Q, K, V) = softmax(QK<sup>T</sup> / √(d<sub>k</sub>)) V</strong></p>
+
+      <p>Where:</p>
+
+      <ul>
+<li>\\(Q\\) = Query matrix</li>
+<li>\\(K\\) = Key matrix</li>
+<li>\\(V\\) = Value matrix</li>
+<li>\\(d_k\\) = Dimension of the key vectors</li>
+<li>Softmax = Converts scores into normalized weights</li>
+</ul>
+
+      <h3>Example</h3>
+
+      <p>Suppose one token has these attention weights:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Token</th><th scope="col">Weight</th></tr></thead>
+<tbody>
+<tr><td>Astronaut</td><td>0.15</td></tr>
+<tr><td>Entered</td><td>0.20</td></tr>
+<tr><td>Spaceship</td><td>0.65</td></tr>
+</tbody>
+</table></div>
+
+      <p>The output representation is a weighted combination of the corresponding value vectors, with more contribution from spaceship in this example.</p>
+
+      <h2>4. Types of Attention Mechanisms</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Explanation</th><th scope="col">Common use</th></tr></thead>
+<tbody>
+<tr><td>Self-Attention</td><td>Tokens attend to tokens in the same sequence</td><td>Transformers</td></tr>
+<tr><td>Cross-Attention</td><td>One sequence attends to another</td><td>Encoder–decoder models</td></tr>
+<tr><td>Multi-Head Attention</td><td>Several attention heads process relationships in parallel</td><td>Modern LLMs</td></tr>
+<tr><td>Causal Attention</td><td>Prevents attention to future positions</td><td>Autoregressive generation</td></tr>
+<tr><td>Bidirectional Attention</td><td>Allows tokens to attend in both directions</td><td>BERT-style encoders</td></tr>
+<tr><td>Local Attention</td><td>Restricts attention to nearby positions</td><td>Long-sequence processing</td></tr>
+<tr><td>Sparse Attention</td><td>Computes attention over selected token pairs</td><td>Efficient long-context models</td></tr>
+<tr><td>Sliding-Window Attention</td><td>Attends within a moving context window</td><td>Efficient language models</td></tr>
+<tr><td>Additive Attention</td><td>Computes scores with a learned additive function</td><td>Earlier sequence models</td></tr>
+<tr><td>Scaled Dot-Product Attention</td><td>Uses scaled query–key dot products</td><td>Transformers</td></tr>
+</tbody>
+</table></div>
+
+      <p>These categories overlap. For example, a model can use multi-head causal self-attention.</p>
+
+      <h2>5. Self-Attention vs Cross-Attention</h2>
+
+      <p>Self-Attention</p>
+
+      <p>Sequence A</p>
+
+      <p>Sequence A</p>
+
+      <p>Information is exchanged within one sequence.</p>
+
+      <p>Cross-Attention</p>
+
+      <p>Sequence A</p>
+
+      <p>Sequence B</p>
+
+      <p>Queries from one sequence attend to keys and values from another.</p>
+
+      <p>Example: In machine translation, a decoder may use cross-attention to access information from the encoded source sentence while generating the translation.</p>
+
+      <h2>6. Multi-Head Attention</h2>
+
+      <p>Instead of using only one attention operation, Transformers typically use multiple attention heads.</p>
+
+      <p>Input Token Representations</p>
+
+      <p>Head 1</p>
+
+      <p>Attention</p>
+
+      <p>Head 2</p>
+
+      <p>Attention</p>
+
+      <p>Head 3</p>
+
+      <p>Attention</p>
+
+      <p>Concatenate Outputs</p>
+
+      <p>Linear Projection</p>
+
+      <p>Different heads can learn different relationships, such as syntax, entity references, or long-range dependencies. Their roles are learned, not manually assigned.</p>
+
+      <h2>7. Causal Attention vs Bidirectional Attention</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Causal Attention</th><th scope="col">Bidirectional Attention</th></tr></thead>
+<tbody>
+<tr><td>Attends only to current and previous positions</td><td>Can attend to earlier and later positions</td></tr>
+<tr><td>Used in autoregressive generation</td><td>Common in encoder models</td></tr>
+<tr><td>Prevents future-token leakage</td><td>Uses surrounding context</td></tr>
+<tr><td>Example: GPT-style models</td><td>Example: BERT-style models</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Causal Attention Mask</h3>
+
+      <p>Which token positions can attend to which?</p>
+
+      <p>Allowed</p>
+
+      <p>Masked</p>
+
+      <p>Rows represent query positions and columns represent key positions. A causal mask prevents each position from attending to future positions.</p>
+
+      <h2>8. Attention in LLMs</h2>
+
+      <p>A simplified autoregressive generation flow:</p>
+
+      <p>Prompt Tokens</p>
+
+      <p>Token Embeddings + Position Information</p>
+
+      <p>Transformer Attention Layers</p>
+
+      <p>Next-Token Scores</p>
+
+      <p>Select Next Token and Repeat</p>
+
+      <p>Attention helps tokens incorporate contextual information before the model predicts the next token.</p>
+
+      <h2>9. Attention implementation with Python</h2>
+
+      <p>Here&#x27;s a minimal scaled dot-product attention example using PyTorch.</p>
+
+      <pre><code>import torchimport math# 3 tokens, 4 features per tokenx = torch.randn(3, 4)# Learned projections in a real modelWq = torch.randn(4, 4)Wk = torch.randn(4, 4)Wv = torch.randn(4, 4)Q = x @ WqK = x @ WkV = x @ Wv# Attention scoresscores = Q @ K.T / math.sqrt(K.shape[-1])# Convert scores into weightsweights = torch.softmax(scores, dim=-1)# Weighted combinationoutput = weights @ Vprint(&quot;Attention weights:&quot;)print(weights)print(&quot;Attention output:&quot;)print(output)</code></pre>
+
+      <p>This demonstrates single-head self-attention using randomly initialized matrices. It does not train a model, include positional information, or implement causal masking.</p>
+
+      <h2>10. Attention in Node.js and TypeScript</h2>
+
+      <p>As a backend developer, you generally won&#x27;t implement attention from scratch for production AI applications.</p>
+
+      <p>Instead, you use pretrained Transformer models through APIs or inference runtimes.</p>
+
+      <p>For example, Moviu can use an LLM to interpret a natural-language movie request:</p>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const client = new OpenAI();
+
+async function understandMovieRequest(query: string) {
+  const response = await client.responses.create({
+    model: &quot;gpt-5-mini&quot;,
+    instructions:
+      &quot;Identify the user&#x27;s movie preferences. &quot; +
+      &quot;Do not invent movie facts.&quot;,
+    input: query
+  });
+
+  return response.output_text;
+}
+
+const result = await understandMovieRequest(
+  &quot;Recommend emotional movies about astronauts and family&quot;
+);
+
+console.log(result);</code></pre>
+
+      <p>The underlying model handles attention internally. Your application focuses on prompt design, retrieval, validation, and response quality.</p>
+
+      <h2>11. Attention performance and optimization</h2>
+
+      <p>A standard full self-attention operation computes interactions between every pair of tokens.</p>
+
+      <p>For a sequence of length \\(n\\), the attention score matrix contains \\(n^2\\) elements.</p>
+
+      <p>Attention matrix growth</p>
+
+      <p>Sequence length</p>
+
+      <p>1,024</p>
+
+      <p>Attention score elements</p>
+
+      <p><strong>1,048,576</strong></p>
+
+      <p>One FP16 score matrix</p>
+
+      <p><strong>2.0 MiB</strong></p>
+
+      <p>Illustrative dense attention matrix for one head and one sequence, excluding other model tensors. Optimized kernels may avoid materializing the full matrix.</p>
+
+      <h3>Optimization techniques</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>FlashAttention</td><td>Improves attention efficiency and reduces memory traffic</td></tr>
+<tr><td>KV Caching</td><td>Reuses previous keys and values during generation</td></tr>
+<tr><td>Sliding-Window Attention</td><td>Restricts attention to local context</td></tr>
+<tr><td>Sparse Attention</td><td>Reduces selected attention computations</td></tr>
+<tr><td>Grouped-Query Attention (GQA)</td><td>Reduces key/value cache requirements</td></tr>
+<tr><td>Multi-Query Attention (MQA)</td><td>Shares keys and values across query heads</td></tr>
+<tr><td>Quantization</td><td>Reduces model memory and potentially latency</td></tr>
+<tr><td>Batching</td><td>Improves throughput</td></tr>
+<tr><td>Context Reduction</td><td>Avoids unnecessary input tokens</td></tr>
+</tbody>
+</table></div>
+
+      <h2>12. Production architecture — Moviu</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>Natural-language movie request</p>
+
+      <p>AWS ALB → Node.js ECS API</p>
+
+      <p>MongoDB Atlas + Redis</p>
+
+      <p>Retrieve relevant movie context and cached results</p>
+
+      <p>Transformer-Based AI Model</p>
+
+      <p>Attention mechanisms process context</p>
+
+      <p>Validate and Format AI Output</p>
+
+      <p>Movie Recommendation Response</p>
+
+      <h2>13. Common misconceptions</h2>
+
+      <ul>
+<li>Attention is not the same as a database search.</li>
+<li>Attention weights are not guaranteed explanations of model behavior.</li>
+<li>Higher attention weights do not always mean greater causal importance.</li>
+<li>More attention heads do not automatically improve quality.</li>
+<li>Attention alone does not guarantee factual accuracy.</li>
+<li>Self-attention and cross-attention are not interchangeable.</li>
+<li>Full attention can become expensive for long sequences.</li>
+</ul>
+
+      <h2>14. Quick knowledge check</h2>
+
+      <p><strong>1. What is the primary purpose of an attention mechanism?</strong></p>
+
+      <p>Store data in Redis</p>
+
+      <p>Combine information from relevant input positions</p>
+
+      <p>Create HTTP routes</p>
+
+      <p><strong>2. What do Q, K, and V stand for?</strong></p>
+
+      <p>Query, Key, Value</p>
+
+      <p>Queue, Kernel, Version</p>
+
+      <p>Query, Knowledge, Vector</p>
+
+      <p><strong>3. What does causal attention prevent?</strong></p>
+
+      <p>Model training</p>
+
+      <p>Database reads</p>
+
+      <p>Attending to future token positions</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Combine information from relevant input positions</li>
+<li>Query, Key, Value</li>
+<li>Attending to future token positions</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for understanding Transformers, LLMs, and modern Generative AI.</p>
+
+      <p>Key takeaway: Attention Mechanisms allow AI models to combine information from relevant token positions using Query, Key, Value, and attention weights. Focus on self-attention, cross-attention, multi-head attention, causal masking, and KV caching to understand how modern language models process context efficiently.</p>
+
+      <p>Next recommended topic: 50. Large Language Models (LLMs).</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

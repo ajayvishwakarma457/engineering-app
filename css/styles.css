@@ -65,6 +65,8 @@ body > header {
 .page-outline a {
   color: #c5cfe2;
   text-decoration: none;
+  font-weight: 700;
+  font-size: 12px;
 }
 
 .page-outline a:hover,
@@ -78,7 +80,9 @@ body > header {
 }
 
 .page-outline li > ul li > span {
-  color: #c5cfe2;
+      color: #8292ad;
+    font-weight: 400;
+    font-size: 11px;
 }
 
 .page-with-outline :target {

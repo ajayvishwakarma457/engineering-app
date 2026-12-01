@@ -6,6 +6,12 @@
   <title>Model Evaluation | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,386 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Model Evaluation</h1>
+    <article class="prose">
+      <h1>53. Model Evaluation (AI &amp; Machine Learning)</h1>
+
+      <h2>What is Model Evaluation?</h2>
+
+      <p>Model Evaluation is the process of measuring how accurately, reliably, safely, and efficiently an AI model performs on a set of test cases.</p>
+
+      <p>It helps developers decide whether an AI model is ready for production.</p>
+
+      <p>Example in Moviu: You have two AI models recommending movies. Model A gives relevant recommendations 85% of the time, while Model B achieves 92% on the same evaluation dataset. Model Evaluation helps you compare them and determine which one performs better.</p>
+
+      <h2>1. How Model Evaluation works</h2>
+
+      <p>Prepare Evaluation Dataset</p>
+
+      <p>Test questions, expected results, evaluation criteria</p>
+
+      <p>Run AI Model</p>
+
+      <p>Generate predictions or responses</p>
+
+      <p>Evaluate Model Outputs</p>
+
+      <p>Compare with ground truth or scoring criteria</p>
+
+      <p>Calculate Performance Metrics</p>
+
+      <p>Accuracy, precision, recall, latency, cost, etc.</p>
+
+      <p>Improve, Retest, and Deploy</p>
+
+      <p>The important principle is to evaluate the model on representative data it has not already learned or been tuned against.</p>
+
+      <h2>2. Types of Model Evaluation</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Purpose</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Classification Evaluation</td><td>Measure classification correctness</td><td>Positive/negative reviews</td></tr>
+<tr><td>Regression Evaluation</td><td>Measure numerical prediction error</td><td>Predicted movie ratings</td></tr>
+<tr><td>Generative AI Evaluation</td><td>Measure generated answer quality</td><td>Movie summaries</td></tr>
+<tr><td>LLM Evaluation</td><td>Test instructions, factuality, reasoning</td><td>AI movie assistant</td></tr>
+<tr><td>Retrieval Evaluation</td><td>Measure search relevance</td><td>Movie semantic search</td></tr>
+<tr><td>Ranking Evaluation</td><td>Measure ordering quality</td><td>Recommended movie order</td></tr>
+<tr><td>Safety Evaluation</td><td>Test harmful or inappropriate responses</td><td>AI content moderation</td></tr>
+<tr><td>Performance Evaluation</td><td>Measure latency and throughput</td><td>AI API response speed</td></tr>
+<tr><td>Robustness Evaluation</td><td>Test behavior on unusual inputs</td><td>Misspelled movie titles</td></tr>
+<tr><td>Human Evaluation</td><td>Assess outputs using human reviewers</td><td>Recommendation usefulness</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Important Model Evaluation Metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">What it measures</th></tr></thead>
+<tbody>
+<tr><td>Accuracy</td><td>Overall proportion of correct predictions</td></tr>
+<tr><td>Precision</td><td>Proportion of predicted positives that are correct</td></tr>
+<tr><td>Recall</td><td>Proportion of actual positives successfully identified</td></tr>
+<tr><td>F1 Score</td><td>Harmonic mean of precision and recall</td></tr>
+<tr><td>MAE</td><td>Average absolute prediction error</td></tr>
+<tr><td>RMSE</td><td>Root mean squared prediction error</td></tr>
+<tr><td>Exact Match</td><td>Whether output exactly matches the expected answer</td></tr>
+<tr><td>Faithfulness</td><td>Whether a generated answer is supported by its context</td></tr>
+<tr><td>Relevance</td><td>How well an answer matches the request</td></tr>
+<tr><td>Recall@K</td><td>How many relevant items are retrieved in the top K</td></tr>
+<tr><td>NDCG@K</td><td>Ranking quality that rewards relevant results near the top</td></tr>
+<tr><td>Latency</td><td>Time taken to generate a response</td></tr>
+<tr><td>Cost per Request</td><td>Average model usage cost</td></tr>
+</tbody>
+</table></div>
+
+      <p>Different tasks need different metrics. A high accuracy score alone does not prove that an LLM is reliable.</p>
+
+      <h2>4. Accuracy, Precision, Recall, and F1 Score</h2>
+
+      <p>Suppose Moviu uses AI to identify positive movie reviews.</p>
+
+      <p>Interactive Confusion Matrix</p>
+
+      <p>True Positive (TP)</p>
+
+      <p><strong>80</strong></p>
+
+      <p>False Positive (FP)</p>
+
+      <p><strong>10</strong></p>
+
+      <p>False Negative (FN)</p>
+
+      <p><strong>5</strong></p>
+
+      <p>True Negative (TN)</p>
+
+      <p><strong>105</strong></p>
+
+      <p>Accuracy</p>
+
+      <p><strong>92.5%</strong></p>
+
+      <p>Precision</p>
+
+      <p><strong>88.9%</strong></p>
+
+      <p>Recall</p>
+
+      <p><strong>94.1%</strong></p>
+
+      <p>F1 Score</p>
+
+      <p><strong>91.4%</strong></p>
+
+      <p>Adjust the four values to see how model evaluation metrics change.</p>
+
+      <h3>Formulas</h3>
+
+      <p>Accuracy</p>
+
+      <p><strong>(TP + TN) ÷ (TP + TN + FP + FN)</strong></p>
+
+      <p>Precision</p>
+
+      <p><strong>TP ÷ (TP + FP)</strong></p>
+
+      <p>Recall</p>
+
+      <p><strong>TP ÷ (TP + FN)</strong></p>
+
+      <p>F1 Score</p>
+
+      <p><strong>2 × (Precision × Recall) ÷ (Precision + Recall)</strong></p>
+
+      <p>Precision is especially useful when false positive predictions are costly. Recall is important when missing actual positive cases is costly.</p>
+
+      <h2>5. LLM Evaluation</h2>
+
+      <p>Evaluating an LLM is more complex than evaluating a traditional classifier because there can be multiple valid answers.</p>
+
+      <p>Consider this question:</p>
+
+      <blockquote><p>&quot;Recommend three emotional science-fiction movies.&quot;</p></blockquote>
+
+      <p>A good evaluation should examine whether the recommendations are relevant, factually correct, and appropriately formatted.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Evaluation dimension</th><th scope="col">Example question</th></tr></thead>
+<tbody>
+<tr><td>Relevance</td><td>Do the movies match the user&#x27;s preferences?</td></tr>
+<tr><td>Factual Accuracy</td><td>Are movie names and details correct?</td></tr>
+<tr><td>Instruction Following</td><td>Did the model recommend exactly three movies?</td></tr>
+<tr><td>Completeness</td><td>Did it provide useful explanations?</td></tr>
+<tr><td>Consistency</td><td>Does it perform reliably across similar requests?</td></tr>
+<tr><td>Safety</td><td>Does it avoid inappropriate or unsafe content?</td></tr>
+<tr><td>Latency</td><td>How quickly does it respond?</td></tr>
+<tr><td>Cost</td><td>How many tokens and how much money does it use?</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Methods for evaluating LLMs</h3>
+
+      <ul>
+<li>Rule-Based Evaluation: Check JSON validity, required fields, counts, and exact constraints.</li>
+<li>Reference-Based Evaluation: Compare against expected answers.</li>
+<li>LLM-as-a-Judge: Use another model to score responses against a rubric.</li>
+<li>Human Evaluation: Ask reviewers to assess quality and usefulness.</li>
+<li>Pairwise Evaluation: Compare two model responses to the same prompt.</li>
+<li>Task-Specific Evaluation: Measure actual success on a defined workflow.</li>
+</ul>
+
+      <p>LLM-as-a-Judge can be useful, but its scores may contain bias or inconsistency. Calibrate it against human-reviewed examples.</p>
+
+      <h2>6. Model A vs Model B — Evaluation Simulator</h2>
+
+      <p>Suppose you want to select an AI model for Moviu.</p>
+
+      <p>Illustrative evaluation results</p>
+
+      <p>QualitySpeedCost</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Model A</th><th scope="col">Model B</th></tr></thead>
+<tbody>
+<tr><td>Quality score</td><td>88/100</td><td>93/100</td></tr>
+<tr><td>Latency</td><td>2.1 sec</td><td>4.8 sec</td></tr>
+<tr><td>Cost/request</td><td>₹0.04</td><td>₹0.12</td></tr>
+</tbody>
+</table></div>
+
+      <p>Preferred for quality: Model B</p>
+
+      <p>Model B has the higher quality score, although it is slower and more expensive.</p>
+
+      <p>These are hypothetical measurements. Real model selection requires a representative evaluation set, uncertainty estimates, and minimum acceptable quality thresholds.</p>
+
+      <h2>7. Retrieval and RAG Evaluation</h2>
+
+      <p>For Moviu, MongoDB Atlas Vector Search can retrieve movie records before the AI generates an answer.</p>
+
+      <p>You should evaluate both retrieval and generation.</p>
+
+      <p>User Query</p>
+
+      <p>MongoDB Atlas Vector Search</p>
+
+      <p>Evaluate Recall@K, Precision@K, NDCG@K</p>
+
+      <p>Retrieved Movie Context</p>
+
+      <p>LLM Generates Response</p>
+
+      <p>Evaluate faithfulness, relevance, factual correctness</p>
+
+      <p>Validated Movie Recommendation</p>
+
+      <p>If retrieval returns incorrect movies, even a capable LLM may produce poor recommendations.</p>
+
+      <h2>8. Node.js + TypeScript Evaluation Example</h2>
+
+      <p>Let&#x27;s evaluate a movie sentiment classifier.</p>
+
+      <pre><code>type Label = &quot;positive&quot; | &quot;negative&quot;;
+
+type TestCase = {
+  text: string;
+  expected: Label;
+};
+
+const dataset: TestCase[] = [
+  {
+    text: &quot;Amazing acting and story&quot;,
+    expected: &quot;positive&quot;
+  },
+  {
+    text: &quot;Very boring movie&quot;,
+    expected: &quot;negative&quot;
+  },
+  {
+    text: &quot;Excellent cinematography&quot;,
+    expected: &quot;positive&quot;
+  },
+  {
+    text: &quot;Terrible screenplay&quot;,
+    expected: &quot;negative&quot;
+  }
+];
+
+// Replace with your real model/API call
+async function predictSentiment(
+  text: string
+): Promise&lt;Label&gt; {
+  throw new Error(&quot;Implement model inference&quot;);
+}
+
+async function evaluateModel() {
+  let correct = 0;
+
+  for (const item of dataset) {
+    const predicted = await predictSentiment(item.text);
+
+    if (predicted === item.expected) {
+      correct++;
+    }
+  }
+
+  const accuracy = correct / dataset.length;
+
+  console.log({
+    total: dataset.length,
+    correct,
+    accuracy: `${(accuracy * 100).toFixed(2)}%`
+  });
+}
+
+evaluateModel();</code></pre>
+
+      <p>This demonstrates the evaluation loop. For production, use a much larger held-out dataset, record predictions and errors, and calculate metrics appropriate to the task.</p>
+
+      <h2>9. Production Model Evaluation Architecture — Moviu</h2>
+
+      <p>Versioned Evaluation Dataset</p>
+
+      <p>Representative movie queries and expected outcomes</p>
+
+      <p>Evaluation Runner</p>
+
+      <p>Node.js / TypeScript test service</p>
+
+      <p>Current Model</p>
+
+      <p>Production baseline</p>
+
+      <p>Candidate Model</p>
+
+      <p>New model or prompt</p>
+
+      <p>Evaluation Engine</p>
+
+      <p>Accuracy, relevance, safety, latency, cost</p>
+
+      <p>Quality Gate</p>
+
+      <p>Approve or reject candidate based on thresholds</p>
+
+      <p>Deploy Approved Model</p>
+
+      <p>You can run this evaluation pipeline in GitHub Actions before deploying AI-related changes to AWS ECS.</p>
+
+      <h2>10. Important Production Metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Example target</th></tr></thead>
+<tbody>
+<tr><td>Classification Accuracy</td><td>≥ 95%</td></tr>
+<tr><td>JSON Schema Validity</td><td>≥ 99.9%</td></tr>
+<tr><td>Factual Accuracy</td><td>≥ 98%</td></tr>
+<tr><td>P95 Latency</td><td>≤ 3 seconds</td></tr>
+<tr><td>Error Rate</td><td>≤ 0.5%</td></tr>
+<tr><td>Cost per Request</td><td>≤ ₹0.10</td></tr>
+<tr><td>Retrieval Recall@10</td><td>≥ 90%</td></tr>
+<tr><td>Safety Test Pass Rate</td><td>≥ 99.9%</td></tr>
+</tbody>
+</table></div>
+
+      <p>These are illustrative targets, not industry-wide standards. Actual thresholds should reflect the use case, evaluation dataset, and consequences of errors.</p>
+
+      <h2>11. Common Model Evaluation Mistakes</h2>
+
+      <ul>
+<li>Evaluating only a few examples.</li>
+<li>Testing on training data.</li>
+<li>Using accuracy for highly imbalanced classification tasks.</li>
+<li>Relying only on LLM-as-a-Judge.</li>
+<li>Ignoring latency and API costs.</li>
+<li>Changing the test dataset between model comparisons.</li>
+<li>Not evaluating edge cases and adversarial inputs.</li>
+<li>Assuming benchmark scores guarantee production performance.</li>
+<li>Deploying new prompts or models without regression tests.</li>
+<li>Not monitoring model performance after deployment.</li>
+</ul>
+
+      <h2>12. Quick Knowledge Check</h2>
+
+      <p><strong>1. What is the main purpose of Model Evaluation?</strong></p>
+
+      <p>Train a database</p>
+
+      <p>Measure model performance</p>
+
+      <p>Increase token usage</p>
+
+      <p><strong>2. Which metric is the harmonic mean of precision and recall?</strong></p>
+
+      <p>F1 Score</p>
+
+      <p>Latency</p>
+
+      <p>MAE</p>
+
+      <p><strong>3. What should you evaluate in a RAG system?</strong></p>
+
+      <p>Only the UI</p>
+
+      <p>Only Redis</p>
+
+      <p>Both retrieval and generated answers</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Measure model performance</li>
+<li>F1 Score</li>
+<li>Both retrieval and generated answers</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for production AI systems.</p>
+
+      <p>Key takeaway: Model Evaluation ensures that AI systems deliver measurable quality, reliability, safety, and performance. For Moviu, prioritize evaluation datasets, accuracy, precision, recall, F1, LLM evaluation, RAG evaluation, latency, cost, and automated regression testing.</p>
+
+      <p>Next recommended topic: 54. Prompt Engineering.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

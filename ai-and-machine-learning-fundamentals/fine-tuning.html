@@ -6,6 +6,12 @@
   <title>Fine-Tuning | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,332 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Fine-Tuning</h1>
+    <article class="prose">
+      <h1>52. Fine-Tuning (AI &amp; Large Language Models)</h1>
+
+      <h2>What is Fine-Tuning?</h2>
+
+      <p>Fine-Tuning is the process of taking an already-trained AI model and training it further on a smaller, task-specific dataset to improve its performance for a particular task.</p>
+
+      <p>Example in Moviu: You can fine-tune a model using carefully prepared movie-related examples so it consistently classifies movie genres, understands review categories, or produces responses in a specific format.</p>
+
+      <h2>1. How Fine-Tuning works</h2>
+
+      <p>Pretrained AI Model</p>
+
+      <p>Already understands general language patterns</p>
+
+      <p>Prepare Training Dataset</p>
+
+      <p>High-quality task-specific examples</p>
+
+      <p>Fine-Tuning Process</p>
+
+      <p>Update selected or all trainable model parameters</p>
+
+      <p>Evaluate Fine-Tuned Model</p>
+
+      <p>Measure accuracy, quality, and reliability</p>
+
+      <p>Deploy Specialized AI Model</p>
+
+      <p>Unlike prompt engineering, fine-tuning changes the model&#x27;s learned parameters.</p>
+
+      <h2>2. Pretraining vs Fine-Tuning vs Inference</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Purpose</th><th scope="col">Model weights</th></tr></thead>
+<tbody>
+<tr><td>Pretraining</td><td>Learn general patterns from large datasets</td><td>Updated</td></tr>
+<tr><td>Fine-Tuning</td><td>Adapt a pretrained model to a specific task</td><td>Updated, fully or partially</td></tr>
+<tr><td>Inference</td><td>Generate predictions using a trained model</td><td>Normally unchanged</td></tr>
+</tbody>
+</table></div>
+
+      <p>Example:</p>
+
+      <ul>
+<li>Pretraining: Model learns language and general movie-related concepts.</li>
+<li>Fine-Tuning: Model learns to classify reviews into your application&#x27;s predefined categories.</li>
+<li>Inference: User submits a review, and the fine-tuned model predicts its category.</li>
+</ul>
+
+      <h2>3. Types of Fine-Tuning</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Explanation</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Full Fine-Tuning</td><td>Updates all model parameters</td><td>Maximum adaptation flexibility</td></tr>
+<tr><td>Parameter-Efficient Fine-Tuning (PEFT)</td><td>Updates a small subset of parameters</td><td>Lower training resource needs</td></tr>
+<tr><td>LoRA</td><td>Trains low-rank adapter matrices</td><td>Efficient customization</td></tr>
+<tr><td>QLoRA</td><td>Combines quantized base models with LoRA training</td><td>Reduced memory requirements</td></tr>
+<tr><td>Supervised Fine-Tuning (SFT)</td><td>Trains using input-output examples</td><td>Task and instruction adaptation</td></tr>
+<tr><td>Instruction Fine-Tuning</td><td>Trains on instructions and desired responses</td><td>Better instruction following</td></tr>
+<tr><td>Domain Adaptation</td><td>Adapts a model to a specialized domain</td><td>Better domain-specific performance</td></tr>
+<tr><td>Preference Optimization</td><td>Optimizes responses using preference information</td><td>Better alignment with desired behavior</td></tr>
+</tbody>
+</table></div>
+
+      <p>These categories overlap. For example, supervised fine-tuning can use LoRA.</p>
+
+      <h2>4. Full Fine-Tuning vs LoRA vs QLoRA</h2>
+
+      <p>Full Fine-Tuning</p>
+
+      <p>Updates all parameters of the pretrained model. Provides flexibility but often requires substantial GPU memory and compute.</p>
+
+      <p>LoRA (Low-Rank Adaptation)</p>
+
+      <p>Keeps the base model weights frozen and trains small adapter matrices. Often significantly cheaper than full fine-tuning.</p>
+
+      <p>QLoRA</p>
+
+      <p>Uses a quantized base model while training LoRA adapters, further reducing memory requirements for compatible models.</p>
+
+      <h2>5. Fine-Tuning vs Prompt Engineering vs RAG</h2>
+
+      <p>This is one of the most important comparisons for production AI developers.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Prompt Engineering</th><th scope="col">RAG</th><th scope="col">Fine-Tuning</th></tr></thead>
+<tbody>
+<tr><td>Changes model weights</td><td>No</td><td>No</td><td>Yes</td></tr>
+<tr><td>Uses custom instructions</td><td>Yes</td><td>Usually</td><td>Can</td></tr>
+<tr><td>Retrieves external knowledge</td><td>Not inherently</td><td>Yes</td><td>Not inherently</td></tr>
+<tr><td>Best for</td><td>Instructions and formatting</td><td>Current or private facts</td><td>Learned behavior and task adaptation</td></tr>
+<tr><td>Initial complexity</td><td>Low</td><td>Medium</td><td>Medium–High</td></tr>
+<tr><td>Data preparation</td><td>Minimal</td><td>Document preparation</td><td>Training examples</td></tr>
+<tr><td>Updates knowledge</td><td>Update prompt</td><td>Update source/index</td><td>Requires retraining for learned changes</td></tr>
+</tbody>
+</table></div>
+
+      <p>Moviu example:</p>
+
+      <ul>
+<li>Prompt Engineering: Tell the model to return movie recommendations in JSON.</li>
+<li>RAG: Retrieve accurate movie information from MongoDB Atlas.</li>
+<li>Fine-Tuning: Train a model to consistently classify movie reviews according to Moviu-specific categories.</li>
+</ul>
+
+      <p>Fine-tuning is generally not the best way to keep changing movie catalogs up to date. Use database retrieval or RAG for that.</p>
+
+      <h2>6. Interactive: Which AI technique should you choose?</h2>
+
+      <p>Architecture decision simulator</p>
+
+      <p>You want AI to answer using the latest movies stored in MongoDB Atlas.</p>
+
+      <p>Prompt Engineering</p>
+
+      <p>RAG / Retrieval</p>
+
+      <p>Fine-Tuning</p>
+
+      <details><summary>Check Answer</summary><p>RAG / Retrieval lets the application look up the latest movies in MongoDB Atlas when the user asks.</p></details>
+
+      <h2>7. Preparing a Fine-Tuning Dataset</h2>
+
+      <p>High-quality training data is essential.</p>
+
+      <p>Suppose Moviu needs to classify movie reviews.</p>
+
+      <h3>Example training data</h3>
+
+      <pre><code>{
+  &quot;input&quot;: &quot;Amazing acting and beautiful storytelling!&quot;,
+  &quot;output&quot;: &quot;positive&quot;
+}</code></pre>
+
+      <pre><code>{
+  &quot;input&quot;: &quot;The story was boring and predictable.&quot;,
+  &quot;output&quot;: &quot;negative&quot;
+}</code></pre>
+
+      <pre><code>{
+  &quot;input&quot;: &quot;The movie was okay, nothing special.&quot;,
+  &quot;output&quot;: &quot;neutral&quot;
+}</code></pre>
+
+      <p>These are conceptual examples. The exact file format depends on the training framework or model provider.</p>
+
+      <h3>Dataset best practices</h3>
+
+      <ul>
+<li>Collect representative examples.</li>
+<li>Define clear output labels.</li>
+<li>Remove duplicates and contradictory labels.</li>
+<li>Check for incorrect annotations.</li>
+<li>Include difficult and ambiguous cases.</li>
+<li>Balance classes where appropriate.</li>
+<li>Separate training, validation, and test data.</li>
+<li>Avoid including private user information without appropriate authorization.</li>
+<li>Evaluate on examples not used during training.</li>
+</ul>
+
+      <h2>8. Fine-Tuning using LoRA</h2>
+
+      <p>For open-weight models, LoRA is a common way to customize a pretrained model.</p>
+
+      <h3>Simplified Python example</h3>
+
+      <pre><code>from peft import LoraConfig, get_peft_modelfrom transformers import AutoModelForCausalLMmodel = AutoModelForCausalLM.from_pretrained(    &quot;your-compatible-base-model&quot;)config = LoraConfig(    r=16,    lora_alpha=32,    lora_dropout=0.05,    target_modules=[&quot;q_proj&quot;, &quot;v_proj&quot;],    task_type=&quot;CAUSAL_LM&quot;)model = get_peft_model(model, config)model.print_trainable_parameters()</code></pre>
+
+      <p>This configures LoRA adapters for a compatible model. Actual fine-tuning also requires tokenized training data, a training loop or trainer, evaluation, and checkpoint management.</p>
+
+      <p>The exact <code>target_modules</code> vary between model architectures.</p>
+
+      <h2>9. Fine-Tuning Workflow in Production</h2>
+
+      <p>Collect Task-Specific Data</p>
+
+      <p>Clean and Label Dataset</p>
+
+      <p>Train / Validation / Test Split</p>
+
+      <p>Fine-Tune Pretrained Model</p>
+
+      <p>Evaluate Against Baseline</p>
+
+      <p>Version and Deploy Model</p>
+
+      <p>Monitor Production Performance</p>
+
+      <p>Always compare your fine-tuned model with the original model using the same evaluation dataset.</p>
+
+      <h2>10. Important Fine-Tuning Parameters</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Learning Rate</td><td>Controls parameter update size</td></tr>
+<tr><td>Epochs</td><td>Number of passes through training data</td></tr>
+<tr><td>Batch Size</td><td>Number of examples processed together</td></tr>
+<tr><td>Gradient Accumulation</td><td>Combines gradients across smaller batches</td></tr>
+<tr><td>Weight Decay</td><td>Regularization that discourages large weights</td></tr>
+<tr><td>LoRA Rank</td><td>Controls adapter capacity</td></tr>
+<tr><td>LoRA Alpha</td><td>Scales LoRA updates</td></tr>
+<tr><td>Dropout</td><td>Regularization during training</td></tr>
+<tr><td>Checkpoint</td><td>Saved model state</td></tr>
+<tr><td>Validation Loss</td><td>Measures performance on held-out data</td></tr>
+<tr><td>Early Stopping</td><td>Stops training when validation stops improving</td></tr>
+</tbody>
+</table></div>
+
+      <h2>11. Fine-Tuning Risks</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Risk</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Overfitting</td><td>Model memorizes training examples</td></tr>
+<tr><td>Catastrophic Forgetting</td><td>Model loses some previously learned capabilities</td></tr>
+<tr><td>Data Leakage</td><td>Test information appears in training data</td></tr>
+<tr><td>Label Noise</td><td>Incorrect examples reduce quality</td></tr>
+<tr><td>Dataset Bias</td><td>Model learns unrepresentative patterns</td></tr>
+<tr><td>Hallucinations</td><td>Fine-tuning does not guarantee factual accuracy</td></tr>
+<tr><td>Model Drift</td><td>Real-world input changes over time</td></tr>
+<tr><td>Training Cost</td><td>GPU time and experimentation can be expensive</td></tr>
+</tbody>
+</table></div>
+
+      <h2>12. Fine-Tuning in Moviu — Production Architecture</h2>
+
+      <p>Moviu Review Dataset</p>
+
+      <p>MongoDB Atlas / Approved training data</p>
+
+      <p>Dataset Preparation</p>
+
+      <p>Cleaning, labeling, train/test split</p>
+
+      <p>Fine-Tuning Environment</p>
+
+      <p>Managed training service or GPU training infrastructure</p>
+
+      <p>Model Evaluation and Deployment</p>
+
+      <p>Node.js Backend — AWS ECS</p>
+
+      <p>Calls the deployed inference endpoint</p>
+
+      <p>Moviu React Native App</p>
+
+      <p>Receives classification or AI response</p>
+
+      <p>For your existing architecture, you do not necessarily need to host a GPU model on ECS. You can use a compatible managed training and inference provider.</p>
+
+      <h2>13. Fine-Tuning Cost Optimization</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Start with prompt engineering</td><td>Avoid unnecessary training</td></tr>
+<tr><td>Evaluate RAG first</td><td>Avoid training for factual updates</td></tr>
+<tr><td>Use LoRA / QLoRA</td><td>Reduce training resource requirements</td></tr>
+<tr><td>Choose smaller base models</td><td>Lower training and inference costs</td></tr>
+<tr><td>Use high-quality datasets</td><td>Improve training efficiency</td></tr>
+<tr><td>Early Stopping</td><td>Avoid unnecessary epochs</td></tr>
+<tr><td>Batch Inference</td><td>Improve throughput</td></tr>
+<tr><td>Quantization</td><td>Reduce serving memory requirements</td></tr>
+<tr><td>Distillation</td><td>Transfer behavior to smaller models</td></tr>
+<tr><td>Track evaluation metrics</td><td>Avoid deploying models without measurable gains</td></tr>
+</tbody>
+</table></div>
+
+      <h2>14. When should you Fine-Tune?</h2>
+
+      <p>Fine-tuning is worth considering when you have a repeatable task, a representative labeled dataset, and evidence that simpler methods are not meeting your requirements.</p>
+
+      <p>For Moviu, a sensible sequence is:</p>
+
+      <ol>
+<li>Start with a pretrained model.</li>
+<li>Add prompt engineering and structured outputs.</li>
+<li>Use MongoDB retrieval or RAG for movie facts.</li>
+<li>Build an evaluation dataset.</li>
+<li>Measure baseline accuracy, latency, and cost.</li>
+<li>Fine-tune only when the expected improvement justifies training and maintenance.</li>
+</ol>
+
+      <h2>15. Quick knowledge check</h2>
+
+      <p><strong>1. What does Fine-Tuning change?</strong></p>
+
+      <p>Only Redis cache entries</p>
+
+      <p>Model parameters</p>
+
+      <p>Only API routes</p>
+
+      <p><strong>2. Which technique is designed to reduce the number of trainable parameters?</strong></p>
+
+      <p>LoRA</p>
+
+      <p>Database Sharding</p>
+
+      <p>HTTP Caching</p>
+
+      <p><strong>3. What is generally better for frequently updated movie facts?</strong></p>
+
+      <p>Retraining every hour</p>
+
+      <p>Ignoring the database</p>
+
+      <p>RAG or database retrieval</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Model parameters</li>
+<li>LoRA</li>
+<li>RAG or database retrieval</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Important for developers building specialized AI systems.</p>
+
+      <p>Key takeaway: Fine-Tuning adapts pretrained models by updating their parameters using task-specific examples. For Moviu, focus on supervised fine-tuning, LoRA, QLoRA, dataset quality, evaluation, and deciding when RAG is more appropriate.</p>
+
+      <p>Next recommended topic: 53. Prompt Engineering.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -6,6 +6,11 @@
   <title>Neural Networks | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,369 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Neural Networks</h1>
+    <article class="prose">
+      <h1>43. Neural Networks</h1>
+
+      <h2>What is a Neural Network?</h2>
+
+      <p>A Neural Network is a Machine Learning model made of interconnected computational units called neurons. These neurons learn patterns by adjusting numerical parameters called weights and biases.</p>
+
+      <p>Neural networks are the foundation of Deep Learning and many modern AI systems, including image recognition, speech processing, recommendation systems, and Large Language Models (LLMs).</p>
+
+      <p>Example in Moviu: A neural network can learn from a user&#x27;s movie ratings, favorite genres, actors, and viewing history to predict which movies they may enjoy.</p>
+
+      <h2>1. Neural Network architecture</h2>
+
+      <p>A fully connected feed-forward neural network with an input layer, two hidden layers, and an output layer.</p>
+
+      <p>A basic neural network has three parts:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Layer</th><th scope="col">Purpose</th><th scope="col">Moviu example</th></tr></thead>
+<tbody>
+<tr><td>Input Layer</td><td>Receives numerical input features</td><td>Genre, actor preference, popularity</td></tr>
+<tr><td>Hidden Layers</td><td>Learn relationships between features</td><td>Detect user preference patterns</td></tr>
+<tr><td>Output Layer</td><td>Produces a prediction</td><td>Probability a user likes a movie</td></tr>
+</tbody>
+</table></div>
+
+      <h2>2. How a neuron works</h2>
+
+      <p>Each neuron receives input values, multiplies them by weights, adds a bias, and applies an activation function.</p>
+
+      <p><strong>z = (x<sub>1</sub>w<sub>1</sub> + x<sub>2</sub>w<sub>2</sub> + … + x<sub>n</sub>w<sub>n</sub>) + b</strong></p>
+
+      <p><strong>a = f(z)</strong></p>
+
+      <p>Where:</p>
+
+      <ul>
+<li>\\(x\\) = input features</li>
+<li>\\(w\\) = learned weights</li>
+<li>\\(b\\) = bias</li>
+<li>\\(f\\) = activation function</li>
+<li>\\(a\\) = neuron output</li>
+</ul>
+
+      <h3>Interactive neuron simulator</h3>
+
+      <p>Adjust the preferences to see how a neuron calculates its output.</p>
+
+      <p>Genre preference</p>
+
+      <p>0.8</p>
+
+      <p>Actor preference</p>
+
+      <p>0.6</p>
+
+      <p>Bias</p>
+
+      <p>-1.0</p>
+
+      <p>Weighted sum</p>
+
+      <p>z = (1.5 × 0.8) + (1.2 × 0.6) + (-1.0) = 0.92</p>
+
+      <p>Sigmoid activation</p>
+
+      <p><strong>71.5%</strong></p>
+
+      <p>Illustrative calculation with manually chosen weights. This is not a trained recommendation model or a calibrated probability.</p>
+
+      <h2>3. Important Neural Network concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Neuron</td><td>Basic computational unit</td></tr>
+<tr><td>Weight</td><td>Controls an input&#x27;s influence</td></tr>
+<tr><td>Bias</td><td>Shifts a neuron&#x27;s activation</td></tr>
+<tr><td>Activation Function</td><td>Adds nonlinearity</td></tr>
+<tr><td>Layer</td><td>Group of neurons</td></tr>
+<tr><td>Forward Propagation</td><td>Calculates predictions</td></tr>
+<tr><td>Loss Function</td><td>Measures prediction error</td></tr>
+<tr><td>Backpropagation</td><td>Calculates gradients</td></tr>
+<tr><td>Gradient Descent</td><td>Updates model parameters</td></tr>
+<tr><td>Learning Rate</td><td>Controls update size</td></tr>
+<tr><td>Epoch</td><td>One pass through training data</td></tr>
+<tr><td>Batch Size</td><td>Number of examples per training step</td></tr>
+<tr><td>Optimizer</td><td>Algorithm used to update weights</td></tr>
+<tr><td>Dropout</td><td>Regularization technique</td></tr>
+<tr><td>Regularization</td><td>Helps reduce overfitting</td></tr>
+<tr><td>Batch Normalization</td><td>Normalizes intermediate activations</td></tr>
+<tr><td>Vanishing Gradient</td><td>Gradients become extremely small</td></tr>
+<tr><td>Exploding Gradient</td><td>Gradients become excessively large</td></tr>
+<tr><td>Inference</td><td>Generates outputs using a trained model</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Activation Functions</h2>
+
+      <p>Activation functions help neural networks learn nonlinear relationships.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Function</th><th scope="col">Output range</th><th scope="col">Typical use</th></tr></thead>
+<tbody>
+<tr><td>ReLU</td><td>0 to infinity</td><td>Hidden layers</td></tr>
+<tr><td>Sigmoid</td><td>0 to 1</td><td>Binary classification output</td></tr>
+<tr><td>Tanh</td><td>-1 to 1</td><td>Certain hidden layers</td></tr>
+<tr><td>Softmax</td><td>Probabilities summing to 1</td><td>Multiclass classification</td></tr>
+<tr><td>GELU</td><td>Unbounded</td><td>Transformers</td></tr>
+<tr><td>Leaky ReLU</td><td>Unbounded</td><td>Hidden layers</td></tr>
+</tbody>
+</table></div>
+
+      <p>Explore activation functions</p>
+
+      <p>ReLUSigmoidTanhGELU</p>
+
+      <p>ReLU returns zero for negative inputs and the input itself for positive values.</p>
+
+      <h2>5. How Neural Networks learn</h2>
+
+      <p>Training typically involves four steps.</p>
+
+      <p>Step 1 — Forward Propagation</p>
+
+      <p>Calculate prediction</p>
+
+      <p>Step 2 — Calculate Loss</p>
+
+      <p>Compare prediction with expected result</p>
+
+      <p>Step 3 — Backpropagation</p>
+
+      <p>Calculate gradients of the loss</p>
+
+      <p>Step 4 — Update Weights</p>
+
+      <p>Optimizer adjusts parameters</p>
+
+      <p>Repeat over many training batches</p>
+
+      <p>The goal is to minimize the loss while maintaining good performance on unseen data.</p>
+
+      <h2>6. Gradient Descent</h2>
+
+      <p>Gradient Descent is an optimization technique that updates model parameters in the direction that reduces the loss.</p>
+
+      <p><strong>w<sub>new</sub> = w<sub>old</sub> − η (∂L / ∂w)</strong></p>
+
+      <p>Here, \\(\eta\\) is the learning rate, and \\(\frac{\partial L}{\partial w}\\) is the loss gradient with respect to a weight.</p>
+
+      <h3>Learning rate comparison</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Learning rate</th><th scope="col">Possible behavior</th></tr></thead>
+<tbody>
+<tr><td>Too small</td><td>Training progresses slowly</td></tr>
+<tr><td>Appropriate</td><td>Training converges effectively</td></tr>
+<tr><td>Too large</td><td>Training may oscillate or diverge</td></tr>
+</tbody>
+</table></div>
+
+      <p>Common optimizers include SGD, Adam, AdamW, and RMSprop.</p>
+
+      <h2>7. Types of Neural Networks</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Best suited for</th><th scope="col">Moviu example</th></tr></thead>
+<tbody>
+<tr><td>Feedforward Neural Network (MLP)</td><td>Structured data</td><td>Predict user preferences</td></tr>
+<tr><td>Convolutional Neural Network (CNN)</td><td>Image processing</td><td>Analyze movie posters</td></tr>
+<tr><td>Recurrent Neural Network (RNN)</td><td>Sequential data</td><td>Model activity sequences</td></tr>
+<tr><td>LSTM</td><td>Longer sequential dependencies</td><td>Model viewing history</td></tr>
+<tr><td>Transformer</td><td>Language and multimodal data</td><td>AI movie assistant</td></tr>
+<tr><td>Graph Neural Network (GNN)</td><td>Graph relationships</td><td>User–movie interaction graph</td></tr>
+<tr><td>Autoencoder</td><td>Representation learning</td><td>Detect unusual behavior</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu: MLPs, Transformers, and Graph Neural Networks are especially relevant to recommendation and AI features.</p>
+
+      <h2>8. Build a Neural Network using Python and PyTorch</h2>
+
+      <p>Let&#x27;s create a small neural network that predicts whether a user might like a movie.</p>
+
+      <h3>Step 1 — Install PyTorch</h3>
+
+      <pre><code>pip install torch</code></pre>
+
+      <h3>Step 2 — Create and train the model</h3>
+
+      <pre><code>import torchimport torch.nn as nn# Input features:# [genre preference, actor preference]X = torch.tensor([    [0.9, 0.8],    [0.2, 0.3],    [0.8, 0.7],    [0.1, 0.2]], dtype=torch.float32)# Expected labelsy = torch.tensor([    [1.0],    [0.0],    [1.0],    [0.0]])# Neural Networkmodel = nn.Sequential(    nn.Linear(2, 8),    nn.ReLU(),    nn.Linear(8, 4),    nn.ReLU(),    nn.Linear(4, 1))loss_fn = nn.BCEWithLogitsLoss()optimizer = torch.optim.Adam(    model.parameters(),    lr=0.01)# Trainingfor epoch in range(200):    logits = model(X)    loss = loss_fn(logits, y)    optimizer.zero_grad()    loss.backward()    optimizer.step()# Inferencemodel.eval()with torch.no_grad():    logits = model(        torch.tensor([[0.85, 0.75]])    )    probability = torch.sigmoid(logits)print(    &quot;Predicted probability:&quot;,    probability.item())</code></pre>
+
+      <p>This demonstrates a real training loop. The tiny dataset is only suitable for learning the mechanics, not building a reliable recommendation system.</p>
+
+      <h2>9. Neural Networks with Node.js and TypeScript</h2>
+
+      <p>You can also use TensorFlow\.js for neural network development in JavaScript.</p>
+
+      <p>Install:</p>
+
+      <pre><code>npm install @tensorflow/tfjs</code></pre>
+
+      <p>Example:</p>
+
+      <pre><code>import * as tf from &quot;@tensorflow/tfjs&quot;;
+
+const model = tf.sequential();
+
+model.add(tf.layers.dense({
+  inputShape: [2],
+  units: 8,
+  activation: &quot;relu&quot;
+}));
+
+model.add(tf.layers.dense({
+  units: 1,
+  activation: &quot;sigmoid&quot;
+}));
+
+model.compile({
+  optimizer: &quot;adam&quot;,
+  loss: &quot;binaryCrossentropy&quot;,
+  metrics: [&quot;accuracy&quot;]
+});
+
+const X = tf.tensor2d([
+  [0.9, 0.8],
+  [0.2, 0.3],
+  [0.8, 0.7],
+  [0.1, 0.2]
+]);
+
+const y = tf.tensor2d([
+  [1],
+  [0],
+  [1],
+  [0]
+]);
+
+await model.fit(X, y, {
+  epochs: 100
+});
+
+const prediction = model.predict(
+  tf.tensor2d([[0.85, 0.75]])
+) as tf.Tensor;
+
+prediction.print();</code></pre>
+
+      <p>For serious model training, Python&#x27;s ML ecosystem is generally more mature. Your Node.js backend can still serve the trained model through an inference service or a compatible runtime.</p>
+
+      <h2>10. Overfitting and Regularization</h2>
+
+      <p>A neural network may perform very well on training data but poorly on new data.</p>
+
+      <p>This is called overfitting.</p>
+
+      <p>Common techniques to improve generalization include:</p>
+
+      <ul>
+<li>Dropout</li>
+<li>L1/L2 regularization</li>
+<li>Early stopping</li>
+<li>Data augmentation</li>
+<li>More representative training data</li>
+<li>Reducing model complexity</li>
+<li>Proper validation and testing</li>
+</ul>
+
+      <h2>11. Production architecture for Moviu</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>AWS ALB → Node.js ECS API</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>User/movie data</p>
+
+      <p>Redis</p>
+
+      <p>Prediction cache</p>
+
+      <p>Neural Network Inference Service</p>
+
+      <p>PyTorch / ONNX Runtime / TensorFlow</p>
+
+      <p>Personalized Movie Recommendations</p>
+
+      <p>The neural network can be trained offline and deployed as a versioned model. The Node.js API retrieves the necessary features, requests predictions, and returns ranked results to the mobile app.</p>
+
+      <h2>12. Neural Network optimization techniques</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Quantization</td><td>Reduces memory and potentially latency</td></tr>
+<tr><td>Pruning</td><td>Removes selected model parameters</td></tr>
+<tr><td>Knowledge Distillation</td><td>Creates smaller models from larger ones</td></tr>
+<tr><td>Batching</td><td>Improves throughput</td></tr>
+<tr><td>Mixed Precision</td><td>Speeds up training/inference on supported hardware</td></tr>
+<tr><td>Caching</td><td>Avoids repeated inference</td></tr>
+<tr><td>Transfer Learning</td><td>Reuses pretrained models</td></tr>
+<tr><td>Model Monitoring</td><td>Detects degradation</td></tr>
+<tr><td>Early Stopping</td><td>Reduces overfitting</td></tr>
+<tr><td>Model Versioning</td><td>Enables reproducible deployment and rollback</td></tr>
+</tbody>
+</table></div>
+
+      <h2>13. Common production mistakes</h2>
+
+      <ul>
+<li>Using neural networks without a simpler baseline.</li>
+<li>Training on insufficient or unrepresentative data.</li>
+<li>Ignoring validation and test datasets.</li>
+<li>Choosing the wrong activation or loss function.</li>
+<li>Using a learning rate that causes unstable training.</li>
+<li>Failing to normalize input features.</li>
+<li>Ignoring model latency and memory usage.</li>
+<li>Not versioning models and preprocessing logic.</li>
+<li>Deploying without monitoring prediction quality.</li>
+<li>Assuming model output scores are automatically calibrated probabilities.</li>
+</ul>
+
+      <h2>14. Quick knowledge check</h2>
+
+      <p><strong>1. What does a neural network weight represent?</strong></p>
+
+      <p>A database connection</p>
+
+      <p>A learned parameter controlling input influence</p>
+
+      <p>The number of API requests</p>
+
+      <p><strong>2. What is backpropagation used for?</strong></p>
+
+      <p>Calculating gradients</p>
+
+      <p>Storing images</p>
+
+      <p>Creating database indexes</p>
+
+      <p><strong>3. Which activation function is commonly used in hidden layers?</strong></p>
+
+      <p>SQL JOIN</p>
+
+      <p>MongoDB aggregation</p>
+
+      <p>ReLU</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>A learned parameter controlling input influence</li>
+<li>Calculating gradients</li>
+<li>ReLU</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Important for understanding Deep Learning and modern AI models.</p>
+
+      <p>Key takeaway: Neural Networks learn by adjusting weights and biases through forward propagation, loss calculation, backpropagation, and optimization. For Moviu, focus on neurons, activation functions, training loops, regularization, Transformers, and production inference before moving into advanced neural network architectures.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

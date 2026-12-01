@@ -6,6 +6,11 @@
   <title>Deep Learning Basics | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,335 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Deep Learning Basics</h1>
+    <article class="prose">
+      <h1>42. Deep Learning Basics (DL)</h1>
+
+      <h2>What is Deep Learning?</h2>
+
+      <p>Deep Learning is a subset of Machine Learning that uses artificial neural networks with multiple layers to learn complex patterns from large amounts of data.</p>
+
+      <p>It powers technologies such as ChatGPT, image recognition, speech recognition, recommendation systems, and generative AI.</p>
+
+      <p>Example in Moviu: Deep Learning can analyze movie posters, understand user reviews, identify similarities between movie descriptions, and improve personalized movie recommendations.</p>
+
+      <h2>1. How Deep Learning works</h2>
+
+      <p>Input Data</p>
+
+      <p>Movie posters, descriptions, reviews</p>
+
+      <p>Input Layer</p>
+
+      <p>Receives numerical features or tokens</p>
+
+      <p>Hidden Layers</p>
+
+      <p>Learn increasingly complex representations</p>
+
+      <p>Output Layer</p>
+
+      <p>Produces a prediction or representation</p>
+
+      <p>Result</p>
+
+      <p>Movie genre, sentiment, recommendation score</p>
+
+      <h2>2. Machine Learning vs Deep Learning</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Machine Learning</th><th scope="col">Deep Learning</th></tr></thead>
+<tbody>
+<tr><td>Relationship</td><td>Broad field</td><td>Subset of ML</td></tr>
+<tr><td>Algorithms</td><td>Trees, regression, SVM, etc.</td><td>Multi-layer neural networks</td></tr>
+<tr><td>Feature engineering</td><td>Often manual</td><td>Can learn representations automatically</td></tr>
+<tr><td>Training data</td><td>Can work well with smaller datasets</td><td>Often benefits from large datasets</td></tr>
+<tr><td>Compute</td><td>Often CPU-friendly</td><td>Frequently benefits from GPUs</td></tr>
+<tr><td>Interpretability</td><td>Some models are easier to explain</td><td>Often more complex</td></tr>
+<tr><td>Moviu example</td><td>Predict ratings from user features</td><td>Understand posters and review text</td></tr>
+</tbody>
+</table></div>
+
+      <p>Deep Learning isn&#x27;t automatically better. For small structured datasets, algorithms such as gradient-boosted trees can outperform neural networks.</p>
+
+      <h2>3. Artificial Neural Network architecture</h2>
+
+      <p>A simplified fully connected neural network. Each connection has a learned weight, and neurons apply transformations and activation functions.</p>
+
+      <p>A neural network generally contains three kinds of layers:</p>
+
+      <ul>
+<li>Input layer: Receives data.</li>
+<li>Hidden layers: Transform inputs and learn representations.</li>
+<li>Output layer: Produces the final result.</li>
+</ul>
+
+      <p>The word deep refers to the network having multiple layers of learned transformations.</p>
+
+      <h2>4. Important Deep Learning concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Neuron</td><td>Computational unit applying a weighted transformation</td></tr>
+<tr><td>Weight</td><td>Learned parameter controlling an input&#x27;s influence</td></tr>
+<tr><td>Bias</td><td>Learned offset added to a weighted sum</td></tr>
+<tr><td>Activation Function</td><td>Introduces nonlinearity</td></tr>
+<tr><td>Forward Propagation</td><td>Computes model outputs</td></tr>
+<tr><td>Loss Function</td><td>Measures prediction error</td></tr>
+<tr><td>Backpropagation</td><td>Computes gradients of the loss</td></tr>
+<tr><td>Gradient Descent</td><td>Updates parameters to reduce loss</td></tr>
+<tr><td>Learning Rate</td><td>Controls parameter update size</td></tr>
+<tr><td>Epoch</td><td>One full pass over the training dataset</td></tr>
+<tr><td>Batch Size</td><td>Number of examples processed together</td></tr>
+<tr><td>Optimizer</td><td>Algorithm for updating parameters</td></tr>
+<tr><td>Tensor</td><td>Multidimensional numerical array</td></tr>
+<tr><td>GPU</td><td>Hardware suited to parallel numerical computation</td></tr>
+<tr><td>Dropout</td><td>Regularization technique</td></tr>
+<tr><td>Batch Normalization</td><td>Normalizes intermediate activations</td></tr>
+<tr><td>Transfer Learning</td><td>Reuses knowledge from pretrained models</td></tr>
+<tr><td>Fine-Tuning</td><td>Adapts a pretrained model through additional training</td></tr>
+<tr><td>Inference</td><td>Uses a trained model on new inputs</td></tr>
+</tbody>
+</table></div>
+
+      <h2>5. How an artificial neuron works</h2>
+
+      <p>A basic neuron calculates a weighted sum and applies an activation function.</p>
+
+      <p><strong>z = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b</strong></p>
+
+      <p><strong>a = f(z)</strong></p>
+
+      <p>Where \\(x\\) represents inputs, \\(w\\) represents weights, \\(b\\) is the bias, and \\(f\\) is the activation function.</p>
+
+      <h3>Interactive example</h3>
+
+      <p>Suppose a simplified movie recommendation neuron uses genre preference and actor preference.</p>
+
+      <p>Genre preference</p>
+
+      <p>0.8</p>
+
+      <p>Actor preference</p>
+
+      <p>0.6</p>
+
+      <p>Weighted input</p>
+
+      <p>z = 2 × 0.8 + 0.6 − 1.5 = 0.70</p>
+
+      <p>Sigmoid activation output</p>
+
+      <p><strong>66.8%</strong></p>
+
+      <p>Illustrative neuron with manually selected weights. This is not a trained model or a calibrated probability that someone will enjoy a movie.</p>
+
+      <h2>6. Activation Functions</h2>
+
+      <p>Activation functions introduce nonlinear behavior into neural networks.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Activation</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>ReLU</td><td>Common in hidden layers</td></tr>
+<tr><td>Sigmoid</td><td>Maps values between 0 and 1</td></tr>
+<tr><td>Tanh</td><td>Maps values between -1 and 1</td></tr>
+<tr><td>Softmax</td><td>Produces a probability distribution across classes</td></tr>
+<tr><td>GELU</td><td>Common in Transformer-based models</td></tr>
+<tr><td>Leaky ReLU</td><td>Allows a small gradient for negative inputs</td></tr>
+</tbody>
+</table></div>
+
+      <p>Without nonlinear activations, stacking ordinary linear layers would still produce only a linear transformation.</p>
+
+      <h2>7. Forward Propagation and Backpropagation</h2>
+
+      <p>Training loop</p>
+
+      <p>Input → Neural Network → Prediction</p>
+
+      <p>Forward propagation</p>
+
+      <p>Compare prediction with target → Calculate loss</p>
+
+      <p>Backpropagation</p>
+
+      <p>Compute gradients → Optimizer updates weights</p>
+
+      <p>Repeat across training batches</p>
+
+      <p>Forward propagation calculates predictions. Backpropagation calculates how model parameters affect the error, allowing an optimizer to improve the model.</p>
+
+      <h2>8. Types of Deep Learning architectures</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Architecture</th><th scope="col">Best known for</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>ANN / MLP</td><td>Structured-data prediction</td><td>Movie rating prediction</td></tr>
+<tr><td>CNN</td><td>Image and spatial processing</td><td>Poster classification</td></tr>
+<tr><td>RNN</td><td>Sequential data</td><td>Sequence prediction</td></tr>
+<tr><td>LSTM / GRU</td><td>Sequential dependencies</td><td>Historical sequence modeling</td></tr>
+<tr><td>Transformer</td><td>Language and multimodal tasks</td><td>Movie AI assistant</td></tr>
+<tr><td>Autoencoder</td><td>Representation learning</td><td>Anomaly detection</td></tr>
+<tr><td>GAN</td><td>Generating synthetic data</td><td>Image generation research</td></tr>
+<tr><td>Diffusion Model</td><td>Generative modeling</td><td>Image generation</td></tr>
+<tr><td>GNN</td><td>Graph-structured data</td><td>User–movie recommendation graph</td></tr>
+</tbody>
+</table></div>
+
+      <p>Transformers are especially important for modern generative AI, while CNNs remain useful for many computer-vision tasks.</p>
+
+      <h2>9. CNN vs RNN vs Transformer</h2>
+
+      <p>[What Is Image Classification? | IBM](https://images.openai.com/static-rsc-4/piZrPElFzNFqhqdND66ZdCxGx9n2sRQIiQaUbvYWUStvNrB1lDimK49HR3gIM5twnFBWFfVfXGaqiRBLg5junf0g5k_OPI4JOehVeNdLXJPiBfr_wVAHrFY7waPKfQQprZEg3OtzV-z3tc1V7Ne9XdhNqmi4buZ0PIh20I07O94?purpose=inline)</p>
+
+      <p>CNN — Convolutional Neural Network</p>
+
+      <p>Learns spatial patterns such as edges, shapes, and image features. Useful for analyzing movie posters.</p>
+
+      <p>[The Essential Guide to Neural Network Architectures - EU-Vietnam Business Network (EVBN)](https://images.openai.com/static-rsc-4/i7dLK90JlA1-aJgxGitb06sillmFgrY0Oc9HAlWIVdta6LQ9MoaUDfOmBvvtbOWUWBdiWYa21qQu0j9PusF65dDsnlxP8nq6fpyquosG9zDKfDjVK5Trp4YgGYLt7euMjIe0slz1Pu-QDO5OQw48fkCffP2aZO7WbFk-v-je19U?purpose=inline)</p>
+
+      <p>RNN — Recurrent Neural Network</p>
+
+      <p>Processes sequential information using recurrent state. Useful for understanding foundational sequence modeling.</p>
+
+      <p>[Transformers Explained Visually - How it works, step-by-step | Ketan Doshi Blog](https://images.openai.com/static-rsc-4/oDzg5sZOuwQOvVzsJTEgxHLqy7jrVjD3t5oELlD7cvnqQk_XXyUCCz6TCr73-kaz_E91fybgyxOOpUVhGJCOpkAVW8qwcOGItLstWwDENUiNlfWDWfdVi0_zVqAi_GtHCeXjMfXWxfDhuC5Gulfq_xXvTj7Ryn-KAONH2PRdLbw?purpose=inline)</p>
+
+      <p>Transformer</p>
+
+      <p>Uses attention mechanisms to model relationships among tokens. Forms the foundation of many modern LLMs.</p>
+
+      <h2>10. Deep Learning example using Python</h2>
+
+      <p>Although your main development stack is Node.js and TypeScript, Python with PyTorch is widely used for deep learning training.</p>
+
+      <p>Here&#x27;s a simple example of a neural network predicting a binary outcome.</p>
+
+      <pre><code>import torchimport torch.nn as nn# Example training data# [genre preference, actor preference]X = torch.tensor([    [0.9, 0.8],    [0.2, 0.3],    [0.8, 0.7],    [0.1, 0.2]], dtype=torch.float32)# Example labelsy = torch.tensor([    [1.0],    [0.0],    [1.0],    [0.0]])model = nn.Sequential(    nn.Linear(2, 8),    nn.ReLU(),    nn.Linear(8, 1),    nn.Sigmoid())loss_fn = nn.BCELoss()optimizer = torch.optim.Adam(    model.parameters(),    lr=0.01)for epoch in range(100):    predictions = model(X)    loss = loss_fn(predictions, y)    optimizer.zero_grad()    loss.backward()    optimizer.step()with torch.no_grad():    prediction = model(        torch.tensor([[0.85, 0.75]])    )print(prediction.item())</code></pre>
+
+      <p>This example demonstrates training a small neural network. Four examples are far too few for reliable production predictions.</p>
+
+      <p>For numerical stability in real binary classification tasks, using logits with <code>BCEWithLogitsLoss</code> is generally preferable.</p>
+
+      <h2>11. Training vs Inference</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Training</th><th scope="col">Inference</th></tr></thead>
+<tbody>
+<tr><td>Learns model parameters</td><td>Uses existing parameters</td></tr>
+<tr><td>Requires training data</td><td>Requires new input data</td></tr>
+<tr><td>Uses forward and backward passes</td><td>Typically uses forward passes</td></tr>
+<tr><td>Often computationally expensive</td><td>Usually less expensive per request</td></tr>
+<tr><td>Performed periodically or continuously</td><td>Performed when predictions are needed</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, you might train a recommendation model offline and serve predictions through an API.</p>
+
+      <h2>12. Transfer Learning and Fine-Tuning</h2>
+
+      <p>Training a deep neural network from scratch can require substantial data, compute, and engineering effort.</p>
+
+      <p>Transfer Learning: Start with a pretrained model and reuse its learned representations.</p>
+
+      <p>Fine-Tuning: Continue training some or all of the pretrained model&#x27;s parameters on a task-specific dataset.</p>
+
+      <p>For example, Moviu could use a pretrained image model to extract poster embeddings instead of training a computer-vision model from scratch.</p>
+
+      <h2>13. Deep Learning production architecture — Moviu</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>AWS ALB → Node.js ECS API</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>User and movie data</p>
+
+      <p>Redis</p>
+
+      <p>Prediction caching</p>
+
+      <p>Deep Learning Inference Service</p>
+
+      <p>PyTorch / ONNX Runtime / Managed model API</p>
+
+      <p>Movie Recommendations / AI Predictions</p>
+
+      <p>The model can run in a separate inference service, or in the existing backend if the model is small and performance requirements allow it.</p>
+
+      <h2>14. Deep Learning optimization techniques</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Transfer Learning</td><td>Reduces training effort</td></tr>
+<tr><td>Fine-Tuning</td><td>Adapts pretrained models</td></tr>
+<tr><td>Quantization</td><td>Reduces model memory and can improve inference speed</td></tr>
+<tr><td>Pruning</td><td>Removes selected model parameters</td></tr>
+<tr><td>Knowledge Distillation</td><td>Trains a smaller model from a larger model</td></tr>
+<tr><td>Mixed Precision</td><td>Improves performance on supported hardware</td></tr>
+<tr><td>Batching</td><td>Improves throughput</td></tr>
+<tr><td>Caching</td><td>Avoids repeated inference</td></tr>
+<tr><td>Early Stopping</td><td>Helps reduce overfitting</td></tr>
+<tr><td>Regularization</td><td>Improves generalization</td></tr>
+<tr><td>Model Monitoring</td><td>Detects quality or performance degradation</td></tr>
+</tbody>
+</table></div>
+
+      <h2>15. Common Deep Learning mistakes</h2>
+
+      <ul>
+<li>Training a large model without sufficient data.</li>
+<li>Ignoring training and validation data leakage.</li>
+<li>Choosing complex architectures before establishing a baseline.</li>
+<li>Using an inappropriate loss function.</li>
+<li>Failing to normalize or preprocess inputs consistently.</li>
+<li>Ignoring overfitting.</li>
+<li>Not monitoring GPU memory and inference latency.</li>
+<li>Evaluating only training performance.</li>
+<li>Deploying models without versioning.</li>
+<li>Using Deep Learning for tasks better solved with normal application logic.</li>
+</ul>
+
+      <h2>16. Quick knowledge check</h2>
+
+      <p><strong>1. What makes Deep Learning different from many traditional ML methods?</strong></p>
+
+      <p>It always requires a database</p>
+
+      <p>It uses multi-layer neural networks</p>
+
+      <p>It never requires training</p>
+
+      <p><strong>2. What does backpropagation calculate?</strong></p>
+
+      <p>Gradients for model parameters</p>
+
+      <p>Database indexes</p>
+
+      <p>HTTP response times</p>
+
+      <p><strong>3. Which architecture is the foundation of many modern LLMs?</strong></p>
+
+      <p>B-tree</p>
+
+      <p>Random Forest</p>
+
+      <p>Transformer</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>It uses multi-layer neural networks</li>
+<li>Gradients for model parameters</li>
+<li>Transformer</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Important for understanding modern AI systems, neural networks, and LLMs.</p>
+
+      <p>Key takeaway: Deep Learning uses multi-layer neural networks to learn complex patterns. For Moviu, prioritize neural networks, activation functions, backpropagation, CNNs, Transformers, transfer learning, and model inference. You can build powerful AI features using pretrained models without training large networks from scratch.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

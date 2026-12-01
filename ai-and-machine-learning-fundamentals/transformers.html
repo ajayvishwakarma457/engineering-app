@@ -6,6 +6,11 @@
   <title>Transformers | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,373 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Transformers</h1>
+    <article class="prose">
+      <h1>44. Transformers (AI Architecture)</h1>
+
+      <h2>What is a Transformer?</h2>
+
+      <p>A Transformer is a Deep Learning architecture that uses an attention mechanism to understand relationships between different parts of input data, such as words in a sentence.</p>
+
+      <p>Transformers are the foundation of many modern AI systems, including GPT, BERT, and numerous language, image, and multimodal models.</p>
+
+      <p>Example in Moviu: When a user searches for &quot;movies about astronauts exploring distant planets,&quot; a Transformer-based model can understand the meaning of the entire request rather than relying only on exact keyword matches.</p>
+
+      <h2>1. How a Transformer works</h2>
+
+      <p>Input Sentence</p>
+
+      <p>&quot;Recommend emotional space movies&quot;</p>
+
+      <p>Tokenization</p>
+
+      <p>Convert text into tokens</p>
+
+      <p>Token Embeddings + Position Information</p>
+
+      <p>Represent tokens numerically and encode their positions</p>
+
+      <p>Transformer Layers</p>
+
+      <p>Attention + Feed-Forward Networks</p>
+
+      <p>Output Representation</p>
+
+      <p>Context-aware token representations</p>
+
+      <p>Prediction or Generated Response</p>
+
+      <p>The key innovation is attention: the model can learn which tokens are relevant to other tokens when processing information.</p>
+
+      <h2>2. Why Transformers are important</h2>
+
+      <p>Earlier sequence models such as RNNs and LSTMs process information recurrently. Transformers use attention to model token relationships and support greater parallelism during training.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">RNN / LSTM</th><th scope="col">Transformer</th></tr></thead>
+<tbody>
+<tr><td>Main mechanism</td><td>Recurrent hidden state</td><td>Attention</td></tr>
+<tr><td>Training parallelism</td><td>Limited across sequence steps</td><td>Greater parallelism</td></tr>
+<tr><td>Long-range relationships</td><td>Can be challenging</td><td>Attention directly connects token positions</td></tr>
+<tr><td>Scalability</td><td>More difficult for very large language models</td><td>Widely used for large-scale models</td></tr>
+<tr><td>Modern LLMs</td><td>Less common</td><td>Dominant architecture</td></tr>
+</tbody>
+</table></div>
+
+      <p>A standard Transformer&#x27;s full self-attention has quadratic complexity in sequence length, so very long contexts can be computationally expensive.</p>
+
+      <h2>3. The most important concept: Self-Attention</h2>
+
+      <p>Self-Attention allows each token to use information from other relevant tokens in the same input sequence.</p>
+
+      <p>Consider:</p>
+
+      <blockquote><p>&quot;The astronaut entered the spaceship because it was ready.&quot;</p></blockquote>
+
+      <p>The model can learn that &quot;it&quot; is closely related to &quot;spaceship&quot;, depending on the context.</p>
+
+      <h3>Interactive attention example</h3>
+
+      <p>Select a word to see illustrative attention strengths.</p>
+
+      <p>Select a token</p>
+
+      <p>Theastronautenteredthespaceship</p>
+
+      <p>Attention distribution from &quot;astronaut&quot;</p>
+
+      <p>The</p>
+
+      <p>5%</p>
+
+      <p>astronaut</p>
+
+      <p>20%</p>
+
+      <p>entered</p>
+
+      <p>38%</p>
+
+      <p>the</p>
+
+      <p>5%</p>
+
+      <p>spaceship</p>
+
+      <p>32%</p>
+
+      <p>Illustrative attention weights, not values computed by an actual trained Transformer. Real models use multiple attention heads across multiple layers.</p>
+
+      <h2>4. Query, Key, and Value (Q, K, V)</h2>
+
+      <p>Self-attention uses three learned representations:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Component</th><th scope="col">Purpose</th><th scope="col">Simple analogy</th></tr></thead>
+<tbody>
+<tr><td>Query (Q)</td><td>What information is this token looking for?</td><td>Search request</td></tr>
+<tr><td>Key (K)</td><td>What information can this token offer?</td><td>Searchable label</td></tr>
+<tr><td>Value (V)</td><td>What information should be passed along?</td><td>Retrieved content</td></tr>
+</tbody>
+</table></div>
+
+      <p>Each token produces Query, Key, and Value vectors through learned linear projections.</p>
+
+      <h3>Attention formula</h3>
+
+      <p><strong>Attention(Q, K, V) = softmax(QK<sup>T</sup> / √(d<sub>k</sub>)) V</strong></p>
+
+      <p>Here, \\(d_k\\) is the key-vector dimension.</p>
+
+      <p>In simple terms:</p>
+
+      <ol>
+<li>Compare each query with the keys.</li>
+<li>Scale the similarity scores.</li>
+<li>Apply softmax to produce attention weights.</li>
+<li>Use those weights to combine the value vectors.</li>
+</ol>
+
+      <p>For autoregressive text generation, causal masking prevents a token from attending to future tokens.</p>
+
+      <h2>5. Multi-Head Attention</h2>
+
+      <p>A Transformer typically uses multiple attention heads.</p>
+
+      <p>Each head can learn different relationships, although particular roles are not guaranteed.</p>
+
+      <p>Input Token Representations</p>
+
+      <p>Head 1</p>
+
+      <p>Possible syntax relationships</p>
+
+      <p>Head 2</p>
+
+      <p>Possible entity relationships</p>
+
+      <p>Head 3</p>
+
+      <p>Possible contextual relationships</p>
+
+      <p>Concatenate Head Outputs + Linear Projection</p>
+
+      <p>Multi-head attention lets the model represent different types of relationships simultaneously.</p>
+
+      <h2>6. Important Transformer components</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Component</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Tokenization</td><td>Converts text into token IDs</td></tr>
+<tr><td>Token Embedding</td><td>Converts token IDs into vectors</td></tr>
+<tr><td>Positional Encoding</td><td>Supplies information about token order</td></tr>
+<tr><td>Self-Attention</td><td>Models relationships within a sequence</td></tr>
+<tr><td>Multi-Head Attention</td><td>Learns multiple attention patterns</td></tr>
+<tr><td>Feed-Forward Network</td><td>Applies learned nonlinear transformations</td></tr>
+<tr><td>Residual Connection</td><td>Helps information and gradients flow through layers</td></tr>
+<tr><td>Layer Normalization</td><td>Stabilizes representations</td></tr>
+<tr><td>Softmax</td><td>Converts scores into normalized weights</td></tr>
+<tr><td>Causal Mask</td><td>Prevents access to future tokens during autoregressive prediction</td></tr>
+<tr><td>Cross-Attention</td><td>Allows one sequence to attend to another</td></tr>
+<tr><td>Output Projection</td><td>Maps representations to prediction scores</td></tr>
+</tbody>
+</table></div>
+
+      <h2>7. Three types of Transformer architectures</h2>
+
+      <p><strong>1. Encoder-only</strong></p>
+
+      <p>Primarily produces representations of input data. Useful for classification, extraction, and semantic understanding.</p>
+
+      <p>Example: BERT-style models.</p>
+
+      <p><strong>2. Decoder-only</strong></p>
+
+      <p>Generates tokens autoregressively using causal attention.</p>
+
+      <p>Example: GPT-style language models.</p>
+
+      <p><strong>3. Encoder–Decoder</strong></p>
+
+      <p>Encodes an input sequence and generates a corresponding output sequence.</p>
+
+      <p>Example: T5-style models, commonly used for sequence-to-sequence tasks.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Architecture</th><th scope="col">Example task</th></tr></thead>
+<tbody>
+<tr><td>Encoder-only</td><td>Review sentiment classification</td></tr>
+<tr><td>Decoder-only</td><td>Generate movie descriptions</td></tr>
+<tr><td>Encoder–Decoder</td><td>Translate or summarize text</td></tr>
+</tbody>
+</table></div>
+
+      <h2>8. Positional Encoding</h2>
+
+      <p>Self-attention by itself does not inherently know token order.</p>
+
+      <p>For example:</p>
+
+      <ul>
+<li>&quot;The actor praised the director.&quot;</li>
+<li>&quot;The director praised the actor.&quot;</li>
+</ul>
+
+      <p>The same words appear, but their positions change the meaning.</p>
+
+      <p>Transformers therefore incorporate positional information using techniques such as learned positional embeddings, sinusoidal encodings, or rotary position embeddings (RoPE).</p>
+
+      <h2>9. Transformers vs Embeddings vs Vector Search</h2>
+
+      <p>These concepts are connected, but they are not the same.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technology</th><th scope="col">Responsibility</th></tr></thead>
+<tbody>
+<tr><td>Transformer</td><td>Processes information using attention</td></tr>
+<tr><td>Embedding Model</td><td>Converts content into numerical representations</td></tr>
+<tr><td>Vector Database</td><td>Stores and searches vectors</td></tr>
+<tr><td>Vector Search</td><td>Retrieves similar vectors</td></tr>
+<tr><td>LLM</td><td>Processes and generates language</td></tr>
+<tr><td>RAG</td><td>Retrieves external information and supplies it to a model</td></tr>
+</tbody>
+</table></div>
+
+      <p>A Transformer-based embedding model can create vectors, which MongoDB Atlas Vector Search can retrieve based on semantic similarity.</p>
+
+      <h2>10. Practical Moviu use case</h2>
+
+      <p>Suppose a user searches:</p>
+
+      <blockquote><p>&quot;Show me emotional sci-fi movies about space exploration.&quot;</p></blockquote>
+
+      <p>A possible production workflow is:</p>
+
+      <p>Moviu User Search</p>
+
+      <p>Transformer-Based Embedding Model</p>
+
+      <p>Convert the search request into a vector</p>
+
+      <p>MongoDB Atlas Vector Search</p>
+
+      <p>Retrieve semantically similar movies</p>
+
+      <p>Filter and Rank Results</p>
+
+      <p>Availability, relevance, user preferences</p>
+
+      <p>Personalized Movie Results</p>
+
+      <p>This approach can support natural-language movie discovery without requiring an LLM to generate every search result.</p>
+
+      <h2>11. Transformer implementation with Python</h2>
+
+      <p>A minimal self-attention calculation using PyTorch:</p>
+
+      <pre><code>import torchimport math# 3 tokens, each with 4 featuresx = torch.randn(3, 4)# Example projection matricesWq = torch.randn(4, 4)Wk = torch.randn(4, 4)Wv = torch.randn(4, 4)Q = x @ WqK = x @ WkV = x @ Wvscores = Q @ K.T / math.sqrt(K.shape[-1])weights = torch.softmax(scores, dim=-1)output = weights @ Vprint(&quot;Attention weights:&quot;)print(weights)print(&quot;Output:&quot;)print(output)</code></pre>
+
+      <p>This demonstrates the mathematical core of single-head self-attention. A production Transformer also includes trained projection matrices, multiple heads, positional information, feed-forward networks, normalization, residual connections, and appropriate masking.</p>
+
+      <h2>12. Using Transformers with Node.js</h2>
+
+      <p>For a Node.js backend, you generally do not need to implement attention manually.</p>
+
+      <p>You can use a pretrained model through an API or deploy a compatible model inference service.</p>
+
+      <p>For example, generating a movie description:</p>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const client = new OpenAI();
+
+async function summarizeMovie(
+  title: string,
+  verifiedSynopsis: string
+) {
+  const response = await client.responses.create({
+    model: &quot;gpt-5-mini&quot;,
+    instructions:
+      &quot;Summarize the provided movie synopsis in two sentences. &quot; +
+      &quot;Do not invent facts.&quot;,
+    input: `
+      Movie: ${title}
+      Synopsis: ${verifiedSynopsis}
+    `
+  });
+
+  return response.output_text;
+}</code></pre>
+
+      <p>This uses a hosted AI model; it does not train a Transformer.</p>
+
+      <h2>13. Production optimization</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>KV Cache</td><td>Avoids recomputing previous key/value states during autoregressive decoding</td></tr>
+<tr><td>Quantization</td><td>Reduces model memory requirements</td></tr>
+<tr><td>Batching</td><td>Improves inference throughput</td></tr>
+<tr><td>FlashAttention</td><td>Improves attention computation efficiency</td></tr>
+<tr><td>Model Distillation</td><td>Produces smaller specialized models</td></tr>
+<tr><td>Prompt Caching</td><td>Can reduce repeated prefix-processing cost</td></tr>
+<tr><td>Smaller Models</td><td>Reduce latency and infrastructure cost</td></tr>
+<tr><td>RAG</td><td>Supplies relevant external knowledge</td></tr>
+<tr><td>Context Management</td><td>Avoids unnecessary token processing</td></tr>
+<tr><td>Monitoring</td><td>Tracks latency, cost, quality, and failures</td></tr>
+</tbody>
+</table></div>
+
+      <h2>14. Common Transformer misconceptions</h2>
+
+      <ul>
+<li>Transformers are not the same as LLMs. Transformers are architectures; LLMs are language models, many of which use Transformers.</li>
+<li>Attention is not a database search. Attention operates over model representations, while vector search retrieves stored vectors.</li>
+<li>More attention heads do not automatically mean better results.</li>
+<li>A larger context window does not guarantee perfect recall.</li>
+<li>Transformers do not automatically provide factual accuracy.</li>
+<li>You do not need to train a Transformer to use Transformer-powered AI.</li>
+</ul>
+
+      <h2>15. Quick knowledge check</h2>
+
+      <p><strong>1. What is the central mechanism of Transformer architectures?</strong></p>
+
+      <p>Self-Attention</p>
+
+      <p>Database indexing</p>
+
+      <p>HTTP caching</p>
+
+      <p><strong>2. What are Query, Key, and Value used for?</strong></p>
+
+      <p>Authenticating API users</p>
+
+      <p>Calculating and combining attention information</p>
+
+      <p>Creating MongoDB collections</p>
+
+      <p><strong>3. Which Transformer architecture is commonly used for autoregressive text generation?</strong></p>
+
+      <p>Encoder-only</p>
+
+      <p>CNN</p>
+
+      <p>Decoder-only</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Self-Attention</li>
+<li>Calculating and combining attention information</li>
+<li>Decoder-only</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for understanding LLMs and modern Generative AI.</p>
+
+      <p>Key takeaway: Transformers use attention, token embeddings, positional information, and feed-forward networks to process complex relationships in data. For Moviu, focus on understanding self-attention, Q/K/V, encoder vs decoder architectures, embeddings, and inference optimization. These concepts will prepare you for the next major topic: Large Language Models (LLMs).</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

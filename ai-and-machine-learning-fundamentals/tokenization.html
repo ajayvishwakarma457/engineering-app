@@ -6,6 +6,11 @@
   <title>Tokenization | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,315 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Tokenization</h1>
+    <article class="prose">
+      <h1>47. Tokenization (AI &amp; NLP)</h1>
+
+      <h2>What is Tokenization?</h2>
+
+      <p>Tokenization is the process of breaking text into smaller units called tokens so that AI models can process human language.</p>
+
+      <p>A token can represent a word, part of a word, punctuation mark, or even a single character.</p>
+
+      <p>Example in Moviu: When a user searches for &quot;Recommend action movies&quot;, the AI tokenizer converts the text into tokens before the language model processes the request.</p>
+
+      <h2>1. How Tokenization works</h2>
+
+      <p>Input Text</p>
+
+      <p>&quot;I love science fiction movies!&quot;</p>
+
+      <p>Tokenizer</p>
+
+      <p>Splits text according to vocabulary and rules</p>
+
+      <p>I</p>
+
+      <p>love</p>
+
+      <p>science</p>
+
+      <p>fiction</p>
+
+      <p>movies</p>
+
+      <p>!</p>
+
+      <p>Token IDs</p>
+
+      <p>[Illustrative integer IDs assigned by a tokenizer]</p>
+
+      <p>Embedding Layer → Transformer → Output</p>
+
+      <p>Illustrative word-and-punctuation tokenization. A real LLM tokenizer may split the same sentence differently.</p>
+
+      <h2>2. Types of Tokenization</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Description</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Word Tokenization</td><td>Splits text into words</td><td><code>[&quot;I&quot;, &quot;love&quot;, &quot;movies&quot;]</code></td></tr>
+<tr><td>Character Tokenization</td><td>Splits text into characters</td><td><code>[&quot;C&quot;, &quot;a&quot;, &quot;t&quot;]</code></td></tr>
+<tr><td>Subword Tokenization</td><td>Splits words into smaller units</td><td><code>[&quot;play&quot;, &quot;ing&quot;]</code></td></tr>
+<tr><td>Sentence Tokenization</td><td>Splits text into sentences</td><td><code>[&quot;Hello.&quot;, &quot;How are you?&quot;]</code></td></tr>
+<tr><td>Byte-Level Tokenization</td><td>Represents text using bytes or byte-based units</td><td>UTF-8 byte sequences</td></tr>
+</tbody>
+</table></div>
+
+      <p>Modern LLMs commonly use subword tokenization approaches.</p>
+
+      <h2>3. Popular Tokenization algorithms</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Algorithm</th><th scope="col">Description</th></tr></thead>
+<tbody>
+<tr><td>BPE (Byte Pair Encoding)</td><td>Repeatedly merges frequent token pairs</td></tr>
+<tr><td>WordPiece</td><td>Builds subword vocabularies using a likelihood-based criterion</td></tr>
+<tr><td>Unigram</td><td>Selects token sequences from a probabilistic vocabulary</td></tr>
+<tr><td>Byte-level BPE</td><td>Applies BPE over a byte-based representation</td></tr>
+<tr><td>Character-level</td><td>Represents text as individual characters</td></tr>
+</tbody>
+</table></div>
+
+      <p>Important: Tokenization is model-specific. Two AI models can produce different tokens for exactly the same sentence.</p>
+
+      <h2>4. Interactive Tokenization Simulator</h2>
+
+      <p>Enter text to see the difference between word-level and character-level tokenization.</p>
+
+      <p>Enter your sentence</p>
+
+      <p>I love watching science fiction movies!</p>
+
+      <p>WordCharacter</p>
+
+      <p>Generated tokens</p>
+
+      <p>7 tokens</p>
+
+      <p>I</p>
+
+      <p>love</p>
+
+      <p>watching</p>
+
+      <p>science</p>
+
+      <p>fiction</p>
+
+      <p>movies</p>
+
+      <p>!</p>
+
+      <p>This is an educational simulator, not the tokenizer used by GPT. Real LLM token counts may differ substantially.</p>
+
+      <h2>5. Tokenization vs Embeddings</h2>
+
+      <p>These are two different steps in an AI pipeline.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Tokenization</th><th scope="col">Embeddings</th></tr></thead>
+<tbody>
+<tr><td>Splits text into tokens</td><td>Converts tokens or content into vectors</td></tr>
+<tr><td>Produces token IDs</td><td>Produces numerical representations</td></tr>
+<tr><td>Depends on tokenizer vocabulary</td><td>Depends on embedding model</td></tr>
+<tr><td>Happens before model token embeddings</td><td>Embedding lookup follows tokenization</td></tr>
+</tbody>
+</table></div>
+
+      <p>Example:</p>
+
+      <pre><code>Text:
+&quot;Action movies&quot;
+
+       ↓ Tokenization
+
+Tokens:
+[&quot;Action&quot;, &quot; movies&quot;]
+
+       ↓ Token ID Mapping
+
+Token IDs:
+[ID_1, ID_2]
+
+       ↓ Embedding Layer
+
+Dense Vectors:
+[[0.12, 0.45, ...],
+ [0.31, 0.72, ...]]</code></pre>
+
+      <p>The token boundaries and IDs above are illustrative.</p>
+
+      <p>Also, the token embeddings inside a Transformer are not the same as the single vector produced by a text-embedding API for semantic search.</p>
+
+      <h2>6. Why Tokenization matters for AI developers</h2>
+
+      <p>Tokenization affects several important parts of an AI application:</p>
+
+      <ul>
+<li>API cost: Many language-model APIs charge based on input and output token usage.</li>
+<li>Context window: Models have limits on how many tokens they can process.</li>
+<li>Latency: More input and generated tokens can increase processing time.</li>
+<li>Chunking: RAG applications often split documents based on token limits.</li>
+<li>Output limits: Generated responses may be restricted by maximum output tokens.</li>
+<li>Multilingual support: Different languages can have different tokenization efficiencies.</li>
+</ul>
+
+      <h3>Tokens and API cost</h3>
+
+      <p>Suppose your AI application processes the following volume:</p>
+
+      <p>Daily token usage calculator</p>
+
+      <p>Daily active users</p>
+
+      <p>1,000</p>
+
+      <p>AI requests per user</p>
+
+      <p>10</p>
+
+      <p>Input tokens per request</p>
+
+      <p>500</p>
+
+      <p>Output tokens per request</p>
+
+      <p>200</p>
+
+      <p>Daily input tokens</p>
+
+      <p><strong>50,00,000</strong></p>
+
+      <p>Daily output tokens</p>
+
+      <p><strong>20,00,000</strong></p>
+
+      <p>Total daily tokens: 70,00,000</p>
+
+      <p>Estimated usage only. Actual costs depend on the model, pricing, cached tokens, and other billing rules.</p>
+
+      <h2>7. Tokenization in Node.js and TypeScript</h2>
+
+      <p>For OpenAI-compatible token counting, you can use the <code>tiktoken</code> library with a supported encoding.</p>
+
+      <h3>Install</h3>
+
+      <pre><code>npm install tiktoken</code></pre>
+
+      <h3>Example</h3>
+
+      <pre><code>import { get_encoding } from &quot;tiktoken&quot;;
+
+const encoder = get_encoding(&quot;cl100k_base&quot;);
+
+const text = &quot;Recommend action movies&quot;;
+
+const tokens = encoder.encode(text);
+
+console.log(&quot;Token IDs:&quot;, Array.from(tokens));
+console.log(&quot;Token count:&quot;, tokens.length);
+
+encoder.free();</code></pre>
+
+      <p>Note: <code>cl100k_base</code> is a particular tokenizer encoding, not a universal tokenizer for every GPT model. Select the encoding appropriate to the model you are using. Chat-message framing and tool definitions can also affect API token usage.</p>
+
+      <h2>8. Tokenization in a production Moviu AI system</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>User sends AI search request</p>
+
+      <p>Node.js Backend</p>
+
+      <p>Validate request and apply rate limits</p>
+
+      <p>Token Budget Management</p>
+
+      <p>Check input length and context allocation</p>
+
+      <p>LLM API</p>
+
+      <p>Model-specific tokenization and inference</p>
+
+      <p>Record Token Usage</p>
+
+      <p>Input, output, cached usage and cost</p>
+
+      <p>AI Response to User</p>
+
+      <h2>9. Token optimization strategies</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Strategy</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Short, clear prompts</td><td>Reduce unnecessary input tokens</td></tr>
+<tr><td>Limit conversation history</td><td>Control context size</td></tr>
+<tr><td>Summarize older conversations</td><td>Reduce repeated history</td></tr>
+<tr><td>Retrieve only relevant RAG chunks</td><td>Reduce context usage</td></tr>
+<tr><td>Set output token limits</td><td>Control maximum response length</td></tr>
+<tr><td>Cache repeated responses</td><td>Avoid duplicate generation</td></tr>
+<tr><td>Use prompt caching</td><td>Reduce costs for eligible repeated prefixes</td></tr>
+<tr><td>Choose smaller models</td><td>Potentially lower overall cost</td></tr>
+<tr><td>Monitor token usage</td><td>Detect expensive requests</td></tr>
+<tr><td>Remove redundant retrieved content</td><td>Improve context efficiency</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, tracking tokens per request, tokens per user, and cost per AI feature will help identify optimization opportunities.</p>
+
+      <h2>10. Common mistakes</h2>
+
+      <ul>
+<li>Assuming one word always equals one token.</li>
+<li>Using character count as an exact token count.</li>
+<li>Assuming every AI model uses the same tokenizer.</li>
+<li>Ignoring output token costs.</li>
+<li>Sending entire conversation histories unnecessarily.</li>
+<li>Chunking documents by character count without checking token limits.</li>
+<li>Cutting token sequences without considering sentence or document boundaries.</li>
+<li>Assuming fewer tokens always means better model performance.</li>
+</ul>
+
+      <h2>11. Quick knowledge check</h2>
+
+      <p><strong>1. What is Tokenization?</strong></p>
+
+      <p>Splitting text into smaller units</p>
+
+      <p>Storing vectors in MongoDB</p>
+
+      <p>Training a neural network</p>
+
+      <p><strong>2. Does one word always equal one token?</strong></p>
+
+      <p>Yes</p>
+
+      <p>No</p>
+
+      <p>Only in JavaScript</p>
+
+      <p><strong>3. Why should developers monitor token usage?</strong></p>
+
+      <p>To improve database indexing</p>
+
+      <p>To eliminate authentication</p>
+
+      <p>To manage AI cost, context limits, and latency</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Splitting text into smaller units</li>
+<li>No</li>
+<li>To manage AI cost, context limits, and latency</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for LLM integration, RAG, prompt engineering, and AI cost optimization.</p>
+
+      <p>Key takeaway: Tokenization converts text into tokens that AI models can process. As a Node.js developer building AI features in Moviu, focus on token counting, model-specific tokenizers, context-window management, prompt optimization, and usage monitoring.</p>
+
+      <p>Next recommended topic: 48. Large Language Models (LLMs).</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

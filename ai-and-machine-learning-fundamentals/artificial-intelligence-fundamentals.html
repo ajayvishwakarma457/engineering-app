@@ -6,6 +6,11 @@
   <title>Artificial Intelligence Fundamentals | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +20,336 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Artificial Intelligence Fundamentals</h1>
+    <article class="prose">
+      <h1>40. Artificial Intelligence Fundamentals</h1>
+
+      <h2>What is Artificial Intelligence (AI)?</h2>
+
+      <p>Artificial Intelligence is a branch of computer science that enables machines to perform tasks that normally require human intelligence, such as understanding language, recognizing images, making predictions, and solving problems.</p>
+
+      <p>Example in Moviu: AI can understand a user&#x27;s movie preferences, recommend relevant movies, analyze reviews, and power a conversational movie assistant.</p>
+
+      <h2>1. How Artificial Intelligence works</h2>
+
+      <p>Data</p>
+
+      <p>Movies, reviews, user interactions</p>
+
+      <p>Data Processing</p>
+
+      <p>Clean, transform, and prepare data</p>
+
+      <p>AI Model</p>
+
+      <p>Learn patterns during training</p>
+
+      <p>Inference</p>
+
+      <p>Process a new user request</p>
+
+      <p>Prediction or Response</p>
+
+      <p>Recommend movies or answer questions</p>
+
+      <p>Training is when a model learns patterns from data. Inference is when an already-trained model uses those patterns to generate an output.</p>
+
+      <p>Not every AI system requires training a model. Many production applications use pretrained models through APIs.</p>
+
+      <h2>2. AI vs Machine Learning vs Deep Learning vs Generative AI</h2>
+
+      <p>Artificial Intelligence (AI)</p>
+
+      <p>Broad field of intelligent systems</p>
+
+      <p>Machine Learning (ML)</p>
+
+      <p>Models learn patterns from data</p>
+
+      <p>Deep Learning (DL)</p>
+
+      <p>Uses multi-layer neural networks</p>
+
+      <p>Modern Generative AI</p>
+
+      <p>Creates text, images, audio, video, and code</p>
+
+      <p>Conceptual hierarchy. Generative AI also includes approaches outside deep learning, and AI includes non-ML methods.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technology</th><th scope="col">What it does</th><th scope="col">Moviu example</th></tr></thead>
+<tbody>
+<tr><td>AI</td><td>Performs intelligent tasks</td><td>Movie assistant</td></tr>
+<tr><td>ML</td><td>Learns patterns from data</td><td>Predict movie preferences</td></tr>
+<tr><td>Deep Learning</td><td>Uses neural networks</td><td>Understand movie posters</td></tr>
+<tr><td>Generative AI</td><td>Generates new content</td><td>Generate movie summaries</td></tr>
+<tr><td>LLM</td><td>Processes and generates language</td><td>Conversational movie search</td></tr>
+<tr><td>Computer Vision</td><td>Analyzes images and videos</td><td>Identify poster content</td></tr>
+<tr><td>NLP</td><td>Processes human language</td><td>Analyze user reviews</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Important AI concepts every developer should know</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Model</td><td>System that makes predictions or generates outputs</td></tr>
+<tr><td>Dataset</td><td>Collection of training or evaluation examples</td></tr>
+<tr><td>Features</td><td>Input variables used by a model</td></tr>
+<tr><td>Labels</td><td>Expected outputs for supervised learning</td></tr>
+<tr><td>Training</td><td>Learning model parameters from data</td></tr>
+<tr><td>Inference</td><td>Using a trained model</td></tr>
+<tr><td>Parameters</td><td>Learned model values</td></tr>
+<tr><td>Hyperparameters</td><td>Settings controlling training or inference</td></tr>
+<tr><td>Neural Network</td><td>Layers of interconnected computational units</td></tr>
+<tr><td>Transformer</td><td>Neural network architecture using attention</td></tr>
+<tr><td>Tokens</td><td>Units of text processed by language models</td></tr>
+<tr><td>Embeddings</td><td>Numerical representations of data</td></tr>
+<tr><td>Prompt</td><td>Input instructions given to a model</td></tr>
+<tr><td>Context Window</td><td>Amount of input and output context a model can process</td></tr>
+<tr><td>Fine-Tuning</td><td>Additional training for a specific purpose</td></tr>
+<tr><td>RAG</td><td>Retrieval-Augmented Generation</td></tr>
+<tr><td>Hallucination</td><td>Generated content that is unsupported or incorrect</td></tr>
+<tr><td>Evaluation</td><td>Measuring model quality</td></tr>
+<tr><td>Guardrails</td><td>Controls around model behavior and outputs</td></tr>
+<tr><td>AI Agent</td><td>System that uses a model to plan or select actions and tools</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Types of Machine Learning</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">How it works</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Supervised Learning</td><td>Learns from labeled examples</td><td>Predict movie ratings</td></tr>
+<tr><td>Unsupervised Learning</td><td>Discovers patterns without labels</td><td>Group users by interests</td></tr>
+<tr><td>Reinforcement Learning</td><td>Learns from rewards and interactions</td><td>Optimize sequential recommendations</td></tr>
+<tr><td>Self-Supervised Learning</td><td>Creates learning signals from the data itself</td><td>Language model pretraining</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Practical example</h3>
+
+      <p>Suppose Moviu has movie ratings:</p>
+
+      <pre><code>User A → Interstellar → 5 stars
+User A → Inception → 5 stars
+User A → Romantic Comedy → 2 stars</code></pre>
+
+      <p>A recommendation model can learn that User A tends to prefer certain science-fiction movies.</p>
+
+      <p>It may then recommend other movies with similar characteristics or that similar users enjoyed.</p>
+
+      <h2>5. What is a Neural Network?</h2>
+
+      <p>A neural network is a computational model made of interconnected layers that transform inputs into outputs.</p>
+
+      <p>Simplified feed-forward neural network. Real AI models can have many more layers and parameters.</p>
+
+      <p>A neural network adjusts its parameters during training to reduce prediction errors.</p>
+
+      <h2>6. What is an LLM?</h2>
+
+      <p>A Large Language Model (LLM) is a language-focused AI model trained on large amounts of data to process and generate text.</p>
+
+      <p>LLMs can perform tasks such as answering questions, summarizing information, generating code, and classifying text.</p>
+
+      <h3>How an LLM processes a request</h3>
+
+      <p>Prompt</p>
+
+      <p>&quot;Recommend 3 science fiction movies&quot;</p>
+
+      <p>Tokenization</p>
+
+      <p>Transformer Model</p>
+
+      <p>Token-by-token Generation</p>
+
+      <p>Generated Answer</p>
+
+      <p>LLMs learn statistical patterns and relationships during training. They can produce useful reasoning-like behavior, but their outputs still need validation when accuracy matters.</p>
+
+      <h2>7. Prompt Engineering vs RAG vs Fine-Tuning</h2>
+
+      <p>These are three different techniques for improving AI applications.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">Purpose</th><th scope="col">Moviu example</th></tr></thead>
+<tbody>
+<tr><td>Prompt Engineering</td><td>Improve instructions</td><td>Ask AI to return structured movie recommendations</td></tr>
+<tr><td>RAG</td><td>Provide retrieved external knowledge</td><td>Retrieve movies from MongoDB before answering</td></tr>
+<tr><td>Fine-Tuning</td><td>Adapt model behavior through additional training</td><td>Improve a specialized classification task</td></tr>
+</tbody>
+</table></div>
+
+      <p>Important distinction: Fine-tuning is generally not the best way to keep a model updated with frequently changing movie catalog information. RAG or direct database queries are usually more suitable.</p>
+
+      <h2>8. Build a simple AI feature using Node.js and TypeScript</h2>
+
+      <p>Suppose you want to generate a short movie recommendation explanation.</p>
+
+      <h3>Install SDK</h3>
+
+      <pre><code>npm install openai</code></pre>
+
+      <h3>Example</h3>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const openai = new OpenAI();
+
+async function explainRecommendation(
+  movieTitle: string,
+  userPreferences: string[]
+) {
+  const response = await openai.responses.create({
+    model: &quot;gpt-5-mini&quot;,
+    instructions:
+      &quot;Explain movie recommendations briefly. &quot; +
+      &quot;Do not invent plot details.&quot;,
+    input: `
+      Movie: ${movieTitle}
+      User preferences: ${userPreferences.join(&quot;, &quot;)}
+
+      Explain why this movie may appeal to the user.
+    `
+  });
+
+  return response.output_text;
+}</code></pre>
+
+      <p>Example:</p>
+
+      <pre><code>const explanation = await explainRecommendation(
+  &quot;Interstellar&quot;,
+  [&quot;Sci-Fi&quot;, &quot;Space&quot;, &quot;Emotional stories&quot;]
+);
+
+console.log(explanation);</code></pre>
+
+      <p>This illustrates using a pretrained model through an API. For production, supply verified movie metadata, validate outputs, enforce authorization, and control request costs.</p>
+
+      <h2>9. Production AI architecture — Moviu</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>AWS ALB → Node.js ECS API</p>
+
+      <p>AI Orchestration Layer</p>
+
+      <p>Validation · Prompting · Authorization · Caching</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Movie data / Vector Search</p>
+
+      <p>Redis</p>
+
+      <p>Cache / Rate limits</p>
+
+      <p>AI Model API</p>
+
+      <p>Inference and generation</p>
+
+      <p>Validated AI Response</p>
+
+      <p>This approach allows Moviu to use AI without training or hosting its own foundation model.</p>
+
+      <h2>10. AI cost and performance optimization</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Use smaller models for simple tasks</td><td>Lower inference cost</td></tr>
+<tr><td>Cache repeated responses</td><td>Fewer API calls</td></tr>
+<tr><td>Reduce unnecessary context</td><td>Lower token usage</td></tr>
+<tr><td>Use RAG selectively</td><td>Provide relevant data without sending everything</td></tr>
+<tr><td>Batch offline workloads</td><td>Improve throughput and potentially reduce cost</td></tr>
+<tr><td>Set output token limits</td><td>Control response length</td></tr>
+<tr><td>Use structured outputs</td><td>Simplify validation and integration</td></tr>
+<tr><td>Route tasks to appropriate models</td><td>Balance quality, speed, and cost</td></tr>
+<tr><td>Monitor tokens per request</td><td>Detect expensive workflows</td></tr>
+<tr><td>Evaluate quality before switching models</td><td>Avoid sacrificing accuracy</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, not every request needs an LLM. Filtering movies by genre or fetching a known movie by ID is usually better handled by ordinary database queries.</p>
+
+      <h2>11. AI risks and production considerations</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Risk</th><th scope="col">Explanation</th><th scope="col">Mitigation</th></tr></thead>
+<tbody>
+<tr><td>Hallucinations</td><td>Model generates incorrect information</td><td>Ground responses in verified data</td></tr>
+<tr><td>Prompt Injection</td><td>Untrusted content attempts to redirect the model</td><td>Separate instructions from untrusted data; validate tool actions</td></tr>
+<tr><td>Data Leakage</td><td>Sensitive information reaches unauthorized users</td><td>Authorization, data minimization</td></tr>
+<tr><td>Bias</td><td>Model behavior varies unfairly across groups</td><td>Representative evaluations</td></tr>
+<tr><td>High Cost</td><td>Excessive tokens or calls</td><td>Limits, caching, routing</td></tr>
+<tr><td>High Latency</td><td>Slow model responses</td><td>Streaming, caching, smaller models</td></tr>
+<tr><td>Model Drift</td><td>Quality changes as inputs or systems evolve</td><td>Continuous evaluation</td></tr>
+<tr><td>Tool Misuse</td><td>AI triggers unintended operations</td><td>Least privilege and approval gates</td></tr>
+</tbody>
+</table></div>
+
+      <h2>12. Skills developers should learn in AI fundamentals</h2>
+
+      <ol>
+<li>AI, ML, and Deep Learning basics</li>
+<li>Supervised and Unsupervised Learning</li>
+<li>Neural Networks and Transformers</li>
+<li>Tokens and Context Windows</li>
+<li>Embeddings and Vector Search</li>
+<li>Prompt Engineering</li>
+<li>RAG Architecture</li>
+<li>Fine-Tuning fundamentals</li>
+<li>LLM API Integration</li>
+<li>Structured Outputs and Tool Calling</li>
+<li>AI Agents and Workflows</li>
+<li>Model Evaluation</li>
+<li>AI Security and Guardrails</li>
+<li>Inference Cost Optimization</li>
+<li>AI Observability and Monitoring</li>
+</ol>
+
+      <h2>13. Quick knowledge check</h2>
+
+      <p><strong>1. What is inference?</strong></p>
+
+      <p>Training a model from scratch</p>
+
+      <p>Using a trained model to produce an output</p>
+
+      <p>Creating a database index</p>
+
+      <p><strong>2. Which approach is best for retrieving current movie data for an LLM?</strong></p>
+
+      <p>RAG or database retrieval</p>
+
+      <p>Always fine-tune the model</p>
+
+      <p>Increase model temperature</p>
+
+      <p><strong>3. Should every Moviu API request use an LLM?</strong></p>
+
+      <p>Yes, always</p>
+
+      <p>Only if Redis is unavailable</p>
+
+      <p>No, use normal application logic for deterministic tasks</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Using a trained model to produce an output</li>
+<li>RAG or database retrieval</li>
+<li>No, use normal application logic for deterministic tasks</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for software developers building AI-powered applications.</p>
+
+      <p>Key takeaway: AI Fundamentals provide the foundation for understanding how models learn, process information, and generate predictions. For Moviu, prioritize LLM integration, embeddings, RAG, prompt engineering, AI security, evaluation, and cost optimization before exploring advanced model training.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

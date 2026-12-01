@@ -6,6 +6,12 @@
   <title>Multimodal AI | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,323 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Multimodal AI</h1>
+    <article class="prose">
+      <h1>50. Multimodal AI</h1>
+
+      <h2>What is Multimodal AI?</h2>
+
+      <p>Multimodal AI is a type of Artificial Intelligence that can understand, process, and sometimes generate multiple types of data, such as text, images, audio, and video.</p>
+
+      <p>Example in Moviu: A user uploads a movie poster and asks, &quot;Which movie is this?&quot; Multimodal AI can analyze the image and help identify the movie.</p>
+
+      <h2>1. How Multimodal AI works</h2>
+
+      <p>Text</p>
+
+      <p>Movie descriptions</p>
+
+      <p>Images</p>
+
+      <p>Posters and screenshots</p>
+
+      <p>Audio</p>
+
+      <p>Voice commands</p>
+
+      <p>Video</p>
+
+      <p>Movie clips</p>
+
+      <p>Multimodal AI Model</p>
+
+      <p>Processes and combines information across modalities</p>
+
+      <p>Understanding and Reasoning</p>
+
+      <p>Text Answer / Image / Audio / Structured Output</p>
+
+      <p>Not every multimodal model supports every input or output type. Capabilities depend on the model.</p>
+
+      <h2>2. Types of Multimodal AI</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Input</th><th scope="col">Output</th></tr></thead>
+<tbody>
+<tr><td>Vision-Language Model</td><td>Image + Text</td><td>Text</td></tr>
+<tr><td>Audio-Language Model</td><td>Audio + Text</td><td>Text</td></tr>
+<tr><td>Text-to-Image</td><td>Text</td><td>Image</td></tr>
+<tr><td>Text-to-Speech</td><td>Text</td><td>Audio</td></tr>
+<tr><td>Speech-to-Text</td><td>Audio</td><td>Text</td></tr>
+<tr><td>Text-to-Video</td><td>Text</td><td>Video</td></tr>
+<tr><td>Video Understanding</td><td>Video + Text</td><td>Text</td></tr>
+<tr><td>Image-to-Image</td><td>Image + Instructions</td><td>Edited image</td></tr>
+<tr><td>Multimodal Embeddings</td><td>Text / Image</td><td>Comparable vectors</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Real-world examples</h2>
+
+      <p><a href="https://images.openai.com/static-rsc-4/jRp0Zt4bKgpRGa_y0AKl5BDabbCPC1mTQO4sW7Tv-xTl2Byr5ovss9jxGs27hTwjB0lPQd5hqDH4bP7dOmgFHosoYa4oDcRd_EANIerr1ebLqMoD45TSWnIljW6xlDuDZr3OV8OMgDpI0deWGHNpi27iKGTmXsi3E-aB6OWDm_w?purpose=inline">Interstellar Poster 768x1200</a></p>
+
+      <p>Image Understanding</p>
+
+      <p>User uploads a movie poster and asks, &quot;What movie is this?&quot;</p>
+
+      <p>AI analyzes visual elements, text, and context to suggest a movie identity.</p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/rqfNIMUX6TrdsgMID-PNlITBOlqkAGCOP9G8b8-WwbPTx1ItXPi3scQpuI4azD_dqEz2ZWvEwgXYhOy3JeQ-OKj51dX4PlX_N8AO_joCIYNJcFfDwm8Poyd5550or9ONs4p3uOwkTiTw_NkIOyyTH_Iq4oqCfKM00vr7hainLXk?purpose=inline">GenAI for Insight, Automation &amp; Content | NowVertical</a></p>
+
+      <p>Audio Understanding</p>
+
+      <p>User says, &quot;Recommend some Bollywood comedy movies.&quot;</p>
+
+      <p>AI processes the spoken request and identifies the movie preferences.</p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/EWu76kp4HqTns-LOMDc0Xy72-xyvuDgwslGoq3r5VzLSR3HcMeHbIzlI0ggcksMEWHp4gDPauiLcepwvylQRTxgMbkalcKtLeVAULGOD7Vvp9LtwDb28K6L3L4n1XID-rGKHxxW7Nzd8HQtFOfLV5lwOb4pfT4j9JN_Zrb-eb9M?purpose=inline">🎬 Introducing Groundbreaking AI Video Generators in AgentX: Sora 2, Veo 3.1, and Veo 3.1 Fast | AgentX - AI Agent Automation Platform</a></p>
+
+      <p>Video Understanding</p>
+
+      <p>User uploads a short movie clip and asks, &quot;What is happening in this scene?&quot;</p>
+
+      <p>AI can analyze supported video frames and potentially associated audio.</p>
+
+      <h2>4. Multimodal AI vs Traditional AI</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Traditional single-modality AI</th><th scope="col">Multimodal AI</th></tr></thead>
+<tbody>
+<tr><td>Processes one data type</td><td>Can combine multiple data types</td></tr>
+<tr><td>Text-only chatbot</td><td>Chatbot with image understanding</td></tr>
+<tr><td>Image-only classifier</td><td>Image + text question answering</td></tr>
+<tr><td>Audio transcription</td><td>Audio + visual scene understanding</td></tr>
+<tr><td>Separate models may be needed</td><td>Some models integrate multiple capabilities</td></tr>
+</tbody>
+</table></div>
+
+      <p>Multimodal AI can provide richer context, but it may also require more processing, memory, and cost.</p>
+
+      <h2>5. Important Multimodal AI concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Modality</td><td>Type of data, such as text or image</td></tr>
+<tr><td>Vision Encoder</td><td>Converts visual information into model representations</td></tr>
+<tr><td>Audio Encoder</td><td>Processes audio representations</td></tr>
+<tr><td>Text Encoder</td><td>Processes language representations</td></tr>
+<tr><td>Feature Extraction</td><td>Identifies useful information from input</td></tr>
+<tr><td>Feature Fusion</td><td>Combines information across modalities</td></tr>
+<tr><td>Cross-Attention</td><td>Lets one representation attend to another</td></tr>
+<tr><td>Multimodal Embeddings</td><td>Places multiple modalities in a compatible representation space</td></tr>
+<tr><td>Alignment</td><td>Learns relationships between modalities</td></tr>
+<tr><td>OCR</td><td>Extracts text from images</td></tr>
+<tr><td>Image Captioning</td><td>Generates descriptions of images</td></tr>
+<tr><td>Visual Question Answering</td><td>Answers questions about images</td></tr>
+<tr><td>Video Frame Sampling</td><td>Selects frames for analysis</td></tr>
+<tr><td>Temporal Understanding</td><td>Models how information changes over time</td></tr>
+<tr><td>Multimodal RAG</td><td>Retrieves relevant content across multiple modalities</td></tr>
+</tbody>
+</table></div>
+
+      <h2>6. Multimodal Embeddings</h2>
+
+      <p>Multimodal embeddings allow different types of content to be represented in a compatible vector space.</p>
+
+      <p>For example, a model trained for text-image alignment may produce comparable embeddings for:</p>
+
+      <ul>
+<li>Text: &quot;Astronaut walking on Mars&quot;</li>
+<li>Image: A picture of an astronaut on Mars</li>
+</ul>
+
+      <p>This enables text-to-image search without relying entirely on keywords.</p>
+
+      <p>Text Query</p>
+
+      <p>&quot;Movie poster with an astronaut&quot;</p>
+
+      <p>Compatible Multimodal Embedding Model</p>
+
+      <p>MongoDB Atlas Vector Search</p>
+
+      <p>Compare with stored poster-image embeddings</p>
+
+      <p>Matching Movie Posters</p>
+
+      <p>Important: Text and image embeddings must come from models designed to produce compatible representations. Arbitrary text and image vectors cannot be compared meaningfully.</p>
+
+      <h2>7. Practical Node.js + TypeScript example</h2>
+
+      <p>Let&#x27;s implement image understanding for Moviu.</p>
+
+      <h3>Install</h3>
+
+      <pre><code>npm install openai</code></pre>
+
+      <h3>Analyze a movie poster</h3>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const client = new OpenAI();
+
+async function analyzeMoviePoster(imageUrl: string) {
+  const response = await client.responses.create({
+    model: &quot;gpt-4.1-mini&quot;,
+    input: [
+      {
+        role: &quot;user&quot;,
+        content: [
+          {
+            type: &quot;input_text&quot;,
+            text:
+              &quot;Analyze this movie poster. &quot; +
+              &quot;Describe its visible elements and &quot; +
+              &quot;identify the movie if there is &quot; +
+              &quot;sufficient evidence. Express uncertainty.&quot;
+          },
+          {
+            type: &quot;input_image&quot;,
+            image_url: imageUrl
+          }
+        ]
+      }
+    ]
+  });
+
+  return response.output_text;
+}</code></pre>
+
+      <p>Usage:</p>
+
+      <pre><code>const result = await analyzeMoviePoster(
+  &quot;https://example.com/poster.jpg&quot;
+);
+
+console.log(result);</code></pre>
+
+      <p>The image URL must be accessible to the API, or you can use a supported image-upload mechanism. For production, verify the predicted movie against your database rather than trusting visual identification alone.</p>
+
+      <h2>8. Multimodal AI use cases in Moviu</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Multimodal AI capability</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Poster Recognition</td><td>Image → Movie identification</td><td>Find movies from posters</td></tr>
+<tr><td>Scene Recognition</td><td>Image/Video → Scene description</td><td>Discover movies from clips</td></tr>
+<tr><td>Voice Search</td><td>Speech → Text/Intent</td><td>Hands-free movie discovery</td></tr>
+<tr><td>Poster Similarity</td><td>Image embeddings</td><td>Discover visually similar posters</td></tr>
+<tr><td>AI Movie Assistant</td><td>Text + Image</td><td>Richer conversations</td></tr>
+<tr><td>Clip Summarization</td><td>Video → Summary</td><td>Understand short clips</td></tr>
+<tr><td>Review Transcription</td><td>Audio → Text</td><td>Voice-based reviews</td></tr>
+<tr><td>Content Moderation</td><td>Text + Image + Video</td><td>Detect potentially unsafe content</td></tr>
+<tr><td>Multilingual Accessibility</td><td>Speech + Translation</td><td>Support more languages</td></tr>
+</tbody>
+</table></div>
+
+      <h2>9. Production architecture — Moviu</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>Upload image, audio, video, or text</p>
+
+      <p>AWS ALB → Node.js ECS API</p>
+
+      <p>Authentication, validation, rate limiting</p>
+
+      <p>Amazon S3</p>
+
+      <p>Store uploaded media securely</p>
+
+      <p>Multimodal Processing Service</p>
+
+      <p>Image / Audio / Video understanding</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Metadata and vector search</p>
+
+      <p>Redis</p>
+
+      <p>Cached results</p>
+
+      <p>Validated AI Result → React Native App</p>
+
+      <p>For large video uploads, use asynchronous processing with a job queue instead of keeping an HTTP request open for the entire analysis.</p>
+
+      <h2>10. Multimodal AI optimization</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Image Resizing</td><td>Reduce unnecessary processing</td></tr>
+<tr><td>Frame Sampling</td><td>Avoid processing every video frame</td></tr>
+<tr><td>Audio Compression</td><td>Reduce upload size</td></tr>
+<tr><td>Result Caching</td><td>Avoid repeated model calls</td></tr>
+<tr><td>Precomputed Embeddings</td><td>Improve search speed</td></tr>
+<tr><td>Batch Processing</td><td>Improve throughput</td></tr>
+<tr><td>Asynchronous Jobs</td><td>Handle long-running analysis</td></tr>
+<tr><td>Model Routing</td><td>Use cheaper models for simple tasks</td></tr>
+<tr><td>Input Limits</td><td>Control resource usage</td></tr>
+<tr><td>Confidence Validation</td><td>Reduce incorrect predictions</td></tr>
+</tbody>
+</table></div>
+
+      <p>For production systems, also consider upload security, privacy, copyrighted media, and data retention.</p>
+
+      <h2>11. Common mistakes</h2>
+
+      <ul>
+<li>Assuming all multimodal models support video and audio.</li>
+<li>Treating image recognition as perfectly accurate.</li>
+<li>Uploading large videos without preprocessing.</li>
+<li>Ignoring media storage costs.</li>
+<li>Comparing incompatible embedding vectors.</li>
+<li>Sending sensitive media to external APIs without proper safeguards.</li>
+<li>Not validating AI-generated movie identities.</li>
+<li>Failing to handle unsupported formats.</li>
+<li>Not monitoring processing time and token usage.</li>
+</ul>
+
+      <h2>12. Quick knowledge check</h2>
+
+      <p><strong>1. What is Multimodal AI?</strong></p>
+
+      <p>AI that works only with text</p>
+
+      <p>AI that can process multiple types of data</p>
+
+      <p>A database indexing strategy</p>
+
+      <p><strong>2. Which technique can help search movie posters using text?</strong></p>
+
+      <p>Compatible multimodal embeddings</p>
+
+      <p>Cron scheduling</p>
+
+      <p>HTTP caching only</p>
+
+      <p><strong>3. How should large video analysis usually be handled?</strong></p>
+
+      <p>Inside a database transaction</p>
+
+      <p>By sending every frame to the model</p>
+
+      <p>Through preprocessing and asynchronous jobs</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>AI that can process multiple types of data</li>
+<li>Compatible multimodal embeddings</li>
+<li>Through preprocessing and asynchronous jobs</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Important for building advanced AI-powered applications.</p>
+
+      <p>Key takeaway: Multimodal AI combines information from text, images, audio, and video to enable richer intelligent experiences. For Moviu, practical starting points include movie poster recognition, voice search, scene understanding, and multimodal semantic search.</p>
+
+      <p>Next recommended topic: 51. Large Language Models (LLMs).</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
