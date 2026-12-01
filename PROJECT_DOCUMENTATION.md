@@ -34,7 +34,7 @@ The main page contains:
 
 - A dark navy learning workspace
 - A collapsible left navigation
-- Sections 1–20 of the engineering roadmap
+- Sections 1–21 of the engineering roadmap
 - Subsections for the roadmap categories
 - Active subsection highlighting
 - Responsive mobile navigation drawer
@@ -63,6 +63,7 @@ The left navigation currently includes these main sections:
 18. Data Engineering
 19. Computer Science Fundamentals
 20. Professional Engineering Skills
+21. Technology Learning Checklist
 
 All main sections start collapsed when the page loads. Clicking a section expands or collapses it. Clicking a subsection applies the indigo active highlight.
 

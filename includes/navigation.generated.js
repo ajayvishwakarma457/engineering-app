@@ -448,6 +448,14 @@ const localNavigationHtml = [
   "      <a class=\"sub\" href=\"professional-engineering-skills/evaluating-ai-generated-code.html\">– <span>Evaluating AI-Generated Code</span></a>",
   "    </div>",
   "  </section>",
+  "  <section class=\"topic\">",
+  "    <button type=\"button\" class=\"topic-button\" aria-expanded=\"false\" aria-controls=\"topic-21\">",
+  "      <strong>21. Technology Learning Checklist</strong><span class=\"topic-chevron\" aria-hidden=\"true\">⌄</span>",
+  "    </button>",
+  "    <div class=\"subsections\" id=\"topic-21\">",
+  "      <a class=\"sub\" href=\"technology-learning-checklist/framework-and-technology-learning-checklist.html\">– <span>Pointers to Explore Framework</span></a>",
+  "    </div>",
+  "  </section>",
   "</nav>",
   "<small class=\"storage\">● Saved locally<br><br>Current browser · This device</small>"
 ].join("\n");
