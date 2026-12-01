@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Datadog | Engineering-App</title>
+  <title>Datadog — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .datadog-checklist ul { list-style: none; padding-left: 0; }
+    .datadog-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,578 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Datadog</h1>
+    <article class="prose">
+      <h1>222. Datadog — Complete Developer Guide</h1>
+
+      <h2>What is Datadog?</h2>
+
+      <p>Datadog is a cloud-based observability and monitoring platform used to monitor applications, infrastructure, logs, metrics, distributed traces, and production errors from one place.</p>
+
+      <p>For example, in your Moviu application, Datadog can help you monitor Node.js API latency, MongoDB queries, Redis performance, AWS ECS containers, React Native crashes, and AI service performance.</p>
+
+      <p>Priority: P0 — Understanding Datadog and APM; P1 — Adopting Datadog, depending on your existing observability stack and budget.</p>
+
+      <h2>1. Datadog Production Architecture</h2>
+
+      <p>React Native App → AWS ALB → Node.js API on ECS Fargate → Movie Service, Redis, MongoDB Atlas, and Kafka / BullMQ workers. The Datadog Agent and AWS integration supply telemetry to Datadog dashboards, APM, Log Explorer, and monitors. The mobile app supplies RUM and errors.</p>
+
+      <p>Datadog provides a managed platform, so you generally do not need to operate separate Prometheus, Elasticsearch, and tracing storage clusters to use its native observability capabilities.</p>
+
+      <h2>2. Core Datadog Features</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Purpose</th><th scope="col">Production Example</th></tr></thead>
+<tbody>
+<tr><td>Infrastructure Monitoring</td><td>Monitors servers and containers</td><td>ECS CPU and memory</td></tr>
+<tr><td>APM</td><td>Monitors application performance</td><td>Node.js p95 latency</td></tr>
+<tr><td>Log Management</td><td>Centralized log search</td><td>MongoDB timeout errors</td></tr>
+<tr><td>Distributed Tracing</td><td>Follows requests across services</td><td>API → Redis → MongoDB</td></tr>
+<tr><td>Real User Monitoring (RUM)</td><td>Measures user experience</td><td>Discover screen loading</td></tr>
+<tr><td>Error Tracking</td><td>Groups and investigates errors</td><td>API exception</td></tr>
+<tr><td>Database Monitoring</td><td>Database performance analysis</td><td>Slow queries</td></tr>
+<tr><td>Synthetic Monitoring</td><td>Runs automated availability checks</td><td>Login API health</td></tr>
+<tr><td>Continuous Profiler</td><td>Identifies CPU and code bottlenecks</td><td>Expensive Node.js function</td></tr>
+<tr><td>LLM Observability</td><td>Monitors AI workflows</td><td>Model latency and token usage</td></tr>
+<tr><td>Security Monitoring</td><td>Detects security-related activity</td><td>Suspicious API behavior</td></tr>
+<tr><td>Incident Management</td><td>Coordinates incident response</td><td>Production outage</td></tr>
+</tbody>
+</table></div>
+
+      <p>Feature availability, billing, and supported integrations depend on your Datadog plan and configuration.</p>
+
+      <h2>3. Datadog vs Prometheus vs Grafana vs ELK</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technology</th><th scope="col">Primary Responsibility</th><th scope="col">Hosting</th></tr></thead>
+<tbody>
+<tr><td>Datadog</td><td>Integrated observability and monitoring</td><td>Managed SaaS</td></tr>
+<tr><td>Prometheus</td><td>Metrics collection and querying</td><td>Self-managed or managed</td></tr>
+<tr><td>Grafana</td><td>Dashboards and observability exploration</td><td>Self-managed or managed</td></tr>
+<tr><td>ELK Stack</td><td>Centralized log search and analytics</td><td>Self-managed or managed</td></tr>
+<tr><td>OpenTelemetry</td><td>Vendor-neutral telemetry instrumentation</td><td>Application SDKs and Collectors</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key difference: Datadog combines many capabilities in one commercial platform, while Prometheus, Grafana, Loki, Tempo, and ELK can be assembled into a customizable observability stack.</p>
+
+      <h2>4. Datadog Application Performance Monitoring (APM)</h2>
+
+      <p>APM measures application performance and helps locate slow operations.</p>
+
+      <p>GET /discover → Check cache → Cache miss → Fetch movies → Results → Response. The request generates trace telemetry.</p>
+
+      <p>A hypothetical request trace might look like:</p>
+
+      <p>APM Trace Waterfall</p>
+
+      <p>900 ms total</p>
+
+      <p>GET /discover</p>
+
+      <p>900 ms</p>
+
+      <p>Redis GET</p>
+
+      <p>35 ms</p>
+
+      <p>MongoDB find</p>
+
+      <p>640 ms</p>
+
+      <p>Serialize response</p>
+
+      <p>100 ms</p>
+
+      <p>MongoDB accounts for the largest individual operation in this example. Investigate query execution, indexes, and connection behavior.</p>
+
+      <p>Illustrative trace, not live Datadog data.</p>
+
+      <h2>5. Install Datadog APM in Node.js</h2>
+
+      <p>Install the tracer:</p>
+
+      <pre><code>npm install dd-trace</code></pre>
+
+      <p>Create <code>src/tracer.ts</code>:</p>
+
+      <pre><code>import tracer from &quot;dd-trace&quot;;
+
+tracer.init({
+  service: &quot;moviu-api&quot;,
+  env: process.env.NODE_ENV ?? &quot;development&quot;,
+  version: process.env.APP_VERSION ?? &quot;1.0.0&quot;,
+
+  logInjection: true,
+  runtimeMetrics: true,
+});
+
+export default tracer;</code></pre>
+
+      <p>Important: Initialize the tracer before loading Express, MongoDB, Redis, and other libraries you want to instrument.</p>
+
+      <p>For a compiled CommonJS application, a typical startup pattern is:</p>
+
+      <pre><code>node --require dd-trace/init dist/server.js</code></pre>
+
+      <p>Choose either the appropriate preload mechanism or an explicitly early initialization strategy; avoid unintentionally initializing the tracer twice.</p>
+
+      <p>You also need a reachable Datadog Agent or supported trace ingestion configuration.</p>
+
+      <h2>6. Custom APM Spans</h2>
+
+      <p>Automatic instrumentation is useful, but custom spans provide visibility into business operations.</p>
+
+      <pre><code>import tracer from &quot;dd-trace&quot;;
+
+async function getTrendingMovies() {
+  return tracer.trace(
+    &quot;movies.fetchTrending&quot;,
+    {
+      resource: &quot;getTrendingMovies&quot;,
+      tags: {
+        &quot;movie.category&quot;: &quot;trending&quot;,
+      },
+    },
+    async () =&gt; {
+      return Movie.find({
+        trending: true,
+      }).limit(20);
+    }
+  );
+}</code></pre>
+
+      <p>This helps distinguish a business operation from lower-level HTTP and database spans.</p>
+
+      <p>Avoid recording passwords, tokens, sensitive user details, or full database documents in span tags.</p>
+
+      <h2>7. Datadog Infrastructure Monitoring</h2>
+
+      <p>Datadog can monitor:</p>
+
+      <ul>
+<li>AWS EC2 instances</li>
+<li>ECS and Fargate containers</li>
+<li>EKS and Kubernetes workloads</li>
+<li>Docker containers</li>
+<li>CPU, memory, network, and disk</li>
+<li>Application processes</li>
+<li>Cloud service metrics</li>
+</ul>
+
+      <p>For ECS Fargate, a common approach is a Datadog Agent sidecar alongside the application container, plus an AWS integration for cloud-service metrics.</p>
+
+      <p>Node.js container on ECS Fargate → Datadog Agent sidecar → Datadog APM and metrics. AWS CloudWatch telemetry reaches Datadog through the AWS integration.</p>
+
+      <p>The ECS task definition must configure the required environment variables, agent connectivity, and secret handling.</p>
+
+      <h2>8. Datadog Log Management</h2>
+
+      <p>Structured logs are easier to search and correlate with traces.</p>
+
+      <p>Example Pino log:</p>
+
+      <pre><code>{
+  &quot;level&quot;: &quot;error&quot;,
+  &quot;service&quot;: &quot;moviu-api&quot;,
+  &quot;env&quot;: &quot;production&quot;,
+  &quot;message&quot;: &quot;MongoDB query timeout&quot;,
+  &quot;route&quot;: &quot;/discover&quot;,
+  &quot;duration_ms&quot;: 1200,
+  &quot;trace_id&quot;: &quot;1234567890&quot;
+}</code></pre>
+
+      <p>The trace ID above is illustrative. Actual Datadog trace-log correlation requires compatible tracer configuration, identifier formatting, and log processing.</p>
+
+      <p>With supported log injection, Datadog can associate logs with APM traces.</p>
+
+      <h3>Example log search</h3>
+
+      <pre><code>service:moviu-api status:error</code></pre>
+
+      <p>This filters logs by service and error status, assuming your logs have been normalized to the expected attributes.</p>
+
+      <h2>9. Datadog Real User Monitoring (RUM)</h2>
+
+      <p>RUM measures the experience of actual application users.</p>
+
+      <p>For a React Native Bare CLI app, supported Datadog mobile SDK integrations can capture information such as:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Signal</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>View performance</td><td>Discover screen loading</td></tr>
+<tr><td>User actions</td><td>Tap on movie banner</td></tr>
+<tr><td>Network requests</td><td><code>/discover</code> API timing</td></tr>
+<tr><td>JavaScript errors</td><td>Unhandled exception</td></tr>
+<tr><td>Native crashes</td><td>Android or iOS crash</td></tr>
+<tr><td>Sessions</td><td>App usage patterns</td></tr>
+</tbody>
+</table></div>
+
+      <p>Mobile monitoring requires careful configuration of privacy controls, data collection, and SDK initialization.</p>
+
+      <p>For Moviu, start with screen performance, API latency, and crash tracking before expanding collection.</p>
+
+      <h2>10. Datadog Production Dashboard</h2>
+
+      <h3>Moviu — Datadog Overview</h3>
+
+      <p>Illustrative production metrics</p>
+
+      <p>API requests</p>
+
+      <p><strong>1,250</strong></p>
+
+      <p>RPS</p>
+
+      <p>p95 latency</p>
+
+      <p><strong>340</strong></p>
+
+      <p>ms</p>
+
+      <p>Error rate</p>
+
+      <p><strong>1.8</strong></p>
+
+      <p>%</p>
+
+      <p>ECS CPU</p>
+
+      <p><strong>72</strong></p>
+
+      <p>%</p>
+
+      <p>API response latency</p>
+
+      <p>Hypothetical values in milliseconds</p>
+
+      <p>p50p95p99</p>
+
+      <p>0 ms200 ms400 ms600 ms800 ms10:0010:0510:1010:1510:2010:25</p>
+
+      <p>Example dashboard, not connected to a Datadog account.</p>
+
+      <h2>11. Datadog Monitors and Alerts</h2>
+
+      <p>Datadog monitors can detect conditions such as:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Monitor</th><th scope="col">Example Condition</th></tr></thead>
+<tbody>
+<tr><td>High error rate</td><td>5xx errors exceed 5%</td></tr>
+<tr><td>Slow API</td><td>p95 latency exceeds 800 ms</td></tr>
+<tr><td>High CPU</td><td>ECS CPU above 85%</td></tr>
+<tr><td>Memory pressure</td><td>Container memory above threshold</td></tr>
+<tr><td>Service availability</td><td>Synthetic API check fails</td></tr>
+<tr><td>Queue backlog</td><td>BullMQ waiting jobs increase</td></tr>
+<tr><td>Database performance</td><td>Query latency exceeds threshold</td></tr>
+</tbody>
+</table></div>
+
+      <p>For production, combine thresholds with sustained-duration checks and minimum-traffic conditions where appropriate.</p>
+
+      <h2>12. Interactive Datadog Incident Simulator</h2>
+
+      <p>Datadog Monitoring Lab</p>
+
+      <p>ECS CPU utilization</p>
+
+      <p>55%</p>
+
+      <p>MongoDB latency</p>
+
+      <p>150 ms</p>
+
+      <p>API error rate</p>
+
+      <p>1%</p>
+
+      <p>Estimated latency</p>
+
+      <p><strong>213 ms</strong></p>
+
+      <p>Simulated monitor state</p>
+
+      <p><strong>Healthy</strong></p>
+
+      <p>Review APM, infrastructure metrics, and log trends for anomalies.</p>
+
+      <p>Hypothetical model. Actual Datadog monitors require configured queries, evaluation windows, and notification policies.</p>
+
+      <h2>13. Datadog Database Monitoring</h2>
+
+      <p>Datadog supports database observability through supported integrations and database monitoring features.</p>
+
+      <p>For MongoDB Atlas, useful signals include:</p>
+
+      <ul>
+<li>Query latency</li>
+<li>Connection counts</li>
+<li>CPU and memory</li>
+<li>Operations per second</li>
+<li>Replication and availability</li>
+<li>Slow operations where available</li>
+</ul>
+
+      <p>The level of database visibility depends on the Atlas deployment tier, supported integration, and Datadog feature configuration.</p>
+
+      <h2>14. Datadog with Redis, Kafka, and BullMQ</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technology</th><th scope="col">Useful Monitoring</th></tr></thead>
+<tbody>
+<tr><td>Redis</td><td>Memory, evictions, connections, cache behavior</td></tr>
+<tr><td>Kafka</td><td>Consumer lag, broker health, message throughput</td></tr>
+<tr><td>BullMQ</td><td>Queue depth, failed jobs, processing duration</td></tr>
+<tr><td>Node.js workers</td><td>CPU, heap, event loop delay</td></tr>
+<tr><td>MongoDB</td><td>Query latency, connections, availability</td></tr>
+</tbody>
+</table></div>
+
+      <p>For BullMQ, you may need custom metrics or a suitable integration rather than assuming all queue-specific metrics are collected automatically.</p>
+
+      <h2>15. Datadog Synthetic Monitoring</h2>
+
+      <p>Synthetic tests simulate requests or user workflows from configured locations.</p>
+
+      <p>Scheduled synthetic test → Moviu API → Check the response. Record success for a healthy response or notify engineering on failure.</p>
+
+      <p>Examples include checking <code>/health</code>, verifying login availability, and monitoring a critical API workflow.</p>
+
+      <p>Synthetic checks complement real user monitoring: synthetic tests proactively probe availability, while RUM measures actual user experiences.</p>
+
+      <h2>16. Datadog Continuous Profiling</h2>
+
+      <p>Continuous Profiling helps identify resource-intensive code.</p>
+
+      <p>For Node.js, useful investigations include:</p>
+
+      <ul>
+<li>CPU-heavy functions</li>
+<li>Expensive serialization</li>
+<li>Excessive allocations</li>
+<li>Event loop blocking</li>
+<li>Performance regressions</li>
+</ul>
+
+      <p>Profiling support and runtime overhead depend on the Node.js version, tracer configuration, and enabled features.</p>
+
+      <h2>17. Datadog LLM Observability</h2>
+
+      <p>For AI applications, Datadog can provide visibility into supported LLM and agent workflows.</p>
+
+      <p>User request → AI agent → RAG retrieval, LLM generation, and tool execution → Final response. Datadog LLM Observability records the workflow telemetry.</p>
+
+      <p>Track model latency, token consumption, errors, tool execution, and estimated costs where instrumentation supports them.</p>
+
+      <p>Avoid recording sensitive prompts, retrieved documents, or credentials without appropriate privacy and security controls.</p>
+
+      <h2>18. Datadog with OpenTelemetry</h2>
+
+      <p>Datadog supports OpenTelemetry-based ingestion paths.</p>
+
+      <p>Node.js application → OpenTelemetry SDK → Collector → Datadog dashboards and APM.</p>
+
+      <p>Two implementation choices:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Approach</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Datadog-native SDK</td><td>Direct integration with Datadog-specific APM features</td></tr>
+<tr><td>OpenTelemetry SDK</td><td>Vendor-neutral instrumentation</td></tr>
+</tbody>
+</table></div>
+
+      <p>Choose one primary tracing instrumentation approach for each service unless you have a deliberate, tested interoperability design. Running overlapping instrumentation can produce duplicate spans or inconsistent context.</p>
+
+      <h2>19. Datadog Pricing and Cost Planning</h2>
+
+      <p>Datadog uses product-specific pricing models. Costs can depend on infrastructure monitoring, APM usage, ingested or indexed logs, RUM sessions, synthetic tests, and other enabled products.</p>
+
+      <p>A practical cost review should consider:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Cost Driver</th><th scope="col">Optimization</th></tr></thead>
+<tbody>
+<tr><td>Infrastructure hosts or containers</td><td>Monitor required workloads</td></tr>
+<tr><td>APM ingestion</td><td>Appropriate sampling and retention</td></tr>
+<tr><td>Log ingestion</td><td>Filter unnecessary debug logs</td></tr>
+<tr><td>Indexed logs</td><td>Retain only valuable searchable data</td></tr>
+<tr><td>Custom metrics</td><td>Control tag cardinality</td></tr>
+<tr><td>RUM sessions</td><td>Configure suitable session sampling</td></tr>
+<tr><td>Synthetic tests</td><td>Use justified frequency and locations</td></tr>
+</tbody>
+</table></div>
+
+      <p>Do not estimate Datadog&#x27;s monthly bill solely from AWS instance count. Verify the current product pricing and billing dimensions before adopting it.</p>
+
+      <h2>20. Datadog Security Best Practices</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Control</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>API keys stored in Secrets Manager</td><td>Protect credentials</td></tr>
+<tr><td>Least-privilege IAM</td><td>Restrict AWS integration access</td></tr>
+<tr><td>Sensitive log redaction</td><td>Prevent data exposure</td></tr>
+<tr><td>APM tag filtering</td><td>Avoid leaking personal data</td></tr>
+<tr><td>RUM privacy configuration</td><td>Protect user information</td></tr>
+<tr><td>SSO and RBAC</td><td>Control platform access</td></tr>
+<tr><td>Network restrictions</td><td>Limit telemetry destinations</td></tr>
+<tr><td>Retention policies</td><td>Control data exposure</td></tr>
+<tr><td>Audit trails</td><td>Review administrative changes</td></tr>
+</tbody>
+</table></div>
+
+      <p>For ECS, avoid embedding Datadog API keys directly in Docker images or source code.</p>
+
+      <h2>21. Production Datadog Checklist</h2>
+
+      <p>Datadog Production Checklist</p>
+
+      <form class="datadog-checklist" aria-label="Datadog production checklist">
+<ul>
+<li><label><input type="checkbox"> Datadog organization and region selected</label></li>
+<li><label><input type="checkbox"> AWS integration configured with least privilege</label></li>
+<li><label><input type="checkbox"> Datadog Agent deployed where required</label></li>
+<li><label><input type="checkbox"> Node.js APM initialized before libraries load</label></li>
+<li><label><input type="checkbox"> Service, environment, and version tags standardized</label></li>
+<li><label><input type="checkbox"> Distributed tracing verified</label></li>
+<li><label><input type="checkbox"> Structured logs ingested</label></li>
+<li><label><input type="checkbox"> Log and trace correlation working</label></li>
+<li><label><input type="checkbox"> ECS CPU and memory dashboards configured</label></li>
+<li><label><input type="checkbox"> MongoDB monitoring configured</label></li>
+<li><label><input type="checkbox"> Redis monitoring configured</label></li>
+<li><label><input type="checkbox"> Kafka/BullMQ metrics implemented where needed</label></li>
+<li><label><input type="checkbox"> React Native RUM evaluated</label></li>
+<li><label><input type="checkbox"> Synthetic API checks configured</label></li>
+<li><label><input type="checkbox"> Actionable monitors created</label></li>
+<li><label><input type="checkbox"> Notification routing tested</label></li>
+<li><label><input type="checkbox"> Sensitive telemetry redacted</label></li>
+<li><label><input type="checkbox"> Ingestion and billing reviewed</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <p>Self-assessment only; no Datadog organization or infrastructure has been inspected.</p>
+
+      <h2>22. Datadog Knowledge Check</h2>
+
+      <p><strong>1. What is Datadog primarily used for?</strong></p>
+
+      <p>Application and infrastructure observability</p>
+
+      <p>Compiling TypeScript</p>
+
+      <p>Replacing all databases</p>
+
+      <p><strong>2. What does APM stand for?</strong></p>
+
+      <p>Automatic Package Manager</p>
+
+      <p>Application Performance Monitoring</p>
+
+      <p>Application Permission Model</p>
+
+      <p><strong>3. What does RUM measure?</strong></p>
+
+      <p>Only server CPU</p>
+
+      <p>Database backups</p>
+
+      <p>Real user experience</p>
+
+      <p><strong>4. What helps correlate Datadog logs with APM traces?</strong></p>
+
+      <p>Trace identifiers</p>
+
+      <p>CSS classes</p>
+
+      <p>Docker image tags alone</p>
+
+      <p><strong>5. Which practice helps control Datadog costs?</strong></p>
+
+      <p>Log every secret</p>
+
+      <p>Control log ingestion and custom metric cardinality</p>
+
+      <p>Enable every feature without review</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Application and infrastructure observability</li>
+<li>Application Performance Monitoring</li>
+<li>Real user experience</li>
+<li>Trace identifiers</li>
+<li>Control log ingestion and custom metric cardinality</li>
+</ol>
+</details>
+
+      <h2>23. Codex Prompt — Production Datadog Implementation</h2>
+
+      <p>Act as a senior Site Reliability Engineer specializing in Datadog, Node.js, TypeScript, React Native Bare CLI, MongoDB Atlas, Redis, Kafka, BullMQ, Docker, AWS ECS Fargate, OpenTelemetry, and production observability.</p>
+
+      <p>Audit my application and design a production-ready Datadog monitoring architecture.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Inventory all application and infrastructure telemetry sources.</li>
+<li>Review existing logging, metrics, and tracing implementations.</li>
+<li>Recommend Datadog-native or OpenTelemetry instrumentation.</li>
+<li>Configure Node.js APM without duplicate instrumentation.</li>
+<li>Implement distributed tracing and custom business spans.</li>
+<li>Configure structured log ingestion and trace correlation.</li>
+<li>Design AWS ECS Fargate Datadog Agent deployment.</li>
+<li>Integrate AWS CloudWatch and ECS metrics.</li>
+<li>Monitor Node.js CPU, memory, and event loop performance.</li>
+<li>Monitor MongoDB Atlas and Redis.</li>
+<li>Add Kafka and BullMQ custom metrics where required.</li>
+<li>Evaluate React Native Bare CLI RUM and crash monitoring.</li>
+<li>Configure synthetic API health checks.</li>
+<li>Evaluate Continuous Profiling for performance bottlenecks.</li>
+<li>Design service health and infrastructure dashboards.</li>
+<li>Implement actionable alerts and escalation routing.</li>
+<li>Apply telemetry privacy and security controls.</li>
+<li>Use AWS Secrets Manager for sensitive credentials.</li>
+<li>Estimate Datadog ingestion, monitoring, and retention costs.</li>
+<li>Deliver production architecture, code, configuration, tests, and a deployment checklist.</li>
+</ol>
+
+      <p>Start with read-only inspection. Do not change production infrastructure, IAM roles, Datadog integrations, API keys, telemetry destinations, or billing-related settings without explicit approval.</p>
+
+      <h2>24. Datadog Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Datadog Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Datadog Architecture</td><td>P0</td></tr>
+<tr><td>3</td><td>Datadog Agent</td><td>P0</td></tr>
+<tr><td>4</td><td>Infrastructure Monitoring</td><td>P0</td></tr>
+<tr><td>5</td><td>Application Performance Monitoring</td><td>P0</td></tr>
+<tr><td>6</td><td>Distributed Tracing</td><td>P0</td></tr>
+<tr><td>7</td><td>Node.js APM Instrumentation</td><td>P0</td></tr>
+<tr><td>8</td><td>Custom Spans</td><td>P0</td></tr>
+<tr><td>9</td><td>Log Management</td><td>P0</td></tr>
+<tr><td>10</td><td>Log and Trace Correlation</td><td>P0</td></tr>
+<tr><td>11</td><td>Datadog Dashboards</td><td>P0</td></tr>
+<tr><td>12</td><td>Monitors and Alerts</td><td>P0</td></tr>
+<tr><td>13</td><td>AWS ECS Integration</td><td>P0</td></tr>
+<tr><td>14</td><td>MongoDB / Redis Monitoring</td><td>P0</td></tr>
+<tr><td>15</td><td>Kafka / BullMQ Monitoring</td><td>P1</td></tr>
+<tr><td>16</td><td>Real User Monitoring</td><td>P0</td></tr>
+<tr><td>17</td><td>Synthetic Monitoring</td><td>P1</td></tr>
+<tr><td>18</td><td>Continuous Profiling</td><td>P1</td></tr>
+<tr><td>19</td><td>OpenTelemetry Integration</td><td>P0</td></tr>
+<tr><td>20</td><td>Production Datadog Architecture</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Datadog is a managed observability platform that brings infrastructure monitoring, APM, logs, traces, dashboards, and alerting together, reducing the need to operate several separate monitoring systems.</p>
+
+      <p>Next recommended topic: 223. Alerting &amp; Incident Management — SLO-Based Alerts, PagerDuty, On-Call Escalation, Runbooks, and Production Incident Response.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

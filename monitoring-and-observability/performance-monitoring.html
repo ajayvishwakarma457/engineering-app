@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Performance Monitoring | Engineering-App</title>
+  <title>Performance Monitoring — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .performance-checklist ul { list-style: none; padding-left: 0; }
+    .performance-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,527 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Performance Monitoring</h1>
+    <article class="prose">
+      <h1>226. Performance Monitoring — Complete Developer Guide</h1>
+
+      <h2>What is Performance Monitoring?</h2>
+
+      <p>Performance Monitoring is the process of continuously measuring an application&#x27;s speed, responsiveness, resource consumption, throughput, and reliability to detect bottlenecks before they seriously affect users.</p>
+
+      <p>For example, in Moviu, performance monitoring can help identify why the React Native Discover screen takes 3 seconds to load, why a Node.js API becomes slow, or why MongoDB queries consume excessive time.</p>
+
+      <p>Priority: P0 — Essential for production software engineering, system design, and DevOps.</p>
+
+      <h2>1. Performance Monitoring Architecture</h2>
+
+      <p>React Native users → AWS load balancer → Node.js API → Redis, MongoDB Atlas, and Kafka / BullMQ workers. Mobile SDK telemetry, OpenTelemetry data, and CloudWatch metrics feed dashboards, alerts, distributed traces, and performance reports.</p>
+
+      <p>The observability platform could be Datadog, New Relic, Grafana with appropriate backends, or another supported solution. CloudWatch can also serve as the primary AWS monitoring platform.</p>
+
+      <h2>2. Types of Performance Monitoring</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">What it monitors</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Application Performance Monitoring (APM)</td><td>Backend execution</td><td>Node.js API latency</td></tr>
+<tr><td>Frontend Performance Monitoring</td><td>UI rendering and responsiveness</td><td>Discover screen lag</td></tr>
+<tr><td>Infrastructure Monitoring</td><td>CPU, memory, disk, network</td><td>EC2 CPU at 90%</td></tr>
+<tr><td>Database Performance Monitoring</td><td>Query execution and connections</td><td>Slow MongoDB query</td></tr>
+<tr><td>Network Performance Monitoring</td><td>Network latency and errors</td><td>High API round-trip time</td></tr>
+<tr><td>Real User Monitoring (RUM)</td><td>Actual user experience</td><td>Slow mobile screen load</td></tr>
+<tr><td>Synthetic Monitoring</td><td>Automated tests</td><td>API health checks</td></tr>
+<tr><td>Continuous Profiling</td><td>CPU and memory hotspots</td><td>Blocking Node.js function</td></tr>
+<tr><td>Queue Performance Monitoring</td><td>Backlogs and processing</td><td>BullMQ jobs delayed</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Four Golden Signals</h2>
+
+      <p>Google SRE popularized four golden signals for monitoring user-facing services.</p>
+
+      <p>Latency</p>
+
+      <p>How long a request takes to complete, particularly successful and failed requests separately.</p>
+
+      <p>Traffic</p>
+
+      <p>How much demand the system receives, such as requests per second.</p>
+
+      <p>Errors</p>
+
+      <p>How often operations fail, such as HTTP 5xx responses.</p>
+
+      <p>Saturation</p>
+
+      <p>How close resources are to their practical limits, including CPU, memory, and queue capacity.</p>
+
+      <h2>4. Important Performance Metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th><th scope="col">Illustrative Target</th></tr></thead>
+<tbody>
+<tr><td>API p95 latency</td><td>95% of requests finish within this duration</td><td>Under 500 ms</td></tr>
+<tr><td>API error rate</td><td>Percentage of failed requests</td><td>Under 1%</td></tr>
+<tr><td>Throughput</td><td>Requests processed per second</td><td>Capacity-dependent</td></tr>
+<tr><td>CPU utilization</td><td>Processor usage</td><td>Investigate sustained high utilization</td></tr>
+<tr><td>Memory utilization</td><td>Memory consumption</td><td>Avoid sustained pressure</td></tr>
+<tr><td>Event loop delay</td><td>Node.js scheduling delay</td><td>Keep low under load</td></tr>
+<tr><td>Database query latency</td><td>Time spent executing queries</td><td>Query-dependent</td></tr>
+<tr><td>Cache hit ratio</td><td>Percentage of cache lookups served from cache</td><td>Workload-dependent</td></tr>
+<tr><td>Queue waiting time</td><td>Time before a job begins processing</td><td>Business-dependent</td></tr>
+<tr><td>Mobile UI FPS</td><td>Frames rendered per second</td><td>Aim near 60 FPS on 60 Hz displays</td></tr>
+</tbody>
+</table></div>
+
+      <p>These are example engineering targets, not universal standards. Define targets from your actual user experience requirements and service-level objectives.</p>
+
+      <h2>5. p50 vs p95 vs p99 Latency</h2>
+
+      <p>Average latency alone can hide slow requests.</p>
+
+      <p>Example API Response Time Distribution</p>
+
+      <p>0 ms350 ms700 ms1K ms1.4K msp50p90p95p99</p>
+
+      <p>Illustrative latency distribution.</p>
+
+      <ul>
+<li>p50: Half of requests complete in 100 ms or less.</li>
+<li>p95: 95% complete in 450 ms or less.</li>
+<li>p99: 99% complete in 1,200 ms or less.</li>
+</ul>
+
+      <p>For production API monitoring, p95 and p99 often reveal problems that averages miss.</p>
+
+      <h2>6. Node.js Performance Monitoring</h2>
+
+      <p>For a Node.js backend, monitor:</p>
+
+      <ul>
+<li>Request latency and throughput</li>
+<li>HTTP error rate</li>
+<li>Event loop delay</li>
+<li>Event loop utilization</li>
+<li>CPU usage</li>
+<li>Heap memory</li>
+<li>Garbage collection</li>
+<li>Active connections</li>
+<li>Database operations</li>
+<li>External API calls</li>
+</ul>
+
+      <h3>Example: Measure Event Loop Delay</h3>
+
+      <pre><code>import { monitorEventLoopDelay } from &quot;node:perf_hooks&quot;;
+
+const histogram = monitorEventLoopDelay({
+  resolution: 20,
+});
+
+histogram.enable();
+
+setInterval(() =&gt; {
+  const p95Ms = histogram.percentile(95) / 1e6;
+
+  console.log({
+    metric: &quot;nodejs_event_loop_delay_p95_ms&quot;,
+    value: Number(p95Ms.toFixed(2)),
+  });
+
+  histogram.reset();
+}, 10_000);</code></pre>
+
+      <p>The histogram reports nanoseconds, so dividing by <code>1e6</code> converts values into milliseconds.</p>
+
+      <p>In production, export these measurements to a metrics backend rather than relying exclusively on console output.</p>
+
+      <h2>7. React Native Performance Monitoring</h2>
+
+      <p>For React Native Bare CLI, monitor both JavaScript and native UI performance.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">What it reveals</th></tr></thead>
+<tbody>
+<tr><td>JS FPS</td><td>JavaScript-thread responsiveness</td></tr>
+<tr><td>UI FPS</td><td>Native rendering smoothness</td></tr>
+<tr><td>Screen load time</td><td>Time until a screen is usable</td></tr>
+<tr><td>Startup time</td><td>Cold and warm launch performance</td></tr>
+<tr><td>Memory usage</td><td>Potential leaks or excessive allocations</td></tr>
+<tr><td>API latency</td><td>Network request performance</td></tr>
+<tr><td>Dropped frames</td><td>Animation and scrolling jank</td></tr>
+<tr><td>Crash-free sessions</td><td>Application stability</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, investigate sustained FPS drops, slow screen transitions, heavy image processing, and unnecessary re-renders.</p>
+
+      <h3>Example: Screen Load Measurement</h3>
+
+      <pre><code>const startTime = performance.now();
+
+async function loadDiscover() {
+  const movies = await fetchTrendingMovies();
+
+  const durationMs = performance.now() - startTime;
+
+  console.log({
+    screen: &quot;Discover&quot;,
+    metric: &quot;data_load_duration_ms&quot;,
+    durationMs,
+  });
+
+  return movies;
+}</code></pre>
+
+      <p>This measures data-fetch completion, not the time until the screen has fully rendered. For perceived screen-load monitoring, define a meaningful ready-to-interact milestone.</p>
+
+      <h2>8. React Native Performance Architecture</h2>
+
+      <p>Discover screen → React rendering, API requests, and image loading → JS and UI thread metrics, network timing, and memory / decode costs → Performance monitoring.</p>
+
+      <p>For animations and graphics, native-driven animations, Reanimated worklets, and Skia can help avoid unnecessary JavaScript-thread work when used appropriately.</p>
+
+      <h2>9. Database Performance Monitoring</h2>
+
+      <p>For MongoDB Atlas, monitor:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Investigation</th></tr></thead>
+<tbody>
+<tr><td>Query execution time</td><td>Slow queries</td></tr>
+<tr><td>Query plans</td><td>Missing or ineffective indexes</td></tr>
+<tr><td>Connections</td><td>Connection pool saturation</td></tr>
+<tr><td>CPU utilization</td><td>Expensive operations</td></tr>
+<tr><td>Memory pressure</td><td>Working set exceeds available memory</td></tr>
+<tr><td>Disk I/O</td><td>Storage bottlenecks</td></tr>
+<tr><td>Replication lag</td><td>Replica health</td></tr>
+<tr><td>Operation throughput</td><td>Read/write demand</td></tr>
+</tbody>
+</table></div>
+
+      <p>Example:</p>
+
+      <pre><code>db.movies.find({
+  genre: &quot;Action&quot;
+}).explain(&quot;executionStats&quot;)</code></pre>
+
+      <p>Review <code>totalDocsExamined</code>, <code>totalKeysExamined</code>, <code>nReturned</code>, and the winning query plan to identify inefficient access patterns.</p>
+
+      <h2>10. Redis Performance Monitoring</h2>
+
+      <p>Useful Redis metrics include:</p>
+
+      <ul>
+<li>Cache hit ratio</li>
+<li>Cache miss ratio</li>
+<li>Used memory</li>
+<li>Evicted keys</li>
+<li>Connected clients</li>
+<li>Command latency</li>
+<li>Slow operations</li>
+<li>Network throughput</li>
+</ul>
+
+      <p>A low cache hit ratio may indicate ineffective cache keys, expiration settings, or a workload that is not cache-friendly.</p>
+
+      <h2>11. Kafka and BullMQ Performance</h2>
+
+      <p>Queue monitoring is especially important because background jobs can fail or become delayed without immediately affecting API response times.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Kafka</th><th scope="col">BullMQ</th></tr></thead>
+<tbody>
+<tr><td>Backlog</td><td>Consumer lag</td><td>Waiting jobs</td></tr>
+<tr><td>Processing rate</td><td>Records consumed/sec</td><td>Jobs completed/sec</td></tr>
+<tr><td>Failure rate</td><td>Consumer processing failures</td><td>Failed jobs</td></tr>
+<tr><td>Processing latency</td><td>Consumer processing time</td><td>Job duration</td></tr>
+<tr><td>Retry behavior</td><td>Application-defined retries</td><td>Job retries</td></tr>
+<tr><td>Worker health</td><td>Consumer group status</td><td>Worker status</td></tr>
+</tbody>
+</table></div>
+
+      <p>Monitor queue waiting time separately from processing duration.</p>
+
+      <h2>12. Production Performance Dashboard</h2>
+
+      <h3>Moviu — Performance Overview</h3>
+
+      <p>Illustrative monitoring dashboard</p>
+
+      <p>API p95 latency</p>
+
+      <p><strong>420 ms</strong></p>
+
+      <p>API throughput</p>
+
+      <p><strong>850 RPS</strong></p>
+
+      <p>Error rate</p>
+
+      <p><strong>0.8%</strong></p>
+
+      <p>Node.js CPU</p>
+
+      <p><strong>68%</strong></p>
+
+      <p>p95 latencyp99 latency</p>
+
+      <p>0 ms300 ms600 ms900 ms1.2K ms10:0010:0510:1010:1510:2010:25</p>
+
+      <p>Example data only. Not connected to a production application.</p>
+
+      <h2>13. Performance Monitoring Tools</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Tool</th><th scope="col">Best Use</th></tr></thead>
+<tbody>
+<tr><td>Amazon CloudWatch</td><td>AWS infrastructure metrics and logs</td></tr>
+<tr><td>Prometheus</td><td>Metrics collection and alerting</td></tr>
+<tr><td>Grafana</td><td>Dashboards and data exploration</td></tr>
+<tr><td>Datadog</td><td>Managed full-stack observability</td></tr>
+<tr><td>New Relic</td><td>Managed APM and observability</td></tr>
+<tr><td>Sentry</td><td>Application errors and performance</td></tr>
+<tr><td>OpenTelemetry</td><td>Telemetry instrumentation</td></tr>
+<tr><td>k6</td><td>Load and performance testing</td></tr>
+</tbody>
+</table></div>
+
+      <h2>14. Performance Monitoring vs Load Testing</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Performance Monitoring</th><th scope="col">Load Testing</th></tr></thead>
+<tbody>
+<tr><td>Observes real or test environments over time</td><td>Generates controlled traffic</td></tr>
+<tr><td>Detects ongoing regressions</td><td>Measures capacity and behavior under load</td></tr>
+<tr><td>Runs continuously</td><td>Runs during planned tests</td></tr>
+<tr><td>Uses application telemetry</td><td>Uses simulated traffic and measurements</td></tr>
+<tr><td>Example: CloudWatch</td><td>Example: k6</td></tr>
+</tbody>
+</table></div>
+
+      <p>Both are necessary for mature production systems.</p>
+
+      <h2>15. Interactive Performance Simulator</h2>
+
+      <p>Adjust system conditions to observe how resource pressure might affect API latency.</p>
+
+      <p>Production Performance Lab</p>
+
+      <p>Requests per second</p>
+
+      <p>500</p>
+
+      <p>CPU utilization</p>
+
+      <p>50%</p>
+
+      <p>MongoDB query latency</p>
+
+      <p>100 ms</p>
+
+      <p>Redis cache hit ratio</p>
+
+      <p>80%</p>
+
+      <p>Estimated latency</p>
+
+      <p><strong>55 ms</strong></p>
+
+      <p>Simulated health</p>
+
+      <p><strong>Healthy</strong></p>
+
+      <p>The illustrative system is operating within the simulated performance range.</p>
+
+      <p>Educational approximation only. Real system latency is nonlinear and depends on workload, concurrency, architecture, and resource contention.</p>
+
+      <h2>16. Performance Bottleneck Investigation</h2>
+
+      <p>High API latency → Check CPU and profile if high. Check database latency and review query plans and indexes if slow. Check external services with distributed traces. If those checks are clear, inspect event loop delay and queueing.</p>
+
+      <p>This is a simplified diagnostic workflow. In real incidents, investigate multiple signals together rather than assuming only one bottleneck exists.</p>
+
+      <h2>17. Performance Optimization Strategies</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Bottleneck</th><th scope="col">Possible Optimization</th></tr></thead>
+<tbody>
+<tr><td>High API latency</td><td>Profiling, caching, optimized I/O</td></tr>
+<tr><td>High CPU</td><td>Reduce expensive computation, scale</td></tr>
+<tr><td>High memory</td><td>Investigate allocations and leaks</td></tr>
+<tr><td>Slow MongoDB</td><td>Indexes, query optimization</td></tr>
+<tr><td>Redis cache misses</td><td>Improve cache strategy</td></tr>
+<tr><td>High Kafka lag</td><td>Increase effective consumer capacity</td></tr>
+<tr><td>BullMQ backlog</td><td>Adjust worker concurrency</td></tr>
+<tr><td>React Native jank</td><td>Reduce re-renders, optimize graphics</td></tr>
+<tr><td>Large images</td><td>Resize, compress, cache</td></tr>
+<tr><td>Network delays</td><td>CDN, connection reuse, regional placement</td></tr>
+</tbody>
+</table></div>
+
+      <p>Always measure before and after an optimization to verify its impact.</p>
+
+      <h2>18. Performance Monitoring and SLOs</h2>
+
+      <p>An SLI is a measured service-quality indicator. An SLO is a target for that indicator.</p>
+
+      <p>Example:</p>
+
+      <p>&gt; 99% of successful Discover API requests should complete within 500 ms over a rolling 30-day window.</p>
+
+      <p>The SLI is the proportion of qualifying requests meeting the 500 ms threshold.</p>
+
+      <p>This is more meaningful than relying exclusively on a CPU alarm because it measures the experience delivered to users.</p>
+
+      <h2>19. Performance Monitoring Checklist</h2>
+
+      <p>Production Performance Checklist</p>
+
+      <form class="performance-checklist" aria-label="Production performance checklist">
+<ul>
+<li><label><input type="checkbox"> API latency monitored</label></li>
+<li><label><input type="checkbox"> p95 and p99 latency measured</label></li>
+<li><label><input type="checkbox"> API throughput monitored</label></li>
+<li><label><input type="checkbox"> HTTP error rate monitored</label></li>
+<li><label><input type="checkbox"> Node.js CPU monitored</label></li>
+<li><label><input type="checkbox"> Node.js heap memory monitored</label></li>
+<li><label><input type="checkbox"> Event loop delay monitored</label></li>
+<li><label><input type="checkbox"> MongoDB query latency monitored</label></li>
+<li><label><input type="checkbox"> MongoDB indexes reviewed</label></li>
+<li><label><input type="checkbox"> Redis hit ratio monitored</label></li>
+<li><label><input type="checkbox"> Kafka consumer lag monitored</label></li>
+<li><label><input type="checkbox"> BullMQ queue waiting time monitored</label></li>
+<li><label><input type="checkbox"> React Native JS FPS monitored</label></li>
+<li><label><input type="checkbox"> React Native UI FPS monitored</label></li>
+<li><label><input type="checkbox"> Mobile startup performance measured</label></li>
+<li><label><input type="checkbox"> Distributed tracing configured</label></li>
+<li><label><input type="checkbox"> Actionable alerts configured</label></li>
+<li><label><input type="checkbox"> Load testing performed</label></li>
+<li><label><input type="checkbox"> Performance SLOs defined</label></li>
+<li><label><input type="checkbox"> Monitoring costs reviewed</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <p>Self-assessment only; no live infrastructure has been inspected.</p>
+
+      <h2>20. Performance Monitoring Quiz</h2>
+
+      <p><strong>1. Which metric reveals slow requests hidden by the average?</strong></p>
+
+      <p>p99 latency</p>
+
+      <p>Git commit count</p>
+
+      <p>Docker image name</p>
+
+      <p><strong>2. What does event loop delay indicate?</strong></p>
+
+      <p>MongoDB disk capacity</p>
+
+      <p>Node.js scheduling delays</p>
+
+      <p>AWS account age</p>
+
+      <p><strong>3. Which metric is important for Kafka consumers?</strong></p>
+
+      <p>CSS render count</p>
+
+      <p>App icon size</p>
+
+      <p>Consumer lag</p>
+
+      <p><strong>4. Which tool is commonly used for load testing?</strong></p>
+
+      <p>k6</p>
+
+      <p>Route 53</p>
+
+      <p>Git</p>
+
+      <p><strong>5. What is the purpose of a performance SLO?</strong></p>
+
+      <p>Store application secrets</p>
+
+      <p>Define a measurable service-quality target</p>
+
+      <p>Replace application logs</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>p99 latency</li>
+<li>Node.js scheduling delays</li>
+<li>Consumer lag</li>
+<li>k6</li>
+<li>Define a measurable service-quality target</li>
+</ol>
+</details>
+
+      <h2>21. Codex Prompt — Production Performance Monitoring</h2>
+
+      <p>Act as a senior performance engineer and Site Reliability Engineer specializing in React Native Bare CLI, Node.js, TypeScript, MongoDB Atlas, Redis, Kafka, BullMQ, AWS EC2/ECS, CloudWatch, OpenTelemetry, and production performance monitoring.</p>
+
+      <p>Audit my application and design a complete production performance monitoring strategy.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Inventory all application components and critical user journeys.</li>
+<li>Define measurable performance SLIs and SLOs.</li>
+<li>Monitor Node.js API throughput and error rates.</li>
+<li>Measure p50, p95, and p99 latency.</li>
+<li>Instrument Node.js event loop delay and utilization.</li>
+<li>Monitor CPU, memory, and garbage collection.</li>
+<li>Configure distributed tracing for critical requests.</li>
+<li>Investigate MongoDB query performance and indexes.</li>
+<li>Monitor Redis hit ratio, evictions, and memory.</li>
+<li>Monitor Kafka consumer lag and throughput.</li>
+<li>Monitor BullMQ queue waiting time and processing duration.</li>
+<li>Instrument React Native JS and UI responsiveness.</li>
+<li>Measure mobile startup and screen-load performance.</li>
+<li>Review image loading and graphics performance.</li>
+<li>Configure actionable CloudWatch or observability alerts.</li>
+<li>Design production performance dashboards.</li>
+<li>Create load testing scenarios and performance budgets.</li>
+<li>Identify potential bottlenecks and scaling risks.</li>
+<li>Define a repeatable regression investigation process.</li>
+<li>Deliver implementation code, architecture, tests, and a production checklist.</li>
+</ol>
+
+      <p>Start with read-only inspection. Do not modify production infrastructure, scaling policies, monitoring configurations, or credentials without explicit approval.</p>
+
+      <h2>22. Performance Monitoring Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Performance Monitoring Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Four Golden Signals</td><td>P0</td></tr>
+<tr><td>3</td><td>Metrics and Telemetry</td><td>P0</td></tr>
+<tr><td>4</td><td>p50, p95, p99 Latency</td><td>P0</td></tr>
+<tr><td>5</td><td>Throughput and Concurrency</td><td>P0</td></tr>
+<tr><td>6</td><td>Node.js APM</td><td>P0</td></tr>
+<tr><td>7</td><td>Event Loop Monitoring</td><td>P0</td></tr>
+<tr><td>8</td><td>CPU and Memory Profiling</td><td>P0</td></tr>
+<tr><td>9</td><td>React Native Performance</td><td>P0</td></tr>
+<tr><td>10</td><td>Mobile Startup Monitoring</td><td>P0</td></tr>
+<tr><td>11</td><td>MongoDB Query Performance</td><td>P0</td></tr>
+<tr><td>12</td><td>Redis Performance</td><td>P0</td></tr>
+<tr><td>13</td><td>Kafka Consumer Monitoring</td><td>P1</td></tr>
+<tr><td>14</td><td>BullMQ Queue Monitoring</td><td>P1</td></tr>
+<tr><td>15</td><td>Distributed Tracing</td><td>P0</td></tr>
+<tr><td>16</td><td>Real User Monitoring</td><td>P0</td></tr>
+<tr><td>17</td><td>Synthetic Monitoring</td><td>P1</td></tr>
+<tr><td>18</td><td>Load Testing</td><td>P0</td></tr>
+<tr><td>19</td><td>Performance SLOs and Alerts</td><td>P0</td></tr>
+<tr><td>20</td><td>Production Performance Optimization</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Performance Monitoring helps engineers identify slow APIs, CPU and memory bottlenecks, database delays, mobile rendering problems, and capacity limitations before they become serious production incidents.</p>
+
+      <p>Next recommended topic: 227. Load Testing &amp; Stress Testing — k6, Artillery, JMeter, Concurrency, Throughput, Capacity Planning, and Production Load Simulation.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

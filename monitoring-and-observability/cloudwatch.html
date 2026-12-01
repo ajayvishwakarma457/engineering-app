@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>CloudWatch | Engineering-App</title>
+  <title>Amazon CloudWatch — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .cloudwatch-checklist ul { list-style: none; padding-left: 0; }
+    .cloudwatch-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,475 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>CloudWatch</h1>
+    <article class="prose">
+      <h1>225. Amazon CloudWatch — Complete Developer Guide</h1>
+
+      <h2>What is Amazon CloudWatch?</h2>
+
+      <p>Amazon CloudWatch is an AWS monitoring and observability service used to collect metrics, centralize logs, create dashboards, detect anomalies, and trigger alerts for AWS infrastructure and applications.</p>
+
+      <p>For example, if your Node.js API runs on EC2 and suddenly stops responding, CloudWatch can help you investigate CPU utilization, application errors, request latency, and infrastructure health.</p>
+
+      <p>Priority: P0 — Essential for AWS developers, DevOps engineers, and production system design.</p>
+
+      <h2>1. CloudWatch Production Architecture</h2>
+
+      <p>React Native app → Application Load Balancer → Node.js API on EC2 or ECS Fargate → MongoDB Atlas and Redis. CloudWatch metrics feed dashboards and alarms, and CloudWatch logs feed Logs Insights. Alarms notify email or incident systems through Amazon SNS.</p>
+
+      <p>CloudWatch is a managed AWS service, so you don&#x27;t need to operate a separate monitoring server for its native functionality.</p>
+
+      <h2>2. Main CloudWatch Services</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Component</th><th scope="col">Purpose</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>CloudWatch Metrics</td><td>Collect numerical measurements</td><td>EC2 CPU utilization</td></tr>
+<tr><td>CloudWatch Logs</td><td>Store application and system logs</td><td>Node.js API errors</td></tr>
+<tr><td>CloudWatch Logs Insights</td><td>Search and analyze logs</td><td>Find HTTP 500 errors</td></tr>
+<tr><td>CloudWatch Alarms</td><td>Monitor metric conditions</td><td>CPU above 80%</td></tr>
+<tr><td>CloudWatch Dashboards</td><td>Visualize system health</td><td>API performance</td></tr>
+<tr><td>CloudWatch Agent</td><td>Collect additional host telemetry</td><td>Memory and disk</td></tr>
+<tr><td>CloudWatch Application Signals</td><td>Application health and SLO visibility</td><td>Service latency</td></tr>
+<tr><td>CloudWatch Synthetics</td><td>Test endpoints and workflows</td><td>API availability</td></tr>
+<tr><td>CloudWatch RUM</td><td>Monitor browser user experience</td><td>Web page performance</td></tr>
+<tr><td>CloudWatch Container Insights</td><td>Container observability</td><td>ECS CPU and memory</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. CloudWatch Metrics</h2>
+
+      <p>Metrics are numerical measurements recorded over time.</p>
+
+      <p>Examples:</p>
+
+      <ul>
+<li>CPU utilization</li>
+<li>Network traffic</li>
+<li>Request count</li>
+<li>HTTP 5xx errors</li>
+<li>Response latency</li>
+<li>Memory utilization</li>
+<li>Queue depth</li>
+<li>Database connections</li>
+</ul>
+
+      <p>Metrics are organized into namespaces, identified by metric names, and differentiated by dimensions.</p>
+
+      <p>Example:</p>
+
+      <pre><code>Namespace: AWS/EC2
+Metric: CPUUtilization
+Dimension: InstanceId=i-xxxxxxxx
+Statistic: Average
+Period: 300 seconds</code></pre>
+
+      <p>A metric&#x27;s availability and resolution depend on the AWS service and configuration.</p>
+
+      <h2>4. CloudWatch Dashboard Example</h2>
+
+      <h3>AWS Production Monitoring</h3>
+
+      <p>Illustrative CloudWatch dashboard</p>
+
+      <p>EC2 CPU</p>
+
+      <p><strong>68%</strong></p>
+
+      <p>API Requests</p>
+
+      <p><strong>1,250/min</strong></p>
+
+      <p>HTTP 5xx</p>
+
+      <p><strong>12</strong></p>
+
+      <p>ALB Latency</p>
+
+      <p><strong>280 ms</strong></p>
+
+      <p>CPU utilizationMemory utilization</p>
+
+      <p>30 %45 %60 %75 %90 %10:0010:0510:1010:1510:2010:25</p>
+
+      <p>Example metrics, not live AWS account measurements.</p>
+
+      <h2>5. CloudWatch Logs</h2>
+
+      <p>CloudWatch Logs stores application and system logs centrally.</p>
+
+      <p>For a Node.js application:</p>
+
+      <pre><code>console.log(
+  JSON.stringify({
+    level: &quot;info&quot;,
+    service: &quot;moviu-api&quot;,
+    route: &quot;/discover&quot;,
+    statusCode: 200,
+    durationMs: 145,
+    message: &quot;Request completed&quot;,
+  })
+);</code></pre>
+
+      <p>On ECS, the <code>awslogs</code> log driver can forward container stdout and stderr to CloudWatch Logs.</p>
+
+      <p>Example ECS container configuration:</p>
+
+      <pre><code>{
+  &quot;logConfiguration&quot;: {
+    &quot;logDriver&quot;: &quot;awslogs&quot;,
+    &quot;options&quot;: {
+      &quot;awslogs-group&quot;: &quot;/ecs/moviu-api&quot;,
+      &quot;awslogs-region&quot;: &quot;ap-south-1&quot;,
+      &quot;awslogs-stream-prefix&quot;: &quot;ecs&quot;
+    }
+  }
+}</code></pre>
+
+      <p>The log group must exist or be created through an appropriately authorized deployment configuration.</p>
+
+      <h2>6. CloudWatch Logs Insights</h2>
+
+      <p>Logs Insights allows you to query application logs without manually opening individual log streams.</p>
+
+      <h3>Find recent errors</h3>
+
+      <pre><code>fields @timestamp, @message
+| filter level = &quot;error&quot;
+| sort @timestamp desc
+| limit 20</code></pre>
+
+      <h3>Find slow API requests</h3>
+
+      <pre><code>fields @timestamp, route, durationMs
+| filter durationMs &gt; 500
+| sort durationMs desc
+| limit 20</code></pre>
+
+      <h3>Count HTTP 500 errors</h3>
+
+      <pre><code>fields @timestamp, statusCode
+| filter statusCode &gt;= 500 and statusCode &lt; 600
+| stats count(*) as errors by bin(5m)</code></pre>
+
+      <p>These queries assume the relevant JSON fields are discoverable in your log events.</p>
+
+      <h2>7. Interactive Logs Insights Explorer</h2>
+
+      <p>CloudWatch Logs Insights Lab</p>
+
+      <p>Recent errors</p>
+
+      <p>Slow API requests</p>
+
+      <p>HTTP 5xx counts</p>
+
+      <p>fields @timestamp, @message\</p>
+
+      <p>\| filter level = &quot;error&quot;\</p>
+
+      <p>\| sort @timestamp desc\</p>
+
+      <p>\| limit 20</p>
+
+      <p>Find the latest application errors.</p>
+
+      <h2>8. CloudWatch Alarms</h2>
+
+      <p>A CloudWatch alarm evaluates a metric against a configured threshold.</p>
+
+      <p>Example:</p>
+
+      <p>EC2 CPU metric → Evaluate the 80% threshold → Sustained high CPU triggers an alarm and an SNS notification. CPU below the threshold can return the alarm to OK.</p>
+
+      <p>CloudWatch alarms can have three states:</p>
+
+      <ul>
+<li>OK — Condition is not breaching.</li>
+<li>ALARM — Alarm condition is met.</li>
+<li>INSUFFICIENT_DATA — There is insufficient data to determine the state.</li>
+</ul>
+
+      <p>Alarms evaluate metric periods and datapoints according to their configured evaluation rules.</p>
+
+      <h2>9. Create a CloudWatch CPU Alarm Using AWS CLI</h2>
+
+      <p>Example:</p>
+
+      <pre><code>aws cloudwatch put-metric-alarm \
+  --alarm-name &quot;moviu-high-cpu&quot; \
+  --namespace AWS/EC2 \
+  --metric-name CPUUtilization \
+  --dimensions Name=InstanceId,Value=i-xxxxxxxx \
+  --statistic Average \
+  --period 300 \
+  --evaluation-periods 2 \
+  --threshold 80 \
+  --comparison-operator GreaterThanThreshold \
+  --alarm-actions arn:aws:sns:ap-south-1:123456789012:moviu-alerts</code></pre>
+
+      <p>Replace the placeholder instance ID, account ID, and SNS topic with your actual resources.</p>
+
+      <p>This example evaluates two consecutive five-minute periods by default and can notify an SNS topic when the alarm transitions into the ALARM state.</p>
+
+      <h2>10. Interactive CloudWatch Alarm Simulator</h2>
+
+      <p>CloudWatch Alarm Lab</p>
+
+      <p>Current CPU</p>
+
+      <p>65%</p>
+
+      <p>Alarm threshold</p>
+
+      <p>80%</p>
+
+      <p>Required breaching periods</p>
+
+      <p>2</p>
+
+      <p>Consecutive breaching periods observed</p>
+
+      <p>1</p>
+
+      <p>Simulated alarm state</p>
+
+      <p><strong>OK</strong></p>
+
+      <p>The configured sustained threshold condition has not been met.</p>
+
+      <p>Simplified simulation. Actual CloudWatch alarm evaluation includes datapoint rules, missing-data behavior, and evaluation windows.</p>
+
+      <h2>11. CloudWatch Agent</h2>
+
+      <p>The CloudWatch Agent collects additional telemetry from supported servers.</p>
+
+      <p>For EC2, useful metrics include:</p>
+
+      <ul>
+<li>Memory utilization</li>
+<li>Disk utilization</li>
+<li>Disk I/O</li>
+<li>Network activity</li>
+<li>Process-level metrics where configured</li>
+</ul>
+
+      <p>Important: EC2&#x27;s standard CloudWatch metrics include CPU and several infrastructure signals, but guest OS memory utilization is not available as a standard EC2 metric. It typically requires the CloudWatch Agent or another telemetry source.</p>
+
+      <h2>12. CloudWatch Container Insights</h2>
+
+      <p>Container Insights provides observability for supported container environments.</p>
+
+      <p>Amazon ECS and EKS → Container Insights → CloudWatch dashboards and resource alarms.</p>
+
+      <p>Useful metrics include container CPU, memory, task health, and supported cluster performance data.</p>
+
+      <h2>13. CloudWatch with Auto Scaling</h2>
+
+      <p>CloudWatch alarms can be used with scaling policies.</p>
+
+      <p>Traffic increases → CPU utilization rises → Scaling policy → EC2 Auto Scaling group adds instances.</p>
+
+      <p>For ECS, Application Auto Scaling can use CloudWatch metrics and target-tracking or step-scaling policies.</p>
+
+      <p>Scaling is not instantaneous. Account for instance/task startup time, application warm-up, and scaling cooldown behavior.</p>
+
+      <h2>14. CloudWatch vs Prometheus vs Datadog</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">CloudWatch</th><th scope="col">Prometheus</th><th scope="col">Datadog</th></tr></thead>
+<tbody>
+<tr><td>AWS integration</td><td>Native</td><td>Exporters/integrations</td><td>AWS integration</td></tr>
+<tr><td>Metrics</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Logs</td><td>Yes</td><td>Not its primary role</td><td>Yes</td></tr>
+<tr><td>Traces</td><td>Through related AWS services/integrations</td><td>Not its primary role</td><td>Yes</td></tr>
+<tr><td>Dashboards</td><td>Yes</td><td>Usually Grafana</td><td>Yes</td></tr>
+<tr><td>Alerts</td><td>Yes</td><td>Alertmanager/rules</td><td>Yes</td></tr>
+<tr><td>Hosting</td><td>AWS-managed</td><td>Self-managed or managed</td><td>SaaS</td></tr>
+<tr><td>Best fit</td><td>AWS-native monitoring</td><td>Metrics-heavy systems</td><td>Broad managed observability</td></tr>
+</tbody>
+</table></div>
+
+      <h2>15. CloudWatch Cost Optimization</h2>
+
+      <p>CloudWatch charges can arise from multiple features, including log ingestion and storage, Logs Insights queries, custom metrics, dashboards, alarms, and advanced monitoring capabilities.</p>
+
+      <p>Practical cost controls:</p>
+
+      <ol>
+<li>Configure log retention rather than retaining everything indefinitely.</li>
+<li>Avoid excessive debug logs in production.</li>
+<li>Limit high-cardinality custom metrics.</li>
+<li>Query only necessary log groups and time ranges.</li>
+<li>Review Container Insights and other enhanced monitoring costs.</li>
+<li>Monitor CloudWatch charges using AWS billing tools.</li>
+</ol>
+
+      <p>For a small Node.js application running on EC2, start with CPU metrics, essential logs, and a few actionable alarms.</p>
+
+      <h2>16. CloudWatch Security Best Practices</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Practice</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>IAM least privilege</td><td>Restricts telemetry access</td></tr>
+<tr><td>Private credentials handling</td><td>Prevents key exposure</td></tr>
+<tr><td>Log encryption</td><td>Protects stored logs</td></tr>
+<tr><td>Sensitive data redaction</td><td>Prevents secret leakage</td></tr>
+<tr><td>Log retention policies</td><td>Controls exposure and cost</td></tr>
+<tr><td>CloudTrail auditing</td><td>Tracks API activity</td></tr>
+<tr><td>Cross-account access controls</td><td>Limits unauthorized monitoring access</td></tr>
+</tbody>
+</table></div>
+
+      <p>Do not log passwords, JWTs, database connection strings, or AWS access keys.</p>
+
+      <h2>17. Production CloudWatch Checklist</h2>
+
+      <p>CloudWatch Production Checklist</p>
+
+      <form class="cloudwatch-checklist" aria-label="CloudWatch production checklist">
+<ul>
+<li><label><input type="checkbox"> CloudWatch metrics enabled</label></li>
+<li><label><input type="checkbox"> EC2 or ECS metrics verified</label></li>
+<li><label><input type="checkbox"> Structured JSON logs configured</label></li>
+<li><label><input type="checkbox"> Application log group created</label></li>
+<li><label><input type="checkbox"> Log retention policy configured</label></li>
+<li><label><input type="checkbox"> Logs Insights queries tested</label></li>
+<li><label><input type="checkbox"> CPU alarm configured</label></li>
+<li><label><input type="checkbox"> Memory monitoring configured where needed</label></li>
+<li><label><input type="checkbox"> HTTP 5xx monitoring configured</label></li>
+<li><label><input type="checkbox"> ALB latency monitoring configured</label></li>
+<li><label><input type="checkbox"> SNS notification destination verified</label></li>
+<li><label><input type="checkbox"> Alarm evaluation windows reviewed</label></li>
+<li><label><input type="checkbox"> Missing-data behavior configured</label></li>
+<li><label><input type="checkbox"> CloudWatch dashboard created</label></li>
+<li><label><input type="checkbox"> Container Insights evaluated</label></li>
+<li><label><input type="checkbox"> IAM permissions reviewed</label></li>
+<li><label><input type="checkbox"> Sensitive logs redacted</label></li>
+<li><label><input type="checkbox"> CloudWatch billing reviewed</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <p>Self-assessment only; no AWS account has been inspected.</p>
+
+      <h2>18. CloudWatch Knowledge Check</h2>
+
+      <p><strong>1. What is Amazon CloudWatch primarily used for?</strong></p>
+
+      <p>AWS monitoring and observability</p>
+
+      <p>Compiling React Native</p>
+
+      <p>Managing Git branches</p>
+
+      <p><strong>2. Which service helps search CloudWatch application logs?</strong></p>
+
+      <p>Route 53</p>
+
+      <p>CloudWatch Logs Insights</p>
+
+      <p>Amazon S3 Transfer</p>
+
+      <p><strong>3. What are the three CloudWatch alarm states?</strong></p>
+
+      <p>Start, Stop, Restart</p>
+
+      <p>Green, Yellow, Red</p>
+
+      <p>OK, ALARM, INSUFFICIENT_DATA</p>
+
+      <p><strong>4. How can you collect EC2 guest memory utilization?</strong></p>
+
+      <p>Install/configure CloudWatch Agent</p>
+
+      <p>Only use Route 53</p>
+
+      <p>Use an S3 bucket</p>
+
+      <p><strong>5. What can SNS do with CloudWatch alarms?</strong></p>
+
+      <p>Compile application code</p>
+
+      <p>Deliver alarm notifications</p>
+
+      <p>Replace MongoDB</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>AWS monitoring and observability</li>
+<li>CloudWatch Logs Insights</li>
+<li>OK, ALARM, INSUFFICIENT_DATA</li>
+<li>Install/configure CloudWatch Agent</li>
+<li>Deliver alarm notifications</li>
+</ol>
+</details>
+
+      <h2>19. Codex Prompt — Production CloudWatch Implementation</h2>
+
+      <p>Act as a senior AWS DevOps and Site Reliability Engineer specializing in Amazon CloudWatch, EC2, ECS Fargate, Node.js, TypeScript, MongoDB Atlas, Redis, Docker, Terraform, and production monitoring.</p>
+
+      <p>Audit my application and design a production-grade CloudWatch observability architecture.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Inventory existing AWS resources and monitoring.</li>
+<li>Review EC2/ECS CPU and network metrics.</li>
+<li>Configure guest memory and disk monitoring where required.</li>
+<li>Configure structured JSON application logging.</li>
+<li>Review ECS awslogs configuration.</li>
+<li>Create appropriate CloudWatch log groups.</li>
+<li>Define log retention policies.</li>
+<li>Write Logs Insights queries for errors and slow requests.</li>
+<li>Configure HTTP 5xx and API latency monitoring.</li>
+<li>Design CloudWatch dashboards.</li>
+<li>Create actionable CPU, memory, and error alarms.</li>
+<li>Configure SNS notification routing.</li>
+<li>Review alarm evaluation windows and missing-data handling.</li>
+<li>Evaluate Container Insights for ECS.</li>
+<li>Evaluate CloudWatch Application Signals.</li>
+<li>Review IAM least-privilege permissions.</li>
+<li>Prevent sensitive data from entering logs.</li>
+<li>Define incident investigation runbooks.</li>
+<li>Estimate CloudWatch usage and costs.</li>
+<li>Deliver Terraform, configuration, tests, and a production checklist.</li>
+</ol>
+
+      <p>Begin with read-only inspection. Do not change production infrastructure, IAM permissions, log retention, alert destinations, or billing-related settings without explicit approval.</p>
+
+      <h2>20. CloudWatch Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>CloudWatch Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>CloudWatch Architecture</td><td>P0</td></tr>
+<tr><td>3</td><td>Metrics and Namespaces</td><td>P0</td></tr>
+<tr><td>4</td><td>Dimensions and Statistics</td><td>P0</td></tr>
+<tr><td>5</td><td>CloudWatch Logs</td><td>P0</td></tr>
+<tr><td>6</td><td>Structured Logging</td><td>P0</td></tr>
+<tr><td>7</td><td>Logs Insights</td><td>P0</td></tr>
+<tr><td>8</td><td>CloudWatch Alarms</td><td>P0</td></tr>
+<tr><td>9</td><td>SNS Notifications</td><td>P0</td></tr>
+<tr><td>10</td><td>CloudWatch Dashboards</td><td>P0</td></tr>
+<tr><td>11</td><td>CloudWatch Agent</td><td>P0</td></tr>
+<tr><td>12</td><td>EC2 Monitoring</td><td>P0</td></tr>
+<tr><td>13</td><td>ECS Container Insights</td><td>P0</td></tr>
+<tr><td>14</td><td>ALB Monitoring</td><td>P0</td></tr>
+<tr><td>15</td><td>Auto Scaling Integration</td><td>P0</td></tr>
+<tr><td>16</td><td>Application Signals</td><td>P1</td></tr>
+<tr><td>17</td><td>Synthetic Monitoring</td><td>P1</td></tr>
+<tr><td>18</td><td>Security and IAM</td><td>P0</td></tr>
+<tr><td>19</td><td>Cost Optimization</td><td>P0</td></tr>
+<tr><td>20</td><td>Production CloudWatch Architecture</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Amazon CloudWatch is AWS&#x27;s native monitoring service for metrics, logs, dashboards, alarms, and infrastructure health. It is often the simplest starting point for monitoring applications hosted on AWS.</p>
+
+      <p>Next recommended topic: 226. Alerting &amp; Incident Management — SLO-Based Alerts, PagerDuty, On-Call Escalation, Runbooks, and Production Incident Response.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

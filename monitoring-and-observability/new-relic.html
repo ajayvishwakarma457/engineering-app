@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>New Relic | Engineering-App</title>
+  <title>New Relic — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .new-relic-checklist ul { list-style: none; padding-left: 0; }
+    .new-relic-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,614 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>New Relic</h1>
+    <article class="prose">
+      <h1>223. New Relic — Complete Developer Guide</h1>
+
+      <h2>What is New Relic?</h2>
+
+      <p>New Relic is a cloud-based observability platform used to monitor application performance, infrastructure, logs, metrics, distributed traces, errors, and user experience.</p>
+
+      <p>For example, in your Moviu application, New Relic can help you monitor Node.js API performance, MongoDB query latency, Redis operations, AWS ECS containers, and React Native application crashes.</p>
+
+      <p>Priority: P0 — Understanding APM and production observability; P1 — Adopting New Relic, depending on your infrastructure, budget, and existing monitoring tools.</p>
+
+      <h2>1. New Relic Production Architecture</h2>
+
+      <p>React Native Bare CLI → AWS Application Load Balancer → Node.js API on ECS Fargate → Movie Service, Redis, MongoDB Atlas, and Kafka / BullMQ workers. Application telemetry, AWS infrastructure integration, and mobile monitoring feed New Relic dashboards, APM, logs, and alerts.</p>
+
+      <p>New Relic is a managed platform, meaning you do not need to maintain your own Elasticsearch, Prometheus, or tracing storage cluster to use its native monitoring features.</p>
+
+      <h2>2. Main Features of New Relic</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Application Performance Monitoring (APM)</td><td>Monitor API performance</td></tr>
+<tr><td>Infrastructure Monitoring</td><td>Monitor servers, containers, and cloud services</td></tr>
+<tr><td>Log Management</td><td>Search and analyze logs</td></tr>
+<tr><td>Distributed Tracing</td><td>Track requests across services</td></tr>
+<tr><td>Browser Monitoring</td><td>Monitor web application performance</td></tr>
+<tr><td>Mobile Monitoring</td><td>Track mobile performance and crashes</td></tr>
+<tr><td>Error Tracking</td><td>Investigate exceptions</td></tr>
+<tr><td>Database Monitoring</td><td>Investigate supported database operations</td></tr>
+<tr><td>Synthetic Monitoring</td><td>Test application availability</td></tr>
+<tr><td>Alerts</td><td>Detect production issues</td></tr>
+<tr><td>NRQL</td><td>Query telemetry data</td></tr>
+<tr><td>AI Monitoring</td><td>Observe supported AI workflows</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. New Relic vs Datadog vs Grafana</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">New Relic</th><th scope="col">Datadog</th><th scope="col">Grafana Stack</th></tr></thead>
+<tbody>
+<tr><td>APM</td><td>Yes</td><td>Yes</td><td>Through integrations</td></tr>
+<tr><td>Infrastructure monitoring</td><td>Yes</td><td>Yes</td><td>Through data sources</td></tr>
+<tr><td>Log management</td><td>Yes</td><td>Yes</td><td>Loki or other backends</td></tr>
+<tr><td>Distributed tracing</td><td>Yes</td><td>Yes</td><td>Tempo or other backends</td></tr>
+<tr><td>Dashboards</td><td>Built in</td><td>Built in</td><td>Built in</td></tr>
+<tr><td>Alerting</td><td>Built in</td><td>Built in</td><td>Built in</td></tr>
+<tr><td>Managed platform</td><td>Yes</td><td>Yes</td><td>Optional</td></tr>
+<tr><td>Query language</td><td>NRQL</td><td>Datadog queries</td><td>PromQL, LogQL, etc.</td></tr>
+<tr><td>OpenTelemetry integration</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+</tbody>
+</table></div>
+
+      <p>Important: New Relic and Datadog are commercial observability platforms. Grafana is primarily an observability interface and can be combined with multiple backends.</p>
+
+      <h2>4. How New Relic APM Works</h2>
+
+      <p>APM stands for Application Performance Monitoring.</p>
+
+      <p>GET /discover → Check cache → Cache miss → Fetch movies → Return results with HTTP 200. APM records performance telemetry.</p>
+
+      <p>New Relic can help answer:</p>
+
+      <ul>
+<li>Which API endpoint is slow?</li>
+<li>How many requests are failing?</li>
+<li>Is MongoDB causing delays?</li>
+<li>Which service is consuming excessive CPU?</li>
+<li>Did a deployment introduce a performance regression?</li>
+</ul>
+
+      <h2>5. Example New Relic APM Dashboard</h2>
+
+      <h3>Moviu API — APM Overview</h3>
+
+      <p>Illustrative production monitoring data</p>
+
+      <p>Throughput</p>
+
+      <p><strong>1,200</strong></p>
+
+      <p>RPM</p>
+
+      <p>Average response</p>
+
+      <p><strong>185</strong></p>
+
+      <p>ms</p>
+
+      <p>Error rate</p>
+
+      <p><strong>1.4</strong></p>
+
+      <p>%</p>
+
+      <p>Apdex</p>
+
+      <p><strong>0.92</strong></p>
+
+      <p>70 ms140 ms210 ms280 ms350 ms10:0010:0510:1010:1510:2010:25</p>
+
+      <p>Illustrative metrics. No live New Relic account is connected.</p>
+
+      <h2>6. Install New Relic in Node.js</h2>
+
+      <p>Install the Node.js APM agent:</p>
+
+      <pre><code>npm install newrelic</code></pre>
+
+      <p>Configure environment variables:</p>
+
+      <pre><code>NEW_RELIC_APP_NAME=moviu-api
+NEW_RELIC_LICENSE_KEY=your_secret_key
+NEW_RELIC_LOG=stdout</code></pre>
+
+      <p>Store the real license key in a secure secret manager rather than committing it to your repository.</p>
+
+      <p>For a compiled CommonJS Node.js application, start the agent before the application:</p>
+
+      <pre><code>node -r newrelic dist/server.js</code></pre>
+
+      <p>For ESM applications, use the appropriate supported agent initialization method for your Node.js version.</p>
+
+      <p>Important: Initialize New Relic before importing Express, MongoDB, Redis, or other libraries you want automatically instrumented.</p>
+
+      <h2>7. Custom Instrumentation in Node.js</h2>
+
+      <p>You can create custom transactions or segments for business operations.</p>
+
+      <pre><code>import newrelic from &quot;newrelic&quot;;
+
+async function getTrendingMovies() {
+  return newrelic.startSegment(
+    &quot;movies.fetchTrending&quot;,
+    true,
+    async () =&gt; {
+      return Movie.find({
+        trending: true,
+      }).limit(20);
+    }
+  );
+}</code></pre>
+
+      <p>This lets you see the performance of <code>movies.fetchTrending</code> inside an existing traced transaction.</p>
+
+      <p>Do not create excessive custom segments for trivial functions, as this can increase overhead and telemetry volume.</p>
+
+      <h2>8. Distributed Tracing</h2>
+
+      <p>Distributed tracing follows a request across multiple services.</p>
+
+      <p>Node.js API → Movie Service → Redis, MongoDB, and AI Recommendation Service.</p>
+
+      <p>For example:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Operation</th><th scope="col">Example Duration</th></tr></thead>
+<tbody>
+<tr><td>API request</td><td>900 ms</td></tr>
+<tr><td>Redis lookup</td><td>25 ms</td></tr>
+<tr><td>MongoDB query</td><td>450 ms</td></tr>
+<tr><td>Recommendation service</td><td>300 ms</td></tr>
+<tr><td>Response processing</td><td>125 ms</td></tr>
+</tbody>
+</table></div>
+
+      <p>These durations are illustrative and represent a sequential example. Real traces can include overlapping operations.</p>
+
+      <p>New Relic can display a trace waterfall so you can identify expensive spans.</p>
+
+      <h2>9. New Relic Query Language (NRQL)</h2>
+
+      <p>NRQL stands for New Relic Query Language.</p>
+
+      <p>It allows you to query telemetry data and build dashboards.</p>
+
+      <h3>Average response time</h3>
+
+      <pre><code>SELECT average(duration)
+FROM Transaction
+WHERE appName = &#x27;moviu-api&#x27;
+SINCE 30 minutes ago</code></pre>
+
+      <h3>Request throughput</h3>
+
+      <pre><code>SELECT rate(count(*), 1 minute)
+FROM Transaction
+WHERE appName = &#x27;moviu-api&#x27;
+TIMESERIES
+SINCE 30 minutes ago</code></pre>
+
+      <h3>Error percentage</h3>
+
+      <pre><code>SELECT percentage(
+  count(*),
+  WHERE error IS true
+)
+FROM Transaction
+WHERE appName = &#x27;moviu-api&#x27;
+SINCE 30 minutes ago</code></pre>
+
+      <h3>p95 response time</h3>
+
+      <pre><code>SELECT percentile(duration, 95)
+FROM Transaction
+WHERE appName = &#x27;moviu-api&#x27;
+SINCE 30 minutes ago</code></pre>
+
+      <p>The <code>duration</code> field is commonly expressed in seconds for APM transaction events. Confirm the exact event type and attributes in your account.</p>
+
+      <h2>10. Interactive NRQL Query Explorer</h2>
+
+      <p>NRQL Practice Lab</p>
+
+      <p>Average latency</p>
+
+      <p>Throughput</p>
+
+      <p>Error rate</p>
+
+      <p>p95 latency</p>
+
+      <p>Illustrative result</p>
+
+      <p><strong>0.185 s</strong></p>
+
+      <p>SELECT average(duration) FROM Transaction WHERE appName = &#x27;moviu-api&#x27; SINCE 30 minutes ago</p>
+
+      <p>Average duration of recorded transactions.</p>
+
+      <p>Practice queries only; results are not from a live New Relic account.</p>
+
+      <h2>11. New Relic Log Management</h2>
+
+      <p>New Relic can collect and search structured application logs.</p>
+
+      <p>Example JSON log:</p>
+
+      <pre><code>{
+  &quot;service&quot;: &quot;moviu-api&quot;,
+  &quot;level&quot;: &quot;error&quot;,
+  &quot;message&quot;: &quot;MongoDB connection timeout&quot;,
+  &quot;route&quot;: &quot;/discover&quot;,
+  &quot;durationMs&quot;: 1250,
+  &quot;environment&quot;: &quot;production&quot;
+}</code></pre>
+
+      <p>Example NRQL query:</p>
+
+      <pre><code>SELECT *
+FROM Log
+WHERE service = &#x27;moviu-api&#x27;
+  AND level = &#x27;error&#x27;
+SINCE 1 hour ago
+LIMIT 100</code></pre>
+
+      <p>Logs can be correlated with distributed traces when the relevant trace and span identifiers are included.</p>
+
+      <h2>12. New Relic Infrastructure Monitoring</h2>
+
+      <p>New Relic can monitor infrastructure such as:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Infrastructure</th><th scope="col">Useful Signals</th></tr></thead>
+<tbody>
+<tr><td>AWS EC2</td><td>CPU, memory, network</td></tr>
+<tr><td>AWS ECS</td><td>Task health, CPU, memory</td></tr>
+<tr><td>Kubernetes</td><td>Pod restarts, resource usage</td></tr>
+<tr><td>Docker</td><td>Container resource consumption</td></tr>
+<tr><td>Redis</td><td>Connections, memory, cache behavior</td></tr>
+<tr><td>MongoDB</td><td>Operations, connections, latency</td></tr>
+<tr><td>Kafka</td><td>Consumer lag and throughput</td></tr>
+<tr><td>Node.js</td><td>Event loop, heap, runtime performance</td></tr>
+</tbody>
+</table></div>
+
+      <p>Different integrations may be required for each source.</p>
+
+      <h2>13. AWS ECS Fargate Integration</h2>
+
+      <p>Node.js container on ECS Fargate → New Relic APM agent → New Relic. CloudWatch metrics enter through the AWS integration and feed infrastructure and APM dashboards.</p>
+
+      <p>For ECS Fargate, you can combine application-level APM telemetry with AWS integration metrics.</p>
+
+      <p>Infrastructure monitoring may require a supported agent, sidecar, or cloud integration, depending on which ECS metrics you need.</p>
+
+      <h2>14. New Relic Mobile Monitoring</h2>
+
+      <p>New Relic provides mobile monitoring SDKs for supported Android and iOS environments.</p>
+
+      <p>For React Native Bare CLI, integration should be validated against your React Native version, native build configuration, and New Relic SDK compatibility.</p>
+
+      <p>Useful mobile signals include:</p>
+
+      <ul>
+<li>Application crashes</li>
+<li>Network request latency</li>
+<li>Session performance</li>
+<li>Mobile application errors</li>
+<li>Device and operating system information</li>
+<li>Supported custom events</li>
+</ul>
+
+      <p>Do not assume the React Native JavaScript SDK alone automatically provides every native Android and iOS metric.</p>
+
+      <h2>15. New Relic Apdex Score</h2>
+
+      <p>Apdex (Application Performance Index) measures user satisfaction with application response time.</p>
+
+      <p>It categorizes requests as:</p>
+
+      <ul>
+<li>Satisfied — Response time at or below threshold T</li>
+<li>Tolerating — Response time above T but at or below 4T</li>
+<li>Frustrated — Response time above 4T or otherwise classified as frustrated</li>
+</ul>
+
+      <p>Formula:</p>
+
+      <p>\\[ Apdex = \frac{Satisfied + (Tolerating / 2)}{Total} \\]</p>
+
+      <p>Example with 1,000 requests:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Category</th><th scope="col">Requests</th></tr></thead>
+<tbody>
+<tr><td>Satisfied</td><td>800</td></tr>
+<tr><td>Tolerating</td><td>150</td></tr>
+<tr><td>Frustrated</td><td>50</td></tr>
+</tbody>
+</table></div>
+
+      <p>\\[ Apdex = \frac{800 + 150/2}{1000} = 0.875 \\]</p>
+
+      <p>A higher score indicates better response-time satisfaction under the configured threshold.</p>
+
+      <h2>16. Interactive Apdex Simulator</h2>
+
+      <p>Apdex Calculator</p>
+
+      <p>Satisfied requests</p>
+
+      <p>800</p>
+
+      <p>Tolerating requests</p>
+
+      <p>150</p>
+
+      <p>Frustrated requests</p>
+
+      <p>50</p>
+
+      <p>Calculated Apdex</p>
+
+      <p><strong>0.875</strong></p>
+
+      <p>1,000 total requests</p>
+
+      <p>Educational calculation based on manually entered request categories.</p>
+
+      <h2>17. New Relic Alerts</h2>
+
+      <p>New Relic supports alert conditions based on telemetry queries and supported integrations.</p>
+
+      <p>Example:</p>
+
+      <pre><code>SELECT percentage(
+  count(*),
+  WHERE error IS true
+)
+FROM Transaction
+WHERE appName = &#x27;moviu-api&#x27;</code></pre>
+
+      <p>You could configure an alert when the error percentage remains above 5% for an appropriate evaluation window.</p>
+
+      <p>Alert workflows may route incidents to email, Slack, PagerDuty, or other supported destinations.</p>
+
+      <p>Production alerts should prioritize user impact and actionable conditions rather than every small metric fluctuation.</p>
+
+      <h2>18. Interactive Production Incident Simulator</h2>
+
+      <p>New Relic APM Incident Lab</p>
+
+      <p>CPU utilization</p>
+
+      <p>55%</p>
+
+      <p>MongoDB latency</p>
+
+      <p>120 ms</p>
+
+      <p>API error rate</p>
+
+      <p>1%</p>
+
+      <p>Estimated latency</p>
+
+      <p><strong>186 ms</strong></p>
+
+      <p>Simulated health</p>
+
+      <p><strong>Healthy</strong></p>
+
+      <p>Review transaction traces and infrastructure trends.</p>
+
+      <p>Illustrative incident model, not a live alert or performance prediction.</p>
+
+      <h2>19. New Relic with OpenTelemetry</h2>
+
+      <p>New Relic supports OpenTelemetry-based telemetry ingestion.</p>
+
+      <p>Node.js API → OpenTelemetry SDK → OpenTelemetry Collector → New Relic APM and dashboards.</p>
+
+      <p>You have two main approaches:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Approach</th><th scope="col">Advantage</th></tr></thead>
+<tbody>
+<tr><td>New Relic native agent</td><td>Direct integration with New Relic APM features</td></tr>
+<tr><td>OpenTelemetry SDK</td><td>Vendor-neutral instrumentation</td></tr>
+</tbody>
+</table></div>
+
+      <p>Avoid overlapping automatic instrumentation unless the interoperability approach has been tested.</p>
+
+      <h2>20. New Relic Cost Considerations</h2>
+
+      <p>New Relic billing depends on its current pricing model, account edition, data ingestion, retention, and applicable user or platform entitlements.</p>
+
+      <p>Common cost drivers include telemetry volume, retention, and enabled capabilities.</p>
+
+      <p>Ways to control costs:</p>
+
+      <ul>
+<li>Avoid unnecessary debug logs in production.</li>
+<li>Reduce excessive telemetry attributes.</li>
+<li>Apply suitable trace sampling.</li>
+<li>Configure retention policies.</li>
+<li>Review data ingestion regularly.</li>
+<li>Compare managed monitoring costs with self-managed infrastructure costs.</li>
+</ul>
+
+      <p>Verify current pricing and contractual terms before selecting a production plan.</p>
+
+      <h2>21. New Relic Security Best Practices</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Practice</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Store license keys in Secrets Manager</td><td>Prevent credential exposure</td></tr>
+<tr><td>Configure RBAC</td><td>Restrict platform access</td></tr>
+<tr><td>Enable SSO where available</td><td>Strengthen authentication</td></tr>
+<tr><td>Redact sensitive logs</td><td>Protect private data</td></tr>
+<tr><td>Restrict telemetry attributes</td><td>Avoid leaking sensitive values</td></tr>
+<tr><td>Use least-privilege AWS IAM</td><td>Reduce cloud access risk</td></tr>
+<tr><td>Review data residency</td><td>Meet applicable requirements</td></tr>
+<tr><td>Audit configuration changes</td><td>Support incident investigation</td></tr>
+</tbody>
+</table></div>
+
+      <h2>22. Production New Relic Checklist</h2>
+
+      <p>New Relic Production Checklist</p>
+
+      <form class="new-relic-checklist" aria-label="New Relic production checklist">
+<ul>
+<li><label><input type="checkbox"> New Relic account and region selected</label></li>
+<li><label><input type="checkbox"> Node.js APM agent initialized early</label></li>
+<li><label><input type="checkbox"> Service name and environment configured</label></li>
+<li><label><input type="checkbox"> Application transaction monitoring enabled</label></li>
+<li><label><input type="checkbox"> Custom business segments implemented</label></li>
+<li><label><input type="checkbox"> Distributed tracing verified</label></li>
+<li><label><input type="checkbox"> Structured logs integrated</label></li>
+<li><label><input type="checkbox"> Log and trace correlation tested</label></li>
+<li><label><input type="checkbox"> AWS ECS integration configured</label></li>
+<li><label><input type="checkbox"> CPU and memory dashboards created</label></li>
+<li><label><input type="checkbox"> MongoDB metrics integrated</label></li>
+<li><label><input type="checkbox"> Redis metrics integrated</label></li>
+<li><label><input type="checkbox"> Kafka/BullMQ monitoring evaluated</label></li>
+<li><label><input type="checkbox"> React Native mobile monitoring evaluated</label></li>
+<li><label><input type="checkbox"> NRQL queries validated</label></li>
+<li><label><input type="checkbox"> Actionable alerts configured</label></li>
+<li><label><input type="checkbox"> Sensitive telemetry excluded</label></li>
+<li><label><input type="checkbox"> Data ingestion and costs reviewed</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <p>Self-assessment only; no live New Relic account or infrastructure has been inspected.</p>
+
+      <h2>23. New Relic Knowledge Check</h2>
+
+      <p><strong>1. What is New Relic primarily used for?</strong></p>
+
+      <p>Application and infrastructure observability</p>
+
+      <p>Compiling TypeScript</p>
+
+      <p>Replacing Redis</p>
+
+      <p><strong>2. What is NRQL?</strong></p>
+
+      <p>A Docker runtime</p>
+
+      <p>New Relic Query Language</p>
+
+      <p>A database driver</p>
+
+      <p><strong>3. What does APM monitor?</strong></p>
+
+      <p>Only Git branches</p>
+
+      <p>Only mobile app design</p>
+
+      <p>Application performance and transactions</p>
+
+      <p><strong>4. What does Apdex measure?</strong></p>
+
+      <p>Response-time satisfaction</p>
+
+      <p>Container image size</p>
+
+      <p>Number of Git commits</p>
+
+      <p><strong>5. Why use trace IDs in logs?</strong></p>
+
+      <p>To increase CPU usage</p>
+
+      <p>To correlate logs with distributed traces</p>
+
+      <p>To replace TLS</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Application and infrastructure observability</li>
+<li>New Relic Query Language</li>
+<li>Application performance and transactions</li>
+<li>Response-time satisfaction</li>
+<li>To correlate logs with distributed traces</li>
+</ol>
+</details>
+
+      <h2>24. Codex Prompt — Production New Relic Implementation</h2>
+
+      <p>Act as a senior Site Reliability Engineer specializing in New Relic, Node.js, TypeScript, React Native Bare CLI, MongoDB Atlas, Redis, Kafka, BullMQ, Docker, AWS ECS Fargate, OpenTelemetry, and production observability.</p>
+
+      <p>Audit my existing application and design a production-ready New Relic monitoring architecture.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Inventory application and infrastructure telemetry sources.</li>
+<li>Review existing logging, metrics, and tracing.</li>
+<li>Recommend New Relic native agents or OpenTelemetry instrumentation.</li>
+<li>Initialize Node.js APM correctly before application dependencies load.</li>
+<li>Implement custom transaction segments.</li>
+<li>Configure distributed tracing.</li>
+<li>Implement structured logging and trace correlation.</li>
+<li>Integrate AWS ECS Fargate monitoring.</li>
+<li>Monitor Node.js CPU, memory, and event loop performance.</li>
+<li>Integrate MongoDB Atlas and Redis monitoring.</li>
+<li>Evaluate Kafka and BullMQ monitoring.</li>
+<li>Evaluate React Native Bare CLI mobile monitoring.</li>
+<li>Write NRQL queries for throughput, errors, and p95 latency.</li>
+<li>Design application and infrastructure dashboards.</li>
+<li>Implement actionable alert policies.</li>
+<li>Define SLI/SLO-based monitoring where appropriate.</li>
+<li>Apply sensitive data redaction and security controls.</li>
+<li>Store New Relic credentials securely in AWS Secrets Manager.</li>
+<li>Estimate ingestion, retention, and platform costs.</li>
+<li>Deliver production architecture, code, configuration, tests, and a deployment checklist.</li>
+</ol>
+
+      <p>Begin with read-only inspection. Do not modify production infrastructure, IAM permissions, credentials, monitoring destinations, or billing settings without explicit approval.</p>
+
+      <h2>25. New Relic Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>New Relic Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>New Relic Architecture</td><td>P0</td></tr>
+<tr><td>3</td><td>Node.js APM Agent</td><td>P0</td></tr>
+<tr><td>4</td><td>Application Transactions</td><td>P0</td></tr>
+<tr><td>5</td><td>Custom Instrumentation</td><td>P0</td></tr>
+<tr><td>6</td><td>Distributed Tracing</td><td>P0</td></tr>
+<tr><td>7</td><td>NRQL Fundamentals</td><td>P0</td></tr>
+<tr><td>8</td><td>NRQL Advanced Queries</td><td>P0</td></tr>
+<tr><td>9</td><td>Log Management</td><td>P0</td></tr>
+<tr><td>10</td><td>Log and Trace Correlation</td><td>P0</td></tr>
+<tr><td>11</td><td>Infrastructure Monitoring</td><td>P0</td></tr>
+<tr><td>12</td><td>AWS ECS Integration</td><td>P0</td></tr>
+<tr><td>13</td><td>MongoDB / Redis Monitoring</td><td>P0</td></tr>
+<tr><td>14</td><td>Kafka / BullMQ Monitoring</td><td>P1</td></tr>
+<tr><td>15</td><td>Mobile Monitoring</td><td>P0</td></tr>
+<tr><td>16</td><td>Apdex Score</td><td>P0</td></tr>
+<tr><td>17</td><td>Alerts and Incidents</td><td>P0</td></tr>
+<tr><td>18</td><td>OpenTelemetry Integration</td><td>P0</td></tr>
+<tr><td>19</td><td>Security and Cost Optimization</td><td>P0</td></tr>
+<tr><td>20</td><td>Production New Relic Architecture</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: New Relic is a managed observability platform that helps engineering teams monitor performance, analyze errors, trace distributed requests, and respond to production incidents without operating a full observability backend themselves.</p>
+
+      <p>Next recommended topic: 224. Alerting &amp; Incident Management — SLO-Based Alerts, On-Call Escalation, Runbooks, PagerDuty, and Production Incident Response.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

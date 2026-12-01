@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>SLI / SLO / SLA | Engineering-App</title>
+  <title>SLI / SLO / SLA — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .reliability-checklist ul { list-style: none; padding-left: 0; }
+    .reliability-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,499 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>SLI / SLO / SLA</h1>
+    <article class="prose">
+      <h1>229. SLI / SLO / SLA — Complete Developer Guide</h1>
+
+      <h2>What are SLI, SLO, and SLA?</h2>
+
+      <p>SLI, SLO, and SLA are three important concepts in Site Reliability Engineering (SRE) used to measure, define, and communicate the reliability of production applications.</p>
+
+      <ul>
+<li>SLI (Service Level Indicator): What reliability are we actually achieving?</li>
+<li>SLO (Service Level Objective): What reliability do we want to achieve?</li>
+<li>SLA (Service Level Agreement): What reliability have we contractually promised, and what happens if we fail?</li>
+</ul>
+
+      <p>Priority: P0 — Essential for AWS, DevOps, system design, and production engineering.</p>
+
+      <h2>1. Understand SLI, SLO, and SLA Visually</h2>
+
+      <h3>Production API Reliability</h3>
+
+      <p>Illustrative example</p>
+
+      <p>SLI</p>
+
+      <p><strong>99.95%</strong></p>
+
+      <p>Actual measured availability</p>
+
+      <p>SLO</p>
+
+      <p><strong>99.9%</strong></p>
+
+      <p>Internal reliability target</p>
+
+      <p>SLA</p>
+
+      <p><strong>99.5%</strong></p>
+
+      <p>Contractual commitment</p>
+
+      <p>Example outcome: All three levels are satisfied</p>
+
+      <p>Measured reliability (99.95%) is higher than the internal target (99.9%) and contractual commitment (99.5%).</p>
+
+      <h2>2. SLI vs SLO vs SLA</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">SLI</th><th scope="col">SLO</th><th scope="col">SLA</th></tr></thead>
+<tbody>
+<tr><td>Full form</td><td>Service Level Indicator</td><td>Service Level Objective</td><td>Service Level Agreement</td></tr>
+<tr><td>Purpose</td><td>Measure</td><td>Set target</td><td>Make commitment</td></tr>
+<tr><td>Example</td><td>99.95%</td><td>99.9%</td><td>99.5%</td></tr>
+<tr><td>Audience</td><td>Engineering</td><td>Engineering/product</td><td>Customers/business</td></tr>
+<tr><td>Breach consequence</td><td>Indicates measured performance</td><td>Triggers internal response</td><td>May trigger contractual remedies</td></tr>
+<tr><td>Defined by</td><td>Metric specification</td><td>Reliability policy</td><td>Contract terms</td></tr>
+</tbody>
+</table></div>
+
+      <p>An SLA is not necessarily a single availability percentage; it can define measurement exclusions, support response times, service credits, and other commitments.</p>
+
+      <h2>3. Production Architecture</h2>
+
+      <p>Users → AWS load balancer → Node.js API → MongoDB Atlas and Redis. CloudWatch or OpenTelemetry supplies data for the SLI. Compare the SLI with the SLO to decide whether to continue monitoring or investigate. Evaluate SLA commitments separately for customer reporting and remedies.</p>
+
+      <p>SLIs should represent the experience delivered to users, not just internal resource health.</p>
+
+      <h2>4. SLI — Service Level Indicator</h2>
+
+      <p>An SLI is a quantitative measure of service quality.</p>
+
+      <p>Common SLI categories:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">SLI</th><th scope="col">Example Measurement</th></tr></thead>
+<tbody>
+<tr><td>Availability</td><td>Percentage of successful requests</td></tr>
+<tr><td>Latency</td><td>Percentage of requests completed within 500 ms</td></tr>
+<tr><td>Error rate</td><td>Percentage of requests that fail</td></tr>
+<tr><td>Throughput</td><td>Requests processed per second</td></tr>
+<tr><td>Freshness</td><td>Percentage of data updated within a time limit</td></tr>
+<tr><td>Durability</td><td>Percentage of data retained without loss</td></tr>
+<tr><td>Job completion</td><td>Percentage of background jobs completed within deadline</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Availability SLI Formula</h3>
+
+      <p><strong>SLI = (successful requests ÷ eligible requests) × 100</strong></p>
+
+      <p>Example:</p>
+
+      <ul>
+<li>Total eligible requests: 100,000</li>
+<li>Successful requests: 99,950</li>
+<li>Failed requests: 50</li>
+</ul>
+
+      <p><strong>SLI = (99,950 ÷ 100,000) × 100 = 99.95%</strong></p>
+
+      <p>Actual availability SLI = 99.95%.</p>
+
+      <p>Define what counts as an eligible request and a failure. For example, client-caused HTTP 400 errors often should not count as service failures.</p>
+
+      <h2>5. SLO — Service Level Objective</h2>
+
+      <p>An SLO defines the target level of reliability over a specific measurement window.</p>
+
+      <p>Example:</p>
+
+      <p>&gt; At least 99.9% of eligible Discover API requests must succeed over a rolling 30-day period.</p>
+
+      <p>This means up to 0.1% of eligible requests can fail while the service still meets the SLO.</p>
+
+      <p>An SLO should specify the metric, target, measurement period, and eligibility rules.</p>
+
+      <h2>6. SLA — Service Level Agreement</h2>
+
+      <p>An SLA is a contractual commitment between a service provider and its customers.</p>
+
+      <p>Example:</p>
+
+      <p>&gt; The provider commits to at least 99.5% monthly service availability, measured according to the agreement. Eligible customers may receive service credits if the commitment is not met.</p>
+
+      <p>A breached SLA does not automatically mean a refund. Consequences depend on the actual contract.</p>
+
+      <h2>7. Availability Targets and Downtime</h2>
+
+      <p>For time-based availability, these are approximate downtime allowances for a 30-day month.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Availability</th><th scope="col">Allowed Downtime</th></tr></thead>
+<tbody>
+<tr><td>99%</td><td>7 hours 12 minutes</td></tr>
+<tr><td>99.5%</td><td>3 hours 36 minutes</td></tr>
+<tr><td>99.9%</td><td>43 minutes 12 seconds</td></tr>
+<tr><td>99.95%</td><td>21 minutes 36 seconds</td></tr>
+<tr><td>99.99%</td><td>4 minutes 19 seconds</td></tr>
+<tr><td>99.999%</td><td>26 seconds</td></tr>
+</tbody>
+</table></div>
+
+      <p>Allowed downtime per 30-day month</p>
+
+      <p>Illustrative time-based availability budgets, in minutes.</p>
+
+      <p>0 min150 min300 min450 min600 min99%99.5%99.9%99.95%99.99%</p>
+
+      <p>Request-based SLOs use failed-request budgets instead of translating directly into downtime minutes.</p>
+
+      <h2>8. Interactive SLO Error Budget Calculator</h2>
+
+      <p>An error budget is the amount of unreliability permitted by an SLO.</p>
+
+      <h3>SLO Calculator</h3>
+
+      <p>Availability SLO</p>
+
+      <p>99%</p>
+
+      <p>99.9%</p>
+
+      <p>99.99%</p>
+
+      <p>Eligible API requests</p>
+
+      <p>1,000,000</p>
+
+      <p>Failed requests</p>
+
+      <p>400</p>
+
+      <p>Actual SLI</p>
+
+      <p><strong>99.960%</strong></p>
+
+      <p>Allowed failures</p>
+
+      <p><strong>1,000</strong></p>
+
+      <p>Error budget consumed</p>
+
+      <p>40.0%</p>
+
+      <p>600 failures remain within the budget.</p>
+
+      <p>Illustrative request-based SLO calculation; the selected requests represent one measurement window.</p>
+
+      <h2>9. SLO Burn Rate</h2>
+
+      <p>Burn rate measures how quickly a service is consuming its error budget relative to the allowed rate.</p>
+
+      <p><strong>Burn rate = observed error rate ÷ allowed error rate</strong></p>
+
+      <p>For a 99.9% SLO, the allowed error rate is 0.1%.</p>
+
+      <p>If the observed error rate is 1%:</p>
+
+      <p><strong>Burn rate = 1% ÷ 0.1% = 10</strong></p>
+
+      <p>That means the service is consuming its error budget at 10 times the sustainable rate.</p>
+
+      <p>Burn-rate alerts are useful because they prioritize service impact rather than arbitrary infrastructure thresholds.</p>
+
+      <h2>10. Multi-Window Burn-Rate Alerting</h2>
+
+      <p>A common approach combines short and long evaluation windows.</p>
+
+      <p>HTTP error metrics → Calculate burn rates over 5 minutes and 1 hour. Page the on-call engineer when both burn rates are high. Otherwise, continue monitoring.</p>
+
+      <p>Using multiple windows helps detect serious problems quickly while reducing alerts from brief fluctuations.</p>
+
+      <p>Exact thresholds should be derived from the SLO target, budget period, and response policy.</p>
+
+      <h2>11. Implement SLI Metrics in Node.js</h2>
+
+      <p>Use <code>prom-client</code> to collect API request metrics.</p>
+
+      <p>Install:</p>
+
+      <pre><code>npm install prom-client</code></pre>
+
+      <p>Example Express middleware:</p>
+
+      <pre><code>import express from &quot;express&quot;;
+import client from &quot;prom-client&quot;;
+
+const app = express();
+
+const requests = new client.Counter({
+  name: &quot;http_requests_total&quot;,
+  help: &quot;Total HTTP requests&quot;,
+  labelNames: [&quot;method&quot;, &quot;route&quot;, &quot;status&quot;] as const,
+});
+
+app.use((req, res, next) =&gt; {
+  res.on(&quot;finish&quot;, () =&gt; {
+    requests.inc({
+      method: req.method,
+      route: req.route?.path ?? &quot;unmatched&quot;,
+      status: String(res.statusCode),
+    });
+  });
+
+  next();
+});
+
+app.get(&quot;/metrics&quot;, async (_req, res) =&gt; {
+  res.set(&quot;Content-Type&quot;, client.register.contentType);
+  res.send(await client.register.metrics());
+});</code></pre>
+
+      <p>For production, use stable route templates instead of user-specific paths, instrument errors consistently, and restrict metrics endpoint access.</p>
+
+      <h2>12. Prometheus Availability SLI Query</h2>
+
+      <p>Assuming HTTP 5xx responses count as service failures:</p>
+
+      <pre><code>100 * (
+  1 -
+  sum(rate(http_requests_total{status=~&quot;5..&quot;}[30m]))
+  /
+  clamp_min(sum(rate(http_requests_total[30m])), 0.001)
+)</code></pre>
+
+      <p>This returns a percentage for the selected 30-minute window.</p>
+
+      <p>For an actual SLO, filter to eligible services and requests, and use the intended rolling evaluation window.</p>
+
+      <h2>13. Latency SLO</h2>
+
+      <p>Availability is not the only reliability objective.</p>
+
+      <p>Example:</p>
+
+      <p>&gt; 95% of successful Discover API requests should complete within 500 ms over 30 days.</p>
+
+      <p>This is a request-based latency SLO.</p>
+
+      <p>A histogram can measure the percentage of qualifying requests that meet the threshold:</p>
+
+      <pre><code>sum(rate(http_request_duration_seconds_bucket{
+  le=&quot;0.5&quot;,
+  status=~&quot;2..&quot;
+}[5m]))
+/
+sum(rate(http_request_duration_seconds_count{
+  status=~&quot;2..&quot;
+}[5m]))</code></pre>
+
+      <p>This assumes matching histogram metrics, labels, and a 500 ms bucket exist. The result is a ratio from 0 to 1.</p>
+
+      <h2>14. SLI / SLO / SLA for Moviu</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Service</th><th scope="col">SLI</th><th scope="col">Example SLO</th></tr></thead>
+<tbody>
+<tr><td>Authentication API</td><td>Successful login requests</td><td>99.9% success</td></tr>
+<tr><td>Discover API</td><td>Successful responses</td><td>99.9% success</td></tr>
+<tr><td>Movie Details API</td><td>Requests under 500 ms</td><td>95% within 500 ms</td></tr>
+<tr><td>Search API</td><td>Successful search requests</td><td>99.9% success</td></tr>
+<tr><td>Notifications</td><td>Delivered within 60 seconds</td><td>99% on time</td></tr>
+<tr><td>Background Jobs</td><td>Completed before deadline</td><td>99.5% on time</td></tr>
+</tbody>
+</table></div>
+
+      <p>These are suggested starting points, not established commitments for your application.</p>
+
+      <h2>15. SLO Dashboard</h2>
+
+      <h3>Moviu Reliability Dashboard</h3>
+
+      <p>Illustrative rolling 30-day SLO view</p>
+
+      <p>Availability SLI</p>
+
+      <p><strong>99.95%</strong></p>
+
+      <p>Availability SLO</p>
+
+      <p><strong>99.9%</strong></p>
+
+      <p>Error budget used</p>
+
+      <p><strong>50%</strong></p>
+
+      <p>SLO status</p>
+
+      <p><strong>Meeting</strong></p>
+
+      <p>Measured availabilitySLO target</p>
+
+      <p>99.5 %99.625 %99.75 %99.875 %100 %Day 1Day 5Day 10Day 15Day 20Day 25Day 30</p>
+
+      <p>Illustrative data, not connected to live telemetry.</p>
+
+      <h2>16. SLO-Based Alerting vs CPU Alerting</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">CPU-Based Alerting</th><th scope="col">SLO-Based Alerting</th></tr></thead>
+<tbody>
+<tr><td>CPU above 90%</td><td>API success rate below target</td></tr>
+<tr><td>Infrastructure-focused</td><td>User-experience-focused</td></tr>
+<tr><td>May alert without user impact</td><td>Measures service quality</td></tr>
+<tr><td>Useful for capacity planning</td><td>Useful for reliability response</td></tr>
+</tbody>
+</table></div>
+
+      <p>Both can be valuable, but page engineers primarily for actionable, user-impacting conditions.</p>
+
+      <h2>17. Production SLI / SLO / SLA Checklist</h2>
+
+      <p>Reliability Readiness Checklist</p>
+
+      <form class="reliability-checklist" aria-label="Reliability readiness checklist">
+<ul>
+<li><label><input type="checkbox"> Critical user journeys identified</label></li>
+<li><label><input type="checkbox"> SLI definitions documented</label></li>
+<li><label><input type="checkbox"> Eligible requests defined</label></li>
+<li><label><input type="checkbox"> Service failures defined</label></li>
+<li><label><input type="checkbox"> Availability SLI implemented</label></li>
+<li><label><input type="checkbox"> Latency SLI implemented</label></li>
+<li><label><input type="checkbox"> SLO targets agreed</label></li>
+<li><label><input type="checkbox"> Measurement windows defined</label></li>
+<li><label><input type="checkbox"> Error budgets calculated</label></li>
+<li><label><input type="checkbox"> Burn-rate alerts configured</label></li>
+<li><label><input type="checkbox"> Low-traffic behavior handled</label></li>
+<li><label><input type="checkbox"> Monitoring dashboards created</label></li>
+<li><label><input type="checkbox"> Data quality verified</label></li>
+<li><label><input type="checkbox"> Alert ownership assigned</label></li>
+<li><label><input type="checkbox"> SLO review cadence established</label></li>
+<li><label><input type="checkbox"> SLA commitments reviewed</label></li>
+<li><label><input type="checkbox"> Contract exclusions documented</label></li>
+<li><label><input type="checkbox"> Recovery runbooks linked</label></li>
+<li><label><input type="checkbox"> SLO reporting automated</label></li>
+<li><label><input type="checkbox"> Reliability targets reviewed regularly</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <p>Self-assessment only; no production reliability configuration has been inspected.</p>
+
+      <h2>18. Knowledge Check — Score Out of 10</h2>
+
+      <p><strong>1. What does SLI measure?</strong></p>
+
+      <p>Actual service performance</p>
+
+      <p>AWS billing</p>
+
+      <p>Contract penalties</p>
+
+      <p><strong>2. What is an SLO?</strong></p>
+
+      <p>A log storage system</p>
+
+      <p>A reliability target</p>
+
+      <p>An AWS instance type</p>
+
+      <p><strong>3. What makes an SLA different?</strong></p>
+
+      <p>It is a CPU metric</p>
+
+      <p>It is a deployment strategy</p>
+
+      <p>It is a contractual agreement</p>
+
+      <p><strong>4. What is an error budget?</strong></p>
+
+      <p>Permitted unreliability under an SLO</p>
+
+      <p>Monthly AWS credits</p>
+
+      <p>Number of server instances</p>
+
+      <p><strong>5. What does a burn rate of 10 mean?</strong></p>
+
+      <p>10 servers are running</p>
+
+      <p>Error budget is consumed 10 times the sustainable rate</p>
+
+      <p>CPU is at 10%</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Actual service performance</li>
+<li>A reliability target</li>
+<li>It is a contractual agreement</li>
+<li>Permitted unreliability under an SLO</li>
+<li>Error budget is consumed 10 times the sustainable rate</li>
+</ol>
+</details>
+
+      <h2>19. Codex Prompt — Production Reliability Implementation</h2>
+
+      <p>Act as a senior Site Reliability Engineer specializing in SLI, SLO, SLA, error budgets, burn-rate alerting, AWS CloudWatch, Prometheus, Grafana, OpenTelemetry, Node.js, MongoDB Atlas, Redis, Kafka, and BullMQ.</p>
+
+      <p>Design a production-ready reliability measurement system for my Moviu application.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Identify critical user journeys and APIs.</li>
+<li>Define precise availability and latency SLIs.</li>
+<li>Specify eligible requests, failure conditions, and exclusions.</li>
+<li>Propose realistic SLO targets and rolling evaluation windows.</li>
+<li>Calculate error budgets for each SLO.</li>
+<li>Instrument Node.js with appropriate metrics.</li>
+<li>Create Prometheus or CloudWatch queries.</li>
+<li>Configure multi-window burn-rate alerts.</li>
+<li>Handle low-traffic services and missing telemetry.</li>
+<li>Build dashboards showing actual SLIs, targets, and remaining error budgets.</li>
+<li>Define on-call ownership and runbook links.</li>
+<li>Evaluate background job completion and freshness SLOs.</li>
+<li>Distinguish internal SLOs from contractual SLAs.</li>
+<li>Validate telemetry accuracy and cardinality.</li>
+<li>Define SLO review and incident follow-up processes.</li>
+<li>Deliver implementation code, configuration, tests, and a production readiness checklist.</li>
+</ol>
+
+      <p>Begin with read-only inspection. Do not modify production infrastructure, monitoring, alert routing, or contractual commitments without explicit approval.</p>
+
+      <h2>20. Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>SRE Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>SLI Fundamentals</td><td>P0</td></tr>
+<tr><td>3</td><td>SLO Fundamentals</td><td>P0</td></tr>
+<tr><td>4</td><td>SLA Fundamentals</td><td>P0</td></tr>
+<tr><td>5</td><td>Availability Measurement</td><td>P0</td></tr>
+<tr><td>6</td><td>Latency Measurement</td><td>P0</td></tr>
+<tr><td>7</td><td>Request Eligibility</td><td>P0</td></tr>
+<tr><td>8</td><td>SLO Measurement Windows</td><td>P0</td></tr>
+<tr><td>9</td><td>Error Budgets</td><td>P0</td></tr>
+<tr><td>10</td><td>Burn Rates</td><td>P0</td></tr>
+<tr><td>11</td><td>Multi-Window Alerting</td><td>P0</td></tr>
+<tr><td>12</td><td>Prometheus SLI Queries</td><td>P0</td></tr>
+<tr><td>13</td><td>CloudWatch SLI Metrics</td><td>P0</td></tr>
+<tr><td>14</td><td>Reliability Dashboards</td><td>P0</td></tr>
+<tr><td>15</td><td>Background Job SLOs</td><td>P1</td></tr>
+<tr><td>16</td><td>SLO-Based Incident Response</td><td>P0</td></tr>
+<tr><td>17</td><td>SLA Reporting</td><td>P1</td></tr>
+<tr><td>18</td><td>SLO Governance</td><td>P1</td></tr>
+<tr><td>19</td><td>Reliability Testing</td><td>P0</td></tr>
+<tr><td>20</td><td>Production SRE Architecture</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: SLI measures reality, SLO defines the target, and SLA defines the contractual promise. Together, they help engineering teams manage reliability using measurable service quality rather than assumptions.</p>
+
+      <p>Next recommended topic: 230. Error Budgets &amp; Burn-Rate Alerting — Reliability Calculations, Multi-Window Alerts, Prometheus, and Production SRE Simulations.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

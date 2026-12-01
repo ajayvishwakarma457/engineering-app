@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Grafana | Engineering-App</title>
+  <title>Grafana — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .grafana-checklist ul { list-style: none; padding-left: 0; }
+    .grafana-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,519 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Grafana</h1>
+    <article class="prose">
+      <h1>220. Grafana — Complete Developer Guide</h1>
+
+      <h2>What is Grafana?</h2>
+
+      <p>Grafana is an observability platform used to visualize, explore, and alert on application and infrastructure data.</p>
+
+      <p>It connects to monitoring systems such as Prometheus, Loki, Tempo, and AWS CloudWatch to help developers understand application performance and investigate production incidents.</p>
+
+      <p>For example, Grafana can show your Moviu application&#x27;s API response times, error rates, CPU usage, MongoDB performance, Redis health, and distributed traces in one place.</p>
+
+      <p>Priority: P0 — Essential for production monitoring, microservices, Node.js, AWS, Kubernetes, and system reliability.</p>
+
+      <h2>1. Grafana Production Architecture</h2>
+
+      <p>React Native App → Node.js API → Movie Service, MongoDB Atlas, Redis, and BullMQ / Kafka workers. The OpenTelemetry Collector routes telemetry to Prometheus or a metrics backend, Tempo for traces, and Loki for logs. Grafana uses these sources for dashboards, alerting, and investigations.</p>
+
+      <p>Grafana is primarily the visualization, exploration, and alerting layer. It does not automatically collect every application metric or log.</p>
+
+      <h2>2. Grafana vs Prometheus vs Loki vs Tempo</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technology</th><th scope="col">Responsibility</th><th scope="col">Data</th></tr></thead>
+<tbody>
+<tr><td>Grafana</td><td>Dashboards, exploration, alerting</td><td>Queries connected sources</td></tr>
+<tr><td>Prometheus</td><td>Collects and stores metrics</td><td>Time-series metrics</td></tr>
+<tr><td>Loki</td><td>Stores and queries logs</td><td>Application logs</td></tr>
+<tr><td>Tempo</td><td>Stores and queries traces</td><td>Distributed traces</td></tr>
+<tr><td>OpenTelemetry</td><td>Instruments and exports telemetry</td><td>Logs, metrics, traces</td></tr>
+<tr><td>CloudWatch</td><td>AWS monitoring platform</td><td>Metrics, logs, alarms</td></tr>
+</tbody>
+</table></div>
+
+      <p>These tools can work together to provide unified observability.</p>
+
+      <h2>3. What Can Grafana Monitor?</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Category</th><th scope="col">Important Metrics</th></tr></thead>
+<tbody>
+<tr><td>Node.js API</td><td>RPS, p95 latency, 5xx errors</td></tr>
+<tr><td>AWS ECS</td><td>CPU, memory, running tasks</td></tr>
+<tr><td>MongoDB</td><td>Query latency, connections, CPU</td></tr>
+<tr><td>Redis</td><td>Cache hit ratio, evictions, memory</td></tr>
+<tr><td>Kafka</td><td>Consumer lag, message throughput</td></tr>
+<tr><td>BullMQ</td><td>Waiting jobs, failed jobs, processing time</td></tr>
+<tr><td>React Native</td><td>Startup time, crash rate, screen latency</td></tr>
+<tr><td>AI applications</td><td>Tokens, model latency, tool failures, cost</td></tr>
+<tr><td>Infrastructure</td><td>Disk, network, CPU, memory</td></tr>
+</tbody>
+</table></div>
+
+      <p>Data availability depends on the instrumentation and data sources you configure.</p>
+
+      <h2>4. Example Production Grafana Dashboard</h2>
+
+      <h3>Moviu — Production Overview</h3>
+
+      <p>Illustrative monitoring dashboard · Last 30 minutes</p>
+
+      <p>Requests/sec</p>
+
+      <p><strong>1,250</strong></p>
+
+      <p>+12% vs previous period</p>
+
+      <p>p95 latency</p>
+
+      <p><strong>320 ms</strong></p>
+
+      <p>+8% vs previous period</p>
+
+      <p>5xx error rate</p>
+
+      <p><strong>1.2%</strong></p>
+
+      <p>+0.3% vs previous period</p>
+
+      <p>CPU utilization</p>
+
+      <p><strong>68%</strong></p>
+
+      <p>+5% vs previous period</p>
+
+      <p>API traffic and errors</p>
+
+      <p>Hypothetical 30-minute trend</p>
+
+      <p>Requests/sec5xx errors/sec</p>
+
+      <p>04008001.2K1.6K10:0010:0510:1010:1510:2010:2510:30</p>
+
+      <p>API latency percentiles</p>
+
+      <p>Hypothetical latency in milliseconds</p>
+
+      <p>p50p95p99</p>
+
+      <p>0 ms250 ms500 ms750 ms1K ms10:0010:0510:1010:1510:2010:2510:30</p>
+
+      <p>These are example values, not measurements from a connected production environment.</p>
+
+      <p>A useful production dashboard should show service health at a glance and support investigation without requiring developers to open many unrelated tools.</p>
+
+      <h2>5. Install Grafana Using Docker</h2>
+
+      <p>For local development:</p>
+
+      <pre><code>docker volume create grafana-data
+
+docker run -d \
+  --name grafana \
+  -p 127.0.0.1:3000:3000 \
+  -v grafana-data:/var/lib/grafana \
+  grafana/grafana</code></pre>
+
+      <p>Open:</p>
+
+      <p><code>http://localhost:3000</code></p>
+
+      <p>Grafana&#x27;s initial administrator credentials depend on the deployment configuration. Change default credentials immediately, and pin a tested image version or digest for production.</p>
+
+      <p>The example binds Grafana to localhost to avoid exposing it on every network interface.</p>
+
+      <h2>6. Connect Prometheus to Grafana</h2>
+
+      <p>After starting Grafana:</p>
+
+      <ol>
+<li>Open Connections → Data sources.</li>
+<li>Select Add new data source.</li>
+<li>Choose Prometheus.</li>
+<li>Enter the Prometheus server URL.</li>
+<li>Click Save &amp; test.</li>
+</ol>
+
+      <p>Example URL when both containers are on the same Docker network:</p>
+
+      <pre><code>http://prometheus:9090</code></pre>
+
+      <p>Do not use <code>localhost:9090</code> from inside the Grafana container unless Prometheus actually runs in the same network namespace.</p>
+
+      <h2>7. Create Your First Grafana Dashboard</h2>
+
+      <p>Navigate to Dashboards → New → New dashboard, add a visualization, and select your Prometheus data source.</p>
+
+      <p>For API requests per second, enter:</p>
+
+      <pre><code>sum(rate(http_requests_total[5m]))</code></pre>
+
+      <p>Choose a Time series visualization and save the dashboard.</p>
+
+      <h3>Useful Grafana panel types</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Panel</th><th scope="col">Best Use</th></tr></thead>
+<tbody>
+<tr><td>Time series</td><td>API traffic and latency trends</td></tr>
+<tr><td>Stat</td><td>Current error rate or CPU usage</td></tr>
+<tr><td>Gauge</td><td>Utilization against a threshold</td></tr>
+<tr><td>Table</td><td>Top failing services</td></tr>
+<tr><td>Heatmap</td><td>Latency distributions</td></tr>
+<tr><td>Bar chart</td><td>Requests by endpoint</td></tr>
+<tr><td>State timeline</td><td>Service or job states</td></tr>
+<tr><td>Logs panel</td><td>Application event investigation</td></tr>
+</tbody>
+</table></div>
+
+      <h2>8. PromQL Queries for Grafana</h2>
+
+      <h3>Requests per second</h3>
+
+      <pre><code>sum(rate(http_requests_total[5m]))</code></pre>
+
+      <h3>Error percentage</h3>
+
+      <pre><code>100 *
+sum(rate(http_requests_total{status_code=~&quot;5..&quot;}[5m]))
+/
+clamp_min(sum(rate(http_requests_total[5m])), 1e-9)</code></pre>
+
+      <h3>p95 API latency</h3>
+
+      <pre><code>histogram_quantile(
+  0.95,
+  sum by (le) (
+    rate(http_request_duration_seconds_bucket[5m])
+  )
+)</code></pre>
+
+      <h3>API requests by route</h3>
+
+      <pre><code>sum by (route) (
+  rate(http_requests_total[5m])
+)</code></pre>
+
+      <p>These queries assume the metrics and labels were created by your application. Prometheus histogram durations are normally expressed in seconds.</p>
+
+      <h2>9. Interactive Grafana Query Explorer</h2>
+
+      <p>This example shows how Grafana can display a Prometheus query result.</p>
+
+      <p>Grafana Query Lab</p>
+
+      <p>Metric</p>
+
+      <p>API traffic</p>
+
+      <p>5xx error rate</p>
+
+      <p>p95 latency</p>
+
+      <p>Scrape health</p>
+
+      <p>Example panel value</p>
+
+      <p><strong>1,250 RPS</strong></p>
+
+      <p>PromQL</p>
+
+      <p><code>sum(rate(http_requests_total[5m]))</code></p>
+
+      <p>Measures average incoming requests per second.</p>
+
+      <p>Values are illustrative. Query expressions can be used with a compatible Prometheus data source.</p>
+
+      <h2>10. Grafana Loki — Log Monitoring</h2>
+
+      <p>Grafana Loki is a logging backend that integrates with Grafana.</p>
+
+      <p>Node.js JSON logs → Alloy or collector → Grafana Loki → Grafana Explore.</p>
+
+      <p>Loki uses LogQL for log queries.</p>
+
+      <p>Example:</p>
+
+      <pre><code>{service_name=&quot;moviu-api&quot;}
+| json
+| level=&quot;error&quot;</code></pre>
+
+      <p>This assumes the ingested log stream has a <code>service_name</code> label and JSON logs with a string-valued <code>level</code> field.</p>
+
+      <p>If your Pino logger emits numeric levels, filter accordingly, for example <code>level=50</code> after JSON parsing.</p>
+
+      <p>Important: Loki labels should be low-cardinality. Do not make unique request IDs or user IDs stream labels.</p>
+
+      <h2>11. Grafana Tempo — Distributed Tracing</h2>
+
+      <p>Grafana Tempo stores and retrieves traces.</p>
+
+      <p>Node.js API → OpenTelemetry SDK → Collector → Grafana Tempo → Grafana Trace Explorer.</p>
+
+      <p>With a compatible data source, Grafana can display the trace timeline for a request.</p>
+
+      <p>This helps identify whether an API delay originated in MongoDB, Redis, a downstream service, or application code.</p>
+
+      <h2>12. Grafana Correlation — Metrics, Logs, and Traces</h2>
+
+      <p>A strong observability setup connects all three signals.</p>
+
+      <p>p95 latency increases → Inspect a slow trace → Identify the MongoDB span → Find correlated database error logs → Investigate the root cause.</p>
+
+      <p>For example, an API latency spike might lead to a trace showing an 850 ms MongoDB operation, then to logs reporting a query timeout.</p>
+
+      <p>Configure trace IDs in logs and appropriate Grafana data-source links to make this navigation practical.</p>
+
+      <h2>13. Grafana Alerting</h2>
+
+      <p>Grafana can evaluate alert rules and route notifications.</p>
+
+      <p>Prometheus metrics → Grafana alert rule. If the error rate exceeds the threshold, notify the configured contact point via email, Slack / Teams, or an on-call platform. Otherwise, continue monitoring.</p>
+
+      <p>A basic alert might fire when the 5xx error rate exceeds 5% for five minutes.</p>
+
+      <p>Production alerts should consider traffic volume, maintenance windows, sustained impact, and service-level objectives.</p>
+
+      <h2>14. Interactive Incident Simulation</h2>
+
+      <p>This example shows how a dashboard could report API health under the conditions below.</p>
+
+      <p>Production Incident Lab</p>
+
+      <p>API CPU utilization</p>
+
+      <p>55%</p>
+
+      <p>MongoDB query latency</p>
+
+      <p>120 ms</p>
+
+      <p>Redis cache hit ratio</p>
+
+      <p>92%</p>
+
+      <p>Estimated API latency</p>
+
+      <p><strong>190 ms</strong></p>
+
+      <p>Simulated health</p>
+
+      <p><strong>Healthy</strong></p>
+
+      <p>Investigation recommendation</p>
+
+      <p>Review service-level latency and error trends for unusual changes.</p>
+
+      <p>Illustrative model, not a production performance prediction or actual Grafana alert.</p>
+
+      <h2>15. Grafana with AWS CloudWatch</h2>
+
+      <p>Grafana can query AWS CloudWatch directly through its CloudWatch data source.</p>
+
+      <p>AWS ECS and the Application Load Balancer → CloudWatch metrics and logs → Grafana.</p>
+
+      <p>Common dashboards include ECS CPU and memory, ALB target response time, ALB 5xx errors, and application log insights.</p>
+
+      <p>For AWS authentication, prefer IAM roles or supported temporary credentials over hardcoded long-lived AWS access keys.</p>
+
+      <h2>16. Grafana on AWS ECS Fargate</h2>
+
+      <p>For a production AWS architecture:</p>
+
+      <p>React Native App → AWS Application Load Balancer → Node.js API on ECS Fargate → OpenTelemetry Collector. Grafana or Amazon Managed Grafana reads from Amazon Managed Service for Prometheus, the tracing backend, and CloudWatch Logs.</p>
+
+      <p>You can choose either self-managed Grafana or Amazon Managed Grafana depending on cost, maintenance, authentication, and deployment requirements.</p>
+
+      <h2>17. Grafana Dashboard Provisioning</h2>
+
+      <p>Grafana supports provisioning data sources and dashboards through configuration.</p>
+
+      <p>Example Prometheus data source:</p>
+
+      <pre><code>apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true</code></pre>
+
+      <p>Store provisioning configuration in version control. Do not commit credentials or other secrets.</p>
+
+      <p>For more complex environments, consider Terraform&#x27;s Grafana provider and a reviewed GitOps workflow.</p>
+
+      <h2>18. Grafana Security Best Practices</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Practice</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>SSO / strong authentication</td><td>Protects dashboard access</td></tr>
+<tr><td>Role-based permissions</td><td>Limits administrative actions</td></tr>
+<tr><td>Private network access</td><td>Reduces attack surface</td></tr>
+<tr><td>TLS</td><td>Protects traffic</td></tr>
+<tr><td>Secure data-source credentials</td><td>Prevents credential leakage</td></tr>
+<tr><td>Least-privilege AWS IAM</td><td>Limits cloud access</td></tr>
+<tr><td>Dashboard version control</td><td>Tracks changes</td></tr>
+<tr><td>Audit logging</td><td>Supports investigations</td></tr>
+<tr><td>Retention and cost policies</td><td>Controls observability expenses</td></tr>
+<tr><td>Backup and recovery</td><td>Preserves configuration</td></tr>
+</tbody>
+</table></div>
+
+      <p>Do not expose Grafana dashboards or Explore access publicly unless intentionally configured with appropriate controls.</p>
+
+      <h2>19. Production Grafana Checklist</h2>
+
+      <p>Grafana Production Checklist</p>
+
+      <form class="grafana-checklist" aria-label="Grafana production checklist">
+<ul>
+<li><label><input type="checkbox"> Grafana deployed with persistent storage or managed service</label></li>
+<li><label><input type="checkbox"> Authentication and permissions configured</label></li>
+<li><label><input type="checkbox"> Prometheus data source connected</label></li>
+<li><label><input type="checkbox"> CloudWatch data source connected where needed</label></li>
+<li><label><input type="checkbox"> API request-rate dashboard created</label></li>
+<li><label><input type="checkbox"> Error-rate dashboard created</label></li>
+<li><label><input type="checkbox"> p95/p99 latency dashboard created</label></li>
+<li><label><input type="checkbox"> CPU and memory panels created</label></li>
+<li><label><input type="checkbox"> MongoDB metrics available</label></li>
+<li><label><input type="checkbox"> Redis metrics available</label></li>
+<li><label><input type="checkbox"> Kafka/BullMQ dashboards added where relevant</label></li>
+<li><label><input type="checkbox"> Loki log exploration configured if used</label></li>
+<li><label><input type="checkbox"> Tempo tracing configured if used</label></li>
+<li><label><input type="checkbox"> Metrics/logs/traces correlation tested</label></li>
+<li><label><input type="checkbox"> Actionable alert rules created</label></li>
+<li><label><input type="checkbox"> Contact points and notification policies tested</label></li>
+<li><label><input type="checkbox"> Dashboard provisioning version-controlled</label></li>
+<li><label><input type="checkbox"> Monitoring access and costs reviewed</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <p>Self-assessment only; no Grafana instance or production infrastructure has been inspected.</p>
+
+      <h2>20. Grafana Knowledge Check</h2>
+
+      <p><strong>1. What is Grafana primarily used for?</strong></p>
+
+      <p>Building dashboards and exploring observability data</p>
+
+      <p>Replacing MongoDB</p>
+
+      <p>Compiling applications</p>
+
+      <p><strong>2. Which system commonly stores metrics for Grafana?</strong></p>
+
+      <p>Loki</p>
+
+      <p>Prometheus</p>
+
+      <p>GitHub Actions</p>
+
+      <p><strong>3. What does Grafana Loki specialize in?</strong></p>
+
+      <p>Database migrations</p>
+
+      <p>Container orchestration</p>
+
+      <p>Logs</p>
+
+      <p><strong>4. Which Grafana component is used for distributed tracing storage?</strong></p>
+
+      <p>Tempo</p>
+
+      <p>Alertmanager</p>
+
+      <p>Node Exporter</p>
+
+      <p><strong>5. Why connect logs and traces?</strong></p>
+
+      <p>To eliminate metrics</p>
+
+      <p>To investigate failures across related telemetry</p>
+
+      <p>To replace authentication</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Building dashboards and exploring observability data</li>
+<li>Prometheus</li>
+<li>Logs</li>
+<li>Tempo</li>
+<li>To investigate failures across related telemetry</li>
+</ol>
+</details>
+
+      <h2>21. Codex Prompt — Production Grafana Implementation</h2>
+
+      <p>Act as a senior Site Reliability Engineer and Grafana observability architect specializing in Node.js, TypeScript, Prometheus, Loki, Tempo, OpenTelemetry, MongoDB Atlas, Redis, Kafka, BullMQ, Docker, AWS ECS Fargate, and CloudWatch.</p>
+
+      <p>Audit my application and design a production-grade Grafana observability system.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Inventory existing metrics, logs, and tracing sources.</li>
+<li>Recommend self-managed Grafana or Amazon Managed Grafana.</li>
+<li>Configure Prometheus and CloudWatch data sources.</li>
+<li>Design an executive production health dashboard.</li>
+<li>Add API RPS, error-rate, and p95/p99 latency panels.</li>
+<li>Add Node.js CPU, memory, and event loop panels.</li>
+<li>Add MongoDB and Redis monitoring dashboards.</li>
+<li>Add Kafka and BullMQ dashboards where applicable.</li>
+<li>Integrate Loki for structured logs if appropriate.</li>
+<li>Integrate Tempo or another tracing backend.</li>
+<li>Configure metrics-to-logs and traces correlation.</li>
+<li>Create actionable Grafana alert rules.</li>
+<li>Define contact points and notification policies.</li>
+<li>Implement SLI and SLO dashboards.</li>
+<li>Configure dashboard provisioning as code.</li>
+<li>Review Grafana RBAC, SSO, TLS, and network security.</li>
+<li>Use least-privilege IAM for AWS data sources.</li>
+<li>Plan dashboard backup, retention, and recovery.</li>
+<li>Evaluate infrastructure and observability costs.</li>
+<li>Deliver architecture, configuration, dashboards, queries, tests, and a production checklist.</li>
+</ol>
+
+      <p>Begin with read-only inspection. Do not modify production infrastructure, IAM roles, monitoring destinations, or alerting settings without explicit approval.</p>
+
+      <h2>22. Grafana Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Grafana Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Grafana Architecture</td><td>P0</td></tr>
+<tr><td>3</td><td>Docker Installation</td><td>P0</td></tr>
+<tr><td>4</td><td>Data Sources</td><td>P0</td></tr>
+<tr><td>5</td><td>Prometheus Integration</td><td>P0</td></tr>
+<tr><td>6</td><td>Grafana Dashboards</td><td>P0</td></tr>
+<tr><td>7</td><td>Time-Series Panels</td><td>P0</td></tr>
+<tr><td>8</td><td>Stat / Gauge / Table Panels</td><td>P0</td></tr>
+<tr><td>9</td><td>PromQL in Grafana</td><td>P0</td></tr>
+<tr><td>10</td><td>Dashboard Variables</td><td>P0</td></tr>
+<tr><td>11</td><td>Grafana Loki</td><td>P0</td></tr>
+<tr><td>12</td><td>LogQL</td><td>P0</td></tr>
+<tr><td>13</td><td>Grafana Tempo</td><td>P0</td></tr>
+<tr><td>14</td><td>Trace Correlation</td><td>P0</td></tr>
+<tr><td>15</td><td>Grafana Alerting</td><td>P0</td></tr>
+<tr><td>16</td><td>AWS CloudWatch Integration</td><td>P0</td></tr>
+<tr><td>17</td><td>ECS / Kubernetes Dashboards</td><td>P0</td></tr>
+<tr><td>18</td><td>Dashboard Provisioning</td><td>P0</td></tr>
+<tr><td>19</td><td>Grafana Security</td><td>P0</td></tr>
+<tr><td>20</td><td>Production Grafana Architecture</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Grafana brings metrics, logs, and traces into one observability interface so engineering teams can monitor application health, identify performance bottlenecks, and investigate incidents.</p>
+
+      <p>Next recommended topic: 221. Alerting &amp; Incident Management — SLO-Based Alerts, Alertmanager, CloudWatch Alarms, On-Call Escalation, and Production Incident Response.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

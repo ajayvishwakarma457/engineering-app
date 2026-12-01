@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Alerting | Engineering-App</title>
+  <title>Alerting — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .alerting-checklist ul { list-style: none; padding-left: 0; }
+    .alerting-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,551 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Alerting</h1>
+    <article class="prose">
+      <h1>227. Alerting — Complete Developer Guide</h1>
+
+      <h2>What is Alerting?</h2>
+
+      <p>Alerting is the process of automatically notifying engineers when an application, server, database, or service experiences a problem that requires attention.</p>
+
+      <p>For example, if your Node.js API starts returning too many HTTP 500 errors, an alerting system can detect the problem and notify your engineering team through email, Slack, or an on-call service.</p>
+
+      <p>Priority: P0 — Essential for production monitoring, DevOps, SRE, and AWS system design.</p>
+
+      <h2>1. Production Alerting Architecture</h2>
+
+      <p>React Native users → AWS load balancer → Node.js API → Redis, MongoDB Atlas, and BullMQ / Kafka. The monitoring platform evaluates alert rules. Healthy signals continue to be monitored. Detected problems route through Slack, Amazon SNS / email, or PagerDuty / on-call for investigation and mitigation.</p>
+
+      <p>The key idea is that monitoring observes the system, while alerting notifies someone when action is needed.</p>
+
+      <h2>2. Monitoring vs Alerting vs Incident Management</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Purpose</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Monitoring</td><td>Collects and displays system health</td><td>CPU is 92%</td></tr>
+<tr><td>Alerting</td><td>Detects a defined problem</td><td>CPU stays above 85%</td></tr>
+<tr><td>Incident Management</td><td>Coordinates investigation and recovery</td><td>On-call engineer responds</td></tr>
+<tr><td>Observability</td><td>Helps explain system behavior</td><td>Traces reveal slow MongoDB queries</td></tr>
+</tbody>
+</table></div>
+
+      <p>An alert is not necessarily an incident. A production incident generally involves actual or significant potential service impact requiring coordinated action.</p>
+
+      <h2>3. Types of Alerts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Alert Type</th><th scope="col">Example</th><th scope="col">Typical Priority</th></tr></thead>
+<tbody>
+<tr><td>Availability</td><td>API unavailable</td><td>Critical</td></tr>
+<tr><td>Error Rate</td><td>HTTP 5xx exceeds 5%</td><td>Critical</td></tr>
+<tr><td>Latency</td><td>p95 response time exceeds 800 ms</td><td>High</td></tr>
+<tr><td>Infrastructure</td><td>CPU exceeds 90%</td><td>High</td></tr>
+<tr><td>Memory</td><td>Container approaches memory limit</td><td>High</td></tr>
+<tr><td>Database</td><td>MongoDB connections exhausted</td><td>Critical</td></tr>
+<tr><td>Queue</td><td>BullMQ waiting time exceeds SLO</td><td>High</td></tr>
+<tr><td>Security</td><td>Suspicious authentication activity</td><td>High</td></tr>
+<tr><td>Business</td><td>Payment success rate drops</td><td>Critical</td></tr>
+<tr><td>Cost</td><td>AWS spending exceeds budget</td><td>Medium</td></tr>
+</tbody>
+</table></div>
+
+      <p>Priorities are illustrative; actual severity depends on user impact, redundancy, and business requirements.</p>
+
+      <h2>4. Alert Severity Levels</h2>
+
+      <p>P1 — Critical</p>
+
+      <p>A major production outage or severe customer impact. Page the on-call engineer immediately.</p>
+
+      <p>P2 — High</p>
+
+      <p>Significant degradation that requires prompt investigation.</p>
+
+      <p>P3 — Warning</p>
+
+      <p>A developing issue that can usually be handled during working hours.</p>
+
+      <p>P4 — Informational</p>
+
+      <p>A useful operational event that generally does not require paging.</p>
+
+      <h2>5. Common Production Alert Rules</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Example Condition</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>API availability</td><td>Health checks fail for 2 minutes</td><td>Page on-call</td></tr>
+<tr><td>API error rate</td><td>Above 5% for 5 minutes</td><td>Page on-call</td></tr>
+<tr><td>API p95 latency</td><td>Above 800 ms for 10 minutes</td><td>Investigate</td></tr>
+<tr><td>ECS CPU</td><td>Above 85% for 10 minutes</td><td>Review capacity</td></tr>
+<tr><td>ECS memory</td><td>Above 90% for 5 minutes</td><td>Investigate</td></tr>
+<tr><td>MongoDB latency</td><td>Above 500 ms for 10 minutes</td><td>Review queries</td></tr>
+<tr><td>Redis evictions</td><td>Sustained unexpected increase</td><td>Investigate</td></tr>
+<tr><td>Kafka consumer lag</td><td>Lag continuously increasing</td><td>Review consumers</td></tr>
+<tr><td>BullMQ waiting time</td><td>Exceeds processing SLO</td><td>Review workers</td></tr>
+</tbody>
+</table></div>
+
+      <p>These are example thresholds, not universal production standards.</p>
+
+      <p>For error-rate alerts, also require sufficient request volume so a single failed request during low traffic does not trigger an unnecessary page.</p>
+
+      <h2>6. Threshold-Based Alerting</h2>
+
+      <p>A threshold alert triggers when a metric crosses a configured value for a specified evaluation window.</p>
+
+      <p>Check the API error rate against the 5% threshold. If the breach lasts five minutes, trigger an alert. Otherwise, continue evaluating.</p>
+
+      <p>For example, a temporary spike lasting 10 seconds might not justify paging an engineer. Sustained errors lasting five minutes may require attention.</p>
+
+      <h2>7. Interactive Alerting Simulator</h2>
+
+      <p>Adjust the production metrics and see which alerts would be triggered.</p>
+
+      <p>Production Alerting Lab</p>
+
+      <p>Simulation</p>
+
+      <p>API error rate</p>
+
+      <p>1%</p>
+
+      <p>API p95 latency</p>
+
+      <p>250 ms</p>
+
+      <p>CPU utilization</p>
+
+      <p>55%</p>
+
+      <p>Request throughput</p>
+
+      <p>100 RPS</p>
+
+      <p>Minutes conditions have persisted</p>
+
+      <p>2 min</p>
+
+      <p>Alert status</p>
+
+      <p><strong>Healthy</strong></p>
+
+      <p>No simulated alert conditions are currently satisfied.</p>
+
+      <p>This model assumes the displayed values remained constant for the selected duration. Real alert engines evaluate historical datapoints and missing-data policies.</p>
+
+      <h2>8. AWS CloudWatch Alerting</h2>
+
+      <p>CloudWatch alarms can evaluate AWS metrics and trigger actions.</p>
+
+      <p>EC2 / ECS → CloudWatch metrics → CloudWatch alarm → Amazon SNS → Email or incident system.</p>
+
+      <h3>Example AWS CLI Alarm</h3>
+
+      <pre><code>aws cloudwatch put-metric-alarm \
+  --alarm-name &quot;moviu-api-high-cpu&quot; \
+  --namespace AWS/EC2 \
+  --metric-name CPUUtilization \
+  --dimensions Name=InstanceId,Value=i-xxxxxxxx \
+  --statistic Average \
+  --period 300 \
+  --evaluation-periods 2 \
+  --threshold 85 \
+  --comparison-operator GreaterThanThreshold \
+  --treat-missing-data missing \
+  --alarm-actions arn:aws:sns:ap-south-1:123456789012:moviu-alerts</code></pre>
+
+      <p>Replace the placeholder instance ID and SNS ARN before using this command.</p>
+
+      <p>This example requires two five-minute breaching periods by default.</p>
+
+      <h2>9. Prometheus Alerting Rules</h2>
+
+      <p>Prometheus supports alerting through PromQL expressions.</p>
+
+      <p>Example:</p>
+
+      <pre><code>groups:
+  - name: moviu-api-alerts
+    rules:
+      - alert: HighAPIErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{
+              service=&quot;moviu-api&quot;,
+              status=~&quot;5..&quot;
+            }[5m]))
+            /
+            clamp_min(
+              sum(rate(http_requests_total{
+                service=&quot;moviu-api&quot;
+              }[5m])),
+              0.001
+            )
+          ) &gt; 0.05
+          and
+          sum(rate(http_requests_total{
+            service=&quot;moviu-api&quot;
+          }[5m])) &gt; 10
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: &quot;Moviu API error rate is high&quot;
+          description: &quot;HTTP 5xx error rate exceeds 5%.&quot;</code></pre>
+
+      <p>This assumes the <code>http_requests_total</code> metric and labels exist in your Prometheus deployment.</p>
+
+      <h2>10. Prometheus Alertmanager</h2>
+
+      <p>Alertmanager manages notifications generated by Prometheus and compatible alerting systems.</p>
+
+      <p>It supports:</p>
+
+      <ul>
+<li>Alert grouping</li>
+<li>Deduplication</li>
+<li>Routing</li>
+<li>Silencing</li>
+<li>Inhibition</li>
+<li>Notification retries</li>
+</ul>
+
+      <p>Prometheus → Alertmanager groups and deduplicates alerts → Route critical alerts to on-call paging, warnings to Slack, and informational alerts to email.</p>
+
+      <p>Grouping prevents 100 related alerts from producing 100 separate notifications when one underlying failure affects many services.</p>
+
+      <h2>11. Grafana Alerting</h2>
+
+      <p>Grafana can evaluate alert rules against supported data sources.</p>
+
+      <p>For example, it can alert on:</p>
+
+      <ul>
+<li>Prometheus API error rates</li>
+<li>Loki log-based signals</li>
+<li>CloudWatch infrastructure metrics</li>
+<li>Supported SQL or time-series data sources</li>
+</ul>
+
+      <p>A Grafana alert rule generally combines a query, an evaluation condition, and notification routing.</p>
+
+      <h2>12. Datadog, New Relic, and Sentry Alerts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Platform</th><th scope="col">Alerting Strength</th></tr></thead>
+<tbody>
+<tr><td>Datadog</td><td>Infrastructure, APM, logs, monitors</td></tr>
+<tr><td>New Relic</td><td>NRQL-based alerts, APM, service health</td></tr>
+<tr><td>Sentry</td><td>New errors, regressions, crash spikes</td></tr>
+<tr><td>CloudWatch</td><td>AWS metrics and logs</td></tr>
+<tr><td>Prometheus</td><td>Metric-based alert rules</td></tr>
+<tr><td>Grafana</td><td>Multi-source alerting</td></tr>
+</tbody>
+</table></div>
+
+      <p>You do not need to page engineers from every platform simultaneously.</p>
+
+      <p>Choose a primary incident notification route and deduplicate related alerts where possible.</p>
+
+      <h2>13. SLO-Based Alerting</h2>
+
+      <p>An SLO (Service Level Objective) defines a measurable reliability target.</p>
+
+      <p>Example:</p>
+
+      <blockquote><p>99.9% of API requests should succeed over 30 days.</p></blockquote>
+
+      <p>That allows an error budget of 0.1%.</p>
+
+      <p>For 1,000,000 requests:</p>
+
+      <p>\\[ \text{Allowed failed requests} = 1{,}000{,}000 \times 0.001 = 1{,}000 \\]</p>
+
+      <p>A burn-rate alert detects when the error budget is being consumed too quickly.</p>
+
+      <p>This is often more useful than alerting solely on CPU because it focuses on service quality experienced by users.</p>
+
+      <h2>14. Interactive Error Budget Calculator</h2>
+
+      <p>SLO Error Budget Lab</p>
+
+      <p>Reliability target</p>
+
+      <p>99%</p>
+
+      <p>99.9%</p>
+
+      <p>99.99%</p>
+
+      <p>Total requests</p>
+
+      <p>1,000,000</p>
+
+      <p>Failed requests</p>
+
+      <p>500</p>
+
+      <p>Allowed failures</p>
+
+      <p><strong>999</strong></p>
+
+      <p>Budget consumed</p>
+
+      <p><strong>50.1%</strong></p>
+
+      <p>Error budget remaining</p>
+
+      <p>499 failures available</p>
+
+      <p>Request-based availability calculation for an illustrative SLO window. Actual SLOs require precise eligible-event definitions and time windows.</p>
+
+      <h2>15. Alert Fatigue</h2>
+
+      <p>Alert fatigue occurs when engineers receive too many notifications, especially alerts that are repetitive or do not require action.</p>
+
+      <p>Common causes:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Problem</th><th scope="col">Improvement</th></tr></thead>
+<tbody>
+<tr><td>Alerts for every small CPU spike</td><td>Add duration thresholds</td></tr>
+<tr><td>Duplicate notifications</td><td>Group and deduplicate</td></tr>
+<tr><td>Alerts without an owner</td><td>Assign ownership</td></tr>
+<tr><td>Too many informational pages</td><td>Route to dashboards or tickets</td></tr>
+<tr><td>Flapping alerts</td><td>Add hysteresis or recovery rules</td></tr>
+<tr><td>Alerts without context</td><td>Include runbook and dashboard links</td></tr>
+<tr><td>Alerts during maintenance</td><td>Configure planned silences</td></tr>
+</tbody>
+</table></div>
+
+      <p>A good production alert should answer: What is wrong, who should respond, and what should they do next?</p>
+
+      <h2>16. Alert Routing and Escalation</h2>
+
+      <p>Critical alert → Primary on-call. If acknowledged, investigate. Otherwise, escalate to the secondary on-call and incident commander as needed.</p>
+
+      <p>Example escalation policy:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Stage</th><th scope="col">Example Timing</th><th scope="col">Action</th></tr></thead>
+<tbody>
+<tr><td>Initial</td><td>Immediately</td><td>Notify primary on-call</td></tr>
+<tr><td>Escalation 1</td><td>After 5 minutes without acknowledgment</td><td>Notify secondary</td></tr>
+<tr><td>Escalation 2</td><td>After 10 minutes without acknowledgment</td><td>Notify incident lead</td></tr>
+<tr><td>Resolution</td><td>After recovery verification</td><td>Resolve incident</td></tr>
+</tbody>
+</table></div>
+
+      <p>These are illustrative policies. Configure timing based on service criticality and staffing.</p>
+
+      <h2>17. What Should an Alert Contain?</h2>
+
+      <p>A useful alert notification includes:</p>
+
+      <p>Moviu API — High Error Rate</p>
+
+      <p>Critical</p>
+
+      <p>Service: <code>moviu-api</code></p>
+
+      <p>Environment: <code>production</code></p>
+
+      <p>Error rate: 8.2%</p>
+
+      <p>Threshold: 5% for 5 minutes</p>
+
+      <p>Impact: Elevated HTTP 5xx responses</p>
+
+      <p>Suggested action: Inspect recent deployments, API traces, and database connectivity.</p>
+
+      <p>Illustrative notification.</p>
+
+      <p>In a real system, also include links to the relevant dashboard, logs, traces, and runbook.</p>
+
+      <h2>18. Incident Response Workflow</h2>
+
+      <p>Alert triggered → Acknowledge → Assess user impact → Mitigate → Verify recovery → Resolve → Post-incident review.</p>
+
+      <p>A typical workflow is:</p>
+
+      <ol>
+<li>Detect: Monitoring identifies a problem.</li>
+<li>Acknowledge: An engineer takes ownership.</li>
+<li>Triage: Determine scope and user impact.</li>
+<li>Mitigate: Roll back, fail over, scale, or fix the immediate cause.</li>
+<li>Verify: Confirm metrics and user experience recover.</li>
+<li>Review: Document root causes, contributing factors, and improvements.</li>
+</ol>
+
+      <h2>19. Alerting Best Practices</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Best Practice</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Alert on user impact</td><td>Reduces unnecessary paging</td></tr>
+<tr><td>Use SLO-based alerts</td><td>Aligns alerts with reliability</td></tr>
+<tr><td>Require sustained conditions</td><td>Reduces false positives</td></tr>
+<tr><td>Include minimum traffic guards</td><td>Avoids low-volume noise</td></tr>
+<tr><td>Configure deduplication</td><td>Prevents alert storms</td></tr>
+<tr><td>Define clear ownership</td><td>Speeds up response</td></tr>
+<tr><td>Attach runbooks</td><td>Makes troubleshooting faster</td></tr>
+<tr><td>Test notification delivery</td><td>Validates alert routing</td></tr>
+<tr><td>Review alerts after incidents</td><td>Improves signal quality</td></tr>
+<tr><td>Monitor the monitoring system</td><td>Detects telemetry failures</td></tr>
+</tbody>
+</table></div>
+
+      <h2>20. Production Alerting Checklist</h2>
+
+      <p>Production Alerting Checklist</p>
+
+      <form class="alerting-checklist" aria-label="Production alerting checklist">
+<ul>
+<li><label><input type="checkbox"> Critical user journeys identified</label></li>
+<li><label><input type="checkbox"> Availability alerts configured</label></li>
+<li><label><input type="checkbox"> API error-rate alerts configured</label></li>
+<li><label><input type="checkbox"> p95 latency alerts configured</label></li>
+<li><label><input type="checkbox"> Minimum traffic guards added</label></li>
+<li><label><input type="checkbox"> CPU and memory alerts reviewed</label></li>
+<li><label><input type="checkbox"> Database health alerts configured</label></li>
+<li><label><input type="checkbox"> Queue backlog alerts configured</label></li>
+<li><label><input type="checkbox"> SLO targets documented</label></li>
+<li><label><input type="checkbox"> Error budget alerts evaluated</label></li>
+<li><label><input type="checkbox"> Alert evaluation windows configured</label></li>
+<li><label><input type="checkbox"> Missing-data behavior defined</label></li>
+<li><label><input type="checkbox"> Alert severity levels established</label></li>
+<li><label><input type="checkbox"> Primary and secondary on-call assigned</label></li>
+<li><label><input type="checkbox"> Escalation policies configured</label></li>
+<li><label><input type="checkbox"> Alert deduplication enabled</label></li>
+<li><label><input type="checkbox"> Runbook links attached</label></li>
+<li><label><input type="checkbox"> Notification delivery tested</label></li>
+<li><label><input type="checkbox"> Maintenance silences configured</label></li>
+<li><label><input type="checkbox"> Alert fatigue reviewed</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <p>Self-assessment only; no live alerting configuration has been inspected.</p>
+
+      <h2>21. Alerting Knowledge Check</h2>
+
+      <p><strong>1. What is the main purpose of alerting?</strong></p>
+
+      <p>Notify engineers about actionable problems</p>
+
+      <p>Compile application code</p>
+
+      <p>Replace application databases</p>
+
+      <p><strong>2. What helps reduce false-positive alerts?</strong></p>
+
+      <p>Paging for every metric change</p>
+
+      <p>Sustained evaluation windows</p>
+
+      <p>Removing all thresholds</p>
+
+      <p><strong>3. What is an error budget?</strong></p>
+
+      <p>AWS billing limit</p>
+
+      <p>Maximum CPU utilization</p>
+
+      <p>Allowed unreliability under an SLO</p>
+
+      <p><strong>4. What is alert deduplication?</strong></p>
+
+      <p>Combining repeated notifications about the same issue</p>
+
+      <p>Deleting all monitoring data</p>
+
+      <p>Increasing log volume</p>
+
+      <p><strong>5. What should happen if an on-call alert is not acknowledged?</strong></p>
+
+      <p>Ignore it indefinitely</p>
+
+      <p>Escalate according to policy</p>
+
+      <p>Delete the incident</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Notify engineers about actionable problems</li>
+<li>Sustained evaluation windows</li>
+<li>Allowed unreliability under an SLO</li>
+<li>Combining repeated notifications about the same issue</li>
+<li>Escalate according to policy</li>
+</ol>
+</details>
+
+      <h2>22. Codex Prompt — Production Alerting Implementation</h2>
+
+      <p>Act as a senior Site Reliability Engineer specializing in production alerting, AWS CloudWatch, Prometheus, Grafana, Alertmanager, Datadog, New Relic, Node.js, TypeScript, MongoDB Atlas, Redis, Kafka, BullMQ, Docker, and AWS ECS.</p>
+
+      <p>Audit my existing application and design a production-ready alerting system.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Identify critical user journeys and business services.</li>
+<li>Define availability, latency, and error-rate SLIs.</li>
+<li>Propose realistic SLO targets and error budgets.</li>
+<li>Configure actionable API error-rate alerts.</li>
+<li>Configure p95 and p99 latency alerts where appropriate.</li>
+<li>Add minimum traffic guards and evaluation windows.</li>
+<li>Configure AWS CPU, memory, and infrastructure alarms.</li>
+<li>Monitor MongoDB availability and query latency.</li>
+<li>Monitor Redis availability and memory pressure.</li>
+<li>Monitor Kafka consumer lag and BullMQ queue delays.</li>
+<li>Evaluate burn-rate alerting.</li>
+<li>Define alert severity levels and ownership.</li>
+<li>Configure notification routing through SNS, Slack, or an on-call service.</li>
+<li>Define escalation and acknowledgment policies.</li>
+<li>Implement grouping, deduplication, and maintenance silences.</li>
+<li>Include dashboard, logs, traces, and runbook links in notifications.</li>
+<li>Test alert delivery and recovery behavior.</li>
+<li>Reduce alert fatigue and false positives.</li>
+<li>Document incident response and post-incident review workflows.</li>
+<li>Deliver production architecture, configuration, Terraform where applicable, tests, and a deployment checklist.</li>
+</ol>
+
+      <p>Start with read-only inspection. Do not modify production alerts, IAM permissions, notification destinations, escalation policies, or infrastructure without explicit approval.</p>
+
+      <h2>23. Alerting Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Alerting Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Monitoring vs Alerting</td><td>P0</td></tr>
+<tr><td>3</td><td>Alert Types</td><td>P0</td></tr>
+<tr><td>4</td><td>Severity Levels</td><td>P0</td></tr>
+<tr><td>5</td><td>Threshold-Based Alerts</td><td>P0</td></tr>
+<tr><td>6</td><td>Evaluation Windows</td><td>P0</td></tr>
+<tr><td>7</td><td>CloudWatch Alarms</td><td>P0</td></tr>
+<tr><td>8</td><td>Amazon SNS Notifications</td><td>P0</td></tr>
+<tr><td>9</td><td>Prometheus Alert Rules</td><td>P0</td></tr>
+<tr><td>10</td><td>Alertmanager</td><td>P0</td></tr>
+<tr><td>11</td><td>Grafana Alerting</td><td>P0</td></tr>
+<tr><td>12</td><td>Datadog / New Relic Alerts</td><td>P1</td></tr>
+<tr><td>13</td><td>Sentry Error Alerts</td><td>P0</td></tr>
+<tr><td>14</td><td>SLI and SLO Fundamentals</td><td>P0</td></tr>
+<tr><td>15</td><td>Error Budgets</td><td>P0</td></tr>
+<tr><td>16</td><td>Burn-Rate Alerting</td><td>P0</td></tr>
+<tr><td>17</td><td>Alert Routing and Escalation</td><td>P0</td></tr>
+<tr><td>18</td><td>Alert Fatigue Reduction</td><td>P0</td></tr>
+<tr><td>19</td><td>Incident Response Runbooks</td><td>P0</td></tr>
+<tr><td>20</td><td>Production Alerting Architecture</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Monitoring tells you what is happening; alerting tells you when something important needs action. A good production alerting system detects user-impacting failures, routes notifications to the right engineer, and avoids unnecessary noise.</p>
+
+      <p>Next recommended topic: 228. Incident Management — On-Call Engineering, PagerDuty, Incident Command, Runbooks, Postmortems, and Production Recovery.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Incident Management | Engineering-App</title>
+  <title>Incident Management — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .incident-checklist ul { list-style: none; padding-left: 0; }
+    .incident-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,554 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Incident Management</h1>
+    <article class="prose">
+      <h1>228. Incident Management — Complete Developer Guide</h1>
+
+      <h2>What is Incident Management?</h2>
+
+      <p>Incident Management is the process of detecting, investigating, resolving, and preventing production problems that affect an application&#x27;s availability, performance, security, or users.</p>
+
+      <p>For example, imagine your Moviu Node.js API suddenly starts returning HTTP 503 errors. Incident Management defines who responds, how they investigate, how service is restored, and what the team learns afterward.</p>
+
+      <p>Priority: P0 — Essential for senior developers, DevOps engineers, SREs, and production system design.</p>
+
+      <h2>1. Production Incident Management Architecture</h2>
+
+      <p>Moviu users → AWS load balancer → Node.js API on ECS → MongoDB Atlas and Redis. CloudWatch, Datadog, or New Relic can alert the on-call engineer, who triages the incident, mitigates impact, verifies recovery, and resolves the incident. A post-incident review helps prevent recurrence.</p>
+
+      <p>The primary objective is to restore normal service quickly and safely, not necessarily to identify the complete root cause before taking action.</p>
+
+      <h2>2. Incident Management Lifecycle</h2>
+
+      <p><strong>1. Detection</strong></p>
+
+      <p>Monitoring detects elevated errors, outages, or abnormal behavior.</p>
+
+      <p><strong>2. Alerting and Acknowledgment</strong></p>
+
+      <p>The responsible engineer receives and acknowledges the alert.</p>
+
+      <p><strong>3. Triage</strong></p>
+
+      <p>Determine which services, users, and business operations are affected.</p>
+
+      <p><strong>4. Mitigation</strong></p>
+
+      <p>Restore service using a rollback, failover, scaling action, or targeted fix.</p>
+
+      <p><strong>5. Recovery and Verification</strong></p>
+
+      <p>Confirm the service works and important metrics have returned to acceptable levels.</p>
+
+      <p><strong>6. Post-Incident Review</strong></p>
+
+      <p>Document the timeline, contributing factors, impact, and preventive actions.</p>
+
+      <h2>3. Incident Severity Levels</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Severity</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>SEV-1</td><td>Critical outage</td><td>Entire application unavailable</td></tr>
+<tr><td>SEV-2</td><td>Major degradation</td><td>Most users cannot load Discover</td></tr>
+<tr><td>SEV-3</td><td>Partial degradation</td><td>Notifications delayed</td></tr>
+<tr><td>SEV-4</td><td>Minor operational issue</td><td>Noncritical feature intermittently fails</td></tr>
+</tbody>
+</table></div>
+
+      <p>Severity definitions vary by organization. Classify incidents primarily by customer and business impact, rather than by CPU or memory values alone.</p>
+
+      <h2>4. Incident Management Roles</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Role</th><th scope="col">Responsibility</th></tr></thead>
+<tbody>
+<tr><td>Incident Commander</td><td>Coordinates response and decisions</td></tr>
+<tr><td>Technical Lead</td><td>Directs technical investigation</td></tr>
+<tr><td>Communications Lead</td><td>Shares accurate status updates</td></tr>
+<tr><td>On-Call Engineer</td><td>Initially acknowledges and investigates</td></tr>
+<tr><td>Subject Matter Expert</td><td>Provides specialized technical help</td></tr>
+<tr><td>Scribe</td><td>Records timeline and actions</td></tr>
+</tbody>
+</table></div>
+
+      <p>For a small team, one person may cover multiple roles. During a major incident, separating coordination from debugging is especially useful.</p>
+
+      <h2>5. Incident Management vs Problem Management</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Incident Management</th><th scope="col">Problem Management</th></tr></thead>
+<tbody>
+<tr><td>Restores service</td><td>Investigates underlying causes</td></tr>
+<tr><td>Time-sensitive</td><td>Can continue after recovery</td></tr>
+<tr><td>Focuses on immediate impact</td><td>Focuses on preventing recurrence</td></tr>
+<tr><td>Example: Roll back bad deployment</td><td>Example: Fix inadequate deployment validation</td></tr>
+</tbody>
+</table></div>
+
+      <p>A rollback can resolve an incident even if the underlying defect still exists.</p>
+
+      <h2>6. Real-World Example: Moviu API Returns HTTP 503</h2>
+
+      <p>Imagine this architecture:</p>
+
+      <p>React Native app → AWS Application Load Balancer → Node.js API instances 1 and 2 → MongoDB.</p>
+
+      <p>Suddenly, users receive:</p>
+
+      <pre><code>HTTP/1.1 503 Service Unavailable</code></pre>
+
+      <p>Possible causes include unhealthy ALB targets, unavailable backend tasks, failed deployments, exhausted resources, or a misconfigured reverse proxy.</p>
+
+      <p>A 503 response alone does not identify which component failed.</p>
+
+      <h3>Example Investigation Commands</h3>
+
+      <p>Check application health:</p>
+
+      <pre><code>curl -i https://your-domain.com/health</code></pre>
+
+      <p>Check an EC2-hosted application:</p>
+
+      <pre><code>sudo systemctl status moviu-api</code></pre>
+
+      <p>Inspect recent service logs:</p>
+
+      <pre><code>sudo journalctl -u moviu-api -n 100 --no-pager</code></pre>
+
+      <p>For ECS, inspect service health and recent events:</p>
+
+      <pre><code>aws ecs describe-services \
+  --cluster moviu-cluster \
+  --services moviu-api \
+  --region ap-south-1</code></pre>
+
+      <p>Use the commands that match your actual deployment. <code>systemctl</code> applies to systemd-managed services, not every container deployment.</p>
+
+      <h2>7. Incident Response Decision Tree</h2>
+
+      <p>API returns HTTP 503 → Check ALB target health and ECS tasks → Review API errors and latency. If a deployment was recent, evaluate rollback. Otherwise, inspect CPU, memory, networking, and dependencies. Use traces and logs to investigate, then verify recovery.</p>
+
+      <p>Avoid changing several production components simultaneously unless necessary. Controlled changes make it easier to determine what restored service.</p>
+
+      <h2>8. Incident Response Metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>MTTD</td><td>Mean Time to Detect</td></tr>
+<tr><td>MTTA</td><td>Mean Time to Acknowledge</td></tr>
+<tr><td>MTTR</td><td>Mean Time to Restore/Recover, depending on definition</td></tr>
+<tr><td>Incident Duration</td><td>Time between incident start and recovery</td></tr>
+<tr><td>Change Failure Rate</td><td>Percentage of changes causing failures</td></tr>
+<tr><td>Repeat Incident Rate</td><td>Frequency of recurring incident patterns</td></tr>
+</tbody>
+</table></div>
+
+      <p>Example timeline:</p>
+
+      <h3>Example Production Incident Timeline</h3>
+
+      <ol>
+<li>10:00 — Incident starts</li>
+</ol>
+
+      <p>API error rate rises sharply.</p>
+
+      <ol>
+<li>10:02 — Alert fires</li>
+</ol>
+
+      <p>CloudWatch detects sustained errors.</p>
+
+      <ol>
+<li>10:04 — Engineer acknowledges</li>
+</ol>
+
+      <p>On-call investigation begins.</p>
+
+      <ol>
+<li>10:12 — Mitigation begins</li>
+</ol>
+
+      <p>Team rolls back a suspected bad deployment.</p>
+
+      <ol>
+<li>10:18 — Service recovers</li>
+</ol>
+
+      <p>API health and user requests return to normal.</p>
+
+      <p>For this example:</p>
+
+      <ul>
+<li>Time to detect: 2 minutes</li>
+<li>Time to acknowledge after alert: 2 minutes</li>
+<li>Time to restore: 18 minutes</li>
+</ul>
+
+      <p>These are measurements for one simulated incident, not statistical means across multiple incidents.</p>
+
+      <h2>9. Interactive Incident Response Simulator</h2>
+
+      <p>You are the on-call engineer. Choose your response to a production outage.</p>
+
+      <p>Incident Scenario 1/3</p>
+
+      <p>Simulation</p>
+
+      <h3>Production API Outage</h3>
+
+      <p>Moviu&#x27;s API returns HTTP 503 for most users. What should you do first?</p>
+
+      <p>Restart every AWS service immediately</p>
+
+      <p>Acknowledge the alert, assess impact, and inspect ALB target health</p>
+
+      <p>Delete and recreate the database</p>
+
+      <p>Evaluate Decision</p>
+
+      <h2>10. On-Call Engineering</h2>
+
+      <p>An on-call engineer is responsible for responding to production incidents during an assigned period.</p>
+
+      <p>A typical on-call system includes:</p>
+
+      <ul>
+<li>Primary and secondary responders</li>
+<li>Escalation policies</li>
+<li>Acknowledgment requirements</li>
+<li>Runbooks</li>
+<li>Incident communication channels</li>
+<li>Handover procedures</li>
+<li>Rest and workload protections</li>
+</ul>
+
+      <p>On-call schedules should be realistic and supported by reliable tooling.</p>
+
+      <h2>11. PagerDuty and Incident Escalation</h2>
+
+      <p>PagerDuty is commonly used to route alerts to responders, manage on-call schedules, and coordinate incident escalation.</p>
+
+      <p>CloudWatch alarm → Amazon SNS → PagerDuty → Primary on-call. An acknowledgment starts incident response. If the alert goes unacknowledged, escalate to the secondary on-call.</p>
+
+      <p>PagerDuty is one option; teams can also use other incident management platforms or AWS-native notification workflows.</p>
+
+      <h2>12. Incident Runbooks</h2>
+
+      <p>A runbook is a documented procedure that helps engineers diagnose and respond to known operational problems.</p>
+
+      <p>Example runbook:</p>
+
+      <h3>Runbook: Moviu API Unavailable</h3>
+
+      <p>Trigger: API health checks fail or HTTP 5xx errors increase significantly.</p>
+
+      <p>Initial investigation</p>
+
+      <ol>
+<li>Confirm the alert and affected environment.</li>
+<li>Check ALB target health.</li>
+<li>Inspect ECS task or EC2 instance status.</li>
+<li>Review recent deployments.</li>
+<li>Inspect application logs and traces.</li>
+<li>Check MongoDB and Redis connectivity.</li>
+</ol>
+
+      <p>Mitigation</p>
+
+      <p>Use the lowest-risk action supported by evidence, such as a validated rollback, restoring unhealthy tasks, or resolving a dependency outage.</p>
+
+      <p>Recovery verification</p>
+
+      <p>Confirm successful user requests, normal error rates, acceptable latency, and stable infrastructure metrics.</p>
+
+      <p>Escalation</p>
+
+      <p>Contact the incident lead if mitigation is blocked or user impact expands.</p>
+
+      <h2>13. Incident Communication</h2>
+
+      <p>During an incident, provide regular, factual updates.</p>
+
+      <p>A useful status message answers:</p>
+
+      <ul>
+<li>What is affected?</li>
+<li>When did it start?</li>
+<li>What is the current impact?</li>
+<li>What is the team doing?</li>
+<li>When is the next update?</li>
+</ul>
+
+      <h3>Example Incident Update</h3>
+
+      <p>**Production Incident Update — Moviu API**</p>
+
+      <p>**Status:** Investigating\</p>
+
+      <p>**Severity:** SEV-2\</p>
+
+      <p>**Affected service:** Movie Discovery API</p>
+
+      <p>We are investigating elevated HTTP 503 errors affecting requests to the Discover API.</p>
+
+      <p>The engineering team is checking application health, load balancer targets, and recent deployments.</p>
+
+      <p>**Current impact:** Some users may be unable to load movie listings.</p>
+
+      <p>We will share another update in 15 minutes or sooner if there is a significant change.</p>
+
+      <p>Do not claim that a cause has been confirmed until evidence supports it.</p>
+
+      <h2>14. Rollback vs Hotfix vs Failover</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Strategy</th><th scope="col">When to Use</th><th scope="col">Main Risk</th></tr></thead>
+<tbody>
+<tr><td>Rollback</td><td>Recent deployment caused failure</td><td>Compatibility with data/schema changes</td></tr>
+<tr><td>Hotfix</td><td>Small, understood defect</td><td>Introducing additional changes</td></tr>
+<tr><td>Failover</td><td>Healthy standby is available</td><td>Data consistency or failover readiness</td></tr>
+<tr><td>Scale Out</td><td>Capacity is insufficient</td><td>Does not solve logical defects</td></tr>
+<tr><td>Restart</td><td>Process is unhealthy</td><td>Temporary recovery without root-cause resolution</td></tr>
+<tr><td>Feature Flag</td><td>Faulty feature can be isolated</td><td>Flag dependencies and incomplete isolation</td></tr>
+</tbody>
+</table></div>
+
+      <p>The fastest action is not always the safest. Prefer a mitigation with a clear rollback or recovery path.</p>
+
+      <h2>15. Post-Incident Review (Postmortem)</h2>
+
+      <p>A postmortem documents what happened and how to improve the system.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Section</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Summary</td><td>Discover API outage</td></tr>
+<tr><td>Severity</td><td>SEV-2</td></tr>
+<tr><td>Start time</td><td>10:00</td></tr>
+<tr><td>Recovery time</td><td>10:18</td></tr>
+<tr><td>Duration</td><td>18 minutes</td></tr>
+<tr><td>Impact</td><td>Discover requests returned 503</td></tr>
+<tr><td>Trigger</td><td>Deployment introduced an application startup failure</td></tr>
+<tr><td>Detection</td><td>CloudWatch alarm</td></tr>
+<tr><td>Mitigation</td><td>Rollback</td></tr>
+<tr><td>Contributing factors</td><td>Insufficient deployment health validation</td></tr>
+<tr><td>Follow-up</td><td>Improve canary checks and rollback automation</td></tr>
+</tbody>
+</table></div>
+
+      <p>A good review focuses on system improvements and contributing conditions rather than blaming individuals.</p>
+
+      <h2>16. Incident Management Metrics Dashboard</h2>
+
+      <h3>Production Incident Overview</h3>
+
+      <p>Illustrative monthly incident metrics</p>
+
+      <p>Incidents</p>
+
+      <p><strong>12</strong></p>
+
+      <p>Mean time to detect</p>
+
+      <p><strong>3 min</strong></p>
+
+      <p>Mean time to restore</p>
+
+      <p><strong>24 min</strong></p>
+
+      <p>Repeat incidents</p>
+
+      <p><strong>2</strong></p>
+
+      <p>0246Week 1Week 2Week 3Week 4</p>
+
+      <p>Sample data only; no production incident records were accessed.</p>
+
+      <h2>17. Incident Management Tools</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Tool</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Amazon CloudWatch</td><td>AWS monitoring and alarms</td></tr>
+<tr><td>PagerDuty</td><td>On-call schedules and escalation</td></tr>
+<tr><td>Opsgenie / Jira Service Management</td><td>Alerting and incident workflows</td></tr>
+<tr><td>Datadog</td><td>Observability and incident investigation</td></tr>
+<tr><td>New Relic</td><td>APM and incident investigation</td></tr>
+<tr><td>Sentry</td><td>Application error investigation</td></tr>
+<tr><td>Grafana</td><td>Dashboards and alerting</td></tr>
+<tr><td>Slack / Microsoft Teams</td><td>Team communication</td></tr>
+<tr><td>Jira / GitHub Issues</td><td>Follow-up action tracking</td></tr>
+<tr><td>AWS Systems Manager</td><td>Operational automation and runbooks</td></tr>
+</tbody>
+</table></div>
+
+      <h2>18. Incident Management Best Practices</h2>
+
+      <ul>
+<li>Prioritize user impact and service restoration.</li>
+<li>Assign a clear incident owner.</li>
+<li>Keep a timestamped incident timeline.</li>
+<li>Make one controlled mitigation at a time where practical.</li>
+<li>Communicate regularly without speculation.</li>
+<li>Verify recovery from the user&#x27;s perspective.</li>
+<li>Document the incident and contributing factors.</li>
+<li>Assign owners and deadlines to preventive actions.</li>
+<li>Test recovery procedures before emergencies.</li>
+<li>Review recurring incidents and improve automation.</li>
+</ul>
+
+      <h2>19. Production Incident Management Checklist</h2>
+
+      <p>Incident Readiness Checklist</p>
+
+      <form class="incident-checklist" aria-label="Incident readiness checklist">
+<ul>
+<li><label><input type="checkbox"> Incident severity levels defined</label></li>
+<li><label><input type="checkbox"> Primary on-call assigned</label></li>
+<li><label><input type="checkbox"> Secondary on-call assigned</label></li>
+<li><label><input type="checkbox"> Escalation policy documented</label></li>
+<li><label><input type="checkbox"> CloudWatch or observability alerts configured</label></li>
+<li><label><input type="checkbox"> Alert acknowledgment tested</label></li>
+<li><label><input type="checkbox"> Incident communication channel defined</label></li>
+<li><label><input type="checkbox"> Incident Commander role defined</label></li>
+<li><label><input type="checkbox"> Critical service runbooks created</label></li>
+<li><label><input type="checkbox"> ALB health investigation documented</label></li>
+<li><label><input type="checkbox"> EC2/ECS troubleshooting documented</label></li>
+<li><label><input type="checkbox"> Database failure runbook created</label></li>
+<li><label><input type="checkbox"> Rollback procedure tested</label></li>
+<li><label><input type="checkbox"> Failover procedure reviewed</label></li>
+<li><label><input type="checkbox"> Incident timeline template prepared</label></li>
+<li><label><input type="checkbox"> Recovery verification criteria defined</label></li>
+<li><label><input type="checkbox"> Stakeholder communication process defined</label></li>
+<li><label><input type="checkbox"> Postmortem template prepared</label></li>
+<li><label><input type="checkbox"> Follow-up ownership established</label></li>
+<li><label><input type="checkbox"> Incident response drill completed</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <p>Self-assessment only; no production incident management configuration has been inspected.</p>
+
+      <h2>20. Incident Management Knowledge Check</h2>
+
+      <p><strong>1. What is the first priority during a production incident?</strong></p>
+
+      <p>Restore service safely</p>
+
+      <p>Write a complete root-cause report</p>
+
+      <p>Rewrite the entire application</p>
+
+      <p><strong>2. What does an Incident Commander do?</strong></p>
+
+      <p>Only writes code</p>
+
+      <p>Coordinates the incident response</p>
+
+      <p>Deletes application logs</p>
+
+      <p><strong>3. What is a runbook?</strong></p>
+
+      <p>A database index</p>
+
+      <p>A deployment artifact</p>
+
+      <p>A documented operational procedure</p>
+
+      <p><strong>4. What is a postmortem used for?</strong></p>
+
+      <p>Learning from incidents and preventing recurrence</p>
+
+      <p>Replacing production monitoring</p>
+
+      <p>Creating user passwords</p>
+
+      <p><strong>5. What should happen after a health endpoint returns 200?</strong></p>
+
+      <p>Immediately delete the incident</p>
+
+      <p>Verify real user traffic and system stability</p>
+
+      <p>Ignore all remaining alerts</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Restore service safely</li>
+<li>Coordinates the incident response</li>
+<li>A documented operational procedure</li>
+<li>Learning from incidents and preventing recurrence</li>
+<li>Verify real user traffic and system stability</li>
+</ol>
+</details>
+
+      <h2>21. Codex Prompt — Production Incident Management</h2>
+
+      <p>Act as a senior AWS Site Reliability Engineer and Incident Commander specializing in Node.js, TypeScript, AWS EC2, ECS Fargate, Application Load Balancers, CloudWatch, MongoDB Atlas, Redis, Kafka, BullMQ, Terraform, and production incident management.</p>
+
+      <p>Audit my application and create a production-ready incident management framework.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Identify critical application services and dependencies.</li>
+<li>Define incident severity levels based on user impact.</li>
+<li>Establish incident roles and responsibilities.</li>
+<li>Define primary and secondary on-call escalation.</li>
+<li>Review existing monitoring and alerting coverage.</li>
+<li>Create runbooks for API outages and HTTP 503 errors.</li>
+<li>Create runbooks for ALB target health failures.</li>
+<li>Create runbooks for EC2 and ECS task failures.</li>
+<li>Create runbooks for MongoDB connectivity issues.</li>
+<li>Create runbooks for Redis outages.</li>
+<li>Create runbooks for Kafka and BullMQ processing failures.</li>
+<li>Document rollback and failover procedures.</li>
+<li>Define safe mitigation and recovery verification steps.</li>
+<li>Create incident communication templates.</li>
+<li>Define incident timeline and evidence collection.</li>
+<li>Establish MTTD, MTTA, and MTTR measurement.</li>
+<li>Create a blameless postmortem template.</li>
+<li>Define preventive action ownership and tracking.</li>
+<li>Design a controlled incident response simulation.</li>
+<li>Deliver runbooks, architecture diagrams, checklists, and an incident readiness report.</li>
+</ol>
+
+      <p>Start with read-only inspection. Do not restart services, roll back deployments, modify production infrastructure, or change alert routing without explicit approval.</p>
+
+      <h2>22. Incident Management Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Incident Management Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Incident Lifecycle</td><td>P0</td></tr>
+<tr><td>3</td><td>Severity Classification</td><td>P0</td></tr>
+<tr><td>4</td><td>Incident Roles</td><td>P0</td></tr>
+<tr><td>5</td><td>Monitoring and Detection</td><td>P0</td></tr>
+<tr><td>6</td><td>Alert Acknowledgment</td><td>P0</td></tr>
+<tr><td>7</td><td>On-Call Engineering</td><td>P0</td></tr>
+<tr><td>8</td><td>PagerDuty and Escalation</td><td>P0</td></tr>
+<tr><td>9</td><td>Incident Triage</td><td>P0</td></tr>
+<tr><td>10</td><td>CloudWatch Investigation</td><td>P0</td></tr>
+<tr><td>11</td><td>ALB / ECS Incident Diagnosis</td><td>P0</td></tr>
+<tr><td>12</td><td>Database Incident Response</td><td>P0</td></tr>
+<tr><td>13</td><td>Rollback Strategies</td><td>P0</td></tr>
+<tr><td>14</td><td>Failover and Recovery</td><td>P0</td></tr>
+<tr><td>15</td><td>Incident Communication</td><td>P0</td></tr>
+<tr><td>16</td><td>Runbook Development</td><td>P0</td></tr>
+<tr><td>17</td><td>MTTR and Reliability Metrics</td><td>P0</td></tr>
+<tr><td>18</td><td>Postmortems</td><td>P0</td></tr>
+<tr><td>19</td><td>Game Days and Incident Drills</td><td>P0</td></tr>
+<tr><td>20</td><td>Production Incident Management Architecture</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Incident Management ensures that when production fails, engineers know who responds, how to investigate, how to restore service, and how to prevent the same failure from happening again.</p>
+
+      <p>Next recommended topic: 229. Chaos Engineering — Fault Injection, AWS Failure Simulations, Resilience Testing, and Disaster Recovery Drills.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Prometheus | Engineering-App</title>
+  <title>Prometheus — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose summary { cursor: pointer; }
+    .prometheus-checklist ul { list-style: none; padding-left: 0; }
+    .prometheus-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +22,642 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Prometheus</h1>
+    <article class="prose">
+      <h1>219. Prometheus — Complete Developer Guide</h1>
+
+      <h2>What is Prometheus?</h2>
+
+      <p>Prometheus is an open-source monitoring system that collects, stores, and queries numerical metrics from applications and infrastructure.</p>
+
+      <p>For example, Prometheus can monitor your Moviu Node.js API&#x27;s request rate, error rate, response time, CPU usage, memory consumption, and Redis performance.</p>
+
+      <p>Priority: P0 — Essential for production monitoring, microservices, Docker, Kubernetes, Node.js, and AWS infrastructure.</p>
+
+      <h2>1. How Prometheus Works</h2>
+
+      <p>Prometheus primarily uses a pull-based model: it periodically requests metrics from configured endpoints and stores them as time-series data.</p>
+
+      <p>React Native App → Node.js API → MongoDB Atlas / Redis. Prometheus scrapes the API metrics endpoint, Node Exporter, and Redis Exporter. Its time-series database feeds Grafana, while alert rules pass through Alertmanager to email, chat, or an on-call pager.</p>
+
+      <p>Prometheus is especially useful for answering questions such as:</p>
+
+      <ul>
+<li>How many API requests are arriving per second?</li>
+<li>Is the API error rate increasing?</li>
+<li>What is the p95 response latency?</li>
+<li>Is memory usage growing?</li>
+<li>Are Redis operations becoming slower?</li>
+<li>Should we scale our application?</li>
+</ul>
+
+      <h2>2. Prometheus vs OpenTelemetry vs Grafana</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technology</th><th scope="col">Responsibility</th></tr></thead>
+<tbody>
+<tr><td>Prometheus</td><td>Collects, stores, and queries metrics</td></tr>
+<tr><td>OpenTelemetry</td><td>Instruments and exports telemetry</td></tr>
+<tr><td>Grafana</td><td>Visualizes metrics and other observability data</td></tr>
+<tr><td>Alertmanager</td><td>Routes, groups, and deduplicates alerts</td></tr>
+<tr><td>CloudWatch</td><td>AWS-managed monitoring and alerting</td></tr>
+</tbody>
+</table></div>
+
+      <p>Prometheus and OpenTelemetry can work together. You do not necessarily need to choose one over the other.</p>
+
+      <h2>3. Four Main Prometheus Metric Types</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric Type</th><th scope="col">Purpose</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Counter</td><td>Tracks cumulative events</td><td>Total HTTP requests</td></tr>
+<tr><td>Gauge</td><td>Tracks values that rise or fall</td><td>Active connections</td></tr>
+<tr><td>Histogram</td><td>Records distributions in buckets</td><td>API latency</td></tr>
+<tr><td>Summary</td><td>Records observations and optional quantiles</td><td>Request duration quantiles</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Counter</h3>
+
+      <pre><code>http_requests_total 15000</code></pre>
+
+      <h3>Gauge</h3>
+
+      <pre><code>active_connections 125</code></pre>
+
+      <h3>Histogram</h3>
+
+      <pre><code>http_request_duration_seconds_bucket{le=&quot;0.1&quot;} 450
+http_request_duration_seconds_bucket{le=&quot;0.5&quot;} 920
+http_request_duration_seconds_bucket{le=&quot;+Inf&quot;} 1000
+http_request_duration_seconds_count 1000</code></pre>
+
+      <p>The bucket values are cumulative.</p>
+
+      <p>For latency monitoring across multiple instances, histograms are often preferable to summaries with client-calculated quantiles.</p>
+
+      <h2>4. Prometheus Architecture Components</h2>
+
+      <p>Prometheus Server</p>
+
+      <p>Scrapes endpoints, stores time series, and evaluates queries and alert rules.</p>
+
+      <p>Exporters</p>
+
+      <p>Expose metrics for systems such as Redis, Linux hosts, and databases.</p>
+
+      <p>Time-Series Database (TSDB)</p>
+
+      <p>Stores timestamped metric samples and their labels.</p>
+
+      <p>Alertmanager</p>
+
+      <p>Handles alert grouping, silencing, routing, and notifications.</p>
+
+      <h2>5. Install Prometheus Using Docker</h2>
+
+      <p>For local practice, create a <code>prometheus.yml</code> file:</p>
+
+      <pre><code>global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: &quot;moviu-api&quot;
+    static_configs:
+      - targets: [&quot;host.docker.internal:3000&quot;]</code></pre>
+
+      <p>Then start Prometheus:</p>
+
+      <pre><code>docker run -d \
+  --name prometheus \
+  -p 9090:9090 \
+  -v &quot;$PWD/prometheus.yml:/etc/prometheus/prometheus.yml:ro&quot; \
+  prom/prometheus</code></pre>
+
+      <p>Open:</p>
+
+      <p><code>http://localhost:9090</code></p>
+
+      <p>On Docker Desktop for macOS, <code>host.docker.internal</code> commonly resolves to the host machine.</p>
+
+      <p>For production, pin the container image version or digest, persist TSDB storage, and restrict network access.</p>
+
+      <h2>6. Implement Prometheus Metrics in Node.js</h2>
+
+      <p>Install the library:</p>
+
+      <pre><code>npm install prom-client</code></pre>
+
+      <p>Create <code>src/metrics.ts</code>:</p>
+
+      <pre><code>import client from &quot;prom-client&quot;;
+
+export const register = new client.Registry();
+
+client.collectDefaultMetrics({
+  register,
+  prefix: &quot;moviu_&quot;,
+});
+
+export const requestCounter = new client.Counter({
+  name: &quot;http_requests_total&quot;,
+  help: &quot;Total HTTP requests&quot;,
+  labelNames: [&quot;method&quot;, &quot;route&quot;, &quot;status_code&quot;],
+  registers: [register],
+});
+
+export const requestDuration = new client.Histogram({
+  name: &quot;http_request_duration_seconds&quot;,
+  help: &quot;HTTP request duration in seconds&quot;,
+  labelNames: [&quot;method&quot;, &quot;route&quot;, &quot;status_code&quot;],
+  buckets: [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5],
+  registers: [register],
+});</code></pre>
+
+      <p>This records request counts and duration distributions.</p>
+
+      <h2>7. Express Metrics Endpoint</h2>
+
+      <pre><code>import express from &quot;express&quot;;
+import {
+  register,
+  requestCounter,
+  requestDuration,
+} from &quot;./metrics&quot;;
+
+const app = express();
+
+app.get(&quot;/movies&quot;, (_req, res) =&gt; {
+  res.json({ movies: [] });
+});
+
+app.use((req, res, next) =&gt; {
+  const end = requestDuration.startTimer();
+
+  res.on(&quot;finish&quot;, () =&gt; {
+    const labels = {
+      method: req.method,
+      route: req.route?.path ?? &quot;unmatched&quot;,
+      status_code: String(res.statusCode),
+    };
+
+    requestCounter.inc(labels);
+    end(labels);
+  });
+
+  next();
+});
+
+app.get(&quot;/metrics&quot;, async (_req, res) =&gt; {
+  res.setHeader(&quot;Content-Type&quot;, register.contentType);
+  res.end(await register.metrics());
+});</code></pre>
+
+      <p>For accurate instrumentation, register the metrics middleware before application routes. The ordering above illustrates the endpoint but would miss requests handled by the earlier <code>/movies</code> route.</p>
+
+      <p>A better application setup is to install the middleware first, register your application routes next, and register <code>/metrics</code> separately with appropriate access restrictions.</p>
+
+      <h2>8. Prometheus Metrics Format</h2>
+
+      <p>A metrics endpoint may expose:</p>
+
+      <pre><code># HELP http_requests_total Total HTTP requests
+# TYPE http_requests_total counter
+
+http_requests_total{
+  method=&quot;GET&quot;,
+  route=&quot;/movies&quot;,
+  status_code=&quot;200&quot;
+} 1250</code></pre>
+
+      <p>The actual Prometheus exposition format uses one metric sample per line, so the label set would appear on a single line:</p>
+
+      <pre><code>http_requests_total{method=&quot;GET&quot;,route=&quot;/movies&quot;,status_code=&quot;200&quot;} 1250</code></pre>
+
+      <p>Prometheus periodically scrapes this endpoint.</p>
+
+      <h2>9. PromQL — Prometheus Query Language</h2>
+
+      <p>PromQL lets you query and aggregate time-series metrics.</p>
+
+      <h3>Total requests</h3>
+
+      <pre><code>sum(http_requests_total)</code></pre>
+
+      <h3>Requests per second</h3>
+
+      <pre><code>sum(rate(http_requests_total[5m]))</code></pre>
+
+      <h3>HTTP 5xx error rate</h3>
+
+      <pre><code>100 *
+sum(rate(http_requests_total{status_code=~&quot;5..&quot;}[5m]))
+/
+clamp_min(sum(rate(http_requests_total[5m])), 1e-9)</code></pre>
+
+      <h3>p95 latency</h3>
+
+      <pre><code>histogram_quantile(
+  0.95,
+  sum by (le) (
+    rate(http_request_duration_seconds_bucket[5m])
+  )
+)</code></pre>
+
+      <h3>Memory usage</h3>
+
+      <pre><code>moviu_process_resident_memory_bytes</code></pre>
+
+      <p>The exact process metric name depends on your instrumentation and prefix configuration.</p>
+
+      <h2>10. Interactive Prometheus Query Simulator</h2>
+
+      <p>This example shows a PromQL query and its hypothetical result.</p>
+
+      <p>PromQL Practice Lab</p>
+
+      <p>Example queries</p>
+
+      <p>Requests per second</p>
+
+      <p>5xx error rate</p>
+
+      <p>p95 latency</p>
+
+      <p>Target availability</p>
+
+      <p>PromQL expression</p>
+
+      <p><code>sum(rate(http_requests_total[5m]))</code></p>
+
+      <p>Example result</p>
+
+      <p><strong>850</strong></p>
+
+      <p>requests/sec</p>
+
+      <p>Average request rate over the last five minutes.</p>
+
+      <p>Illustrative results only. No live Prometheus server is connected.</p>
+
+      <h2>11. Understanding Prometheus Labels</h2>
+
+      <p>Labels add dimensions to metrics.</p>
+
+      <pre><code>http_requests_total{
+  method=&quot;GET&quot;,
+  route=&quot;/movies&quot;,
+  status_code=&quot;200&quot;
+}</code></pre>
+
+      <p>These allow queries such as:</p>
+
+      <pre><code>sum by (route) (
+  rate(http_requests_total[5m])
+)</code></pre>
+
+      <p>Avoid high-cardinality labels such as unique user IDs, request IDs, session tokens, or arbitrary URLs.</p>
+
+      <p>A large number of unique label combinations can consume substantial memory and storage.</p>
+
+      <h2>12. Prometheus Exporters</h2>
+
+      <p>Exporters expose metrics from systems that do not natively provide Prometheus-format metrics.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Exporter</th><th scope="col">Monitors</th></tr></thead>
+<tbody>
+<tr><td>Node Exporter</td><td>Linux host CPU, memory, disk, network</td></tr>
+<tr><td>Redis Exporter</td><td>Redis memory, clients, commands, cache behavior</td></tr>
+<tr><td>Blackbox Exporter</td><td>HTTP, TCP, DNS, and other probes</td></tr>
+<tr><td>MongoDB Exporter</td><td>Supported MongoDB server metrics</td></tr>
+<tr><td>Kafka Exporter</td><td>Kafka consumer and broker-related metrics</td></tr>
+<tr><td>cAdvisor</td><td>Container resource usage</td></tr>
+</tbody>
+</table></div>
+
+      <p>For MongoDB Atlas, use an Atlas-supported monitoring integration or exporter configuration rather than assuming a generic exporter can access all managed-service metrics.</p>
+
+      <h2>13. Prometheus + Grafana</h2>
+
+      <p>Prometheus stores metrics. Grafana visualizes them.</p>
+
+      <p>Node.js API, Redis Exporter, and Node Exporter → Prometheus → Grafana dashboards for API, Redis, and infrastructure metrics.</p>
+
+      <p>A production dashboard might show:</p>
+
+      <p>Example Moviu API Dashboard</p>
+
+      <p>Request rate</p>
+
+      <p><strong>850</strong></p>
+
+      <p>RPS</p>
+
+      <p>5xx error rate</p>
+
+      <p><strong>2.4</strong></p>
+
+      <p>%</p>
+
+      <p>p95 latency</p>
+
+      <p><strong>420</strong></p>
+
+      <p>ms</p>
+
+      <p>CPU usage</p>
+
+      <p><strong>68</strong></p>
+
+      <p>%</p>
+
+      <p>Example request rate over time</p>
+
+      <p>Illustrative data, not live monitoring</p>
+
+      <p>2004006008001K10:0010:0510:1010:1510:2010:2510:30</p>
+
+      <p>Illustrative dashboard. Real Grafana panels should be backed by Prometheus queries.</p>
+
+      <h2>14. Prometheus Alerting Rules</h2>
+
+      <p>Prometheus evaluates alert rules and sends firing alerts to Alertmanager.</p>
+
+      <p>Example:</p>
+
+      <pre><code>groups:
+  - name: moviu-api-alerts
+    rules:
+      - alert: HighAPIErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{status_code=~&quot;5..&quot;}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total[5m])), 1e-9)
+          ) &gt; 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: &quot;API error rate exceeds 5%&quot;</code></pre>
+
+      <p>This rule checks whether the calculated error ratio stays above 5% for five minutes.</p>
+
+      <p>In production, consider minimum-traffic conditions to avoid misleading alerts when very few requests occur.</p>
+
+      <h2>15. Prometheus Alertmanager</h2>
+
+      <p>Prometheus alert rules → Alertmanager groups, deduplicates, and routes notifications → Email, Slack / Teams, or on-call pager.</p>
+
+      <p>Alertmanager handles notification routing, grouping, inhibition, and silencing.</p>
+
+      <p>Prometheus evaluates the conditions; Alertmanager manages delivery.</p>
+
+      <h2>16. Interactive Alerting Simulator</h2>
+
+      <p>Prometheus Alert Rule Lab</p>
+
+      <p>5xx error rate</p>
+
+      <p>2%</p>
+
+      <p>Minutes above threshold</p>
+
+      <p>3 min</p>
+
+      <p>Requests per minute</p>
+
+      <p>500</p>
+
+      <p>No firing alert</p>
+
+      <p>The illustrative alert conditions have not all been met.</p>
+
+      <p>Educational simulation. The minimum-traffic guard is an additional example policy, not included in the earlier YAML rule.</p>
+
+      <h2>17. Prometheus with Docker Compose</h2>
+
+      <p>A simple local monitoring stack:</p>
+
+      <pre><code>services:
+  prometheus:
+    image: prom/prometheus:v3.0.0
+    ports:
+      - &quot;9090:9090&quot;
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    ports:
+      - &quot;3001:3000&quot;
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+volumes:
+  prometheus-data:
+  grafana-data:</code></pre>
+
+      <p>The versions are illustrative rather than claims about current releases. Review and pin approved versions before deploying.</p>
+
+      <p>Configure Grafana authentication and avoid exposing the monitoring stack publicly.</p>
+
+      <h2>18. Prometheus in Kubernetes</h2>
+
+      <p>For Kubernetes, a common approach is Prometheus Operator or the <code>kube-prometheus-stack</code> Helm chart.</p>
+
+      <p>Kubernetes application pods expose metrics endpoints. Prometheus Operator manages Prometheus, which feeds Grafana and Alertmanager.</p>
+
+      <p>The Operator helps manage Prometheus instances and scrape configurations using Kubernetes custom resources.</p>
+
+      <p>For larger deployments, plan retention, persistent volumes, high availability, and remote storage.</p>
+
+      <h2>19. Prometheus on AWS ECS Fargate</h2>
+
+      <p>Prometheus can monitor ECS workloads, but dynamic service discovery requires planning.</p>
+
+      <p>ECS Fargate application metrics endpoints → Target discovery / collector → Prometheus or compatible backend → Grafana and alerting.</p>
+
+      <p>For AWS, you can evaluate:</p>
+
+      <ul>
+<li>Self-managed Prometheus</li>
+<li>Amazon Managed Service for Prometheus</li>
+<li>OpenTelemetry Collector or ADOT-based metrics pipelines</li>
+<li>Amazon Managed Grafana or self-managed Grafana</li>
+</ul>
+
+      <p>For ECS Fargate, a Collector-based architecture can simplify telemetry export compared with maintaining static scrape targets for changing tasks.</p>
+
+      <h2>20. Prometheus Security Best Practices</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Control</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Private metrics endpoints</td><td>Prevent unauthorized metric access</td></tr>
+<tr><td>Network segmentation</td><td>Restrict scrape and query traffic</td></tr>
+<tr><td>TLS and authentication</td><td>Protect connections where supported</td></tr>
+<tr><td>Least-privilege access</td><td>Restrict administrative actions</td></tr>
+<tr><td>Low-cardinality labels</td><td>Prevent resource exhaustion</td></tr>
+<tr><td>Retention limits</td><td>Control storage growth</td></tr>
+<tr><td>Persistent storage</td><td>Preserve metrics across restarts</td></tr>
+<tr><td>Resource limits</td><td>Protect Prometheus availability</td></tr>
+<tr><td>Alert rule review</td><td>Reduce noisy or misleading alerts</td></tr>
+<tr><td>Monitoring the monitor</td><td>Detect failed scrapes and ingestion</td></tr>
+</tbody>
+</table></div>
+
+      <p>Do not expose Prometheus administrative endpoints or metrics containing sensitive operational information to the public internet.</p>
+
+      <h2>21. Production Prometheus Checklist</h2>
+
+      <p>Prometheus Production Checklist</p>
+
+      <form class="prometheus-checklist" aria-label="Prometheus production checklist">
+<ul>
+<li><label><input type="checkbox"> Node.js application metrics exposed</label></li>
+<li><label><input type="checkbox"> Metrics endpoint access restricted</label></li>
+<li><label><input type="checkbox"> HTTP request counters implemented</label></li>
+<li><label><input type="checkbox"> Latency histograms implemented</label></li>
+<li><label><input type="checkbox"> Prometheus scrape targets configured</label></li>
+<li><label><input type="checkbox"> Scrape health monitored</label></li>
+<li><label><input type="checkbox"> Low-cardinality label policy enforced</label></li>
+<li><label><input type="checkbox"> Redis and infrastructure metrics collected</label></li>
+<li><label><input type="checkbox"> MongoDB monitoring integrated</label></li>
+<li><label><input type="checkbox"> PromQL queries validated</label></li>
+<li><label><input type="checkbox"> Grafana dashboards configured</label></li>
+<li><label><input type="checkbox"> Error-rate alerts configured</label></li>
+<li><label><input type="checkbox"> Latency alerts configured</label></li>
+<li><label><input type="checkbox"> Alertmanager routing configured</label></li>
+<li><label><input type="checkbox"> Persistent TSDB storage configured</label></li>
+<li><label><input type="checkbox"> Retention and capacity planned</label></li>
+<li><label><input type="checkbox"> Prometheus itself monitored</label></li>
+<li><label><input type="checkbox"> AWS ECS/EKS integration tested</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <p>Self-assessment only; no Prometheus server or production infrastructure has been inspected.</p>
+
+      <h2>22. Prometheus Knowledge Check</h2>
+
+      <p><strong>1. What is Prometheus primarily used for?</strong></p>
+
+      <p>Metrics monitoring and querying</p>
+
+      <p>Source code compilation</p>
+
+      <p>Image generation</p>
+
+      <p><strong>2. What is PromQL?</strong></p>
+
+      <p>A Docker image format</p>
+
+      <p>Prometheus Query Language</p>
+
+      <p>An authentication protocol</p>
+
+      <p><strong>3. Which metric type is appropriate for request duration distributions?</strong></p>
+
+      <p>Gauge only</p>
+
+      <p>Counter only</p>
+
+      <p>Histogram</p>
+
+      <p><strong>4. What does Alertmanager do?</strong></p>
+
+      <p>Routes and groups alert notifications</p>
+
+      <p>Stores application source code</p>
+
+      <p>Runs MongoDB queries</p>
+
+      <p><strong>5. Why avoid user IDs as Prometheus labels?</strong></p>
+
+      <p>They improve database encryption</p>
+
+      <p>They create excessive cardinality</p>
+
+      <p>They disable CPU monitoring</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Metrics monitoring and querying</li>
+<li>Prometheus Query Language</li>
+<li>Histogram</li>
+<li>Routes and groups alert notifications</li>
+<li>They create excessive cardinality</li>
+</ol>
+</details>
+
+      <h2>23. Codex Prompt — Production Prometheus Implementation</h2>
+
+      <p>Act as a senior Site Reliability Engineer specializing in Prometheus, PromQL, Grafana, Node.js, TypeScript, Redis, MongoDB Atlas, Kafka, BullMQ, Docker, Kubernetes, AWS ECS Fargate, and OpenTelemetry.</p>
+
+      <p>Audit my application and design a production-grade Prometheus monitoring architecture.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Inventory existing application and infrastructure metrics.</li>
+<li>Implement Node.js Prometheus instrumentation.</li>
+<li>Add HTTP request counters and latency histograms.</li>
+<li>Expose a secure metrics endpoint.</li>
+<li>Define low-cardinality metric labels.</li>
+<li>Configure Prometheus scrape targets.</li>
+<li>Review Redis, MongoDB, and host exporters.</li>
+<li>Monitor Node.js event loop delay, CPU, and memory.</li>
+<li>Monitor Kafka consumer lag and BullMQ job backlog where applicable.</li>
+<li>Write PromQL queries for RPS, errors, and p95/p99 latency.</li>
+<li>Design Grafana dashboards.</li>
+<li>Create actionable alerting rules.</li>
+<li>Configure Alertmanager routing.</li>
+<li>Review Prometheus storage, retention, and persistence.</li>
+<li>Secure monitoring endpoints and administrative access.</li>
+<li>Review Docker and Kubernetes deployment options.</li>
+<li>Evaluate Amazon Managed Service for Prometheus.</li>
+<li>Design AWS ECS Fargate metrics collection.</li>
+<li>Estimate monitoring resource requirements and costs.</li>
+<li>Deliver production code, configurations, architecture, tests, and checklist.</li>
+</ol>
+
+      <p>Begin with read-only inspection. Do not change production infrastructure, monitoring endpoints, IAM roles, or alerting destinations without explicit approval.</p>
+
+      <h2>24. Prometheus Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Prometheus Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Pull-Based Monitoring</td><td>P0</td></tr>
+<tr><td>3</td><td>Time-Series Database</td><td>P0</td></tr>
+<tr><td>4</td><td>Counters</td><td>P0</td></tr>
+<tr><td>5</td><td>Gauges</td><td>P0</td></tr>
+<tr><td>6</td><td>Histograms</td><td>P0</td></tr>
+<tr><td>7</td><td>Summaries</td><td>P1</td></tr>
+<tr><td>8</td><td>Prometheus Labels</td><td>P0</td></tr>
+<tr><td>9</td><td>PromQL</td><td>P0</td></tr>
+<tr><td>10</td><td>Node.js Instrumentation</td><td>P0</td></tr>
+<tr><td>11</td><td>Prometheus Exporters</td><td>P0</td></tr>
+<tr><td>12</td><td>Grafana Dashboards</td><td>P0</td></tr>
+<tr><td>13</td><td>Alerting Rules</td><td>P0</td></tr>
+<tr><td>14</td><td>Alertmanager</td><td>P0</td></tr>
+<tr><td>15</td><td>Docker Monitoring</td><td>P0</td></tr>
+<tr><td>16</td><td>Kubernetes Monitoring</td><td>P0</td></tr>
+<tr><td>17</td><td>AWS ECS Metrics</td><td>P0</td></tr>
+<tr><td>18</td><td>OpenTelemetry Integration</td><td>P0</td></tr>
+<tr><td>19</td><td>Security and Cardinality</td><td>P0</td></tr>
+<tr><td>20</td><td>Production Prometheus Architecture</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: Prometheus is a powerful time-series monitoring system that helps you measure application health, query performance data using PromQL, and detect production problems through alerting.</p>
+
+      <p>Next recommended topic: 220. Grafana — Production Dashboards, Prometheus Data Sources, Alerting, Loki, Tempo, and Unified Observability.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

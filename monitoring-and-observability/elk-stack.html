@@ -3,9 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ELK Stack | Engineering-App</title>
+  <title>ELK Stack — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+    .elk-checklist ul { list-style: none; padding-left: 0; }
+    .elk-checklist input { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +23,615 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>ELK Stack</h1>
+    <article class="prose">
+      <h1>221. ELK Stack — Complete Developer Guide</h1>
+
+      <h2>What is the ELK Stack?</h2>
+
+      <p>ELK Stack is a centralized logging and log analytics solution consisting of three technologies:</p>
+
+      <ul>
+<li>Elasticsearch — Stores, indexes, and searches logs.</li>
+<li>Logstash — Collects, processes, transforms, and forwards logs.</li>
+<li>Kibana — Visualizes logs, creates dashboards, and helps investigate errors.</li>
+</ul>
+
+      <p>ELK is commonly used for production debugging, security monitoring, application analytics, and incident investigation.</p>
+
+      <p>Priority: P0 for centralized logging knowledge; P1 for adopting the full ELK Stack, depending on application scale, operational costs, and existing AWS monitoring infrastructure.</p>
+
+      <h2>1. ELK Stack Production Architecture</h2>
+
+      <p>React Native App → Node.js API and Movie Service → MongoDB Atlas / Redis. The API, services, and Kafka / BullMQ workers emit structured JSON logs → Filebeat, Elastic Agent, or Fluent Bit → Logstash → Elasticsearch → Kibana dashboards, search, and alerts.</p>
+
+      <p>This is one possible ELK architecture. Logstash is optional: agents can also send logs directly to Elasticsearch or another supported ingestion endpoint.</p>
+
+      <h2>2. How ELK Works — Step by Step</h2>
+
+      <p>Imagine a user opens the Discover screen and the Node.js API encounters a MongoDB timeout.</p>
+
+      <p>GET /discover → HTTP 500 → JSON error log → Forward the log → Parse and transform → Index in Elasticsearch → Search matching documents.</p>
+
+      <p>Instead of SSH-ing into individual servers and reading local log files, developers can investigate logs centrally in Kibana.</p>
+
+      <h2>3. ELK Components Explained</h2>
+
+      <p><a href="https://images.openai.com/static-rsc-4/J3LeZwaGHaFA2zBmB7S6JtO-OCP0zJYAy2XIShos7n09m2SMVVN_VO2QYWZlSsBj61ZZa0lWSkg3ZtxEk-ApXXhjmBpMhy7OQiyBO7W1x2p2IhB3icxEvHOjlXYVDfWQooALFKHBpMi-W5NsxIGdJr0cAnSiwBVTnShYOTMiGDQ?purpose=inline">Elastic Elasticsearch Logo PNG Transparent &amp; SVG Vector - Freebie Supply</a></p>
+
+      <p>Elasticsearch</p>
+
+      <p>Stores searchable documents and supports fast filtering, aggregation, and analytics across log data.</p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/yw5fHVPF2Xk40T8_8kf0HLbqjg03P61xpW20JMMhXyxHKQ3hakKVS2aWeATwvLtdhr848lYYIkzJYENT4T_R6vsgSBezZ7IcNEiMSefisz3MHejyNO-gYZjAdKRIJeM2fCZ0T9uO39KN_pNgheBBE3eo3vumJdisLLsYQRvyNkA?purpose=inline">Install LogStash using Ansbile — Playbook | by Horse Tired | Medium</a></p>
+
+      <p>Logstash</p>
+
+      <p>Processes incoming events through input, filter, and output stages. It can parse formats, normalize fields, and route events.</p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/YaB0_tJTcl3_uAKpmV6jNsKFac-QVz9wWEE0iPkAZPJdP5POMvKrqmDMMzVNUjbagesmPD-L1pGvH74a-b3CXVll7nX6ZHuxWp9COc879nsyRfRi6KgrZvFgRp2shuMRK48o8XtLwqVZGDjlY8aZ5DrsTsoxXzahqTcmWnwrAwc?purpose=inline">Kibana Logo Vector Download | Logowik</a></p>
+
+      <p>Kibana</p>
+
+      <p>Provides search, dashboards, data exploration, and observability interfaces for Elasticsearch data.</p>
+
+      <h2>4. ELK vs EFK vs Elastic Stack</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Stack</th><th scope="col">Components</th><th scope="col">Difference</th></tr></thead>
+<tbody>
+<tr><td>ELK</td><td>Elasticsearch + Logstash + Kibana</td><td>Traditional architecture</td></tr>
+<tr><td>EFK</td><td>Elasticsearch + Fluentd + Kibana</td><td>Fluentd replaces Logstash</td></tr>
+<tr><td>Elastic Stack</td><td>Elasticsearch + Kibana + supported ingestion and observability tools</td><td>Broader ecosystem</td></tr>
+</tbody>
+</table></div>
+
+      <p>Modern deployments may use Elastic Agent, Beats, Fluent Bit, or OpenTelemetry instead of Logstash.</p>
+
+      <h2>5. Structured Logs — Foundation of ELK</h2>
+
+      <p>For production Node.js applications, use structured JSON logging.</p>
+
+      <p>Example:</p>
+
+      <pre><code>{
+  &quot;@timestamp&quot;: &quot;2026-10-22T13:30:00.000Z&quot;,
+  &quot;level&quot;: &quot;error&quot;,
+  &quot;service&quot;: &quot;moviu-api&quot;,
+  &quot;environment&quot;: &quot;production&quot;,
+  &quot;event&quot;: &quot;database.query_failed&quot;,
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;route&quot;: &quot;/discover&quot;,
+  &quot;statusCode&quot;: 500,
+  &quot;durationMs&quot;: 1250,
+  &quot;traceId&quot;: &quot;4bf92f3577b34da6a3ce929d0e0e4736&quot;,
+  &quot;message&quot;: &quot;MongoDB query timeout&quot;
+}</code></pre>
+
+      <p>These fields make it easier to filter errors by service, environment, HTTP route, or trace ID.</p>
+
+      <p>For larger Elastic deployments, consider following the Elastic Common Schema (ECS) to keep field names consistent across services.</p>
+
+      <h2>6. Node.js Logging with Pino</h2>
+
+      <p>Install:</p>
+
+      <pre><code>npm install pino</code></pre>
+
+      <p>Create <code>logger.ts</code>:</p>
+
+      <pre><code>import pino from &quot;pino&quot;;
+
+export const logger = pino({
+  level: process.env.LOG_LEVEL ?? &quot;info&quot;,
+
+  base: {
+    service: &quot;moviu-api&quot;,
+    environment: process.env.NODE_ENV,
+  },
+
+  timestamp: pino.stdTimeFunctions.isoTime,
+
+  redact: {
+    paths: [
+      &quot;req.headers.authorization&quot;,
+      &quot;password&quot;,
+      &quot;token&quot;,
+      &quot;secret&quot;,
+    ],
+    censor: &quot;[REDACTED]&quot;,
+  },
+});</code></pre>
+
+      <p>Usage:</p>
+
+      <pre><code>logger.info(
+  { event: &quot;movies.fetched&quot;, count: 20 },
+  &quot;Movies fetched successfully&quot;
+);
+
+logger.error(
+  { err: new Error(&quot;MongoDB timeout&quot;) },
+  &quot;Database request failed&quot;
+);</code></pre>
+
+      <p>Pino outputs structured logs, which your log collection agent can forward to Elasticsearch.</p>
+
+      <p>Be aware that Pino defaults to numeric levels such as <code>30</code> for info and <code>50</code> for error. Configure a consistent log schema before building Kibana filters.</p>
+
+      <h2>7. Logstash Pipeline</h2>
+
+      <p>Logstash processes data through three stages:</p>
+
+      <p>Input receives JSON events → Filter parses, normalizes, and enriches them → Output sends them to Elasticsearch.</p>
+
+      <p>Example <code>logstash.conf</code>:</p>
+
+      <pre><code>input {
+  beats {
+    port =&gt; 5044
+  }
+}
+
+filter {
+  if [message] =~ /^\{/ {
+    json {
+      source =&gt; &quot;message&quot;
+      target =&gt; &quot;parsed&quot;
+    }
+  }
+}
+
+output {
+  elasticsearch {
+    hosts =&gt; [&quot;${ELASTICSEARCH_URL}&quot;]
+    index =&gt; &quot;moviu-logs-%{+YYYY.MM.dd}&quot;
+    user =&gt; &quot;${ELASTICSEARCH_USERNAME}&quot;
+    password =&gt; &quot;${ELASTICSEARCH_PASSWORD}&quot;
+  }
+}</code></pre>
+
+      <p>This is an introductory pipeline. It assumes a Beats-compatible sender and an Elasticsearch deployment supporting the configured authentication.</p>
+
+      <p>For production, prefer data streams and lifecycle policies where appropriate, avoid unnecessary re-parsing of already structured events, and secure the agent-to-Logstash connection.</p>
+
+      <h2>8. Elasticsearch Indexing</h2>
+
+      <p>Elasticsearch organizes searchable log data into indices or data streams.</p>
+
+      <p>Example document:</p>
+
+      <pre><code>{
+  &quot;service&quot;: &quot;moviu-api&quot;,
+  &quot;level&quot;: &quot;error&quot;,
+  &quot;route&quot;: &quot;/discover&quot;,
+  &quot;durationMs&quot;: 1250
+}</code></pre>
+
+      <p>Example Elasticsearch search:</p>
+
+      <pre><code>GET moviu-logs-*/_search</code></pre>
+
+      <pre><code>{
+  &quot;query&quot;: {
+    &quot;bool&quot;: {
+      &quot;filter&quot;: [
+        { &quot;term&quot;: { &quot;service.keyword&quot;: &quot;moviu-api&quot; } },
+        { &quot;term&quot;: { &quot;level.keyword&quot;: &quot;error&quot; } }
+      ]
+    }
+  }
+}</code></pre>
+
+      <p>The <code>.keyword</code> fields must exist in the index mapping. If <code>service</code> and <code>level</code> are already mapped as keyword fields, query them directly.</p>
+
+      <h2>9. Kibana — Log Search and Investigation</h2>
+
+      <p>Kibana Discover helps engineers search indexed logs.</p>
+
+      <p>For example, you can filter:</p>
+
+      <pre><code>service: &quot;moviu-api&quot; and level: &quot;error&quot;</code></pre>
+
+      <p>Kibana Query Language (KQL) is useful for interactive filtering. Elasticsearch Query DSL provides more advanced search capabilities.</p>
+
+      <h3>Interactive Kibana Log Explorer</h3>
+
+      <p>Kibana Log Explorer — Simulation</p>
+
+      <p>6 matching events</p>
+
+      <p>Service: All services</p>
+
+      <p>Severity: All levels</p>
+
+      <p>Example duration filter: operations over 500 ms</p>
+
+      <p>13:30:01 · moviu-api</p>
+
+      <p>INFO</p>
+
+      <p>GET /discover completed</p>
+
+      <p>180 ms</p>
+
+      <p>13:30:04 · movie-service</p>
+
+      <p>WARN</p>
+
+      <p>Redis cache miss</p>
+
+      <p>45 ms</p>
+
+      <p>13:30:07 · moviu-api</p>
+
+      <p>ERROR</p>
+
+      <p>MongoDB query timeout</p>
+
+      <p>1250 ms</p>
+
+      <p>13:30:10 · worker</p>
+
+      <p>INFO</p>
+
+      <p>BullMQ job completed</p>
+
+      <p>230 ms</p>
+
+      <p>13:30:12 · movie-service</p>
+
+      <p>ERROR</p>
+
+      <p>Recommendation request failed</p>
+
+      <p>1800 ms</p>
+
+      <p>13:30:16 · moviu-api</p>
+
+      <p>WARN</p>
+
+      <p>Slow API response</p>
+
+      <p>950 ms</p>
+
+      <p>Illustrative logs. This explorer is not connected to Elasticsearch.</p>
+
+      <h2>10. Elasticsearch Search vs Database Queries</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Elasticsearch</th><th scope="col">MongoDB</th></tr></thead>
+<tbody>
+<tr><td>Primary role</td><td>Search and analytics</td><td>General-purpose document database</td></tr>
+<tr><td>Full-text search</td><td>Core capability</td><td>Available through supported search features</td></tr>
+<tr><td>Log analytics</td><td>Strong fit</td><td>Possible, but usually not the default choice</td></tr>
+<tr><td>Aggregations</td><td>Extensive search analytics</td><td>Aggregation framework</td></tr>
+<tr><td>Transactions</td><td>Not a replacement for transactional databases</td><td>Supports transactions</td></tr>
+<tr><td>Typical Moviu usage</td><td>Log search and investigation</td><td>Application data</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, MongoDB should remain the primary application database unless there is a separate reason to change it. Elasticsearch can serve as a specialized log analytics system.</p>
+
+      <h2>11. Kibana Production Dashboard</h2>
+
+      <h3>Moviu — Log Analytics</h3>
+
+      <p>Illustrative production dashboard</p>
+
+      <p>Logs ingested</p>
+
+      <p><strong>1.8M</strong></p>
+
+      <p>Error events</p>
+
+      <p><strong>2,450</strong></p>
+
+      <p>Warning events</p>
+
+      <p><strong>8,900</strong></p>
+
+      <p>Slow requests</p>
+
+      <p><strong>1,280</strong></p>
+
+      <p>Error events over time</p>
+
+      <p>Hypothetical 30-minute trend</p>
+
+      <p>02040608010:0010:0510:1010:1510:2010:2510:30</p>
+
+      <p>Error events by service</p>
+
+      <p>Illustrative counts</p>
+
+      <p>0150300450APIMoviesWorkersAI</p>
+
+      <p>Example dashboard data, not live measurements.</p>
+
+      <h2>12. Log Correlation with OpenTelemetry</h2>
+
+      <p>ELK becomes more powerful when logs contain distributed tracing identifiers.</p>
+
+      <p>Grafana latency spike → OpenTelemetry trace → Trace ID → Search related logs in Kibana → Find MongoDB timeout details.</p>
+
+      <p>Example correlation query:</p>
+
+      <pre><code>traceId: &quot;4bf92f3577b34da6a3ce929d0e0e4736&quot;</code></pre>
+
+      <p>Use consistent trace ID field names across services and logging pipelines.</p>
+
+      <h2>13. ELK with AWS ECS Fargate</h2>
+
+      <p>A practical AWS logging architecture:</p>
+
+      <p>React Native App → AWS ALB → Node.js container on ECS Fargate. JSON logs on stdout → FireLens / Fluent Bit → Supported Elastic ingestion endpoint → Elasticsearch / Elastic Cloud → Kibana. CloudWatch Logs is optional.</p>
+
+      <p>AWS FireLens can route container logs using Fluent Bit or Fluentd.</p>
+
+      <p>Depending on the selected Elastic destination, you may need an appropriate output plugin, authentication, TLS configuration, and buffering strategy.</p>
+
+      <p>For a small AWS application, CloudWatch Logs may be simpler and cheaper to operate than a full self-managed ELK cluster.</p>
+
+      <h2>14. ELK vs AWS CloudWatch Logs</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">ELK Stack</th><th scope="col">CloudWatch Logs</th></tr></thead>
+<tbody>
+<tr><td>Log ingestion</td><td>Agents/pipelines required</td><td>Native AWS integrations</td></tr>
+<tr><td>Search</td><td>Elasticsearch / Kibana</td><td>Logs Insights</td></tr>
+<tr><td>Visualization</td><td>Kibana</td><td>CloudWatch dashboards</td></tr>
+<tr><td>Operations</td><td>Self-managed or managed Elastic</td><td>AWS-managed</td></tr>
+<tr><td>Customization</td><td>Extensive</td><td>AWS-oriented</td></tr>
+<tr><td>Cost model</td><td>Compute, storage, ingestion, licensing/hosting</td><td>AWS ingestion, storage, query and related charges</td></tr>
+<tr><td>Best fit</td><td>Advanced search and analytics</td><td>AWS-native centralized logging</td></tr>
+</tbody>
+</table></div>
+
+      <p>If your application is already deployed to ECS, CloudWatch is a sensible starting point. Add Elastic when its search, analytics, or cross-platform requirements justify the extra complexity.</p>
+
+      <h2>15. ELK Scaling and High Availability</h2>
+
+      <p>Log agents → Ingestion layer → Logstash instances → Elasticsearch cluster with nodes A, B, and C → Kibana.</p>
+
+      <p>Production scaling considerations include ingest throughput, shard sizing, replication, storage tiers, lifecycle management, query performance, and recovery.</p>
+
+      <p>Avoid treating three Elasticsearch nodes as automatically sufficient for every production workload. Capacity and availability requirements must be calculated.</p>
+
+      <h2>16. Index Lifecycle Management (ILM)</h2>
+
+      <p>Log data often becomes less valuable as it ages.</p>
+
+      <p>A common retention approach:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Stage</th><th scope="col">Example Retention</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Hot</td><td>0–7 days</td><td>Frequent searches</td></tr>
+<tr><td>Warm</td><td>8–30 days</td><td>Occasional investigations</td></tr>
+<tr><td>Cold</td><td>31–90 days</td><td>Less frequent access</td></tr>
+<tr><td>Delete</td><td>After 90 days</td><td>Control storage costs</td></tr>
+</tbody>
+</table></div>
+
+      <p>These are example policies, not universal recommendations. Actual retention depends on business, compliance, security, and cost requirements.</p>
+
+      <p>Modern Elasticsearch deployments may use data streams and data lifecycle management depending on version and configuration.</p>
+
+      <h2>17. Interactive Log Storage Calculator</h2>
+
+      <p>ELK Capacity Planning Lab</p>
+
+      <p>API requests per second</p>
+
+      <p>500</p>
+
+      <p>Log events per request</p>
+
+      <p>3</p>
+
+      <p>Average log event size</p>
+
+      <p>800 bytes</p>
+
+      <p>Retention</p>
+
+      <p>30 days</p>
+
+      <p>Raw log volume</p>
+
+      <p><strong>3,110.4 GB</strong></p>
+
+      <p>Illustrative provisioned storage</p>
+
+      <p><strong>7,776 GB</strong></p>
+
+      <p>Assumes constant traffic and a hypothetical 2.5× storage multiplier. Real Elasticsearch storage depends on compression, mappings, replicas, indexing overhead, and data lifecycle policies.</p>
+
+      <h2>18. ELK Security Best Practices</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Control</th><th scope="col">Why It Matters</th></tr></thead>
+<tbody>
+<tr><td>TLS between components</td><td>Protects logs in transit</td></tr>
+<tr><td>Authentication</td><td>Prevents unauthorized access</td></tr>
+<tr><td>Role-based access control</td><td>Restricts sensitive indices</td></tr>
+<tr><td>Secret redaction</td><td>Prevents credential exposure</td></tr>
+<tr><td>Private networking</td><td>Reduces attack surface</td></tr>
+<tr><td>Encryption at rest</td><td>Protects stored logs</td></tr>
+<tr><td>Retention policies</td><td>Limits exposure and cost</td></tr>
+<tr><td>Audit logging</td><td>Tracks administrative actions</td></tr>
+<tr><td>Backups/snapshots</td><td>Supports recovery</td></tr>
+<tr><td>Ingestion rate controls</td><td>Protects cluster stability</td></tr>
+</tbody>
+</table></div>
+
+      <p>Logs may contain personal or sensitive operational information. Apply access restrictions and data minimization before indexing.</p>
+
+      <h2>19. Common ELK Production Mistakes</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Mistake</th><th scope="col">Consequence</th></tr></thead>
+<tbody>
+<tr><td>Logging unstructured messages</td><td>Difficult search and filtering</td></tr>
+<tr><td>Recording passwords or tokens</td><td>Security exposure</td></tr>
+<tr><td>Creating too many indices or shards</td><td>Excessive overhead</td></tr>
+<tr><td>Missing lifecycle policies</td><td>Storage growth</td></tr>
+<tr><td>No buffering during outages</td><td>Lost log events</td></tr>
+<tr><td>High-cardinality fields used as dimensions indiscriminately</td><td>Increased index and query costs</td></tr>
+<tr><td>No cluster health monitoring</td><td>Undetected failures</td></tr>
+<tr><td>Public Elasticsearch endpoints</td><td>Security risk</td></tr>
+<tr><td>Inconsistent timestamps</td><td>Misleading investigations</td></tr>
+<tr><td>Using ELK for every tiny workload</td><td>Unnecessary complexity</td></tr>
+</tbody>
+</table></div>
+
+      <h2>20. ELK Production Checklist</h2>
+
+      <p>ELK Production Checklist</p>
+
+      <form class="elk-checklist" aria-label="ELK production checklist">
+<ul>
+<li><label><input type="checkbox"> Structured JSON logging enabled</label></li>
+<li><label><input type="checkbox"> Consistent service and environment fields</label></li>
+<li><label><input type="checkbox"> Sensitive values redacted</label></li>
+<li><label><input type="checkbox"> Trace IDs included in logs</label></li>
+<li><label><input type="checkbox"> Log collection agent configured</label></li>
+<li><label><input type="checkbox"> Logstash used only where necessary</label></li>
+<li><label><input type="checkbox"> Ingestion transport secured</label></li>
+<li><label><input type="checkbox"> Elasticsearch authentication configured</label></li>
+<li><label><input type="checkbox"> Index mappings reviewed</label></li>
+<li><label><input type="checkbox"> Kibana access restricted</label></li>
+<li><label><input type="checkbox"> Searchable log views created</label></li>
+<li><label><input type="checkbox"> Error dashboards created</label></li>
+<li><label><input type="checkbox"> Log retention policies defined</label></li>
+<li><label><input type="checkbox"> Shard and storage sizing reviewed</label></li>
+<li><label><input type="checkbox"> Buffering and retry behavior tested</label></li>
+<li><label><input type="checkbox"> Cluster health monitoring configured</label></li>
+<li><label><input type="checkbox"> Snapshots and recovery tested</label></li>
+<li><label><input type="checkbox"> AWS CloudWatch alternative evaluated</label></li>
+</ul>
+<button type="reset">Reset Checklist</button>
+</form>
+
+      <p>Self-assessment only; no live Elastic deployment has been inspected.</p>
+
+      <h2>21. ELK Knowledge Check</h2>
+
+      <p><strong>1. What does Elasticsearch primarily do in ELK?</strong></p>
+
+      <p>Store and search logs</p>
+
+      <p>Render React Native screens</p>
+
+      <p>Compile TypeScript</p>
+
+      <p><strong>2. What is Logstash used for?</strong></p>
+
+      <p>Mobile navigation</p>
+
+      <p>Collecting and transforming data</p>
+
+      <p>Managing Git branches</p>
+
+      <p><strong>3. What does Kibana provide?</strong></p>
+
+      <p>Container orchestration</p>
+
+      <p>Message queuing</p>
+
+      <p>Log search and dashboards</p>
+
+      <p><strong>4. Which field helps correlate logs with distributed traces?</strong></p>
+
+      <p>traceId</p>
+
+      <p>password</p>
+
+      <p>sessionToken</p>
+
+      <p><strong>5. Why configure log retention policies?</strong></p>
+
+      <p>Increase API latency</p>
+
+      <p>Control storage cost and data lifecycle</p>
+
+      <p>Disable Elasticsearch indexing</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Store and search logs</li>
+<li>Collecting and transforming data</li>
+<li>Log search and dashboards</li>
+<li>traceId</li>
+<li>Control storage cost and data lifecycle</li>
+</ol>
+</details>
+
+      <h2>22. Codex Prompt — Production ELK Implementation</h2>
+
+      <p>Act as a senior observability architect specializing in Elasticsearch, Logstash, Kibana, Elastic Agent, Fluent Bit, Node.js, TypeScript, Docker, AWS ECS Fargate, MongoDB Atlas, Redis, Kafka, BullMQ, and OpenTelemetry.</p>
+
+      <p>Audit my existing application and design a production-ready centralized logging architecture.</p>
+
+      <p>Requirements:</p>
+
+      <ol>
+<li>Inventory all application and infrastructure log sources.</li>
+<li>Review structured JSON logging implementation.</li>
+<li>Standardize log fields and evaluate Elastic Common Schema.</li>
+<li>Ensure sensitive data is redacted.</li>
+<li>Configure trace IDs and request correlation.</li>
+<li>Evaluate Elastic Agent, Fluent Bit, and Logstash ingestion patterns.</li>
+<li>Prefer direct ingestion where Logstash transformations are unnecessary.</li>
+<li>Design Elasticsearch index mappings and data streams.</li>
+<li>Define log retention and lifecycle management.</li>
+<li>Configure authentication, TLS, and role-based access.</li>
+<li>Design Kibana error and operational dashboards.</li>
+<li>Create useful searches for API failures and slow requests.</li>
+<li>Add ingestion buffering and retry policies.</li>
+<li>Monitor Elasticsearch cluster health.</li>
+<li>Plan shards, replicas, and storage capacity.</li>
+<li>Define snapshots and disaster recovery.</li>
+<li>Integrate ECS Fargate logging through a supported pipeline.</li>
+<li>Compare Elastic Cloud, self-managed ELK, and AWS CloudWatch Logs.</li>
+<li>Estimate operational and infrastructure costs.</li>
+<li>Deliver production architecture, configuration, queries, tests, and deployment checklist.</li>
+</ol>
+
+      <p>Start with read-only inspection. Do not modify production infrastructure, logging destinations, retention settings, IAM roles, or credentials without explicit approval.</p>
+
+      <h2>23. ELK Learning Roadmap</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>ELK Fundamentals</td><td>P0</td></tr>
+<tr><td>2</td><td>Elasticsearch Architecture</td><td>P0</td></tr>
+<tr><td>3</td><td>Logstash Architecture</td><td>P0</td></tr>
+<tr><td>4</td><td>Kibana Fundamentals</td><td>P0</td></tr>
+<tr><td>5</td><td>Structured JSON Logging</td><td>P0</td></tr>
+<tr><td>6</td><td>Elastic Common Schema</td><td>P1</td></tr>
+<tr><td>7</td><td>Filebeat / Elastic Agent</td><td>P0</td></tr>
+<tr><td>8</td><td>Logstash Pipelines</td><td>P1</td></tr>
+<tr><td>9</td><td>Elasticsearch Indexing</td><td>P0</td></tr>
+<tr><td>10</td><td>Elasticsearch Query DSL</td><td>P0</td></tr>
+<tr><td>11</td><td>Kibana Discover</td><td>P0</td></tr>
+<tr><td>12</td><td>Kibana Dashboards</td><td>P0</td></tr>
+<tr><td>13</td><td>Log Correlation</td><td>P0</td></tr>
+<tr><td>14</td><td>Index Lifecycle Management</td><td>P0</td></tr>
+<tr><td>15</td><td>Cluster Scaling</td><td>P1</td></tr>
+<tr><td>16</td><td>High Availability</td><td>P1</td></tr>
+<tr><td>17</td><td>AWS ECS Integration</td><td>P0</td></tr>
+<tr><td>18</td><td>Security and Access Control</td><td>P0</td></tr>
+<tr><td>19</td><td>Cost Optimization</td><td>P0</td></tr>
+<tr><td>20</td><td>Production ELK Architecture</td><td>P0</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key takeaway: ELK Stack provides a centralized system for collecting, transforming, searching, and visualizing logs, making it easier to investigate failures across distributed applications.</p>
+
+      <p>Next recommended topic: 222. Alerting &amp; Incident Management — Alert Rules, SLOs, On-Call Escalation, Runbooks, and Production Incident Response.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
