@@ -3,9 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Structured Outputs | Engineering-App</title>
+  <title>Structured Outputs — Complete AI Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,360 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Structured Outputs</h1>
+    <article class="prose">
+      <h1>61. Structured Outputs — Complete AI Developer Guide</h1>
+
+      <h2>What are Structured Outputs?</h2>
+
+      <p>Structured Outputs is a technique that makes an AI model return data in a predefined format or schema, such as JSON with specific fields and data types.</p>
+
+      <p>Instead of receiving unpredictable text, your application receives structured data that can be validated and processed reliably.</p>
+
+      <p>Example in Moviu: When a user asks for movie recommendations, your Node.js backend can request JSON containing movie titles, genres, release years, and recommendation reasons.</p>
+
+      <h2>1. How Structured Outputs work</h2>
+
+      <p>User Request</p>
+
+      <p>&quot;Recommend 3 science fiction movies&quot;</p>
+
+      <p>Node.js Backend</p>
+
+      <p>Prepare prompt + JSON schema</p>
+
+      <p>AI Model</p>
+
+      <p>Generate schema-constrained output</p>
+
+      <p>Validate Response</p>
+
+      <p>Schema, IDs, permissions, business rules</p>
+
+      <p>Structured JSON to Moviu</p>
+
+      <h2>2. Normal AI response vs Structured Output</h2>
+
+      <p>Normal response</p>
+
+      <p>Here are some great movies! You should watch Interstellar, Inception, and Arrival.</p>
+
+      <p>Harder to parse consistently.</p>
+
+      <p>Structured response</p>
+
+      <pre><code>{
+  &quot;movies&quot;: [
+    {
+      &quot;title&quot;: &quot;Interstellar&quot;,
+      &quot;year&quot;: 2014
+    }
+  ]
+}</code></pre>
+
+      <p>Easy to validate and display.</p>
+
+      <h2>3. Important Structured Output concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>JSON</td><td>Machine-readable data format</td></tr>
+<tr><td>JSON Schema</td><td>Defines the expected data structure</td></tr>
+<tr><td>Required Fields</td><td>Fields that must be present</td></tr>
+<tr><td>Data Types</td><td>String, number, boolean, array, object</td></tr>
+<tr><td>Enum</td><td>Restricts values to allowed choices</td></tr>
+<tr><td>Nested Objects</td><td>Structured data inside another object</td></tr>
+<tr><td>Schema Validation</td><td>Checks whether output follows rules</td></tr>
+<tr><td>Strict Mode</td><td>Enforces supported schema constraints</td></tr>
+<tr><td>Zod</td><td>TypeScript-first schema validation library</td></tr>
+<tr><td>Type Safety</td><td>Helps prevent incorrect data usage</td></tr>
+<tr><td>Refusal Handling</td><td>Handles cases where the model declines</td></tr>
+<tr><td>Business Validation</td><td>Checks facts and application-specific rules</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. JSON Schema example for Moviu</h2>
+
+      <p>Suppose you want this response:</p>
+
+      <pre><code>{
+  &quot;movies&quot;: [
+    {
+      &quot;title&quot;: &quot;Interstellar&quot;,
+      &quot;releaseYear&quot;: 2014,
+      &quot;genre&quot;: &quot;Sci-Fi&quot;,
+      &quot;reason&quot;: &quot;Explores space and human relationships.&quot;
+    }
+  ]
+}</code></pre>
+
+      <p>You can define the expected structure using JSON Schema:</p>
+
+      <pre><code>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;movies&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;title&quot;: { &quot;type&quot;: &quot;string&quot; },
+          &quot;releaseYear&quot;: { &quot;type&quot;: &quot;integer&quot; },
+          &quot;genre&quot;: { &quot;type&quot;: &quot;string&quot; },
+          &quot;reason&quot;: { &quot;type&quot;: &quot;string&quot; }
+        },
+        &quot;required&quot;: [
+          &quot;title&quot;,
+          &quot;releaseYear&quot;,
+          &quot;genre&quot;,
+          &quot;reason&quot;
+        ],
+        &quot;additionalProperties&quot;: false
+      }
+    }
+  },
+  &quot;required&quot;: [&quot;movies&quot;],
+  &quot;additionalProperties&quot;: false
+}</code></pre>
+
+      <p>This tells the model the exact fields and types to generate. Supported schema constraints vary across AI providers.</p>
+
+      <h2>5. Structured Outputs vs JSON Mode vs Function Calling</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">JSON Mode</th><th scope="col">Structured Outputs</th><th scope="col">Function Calling</th></tr></thead>
+<tbody>
+<tr><td>Produces JSON</td><td>Yes</td><td>Yes</td><td>Tool arguments are structured</td></tr>
+<tr><td>Enforces a specified schema</td><td>Not necessarily</td><td>Yes, within supported constraints</td><td>Often supported</td></tr>
+<tr><td>Best for</td><td>Simple JSON responses</td><td>Reliable application data</td><td>Requesting backend operations</td></tr>
+<tr><td>Example</td><td>Return JSON text</td><td>Return typed movie recommendations</td><td>Search MongoDB for movies</td></tr>
+</tbody>
+</table></div>
+
+      <p>Key difference: Valid JSON is not necessarily valid application data.</p>
+
+      <p>For example:</p>
+
+      <pre><code>{
+  &quot;movies&quot;: &quot;Interstellar&quot;
+}</code></pre>
+
+      <p>This is valid JSON, but it does not match a schema requiring <code>movies</code> to be an array.</p>
+
+      <h2>6. Structured Outputs using OpenAI + Node.js + TypeScript</h2>
+
+      <p>One convenient approach uses Zod.</p>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install openai zod</code></pre>
+
+      <h3>Step 2 — Define the schema</h3>
+
+      <pre><code>import { z } from &quot;zod&quot;;
+
+const MovieSchema = z.object({
+  title: z.string(),
+  releaseYear: z.number().int(),
+  genre: z.string(),
+  reason: z.string()
+});
+
+const RecommendationsSchema = z.object({
+  movies: z.array(MovieSchema)
+});</code></pre>
+
+      <h3>Step 3 — Call the model</h3>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+import { zodTextFormat } from &quot;openai/helpers/zod&quot;;
+
+const client = new OpenAI();
+
+async function getRecommendations(query: string) {
+  const response = await client.responses.parse({
+    model: process.env.OPENAI_MODEL!,
+    instructions: `
+      You are Moviu AI.
+      Recommend movies based on user preferences.
+      Do not invent movie details.
+    `,
+    input: query,
+    text: {
+      format: zodTextFormat(
+        RecommendationsSchema,
+        &quot;movie_recommendations&quot;
+      )
+    }
+  });
+
+  if (!response.output_parsed) {
+    throw new Error(
+      &quot;No valid structured response returned&quot;
+    );
+  }
+
+  return response.output_parsed;
+}</code></pre>
+
+      <p>This example uses the OpenAI SDK&#x27;s structured-output parsing helper. Use a model that supports the required feature.</p>
+
+      <p>In production, also handle refusals, incomplete responses, network errors, and output-validation failures.</p>
+
+      <h2>7. Structured Outputs with MongoDB Atlas</h2>
+
+      <p>For Moviu, the safest recommendation architecture is to let MongoDB provide actual movie records and let AI choose among them.</p>
+
+      <p>User Preferences</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Retrieve candidate movies</p>
+
+      <p>AI + Structured Output Schema</p>
+
+      <p>Select movie IDs and explain choices</p>
+
+      <p>Backend Validation</p>
+
+      <p>Check IDs against retrieved candidates</p>
+
+      <p>Movie Cards in React Native</p>
+
+      <p>A better response schema for this workflow might be:</p>
+
+      <pre><code>const RecommendationSchema = z.object({
+  recommendations: z.array(
+    z.object({
+      movieId: z.string(),
+      reason: z.string()
+    })
+  )
+});</code></pre>
+
+      <p>Your backend should verify that each returned <code>movieId</code> belongs to the allowed candidate set.</p>
+
+      <h2>8. Interactive JSON Schema validator</h2>
+
+      <p>This example shows a validation failure when the movie title is empty.</p>
+
+      <p>Sample movie response</p>
+
+      <p>Movie title</p>
+
+      <p>Release year</p>
+
+      <p>Genre</p>
+
+      <p>Reason</p>
+
+      <p>Generated JSON</p>
+
+      <pre class="example-output"><code>{
+  &quot;movies&quot;: [
+    {
+      &quot;title&quot;: &quot;&quot;,
+      &quot;releaseYear&quot;: 2014,
+      &quot;genre&quot;: &quot;Sci-Fi&quot;,
+      &quot;reason&quot;: &quot;Emotional space adventure&quot;
+    }
+  ]
+}</code></pre>
+
+      <p>Validation failed</p>
+
+      <p>• title is required</p>
+
+      <p>Illustrative field validation. A production validator should enforce the full JSON Schema and application rules.</p>
+
+      <h2>9. Benefits of Structured Outputs</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Benefit</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Predictable Data</td><td>Consistent response structure</td></tr>
+<tr><td>Easier Integration</td><td>Simplifies frontend and backend processing</td></tr>
+<tr><td>Type Safety</td><td>Better TypeScript integration</td></tr>
+<tr><td>Fewer Parsing Errors</td><td>Reduces malformed response handling</td></tr>
+<tr><td>Automation</td><td>Enables reliable downstream workflows</td></tr>
+<tr><td>Database Integration</td><td>Makes structured operations easier</td></tr>
+<tr><td>UI Rendering</td><td>Supports predictable React Native components</td></tr>
+<tr><td>Testing</td><td>Simplifies automated assertions</td></tr>
+</tbody>
+</table></div>
+
+      <h2>10. Production best practices</h2>
+
+      <ul>
+<li>Use schema-constrained generation when supported.</li>
+<li>Define schemas centrally with Zod or JSON Schema.</li>
+<li>Validate model output on the backend.</li>
+<li>Keep schemas as simple as practical.</li>
+<li>Use enums for known categories.</li>
+<li>Use database IDs rather than relying on generated movie titles.</li>
+<li>Handle refusals and incomplete responses explicitly.</li>
+<li>Set output-token limits appropriate for the schema.</li>
+<li>Version schemas when changing API contracts.</li>
+<li>Log schema-validation failures.</li>
+<li>Test edge cases, including empty arrays and missing data.</li>
+<li>Never assume schema compliance guarantees factual accuracy.</li>
+</ul>
+
+      <h2>11. Common mistakes</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Mistake</th><th scope="col">Why it is a problem</th></tr></thead>
+<tbody>
+<tr><td>Only writing &quot;return JSON&quot; in the prompt</td><td>Does not reliably enforce a schema</td></tr>
+<tr><td>Trusting JSON without validation</td><td>Allows incorrect data into application logic</td></tr>
+<tr><td>Making schemas unnecessarily complex</td><td>Increases compatibility and maintenance problems</td></tr>
+<tr><td>Ignoring refusals</td><td>Can break application parsing</td></tr>
+<tr><td>Trusting generated database IDs</td><td>Can reference nonexistent records</td></tr>
+<tr><td>Mixing model output with authorization</td><td>Creates security risks</td></tr>
+<tr><td>Changing schemas without versioning</td><td>Can break existing clients</td></tr>
+</tbody>
+</table></div>
+
+      <h2>12. Quick knowledge check</h2>
+
+      <p><strong>1. What is the main purpose of Structured Outputs?</strong></p>
+
+      <p>Generate predictable data matching a schema</p>
+
+      <p>Train an AI model from scratch</p>
+
+      <p>Replace Redis</p>
+
+      <p><strong>2. What is the difference between JSON Mode and Structured Outputs?</strong></p>
+
+      <p>There is no difference</p>
+
+      <p>Structured Outputs enforce a supported schema</p>
+
+      <p>JSON Mode always validates business rules</p>
+
+      <p><strong>3. What should Moviu validate after receiving structured movie recommendations?</strong></p>
+
+      <p>Only the JSON indentation</p>
+
+      <p>Only the response length</p>
+
+      <p>Schema and movie IDs against MongoDB</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Generate predictable data matching a schema</li>
+<li>Structured Outputs enforce a supported schema</li>
+<li>Schema and movie IDs against MongoDB</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for production AI applications.</p>
+
+      <p>Key takeaway: Structured Outputs help AI return predictable, machine-readable data. For Moviu, focus on JSON Schema, Zod, strict structured generation, backend validation, MongoDB IDs, and schema versioning.</p>
+
+      <p>Next recommended topic: 62. Function Calling / Tool Calling.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

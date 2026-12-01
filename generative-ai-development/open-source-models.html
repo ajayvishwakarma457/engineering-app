@@ -3,9 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Open-Source Models | Engineering-App</title>
+  <title>Open-Source Models (AI &amp; Machine Learning) | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,324 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Open-Source Models</h1>
+    <article class="prose">
+      <h1>57. Open-Source Models (AI &amp; Machine Learning)</h1>
+
+      <h2>What are Open-Source AI Models?</h2>
+
+      <p>Open-source AI models are AI models whose code, model weights, or both are publicly available under specified licenses, allowing developers to inspect, customize, and run them.</p>
+
+      <p>Important: A model with publicly downloadable weights is often called open-weight. It is not necessarily fully open-source, because its training code, dataset, or commercial permissions may be restricted.</p>
+
+      <p>Example in Moviu: Instead of sending every movie recommendation request to OpenAI, Claude, or Gemini, you can deploy a compatible open-weight model on your own server and run AI inference through your Node.js backend.</p>
+
+      <h2>1. How open-source models work</h2>
+
+      <p>Download Model</p>
+
+      <p>Model repository or registry</p>
+
+      <p>Run Model on Your Infrastructure</p>
+
+      <p>Ollama, vLLM, llama.cpp, or Transformers</p>
+
+      <p>Model Inference</p>
+
+      <p>Process input and generate output</p>
+
+      <p>Node.js API</p>
+
+      <p>Validation, caching, and application logic</p>
+
+      <p>Moviu React Native App</p>
+
+      <h2>2. Popular open-weight and open-source model families</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Model family</th><th scope="col">Organization</th><th scope="col">Common use cases</th></tr></thead>
+<tbody>
+<tr><td>Llama</td><td>Meta</td><td>Chat, reasoning, coding</td></tr>
+<tr><td>Qwen</td><td>Alibaba</td><td>Multilingual AI, coding, reasoning</td></tr>
+<tr><td>DeepSeek</td><td>DeepSeek</td><td>Reasoning, coding</td></tr>
+<tr><td>Mistral</td><td>Mistral AI</td><td>General-purpose AI</td></tr>
+<tr><td>Gemma</td><td>Google</td><td>Text and multimodal tasks</td></tr>
+<tr><td>Phi</td><td>Microsoft</td><td>Lightweight inference</td></tr>
+<tr><td>gpt-oss</td><td>OpenAI</td><td>Reasoning, self-hosted AI</td></tr>
+<tr><td>Whisper</td><td>OpenAI</td><td>Speech-to-text</td></tr>
+</tbody>
+</table></div>
+
+      <p>License terms vary by model and version. Always check commercial-use, redistribution, and acceptable-use requirements before deploying.</p>
+
+      <h2>3. Open-source models vs commercial AI APIs</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Self-hosted models</th><th scope="col">Hosted AI APIs</th></tr></thead>
+<tbody>
+<tr><td>Model infrastructure</td><td>You manage it</td><td>Provider manages it</td></tr>
+<tr><td>GPU requirements</td><td>Often needed for good performance</td><td>Not required on your backend</td></tr>
+<tr><td>Model customization</td><td>Often flexible</td><td>Provider-dependent</td></tr>
+<tr><td>Data control</td><td>More direct infrastructure control</td><td>Data sent to provider</td></tr>
+<tr><td>Pricing</td><td>Hardware and operations</td><td>Usage-based</td></tr>
+<tr><td>Scaling</td><td>Your responsibility</td><td>Mostly provider-managed</td></tr>
+<tr><td>Setup complexity</td><td>Medium to high</td><td>Low</td></tr>
+<tr><td>Offline operation</td><td>Possible</td><td>Generally requires network access</td></tr>
+</tbody>
+</table></div>
+
+      <p>Important: Self-hosting is not automatically cheaper. For low request volume, hosted APIs can cost significantly less than running dedicated GPU infrastructure.</p>
+
+      <h2>4. Popular tools for running models</h2>
+
+      <p><a href="https://images.openai.com/static-rsc-4/CSQjsmZEjNWLBlXxXhjamEtO_JH90_DJkEWHQX9svmhuuv_UDSMm9qUR_5Akd9Jf7bFwU2usVihkLSOV_aNmc87HuMSXjkP2EtYLNtHy_vFG4jU1k8DogeEHuv5uN9RAddjgQUbs8E2dlIoZ3ZnlTaPYcGXHQdLHdiwbCfVihP8?purpose=inline">Ollamaとは？機能や特徴・製品の概要まとめ</a></p>
+
+      <p>Ollama</p>
+
+      <p>Simple model installation and local inference. Excellent for learning and development.</p>
+
+      <p><a href="https://ollama.com?utm_source=chatgpt.com">Official website</a></p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/h59EJ9gZaTeV3vFVAYarpWl86adakYQgvXyy0wiyRJiErtcy7P-lXHSeTAus1Cjzb3VDScc6I7jBQtHVUhHkXsqMZLdHBKFiN9ayL2HpHXG5-F_QTmx_-cAS5hr-feE-ERNrkVnMsTgSwylL9nEfQsMkjVSEbLhtcDbZLnKGQ6M?purpose=inline">AI 推理 | vLLM 快速部署指南_Se7en_InfoQ写作社区</a></p>
+
+      <p>vLLM</p>
+
+      <p>Designed for high-throughput model serving, continuous batching, and GPU inference.</p>
+
+      <p><a href="https://docs.vllm.ai/?utm_source=chatgpt.com">Documentation</a></p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/VDB8j7x4PNhvbx0pgtjT0SMwlomVGWDAfmmdYVTBktpxyuEVA9dMZQZAMyIIqQaHu5ubLHU_p8Ni6OhREqJhfh5epBOZlyXsGVVuIHWbT_NfSEYWZHRBYmxsMTh3WU__ogS-ReZZT-ey6bz0oE-CqihPa2TljIbsWr74Y_VFAw0?purpose=inline">Hugging Face Logo PNG Vector (SVG) Free Download</a></p>
+
+      <p>Hugging Face</p>
+
+      <p>Discover, download, evaluate, and work with thousands of AI models.</p>
+
+      <p><a href="https://huggingface.co/models?utm_source=chatgpt.com">Explore models</a></p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/sdKGivUDmzo7UjwxU8iH7mDpFfLfY7bFMVMNgxCb0m0jnPWX83rd6DUIpGtcigsdXv77prETPiu3Bp7c9M9_ALlYQcTl8nA5r8Lrss6zqzPo2aNCMKQKCIPxqrA0YjIp0utB9oFS5JXHKFffifisyVSDC9tRx8ph70DyHtlffRY?purpose=inline">llama-cpp-wasm</a></p>
+
+      <p>llama.cpp</p>
+
+      <p>Efficient CPU and GPU inference, especially with quantized models.</p>
+
+      <p><a href="https://github.com/ggml-org/llama.cpp?utm_source=chatgpt.com">GitHub repository</a></p>
+
+      <h2>5. Run your first local model using Ollama</h2>
+
+      <p>Since you are using macOS, Ollama is a practical starting point.</p>
+
+      <p>Step 1 — Install Ollama</p>
+
+      <p>Download it from <a href="https://ollama.com/download?utm_source=chatgpt.com">Ollama Downloads</a>.</p>
+
+      <p>Step 2 — Download and run a model</p>
+
+      <pre><code>ollama run qwen3:4b</code></pre>
+
+      <p>This downloads the model if necessary and starts an interactive chat.</p>
+
+      <p>Step 3 — Check downloaded models</p>
+
+      <pre><code>ollama list</code></pre>
+
+      <p>Step 4 — Check running models</p>
+
+      <pre><code>ollama ps</code></pre>
+
+      <p>Step 5 — Test the local API</p>
+
+      <p>With Ollama running, execute:</p>
+
+      <pre><code>curl http://localhost:11434/api/generate \
+  -d &#x27;{
+    &quot;model&quot;: &quot;qwen3:4b&quot;,
+    &quot;prompt&quot;: &quot;Recommend 3 science fiction movies.&quot;,
+    &quot;stream&quot;: false
+  }&#x27;</code></pre>
+
+      <p>The first request may take longer because the model needs to load into memory.</p>
+
+      <h2>6. Connect Ollama with Node.js and TypeScript</h2>
+
+      <p>Install the SDK:</p>
+
+      <pre><code>npm install ollama</code></pre>
+
+      <p>Create <code>ai.ts</code>:</p>
+
+      <pre><code>import ollama from &quot;ollama&quot;;
+
+async function recommendMovies(query: string) {
+  const response = await ollama.chat({
+    model: &quot;qwen3:4b&quot;,
+    messages: [
+      {
+        role: &quot;system&quot;,
+        content: &quot;You are a movie recommendation assistant.&quot;
+      },
+      {
+        role: &quot;user&quot;,
+        content: query
+      }
+    ]
+  });
+
+  return response.message.content;
+}
+
+recommendMovies(
+  &quot;Recommend 5 emotional science fiction movies&quot;
+).then(console.log);</code></pre>
+
+      <p>This executes model inference through your local Ollama server rather than a commercial AI API.</p>
+
+      <h2>7. Understanding model sizes</h2>
+
+      <p>Model sizes are often expressed in billions of parameters, such as 3B, 7B, 14B, or 32B.</p>
+
+      <p>Interactive model memory estimator</p>
+
+      <p>Model parameters</p>
+
+      <p>3B parameters</p>
+
+      <p>7B parameters</p>
+
+      <p>14B parameters</p>
+
+      <p>32B parameters</p>
+
+      <p>Weight precision</p>
+
+      <p>FP16 — 16-bit</p>
+
+      <p>INT8 — 8-bit</p>
+
+      <p>4-bit quantization</p>
+
+      <p>Approximate model-weight memory</p>
+
+      <p><strong>3.5 GB</strong></p>
+
+      <p>Excludes KV cache, runtime buffers, quantization metadata, and operating system memory.</p>
+
+      <p>A 7B model at 4-bit precision needs roughly 3.5 GB for the raw weights alone, but actual runtime memory will be higher.</p>
+
+      <h2>8. Production architecture — Self-hosted AI for Moviu</h2>
+
+      <p>Moviu React Native</p>
+
+      <p>AWS ALB</p>
+
+      <p>Node.js API — ECS</p>
+
+      <p>Authentication, quotas, business logic</p>
+
+      <p>Redis</p>
+
+      <p>Cache and rate limits</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Movie data and vectors</p>
+
+      <p>Dedicated Model Serving Infrastructure</p>
+
+      <p>GPU instance + vLLM or compatible inference server</p>
+
+      <p>AI Response to Moviu</p>
+
+      <p>On AWS, a GPU-capable EC2 instance or supported GPU inference platform can host your model. Keep inference services private and accessible only to authorized backend services.</p>
+
+      <h2>9. Open-source model optimization techniques</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Quantization</td><td>Reduce memory requirements</td></tr>
+<tr><td>LoRA</td><td>Fine-tune efficiently</td></tr>
+<tr><td>QLoRA</td><td>Fine-tune with reduced memory</td></tr>
+<tr><td>KV Caching</td><td>Speed up token generation</td></tr>
+<tr><td>Continuous Batching</td><td>Improve throughput</td></tr>
+<tr><td>FlashAttention</td><td>Optimize attention processing</td></tr>
+<tr><td>Speculative Decoding</td><td>Improve generation speed</td></tr>
+<tr><td>Model Distillation</td><td>Produce smaller specialized models</td></tr>
+<tr><td>Response Caching</td><td>Avoid repeated inference</td></tr>
+<tr><td>Model Routing</td><td>Select model based on task complexity</td></tr>
+</tbody>
+</table></div>
+
+      <h2>10. When should Moviu use open-source models?</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Requirement</th><th scope="col">Recommended approach</th></tr></thead>
+<tbody>
+<tr><td>Experimenting locally</td><td>Ollama</td></tr>
+<tr><td>Low-traffic AI features</td><td>Compare hosted APIs first</td></tr>
+<tr><td>High-volume, predictable inference</td><td>Benchmark self-hosted models</td></tr>
+<tr><td>Custom review classification</td><td>Evaluate a smaller specialized model</td></tr>
+<tr><td>Semantic movie search</td><td>Embedding model + MongoDB Atlas</td></tr>
+<tr><td>Specialized fine-tuning</td><td>LoRA / QLoRA</td></tr>
+<tr><td>Production high-throughput serving</td><td>vLLM or equivalent</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, a hybrid architecture may be practical: a small self-hosted model for simple classification and a hosted API for complex reasoning.</p>
+
+      <h2>11. Common mistakes</h2>
+
+      <ul>
+<li>Assuming every open-weight model is fully open-source.</li>
+<li>Ignoring model license restrictions.</li>
+<li>Choosing a model only by parameter count.</li>
+<li>Assuming a GPU is always required.</li>
+<li>Underestimating memory requirements.</li>
+<li>Deploying Ollama as a public, unauthenticated service.</li>
+<li>Ignoring GPU infrastructure costs.</li>
+<li>Not evaluating model quality before production.</li>
+<li>Using different embedding models for indexing and querying.</li>
+<li>Assuming self-hosted models cannot hallucinate.</li>
+</ul>
+
+      <h2>12. Quick knowledge check</h2>
+
+      <p><strong>1. Which tool is convenient for running models locally?</strong></p>
+
+      <p>Ollama</p>
+
+      <p>MongoDB Compass</p>
+
+      <p>Terraform</p>
+
+      <p><strong>2. What does quantization primarily help reduce?</strong></p>
+
+      <p>API endpoint count</p>
+
+      <p>Model memory requirements</p>
+
+      <p>Number of database collections</p>
+
+      <p><strong>3. Is every open-weight model fully open-source?</strong></p>
+
+      <p>Yes</p>
+
+      <p>Only if it runs on AWS</p>
+
+      <p>No, licenses and released components differ</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Ollama</li>
+<li>Model memory requirements</li>
+<li>No, licenses and released components differ</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Important for AI developers who want control over inference infrastructure and model customization.</p>
+
+      <p>Key takeaway: Open-source and open-weight models let you run AI on infrastructure you control. For Moviu, learn Ollama, Hugging Face, vLLM, model quantization, LoRA, GPU inference, licensing, and cost benchmarking.</p>
+
+      <p>Next recommended topic: 58. Hugging Face.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

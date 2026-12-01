@@ -3,9 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>AI Response Caching | Engineering-App</title>
+  <title>AI Response Caching — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,454 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>AI Response Caching</h1>
+    <article class="prose">
+      <h1>66. AI Response Caching — Complete Developer Guide</h1>
+
+      <h2>What is AI Response Caching?</h2>
+
+      <p>AI Response Caching is a technique where your application stores previously generated AI responses and reuses them for future requests, instead of calling the AI model every time.</p>
+
+      <p>Example in Moviu: If 1,000 users ask, &quot;What is the story of Interstellar?&quot;, your backend can generate the answer once, cache it in Redis, and reuse it for subsequent matching requests.</p>
+
+      <p>The main benefits are lower AI API costs, faster responses, and reduced model workload.</p>
+
+      <h2>1. How AI Response Caching works</h2>
+
+      <p>Moviu React Native</p>
+
+      <p>User asks an AI question</p>
+
+      <p>Node.js API</p>
+
+      <p>Normalize request and generate cache key</p>
+
+      <p>Redis Cache Lookup</p>
+
+      <p>Cache Hit</p>
+
+      <p>Return cached response</p>
+
+      <p>No AI call</p>
+
+      <p>Cache Miss</p>
+
+      <p>Call AI model</p>
+
+      <p>Generate response</p>
+
+      <p>Save in Redis</p>
+
+      <p>Return generated response</p>
+
+      <h2>2. Important concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Cache Hit</td><td>Response exists in cache</td></tr>
+<tr><td>Cache Miss</td><td>Response is not cached</td></tr>
+<tr><td>Cache Key</td><td>Unique identifier for a request</td></tr>
+<tr><td>TTL</td><td>Time to Live — cache expiration duration</td></tr>
+<tr><td>Cache Invalidation</td><td>Removing outdated responses</td></tr>
+<tr><td>Exact-Match Cache</td><td>Reuses answers for identical normalized requests</td></tr>
+<tr><td>Semantic Cache</td><td>Reuses answers for sufficiently similar requests</td></tr>
+<tr><td>Cache-Aside</td><td>Application checks cache before querying AI</td></tr>
+<tr><td>Cache Stampede</td><td>Many requests generate the same missing response simultaneously</td></tr>
+<tr><td>Cache Warming</td><td>Pre-generating frequently requested answers</td></tr>
+<tr><td>Cache Hit Rate</td><td>Percentage of requests served from cache</td></tr>
+<tr><td>LRU Eviction</td><td>Removes least recently used keys under configured memory policies</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Types of AI Caching</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">How it works</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Exact-Match Caching</td><td>Matches identical request keys</td><td>Same movie synopsis</td></tr>
+<tr><td>Semantic Caching</td><td>Matches similar meaning using embeddings</td><td>&quot;Plot of Interstellar&quot; vs &quot;Interstellar story&quot;</td></tr>
+<tr><td>Prompt Caching</td><td>Reuses eligible prompt-processing state</td><td>Shared system instructions</td></tr>
+<tr><td>Conversation Caching</td><td>Reuses appropriate conversation results</td><td>Repeated requests in the same context</td></tr>
+<tr><td>Tool Result Caching</td><td>Caches backend tool outputs</td><td>Trending movies from MongoDB</td></tr>
+<tr><td>Embedding Caching</td><td>Stores previously computed embeddings</td><td>Movie description vectors</td></tr>
+<tr><td>Multi-Level Caching</td><td>Uses local memory plus Redis</td><td>L1 in-process, L2 Redis</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu: Start with exact-match Redis caching. Add semantic caching only after measuring accuracy and false matches.</p>
+
+      <h2>4. Exact-Match vs Semantic Caching</h2>
+
+      <p>Exact-Match Caching</p>
+
+      <p>Request A: &quot;Explain Interstellar&quot;</p>
+
+      <p>Request B: &quot;Explain Interstellar&quot;</p>
+
+      <p>Same normalized input → same cache key</p>
+
+      <p>Fast, deterministic lookup with Redis.</p>
+
+      <p>Semantic Caching</p>
+
+      <p>Request A: &quot;Explain Interstellar&quot;</p>
+
+      <p>Request B: &quot;What is Interstellar about?&quot;</p>
+
+      <p>Similar meaning → possible cache reuse</p>
+
+      <p>Uses embeddings and similarity thresholds, but requires extra checks to prevent incorrect reuse.</p>
+
+      <h2>5. Production implementation — Node.js + TypeScript + Redis</h2>
+
+      <p>Let&#x27;s implement a cache-aside pattern using Redis.</p>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install redis openai</code></pre>
+
+      <h3>Step 2 — Configure Redis</h3>
+
+      <pre><code>// redis.ts
+import { createClient } from &quot;redis&quot;;
+
+export const redis = createClient({
+  url: process.env.REDIS_URL
+});
+
+redis.on(&quot;error&quot;, error =&gt; {
+  console.error(&quot;Redis error:&quot;, error);
+});
+
+await redis.connect();</code></pre>
+
+      <h3>Step 3 — Generate a safe cache key</h3>
+
+      <pre><code>// cacheKey.ts
+import { createHash } from &quot;node:crypto&quot;;
+
+export function createAICacheKey(input: {
+  prompt: string;
+  model: string;
+  promptVersion: string;
+  catalogVersion: string;
+  locale: string;
+}) {
+  const normalizedPrompt = input.prompt
+    .trim()
+    .replace(/\s+/g, &quot; &quot;);
+
+  const payload = {
+    ...input,
+    prompt: normalizedPrompt
+  };
+
+  const hash = createHash(&quot;sha256&quot;)
+    .update(JSON.stringify(payload))
+    .digest(&quot;hex&quot;);
+
+  return `moviu:ai:response:v1:${hash}`;
+}</code></pre>
+
+      <p>Including the model, prompt version, catalog version, and locale prevents reuse across incompatible contexts.</p>
+
+      <p>For personalized requests, either avoid shared caching or include an appropriate user/tenant authorization scope and relevant preference versions.</p>
+
+      <h3>Step 4 — Generate or retrieve AI response</h3>
+
+      <pre><code>// aiService.ts
+import OpenAI from &quot;openai&quot;;
+import { redis } from &quot;./redis&quot;;
+import { createAICacheKey } from &quot;./cacheKey&quot;;
+
+const openai = new OpenAI();
+
+const MODEL = process.env.OPENAI_MODEL!;
+const TTL_SECONDS = 3600;
+
+export async function getMovieAIResponse(
+  prompt: string
+): Promise&lt;{ answer: string; cached: boolean }&gt; {
+  const key = createAICacheKey({
+    prompt,
+    model: MODEL,
+    promptVersion: &quot;v1&quot;,
+    catalogVersion: &quot;2026-10&quot;,
+    locale: &quot;en&quot;
+  });
+
+  // 1. Check Redis
+  const cachedResponse = await redis.get(key);
+
+  if (cachedResponse !== null) {
+    return {
+      answer: cachedResponse,
+      cached: true
+    };
+  }
+
+  // 2. Generate AI response
+  const response = await openai.responses.create({
+    model: MODEL,
+    instructions:
+      &quot;You are Moviu AI. Answer movie questions concisely.&quot;,
+    input: prompt,
+    max_output_tokens: 400
+  });
+
+  const answer = response.output_text;
+
+  if (!answer) {
+    throw new Error(&quot;AI returned no usable response&quot;);
+  }
+
+  // 3. Save successful response
+  await redis.set(key, answer, {
+    EX: TTL_SECONDS
+  });
+
+  return {
+    answer,
+    cached: false
+  };
+}</code></pre>
+
+      <p>This example is suitable for general, non-personalized movie questions. In production, verify response completion before caching, implement timeouts, and handle Redis failures gracefully.</p>
+
+      <h2>6. Cache TTL — How long should responses stay cached?</h2>
+
+      <p>TTL depends on how frequently the underlying information changes.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Moviu AI feature</th><th scope="col">Illustrative TTL</th></tr></thead>
+<tbody>
+<tr><td>Movie synopsis</td><td>24 hours</td></tr>
+<tr><td>Actor biography</td><td>12 hours</td></tr>
+<tr><td>Movie recommendations based on static catalog</td><td>1–6 hours</td></tr>
+<tr><td>Trending movies</td><td>5–15 minutes</td></tr>
+<tr><td>Upcoming releases</td><td>15–60 minutes</td></tr>
+<tr><td>Live event information</td><td>Very short TTL or no cache</td></tr>
+<tr><td>Personalized recommendations</td><td>User-scoped cache or no cache</td></tr>
+<tr><td>Account or permission data</td><td>Usually avoid response caching</td></tr>
+</tbody>
+</table></div>
+
+      <p>These are starting points, not universal settings. Invalidate caches when underlying data changes rather than relying only on TTL.</p>
+
+      <h2>7. Interactive Cache Simulator</h2>
+
+      <p>The counters below show the initial state before any request is submitted.</p>
+
+      <p>AI question</p>
+
+      <p>Cache Hits</p>
+
+      <p><strong>0</strong></p>
+
+      <p>Cache Misses</p>
+
+      <p><strong>0</strong></p>
+
+      <p>Hit Rate</p>
+
+      <p><strong>0%</strong></p>
+
+      <p>Local simulation. No actual Redis or AI requests are made.</p>
+
+      <h2>8. AI Response Caching cost savings</h2>
+
+      <p>Assume 100,000 AI requests per month, with an average inference cost of $0.002 per request.</p>
+
+      <p>Monthly requests</p>
+
+      <p>100,000</p>
+
+      <p>Cache hit rate</p>
+
+      <p>60%</p>
+
+      <p>Average AI cost per request ($)</p>
+
+      <p>Without caching</p>
+
+      <p><strong>$200.00</strong></p>
+
+      <p>With caching</p>
+
+      <p><strong>$80.00</strong></p>
+
+      <p>Estimated inference savings</p>
+
+      <p><strong>$120.00</strong></p>
+
+      <p>Assumes every cache hit avoids one AI call. Excludes Redis hosting, embedding costs, invalidations, and other infrastructure expenses.</p>
+
+      <h2>9. Semantic Caching with embeddings</h2>
+
+      <p>Exact-match caching cannot automatically reuse responses to differently worded questions.</p>
+
+      <p>Semantic caching addresses this by comparing embeddings.</p>
+
+      <p>New User Question</p>
+
+      <p>&quot;What&#x27;s the plot of Interstellar?&quot;</p>
+
+      <p>Embedding Model</p>
+
+      <p>Convert query into a vector</p>
+
+      <p>Vector Similarity Search</p>
+
+      <p>Redis Vector Search or MongoDB Atlas Vector Search</p>
+
+      <p>Similarity + Safety Checks</p>
+
+      <p>Same intent, scope, permissions, data freshness</p>
+
+      <p>Reuse Response or Call AI</p>
+
+      <p>Semantic similarity alone is not enough. For example, &quot;Movies released before 2020&quot; and &quot;Movies released after 2020&quot; may have similar embeddings but require different answers.</p>
+
+      <h2>10. Cache Stampede — Important production problem</h2>
+
+      <p>A cache stampede occurs when many requests for the same uncached answer arrive simultaneously.</p>
+
+      <p>Example: 500 Moviu users request the same movie explanation at once, and the Redis key has just expired.</p>
+
+      <p>Without protection, all 500 requests may call the AI provider.</p>
+
+      <p>With a distributed lock or single-flight mechanism, one request generates the response while others wait briefly or receive a suitable stale value.</p>
+
+      <p>Without stampede protection</p>
+
+      <p>500 incoming requests</p>
+
+      <p>Up to 500 AI calls</p>
+
+      <p>With coordinated generation</p>
+
+      <p>500 incoming requests</p>
+
+      <p>1 generation + cache reuse</p>
+
+      <p>Illustrative ideal outcome. Real implementations must handle lock expiry, failures, and waiting requests.</p>
+
+      <h2>11. Production architecture for Moviu</h2>
+
+      <p>Moviu React Native</p>
+
+      <p>AWS ALB → Node.js API (ECS)</p>
+
+      <p>Authentication and rate limiting</p>
+
+      <p>AI Cache Manager</p>
+
+      <p>Cache keys, TTL, versioning, lock coordination</p>
+
+      <p>Redis</p>
+
+      <p>Exact-match response cache</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Movie data + semantic retrieval</p>
+
+      <p>AI Provider</p>
+
+      <p>Called only when a suitable cached answer is unavailable</p>
+
+      <p>Validated Response → Moviu</p>
+
+      <h2>12. Production best practices</h2>
+
+      <ul>
+<li>Cache only responses that are safe to reuse.</li>
+<li>Include relevant model, prompt, locale, and data versions in cache keys.</li>
+<li>Isolate personalized responses by authorization scope.</li>
+<li>Use TTL and event-based invalidation.</li>
+<li>Avoid caching incomplete, failed, or refused responses without an explicit policy.</li>
+<li>Use distributed locking for popular cache misses.</li>
+<li>Set Redis memory limits and an appropriate eviction policy.</li>
+<li>Monitor cache hit rates, latency, and stale responses.</li>
+<li>Consider cache warming for popular movie content.</li>
+<li>Evaluate semantic cache false-positive rates before deployment.</li>
+<li>Never use caching as a substitute for authorization checks.</li>
+<li>Protect cached content with appropriate encryption and access controls.</li>
+</ul>
+
+      <h2>13. Monitoring metrics</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Why it matters</th></tr></thead>
+<tbody>
+<tr><td>Cache Hit Rate</td><td>Measures cache effectiveness</td></tr>
+<tr><td>Cache Miss Rate</td><td>Shows how often AI generation is needed</td></tr>
+<tr><td>Cache Latency</td><td>Measures Redis lookup performance</td></tr>
+<tr><td>AI Calls Avoided</td><td>Estimates workload reduction</td></tr>
+<tr><td>Cost Savings</td><td>Tracks financial impact</td></tr>
+<tr><td>Cache Memory Usage</td><td>Prevents memory exhaustion</td></tr>
+<tr><td>Eviction Count</td><td>Identifies capacity pressure</td></tr>
+<tr><td>Stale Response Rate</td><td>Measures freshness problems</td></tr>
+<tr><td>Stampede Count</td><td>Detects concurrent miss issues</td></tr>
+<tr><td>Semantic False-Match Rate</td><td>Measures incorrect semantic reuse</td></tr>
+</tbody>
+</table></div>
+
+      <h2>14. Common mistakes</h2>
+
+      <ul>
+<li>Caching every response without checking whether reuse is safe.</li>
+<li>Using only the user prompt as a cache key.</li>
+<li>Sharing personalized AI answers across users.</li>
+<li>Keeping outdated movie information indefinitely.</li>
+<li>Ignoring cache invalidation after MongoDB updates.</li>
+<li>Caching failed or partial AI responses.</li>
+<li>Treating semantically similar questions as identical.</li>
+<li>Not protecting against cache stampedes.</li>
+<li>Forgetting Redis memory and eviction configuration.</li>
+<li>Assuming response caching and provider prompt caching are the same thing.</li>
+</ul>
+
+      <h2>15. Quick knowledge check</h2>
+
+      <p><strong>1. What happens on a valid AI response cache hit?</strong></p>
+
+      <p>The cached response is returned without an AI call</p>
+
+      <p>The model must always regenerate the answer</p>
+
+      <p>Redis deletes the response</p>
+
+      <p><strong>2. What does TTL mean?</strong></p>
+
+      <p>Total Token Length</p>
+
+      <p>Time to Live</p>
+
+      <p>Token Transfer Layer</p>
+
+      <p><strong>3. What is a cache stampede?</strong></p>
+
+      <p>One request hits Redis</p>
+
+      <p>A model returns invalid JSON</p>
+
+      <p>Many concurrent requests regenerate the same missing response</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>The cached response is returned without an AI call</li>
+<li>Time to Live</li>
+<li>Many concurrent requests regenerate the same missing response</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for cost-efficient production AI applications.</p>
+
+      <p>Key takeaway: AI Response Caching helps Moviu avoid unnecessary model calls. Start with Redis exact-match caching, safe cache keys, TTL, invalidation, and cache hit monitoring, then explore semantic caching when needed.</p>
+
+      <p>Next recommended topic: 67. AI Agents.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

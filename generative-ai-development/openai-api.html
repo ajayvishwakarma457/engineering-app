@@ -3,9 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>OpenAI API | Engineering-App</title>
+  <title>OpenAI API — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,331 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>OpenAI API</h1>
+    <article class="prose">
+      <h1>54. OpenAI API — Complete Developer Guide</h1>
+
+      <h2>What is the OpenAI API?</h2>
+
+      <p>The OpenAI API allows developers to integrate AI capabilities into their applications using HTTP requests or official SDKs.</p>
+
+      <p>With the OpenAI API, you can build chatbots, AI assistants, semantic search, image analysis, voice features, document processing, and AI-powered automation.</p>
+
+      <p>Example in Moviu: A user types, &quot;Recommend five Bollywood thriller movies.&quot; Your Node.js backend sends the request to an OpenAI model, processes the result, and returns movie recommendations to your React Native application.</p>
+
+      <h2>1. How the OpenAI API works</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>User sends an AI request</p>
+
+      <p>Node.js / TypeScript Backend</p>
+
+      <p>Authentication, validation, prompt construction</p>
+
+      <p>OpenAI API</p>
+
+      <p>Model inference and response generation</p>
+
+      <p>Validate and Format AI Output</p>
+
+      <p>Return Response to Moviu</p>
+
+      <p>Your React Native application should call your own backend, not expose a secret OpenAI API key in the mobile application.</p>
+
+      <h2>2. Important OpenAI API concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>API Key</td><td>Secret credential used to authenticate API requests</td></tr>
+<tr><td>Model</td><td>AI system selected to process a request</td></tr>
+<tr><td>Responses API</td><td>API for generating model responses</td></tr>
+<tr><td>Tokens</td><td>Units of text processed and generated</td></tr>
+<tr><td>Instructions</td><td>Guidance that controls model behavior</td></tr>
+<tr><td>Structured Outputs</td><td>Generate responses conforming to a supported schema</td></tr>
+<tr><td>Streaming</td><td>Receive output incrementally</td></tr>
+<tr><td>Tool Calling</td><td>Allow a model to request application-defined functions</td></tr>
+<tr><td>Embeddings</td><td>Convert text into numerical vectors</td></tr>
+<tr><td>Multimodal Input</td><td>Process supported text, image, audio, and other input types</td></tr>
+<tr><td>Rate Limits</td><td>Limits on API usage</td></tr>
+<tr><td>Usage Metrics</td><td>Token consumption and related information</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. OpenAI API capabilities</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Capability</th><th scope="col">Moviu example</th></tr></thead>
+<tbody>
+<tr><td>Text Generation</td><td>Generate movie descriptions</td></tr>
+<tr><td>Conversational AI</td><td>AI movie assistant</td></tr>
+<tr><td>Structured Outputs</td><td>Extract genres, actors, and preferences</td></tr>
+<tr><td>Function Calling</td><td>Search actual movie records</td></tr>
+<tr><td>Embeddings</td><td>Semantic movie search</td></tr>
+<tr><td>Vision</td><td>Analyze movie posters</td></tr>
+<tr><td>Audio Transcription</td><td>Convert voice reviews to text</td></tr>
+<tr><td>Text-to-Speech</td><td>Read movie summaries aloud</td></tr>
+<tr><td>Moderation</td><td>Screen user-generated content</td></tr>
+<tr><td>Batch Processing</td><td>Process large groups of reviews</td></tr>
+<tr><td>Streaming</td><td>Display AI responses progressively</td></tr>
+</tbody>
+</table></div>
+
+      <p>Different capabilities have different endpoints, model requirements, and pricing.</p>
+
+      <h2>4. Create your first OpenAI API project</h2>
+
+      <p>Step 1 — Create an API key</p>
+
+      <p>Open the <a href="https://platform.openai.com/api-keys?utm_source=chatgpt.com">OpenAI API Keys dashboard</a> and create a secret key for your project. Keep it on the backend.</p>
+
+      <p>Step 2 — Install the Node.js SDK</p>
+
+      <pre><code>npm install openai dotenv</code></pre>
+
+      <p>Step 3 — Configure your environment</p>
+
+      <p>Add this to <code>.env</code> and exclude the file from Git:</p>
+
+      <pre><code>OPENAI_API_KEY=your_secret_api_key
+OPENAI_MODEL=gpt-6-luna</code></pre>
+
+      <p>Step 4 — Make your first request</p>
+
+      <p>Create <code>ai.ts</code>:</p>
+
+      <pre><code>import &quot;dotenv/config&quot;;
+import OpenAI from &quot;openai&quot;;
+
+const client = new OpenAI();
+
+async function main() {
+  const response = await client.responses.create({
+    model: process.env.OPENAI_MODEL!,
+    instructions:
+      &quot;You are a helpful movie assistant.&quot;,
+    input:
+      &quot;Recommend 3 science fiction movies.&quot;
+  });
+
+  console.log(response.output_text);
+  console.log(response.usage);
+}
+
+main().catch(console.error);</code></pre>
+
+      <p>Run:</p>
+
+      <pre><code>npx tsx ai.ts</code></pre>
+
+      <p>Install <code>tsx</code> as a development dependency if it is not already available.</p>
+
+      <p>The model identifier shown is an example from the current API model family. Check model availability and compatibility for your project using the <a href="https://platform.openai.com/docs/models?utm_source=chatgpt.com">model documentation</a>.</p>
+
+      <h2>5. Understanding the Responses API</h2>
+
+      <p>The Responses API is a primary interface for building AI applications. It supports text generation, structured responses, streaming, and tool interactions.</p>
+
+      <p>A typical request looks like:</p>
+
+      <pre><code>const response = await client.responses.create({
+  model: process.env.OPENAI_MODEL!,
+  instructions: &quot;You are a movie expert.&quot;,
+  input: &quot;Explain the story of Interstellar.&quot;,
+  max_output_tokens: 300
+});
+
+console.log(response.output_text);</code></pre>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Parameter</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>model</code></td><td>Select the model</td></tr>
+<tr><td><code>instructions</code></td><td>Define assistant behavior</td></tr>
+<tr><td><code>input</code></td><td>Provide user content</td></tr>
+<tr><td><code>max_output_tokens</code></td><td>Limit generated output tokens</td></tr>
+<tr><td><code>stream</code></td><td>Enable streaming</td></tr>
+<tr><td><code>tools</code></td><td>Configure available tools</td></tr>
+</tbody>
+</table></div>
+
+      <h2>6. Streaming AI responses</h2>
+
+      <p>For a chat interface, streaming improves the perceived responsiveness because the user can see text as it is generated.</p>
+
+      <pre><code>const stream = await client.responses.create({
+  model: process.env.OPENAI_MODEL!,
+  input: &quot;Explain the movie Inception.&quot;,
+  stream: true
+});
+
+for await (const event of stream) {
+  if (event.type === &quot;response.output_text.delta&quot;) {
+    process.stdout.write(event.delta);
+  }
+}</code></pre>
+
+      <p>The Responses API supports streaming events over server-sent events.</p>
+
+      <p>For Moviu, your Node.js backend can forward these events to React Native through an appropriate streaming transport.</p>
+
+      <h2>7. Function calling — Connecting AI to MongoDB</h2>
+
+      <p>This is particularly useful for your movie application.</p>
+
+      <p>Suppose a user asks:</p>
+
+      <blockquote><p>&quot;Find action movies released after 2020.&quot;</p></blockquote>
+
+      <p>Instead of allowing AI to invent movie titles, you can expose an application function such as <code>search_movies</code>.</p>
+
+      <p>User Request</p>
+
+      <p>OpenAI Model</p>
+
+      <p>Requests a function call with arguments</p>
+
+      <p>Node.js executes search_movies</p>
+
+      <p>Query MongoDB Atlas</p>
+
+      <p>Return Database Results to Model</p>
+
+      <p>Grounded Movie Recommendations</p>
+
+      <p>Important: The model proposes function calls; your backend validates the arguments, executes the function, and supplies the result. The model does not automatically gain access to your database.</p>
+
+      <h2>8. OpenAI API pricing and cost optimization</h2>
+
+      <p>OpenAI API pricing depends on the model, processing mode, input tokens, output tokens, and optional tools.</p>
+
+      <p>As an example, the published standard short-context pricing for <code>gpt-6-luna</code> is:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Token type</th><th scope="col">Price per 1 million tokens</th></tr></thead>
+<tbody>
+<tr><td>Input</td><td>$0.10</td></tr>
+<tr><td>Cached input</td><td>$0.01</td></tr>
+<tr><td>Output</td><td>$0.50</td></tr>
+</tbody>
+</table></div>
+
+      <p>These are published rates, not a guarantee of your account&#x27;s effective pricing. Check the <a href="https://platform.openai.com/pricing?utm_source=chatgpt.com">current pricing page</a> before budgeting.</p>
+
+      <h3>Interactive cost calculator</h3>
+
+      <p>Daily AI requests</p>
+
+      <p>10,000</p>
+
+      <p>Input tokens/request</p>
+
+      <p>500</p>
+
+      <p>Output tokens/request</p>
+
+      <p>200</p>
+
+      <p>Application response cache hit rate</p>
+
+      <p>0%</p>
+
+      <p>Daily estimated cost</p>
+
+      <p><strong>$1.50</strong></p>
+
+      <p>Monthly (30 days)</p>
+
+      <p><strong>$45.00</strong></p>
+
+      <p>Illustrative model-token estimate using the rates above. Excludes reasoning-token variation, provider-side prompt caching, tool charges, infrastructure, and other fees.</p>
+
+      <p>For Moviu, use Redis response caching, concise prompts, output-token limits, model routing, and usage monitoring to control spending.</p>
+
+      <h2>9. Production architecture — OpenAI API with AWS</h2>
+
+      <p>React Native — Moviu</p>
+
+      <p>AWS Application Load Balancer</p>
+
+      <p>Node.js API — ECS Fargate</p>
+
+      <p>Auth, rate limits, validation, prompt construction</p>
+
+      <p>Redis</p>
+
+      <p>Cache responses</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Retrieve movie data</p>
+
+      <p>OpenAI API</p>
+
+      <p>Model inference and tool calls</p>
+
+      <p>Validate Output + Record Usage</p>
+
+      <p>Return AI Response to Moviu</p>
+
+      <p>Store the API key securely using an appropriate secrets manager. Add request timeouts, retry policies with exponential backoff, per-user quotas, and monitoring.</p>
+
+      <h2>10. Common API errors</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Error</th><th scope="col">Meaning</th><th scope="col">Solution</th></tr></thead>
+<tbody>
+<tr><td>400</td><td>Invalid request</td><td>Check model parameters and payload</td></tr>
+<tr><td>401</td><td>Authentication failure</td><td>Verify API key</td></tr>
+<tr><td>403</td><td>Permission denied</td><td>Check project permissions</td></tr>
+<tr><td>404</td><td>Resource or model unavailable</td><td>Verify identifier and access</td></tr>
+<tr><td>429</td><td>Rate limit or quota issue</td><td>Check limits, billing, and retry guidance</td></tr>
+<tr><td>500 / 503</td><td>Service-side error</td><td>Retry with backoff where appropriate</td></tr>
+</tbody>
+</table></div>
+
+      <p>Do not retry every error automatically, especially invalid requests or authentication failures.</p>
+
+      <h2>11. Quick knowledge check</h2>
+
+      <p><strong>1. Where should you store your secret OpenAI API key?</strong></p>
+
+      <p>Inside the React Native app</p>
+
+      <p>On a secure backend</p>
+
+      <p>Inside a public GitHub repository</p>
+
+      <p><strong>2. What is the purpose of function calling?</strong></p>
+
+      <p>Allow a model to request application-defined operations</p>
+
+      <p>Train the model automatically</p>
+
+      <p>Replace MongoDB</p>
+
+      <p><strong>3. Why use streaming?</strong></p>
+
+      <p>To remove all API costs</p>
+
+      <p>To update model weights</p>
+
+      <p>To display generated output incrementally</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>On a secure backend</li>
+<li>Allow a model to request application-defined operations</li>
+<li>To display generated output incrementally</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for AI application developers.</p>
+
+      <p>Key takeaway: The OpenAI API allows your Node.js backend to access AI models without hosting the models yourself. For Moviu, prioritize the Responses API, streaming, structured outputs, function calling, embeddings, API security, and cost optimization.</p>
+
+      <p>Next recommended topic: 55. Prompt Engineering.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

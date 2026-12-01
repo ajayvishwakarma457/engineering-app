@@ -3,9 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Anthropic Claude API | Engineering-App</title>
+  <title>Anthropic Claude API — Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,395 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Anthropic Claude API</h1>
+    <article class="prose">
+      <h1>55. Anthropic Claude API — Developer Guide</h1>
+
+      <h2>What is the Anthropic Claude API?</h2>
+
+      <p>The Anthropic Claude API allows developers to integrate Claude AI models into applications using HTTP requests or official SDKs.</p>
+
+      <p>It supports capabilities such as text generation, document analysis, code assistance, image understanding, streaming responses, and tool use.</p>
+
+      <p>Example in Moviu: A user asks, &quot;Recommend five emotional science-fiction movies.&quot; Your Node.js backend sends the request to Claude, receives a generated response, and returns it to your React Native application.</p>
+
+      <h2>1. How the Claude API works</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>User sends movie request</p>
+
+      <p>Node.js / TypeScript Backend</p>
+
+      <p>Authentication, validation, prompt preparation</p>
+
+      <p>Anthropic Claude API</p>
+
+      <p>Model inference through Messages API</p>
+
+      <p>Validate and Format Response</p>
+
+      <p>Return AI Response to Moviu</p>
+
+      <h2>2. Important Claude API concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Messages API</td><td>Primary interface for Claude conversations</td></tr>
+<tr><td>API Key</td><td>Secret credential for authentication</td></tr>
+<tr><td>Model</td><td>Claude model selected for inference</td></tr>
+<tr><td>System Prompt</td><td>Instructions that guide Claude&#x27;s behavior</td></tr>
+<tr><td>Messages</td><td>Conversation history provided to the model</td></tr>
+<tr><td>Content Blocks</td><td>Structured response elements such as text or tool use</td></tr>
+<tr><td>Tool Use</td><td>Claude requests application-defined operations</td></tr>
+<tr><td>Streaming</td><td>Receive output incrementally</td></tr>
+<tr><td>Vision</td><td>Analyze supported images</td></tr>
+<tr><td>Prompt Caching</td><td>Reuse eligible prompt-prefix computation</td></tr>
+<tr><td>Token Usage</td><td>Measure input and output token consumption</td></tr>
+<tr><td>Batch Processing</td><td>Process requests asynchronously in bulk</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Claude API vs OpenAI API</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Anthropic Claude API</th><th scope="col">OpenAI API</th></tr></thead>
+<tbody>
+<tr><td>Primary conversation API</td><td>Messages API</td><td>Responses API</td></tr>
+<tr><td>Official Node.js SDK</td><td><code>@anthropic-ai/sdk</code></td><td><code>openai</code></td></tr>
+<tr><td>System instructions</td><td><code>system</code> parameter</td><td><code>instructions</code> parameter</td></tr>
+<tr><td>User input</td><td><code>messages</code></td><td><code>input</code></td></tr>
+<tr><td>Text output</td><td>Content blocks</td><td><code>output_text</code> helper</td></tr>
+<tr><td>Streaming</td><td>Supported</td><td>Supported</td></tr>
+<tr><td>Tool calling</td><td>Supported</td><td>Supported</td></tr>
+<tr><td>Image understanding</td><td>Supported by compatible models</td><td>Supported by compatible models</td></tr>
+<tr><td>Prompt caching</td><td>Supported</td><td>Supported for eligible models</td></tr>
+<tr><td>Structured responses</td><td>Model- and feature-dependent</td><td>Model- and feature-dependent</td></tr>
+</tbody>
+</table></div>
+
+      <p>Both can power a production Node.js backend. The best provider depends on task quality, latency, pricing, reliability, and required features.</p>
+
+      <h2>4. Claude model families</h2>
+
+      <p>Anthropic offers several Claude model families with different performance and cost characteristics.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Family</th><th scope="col">Typical use case</th></tr></thead>
+<tbody>
+<tr><td>Haiku</td><td>High-volume classification, extraction, and simple requests</td></tr>
+<tr><td>Sonnet</td><td>General-purpose development, reasoning, and agent workflows</td></tr>
+<tr><td>Opus</td><td>Complex coding, reasoning, and long-running tasks</td></tr>
+<tr><td>Fable</td><td>Particularly demanding reasoning and agentic work</td></tr>
+</tbody>
+</table></div>
+
+      <p>Current model identifiers documented by Anthropic include <code>claude-haiku-5-5</code>, <code>claude-sonnet-5-5</code>, and <code>claude-opus-5-5</code>.</p>
+
+      <p>For Moviu, I would start by evaluating Haiku for simple classifications and Sonnet for more complex conversational requests, rather than automatically using the most expensive model.</p>
+
+      <h2>5. Setup Claude API with Node.js and TypeScript</h2>
+
+      <h3>Step 1 — Get an API key</h3>
+
+      <p>Visit the <a href="https://platform.claude.com/?utm_source=chatgpt.com">Claude Developer Console</a> and create an API key for your project.</p>
+
+      <h3>Step 2 — Install dependencies</h3>
+
+      <pre><code>npm install @anthropic-ai/sdk dotenv
+npm install -D tsx typescript</code></pre>
+
+      <p>Anthropic&#x27;s TypeScript SDK supports Node.js 20 LTS and later supported releases. The SDK itself does not currently support React Native, so keep it in your Node.js backend.</p>
+
+      <h3>Step 3 — Configure <code>.env</code></h3>
+
+      <pre><code>ANTHROPIC_API_KEY=your_secret_api_key
+CLAUDE_MODEL=claude-sonnet-5-5</code></pre>
+
+      <p>Never commit your API key to GitHub or bundle it inside your mobile application.</p>
+
+      <h3>Step 4 — Make your first Claude API request</h3>
+
+      <pre><code>import &quot;dotenv/config&quot;;
+import Anthropic from &quot;@anthropic-ai/sdk&quot;;
+
+const client = new Anthropic();
+
+async function main() {
+  const message = await client.messages.create({
+    model: process.env.CLAUDE_MODEL!,
+    max_tokens: 500,
+    system: &quot;You are a helpful movie assistant.&quot;,
+    messages: [
+      {
+        role: &quot;user&quot;,
+        content: &quot;Recommend 3 science fiction movies.&quot;
+      }
+    ]
+  });
+
+  const answer = message.content
+    .filter(block =&gt; block.type === &quot;text&quot;)
+    .map(block =&gt; block.text)
+    .join(&quot;\n&quot;);
+
+  console.log(answer);
+  console.log(message.usage);
+}
+
+main().catch(console.error);</code></pre>
+
+      <p>Run:</p>
+
+      <pre><code>npx tsx index.ts</code></pre>
+
+      <p>The response is a collection of content blocks, so extract text blocks rather than assuming the entire response is a plain string.</p>
+
+      <h2>6. Streaming responses</h2>
+
+      <p>Streaming lets users see Claude&#x27;s output progressively instead of waiting for the entire answer.</p>
+
+      <pre><code>const stream = client.messages.stream({
+  model: process.env.CLAUDE_MODEL!,
+  max_tokens: 500,
+  messages: [
+    {
+      role: &quot;user&quot;,
+      content: &quot;Explain the movie Interstellar.&quot;
+    }
+  ]
+});
+
+stream.on(&quot;text&quot;, text =&gt; {
+  process.stdout.write(text);
+});
+
+await stream.finalMessage();</code></pre>
+
+      <p>In Moviu, you can forward streamed output through your Node.js API to the React Native chat interface.</p>
+
+      <h2>7. Tool use with MongoDB Atlas</h2>
+
+      <p>Claude can request tools that you define, such as searching movies in your database.</p>
+
+      <p>For example:</p>
+
+      <pre><code>const tools: Anthropic.Tool[] = [
+  {
+    name: &quot;search_movies&quot;,
+    description: &quot;Search movies in the Moviu database&quot;,
+    input_schema: {
+      type: &quot;object&quot;,
+      properties: {
+        genre: { type: &quot;string&quot; },
+        year: { type: &quot;integer&quot; }
+      },
+      required: [&quot;genre&quot;]
+    }
+  }
+];
+
+const response = await client.messages.create({
+  model: process.env.CLAUDE_MODEL!,
+  max_tokens: 500,
+  tools,
+  messages: [
+    {
+      role: &quot;user&quot;,
+      content: &quot;Find action movies released in 2024.&quot;
+    }
+  ]
+});</code></pre>
+
+      <p>Claude may return a <code>tool_use</code> content block containing the tool name and arguments. Your Node.js backend must validate those arguments, execute the MongoDB query, and return the result in a <code>tool_result</code> message before continuing the conversation.</p>
+
+      <p>The model does not automatically connect to MongoDB. Your backend controls database access.</p>
+
+      <h2>8. Prompt caching</h2>
+
+      <p>Prompt caching can reduce the cost of repeated input content, such as a large system prompt or shared movie knowledge.</p>
+
+      <p>It is different from Redis response caching:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Claude Prompt Caching</th><th scope="col">Redis Response Caching</th></tr></thead>
+<tbody>
+<tr><td>Reuses eligible prompt processing</td><td>Reuses complete stored answers</td></tr>
+<tr><td>Model still generates output</td><td>Cache hit can avoid model generation</td></tr>
+<tr><td>Managed through Claude API</td><td>Managed by your backend</td></tr>
+<tr><td>Best for repeated large prompt prefixes</td><td>Best for repeated equivalent requests</td></tr>
+</tbody>
+</table></div>
+
+      <p>Anthropic documents 5-minute and 1-hour prompt-cache durations and discounted cache reads.</p>
+
+      <p>Example with automatic caching:</p>
+
+      <pre><code>const message = await client.messages.create({
+  model: process.env.CLAUDE_MODEL!,
+  max_tokens: 500,
+  cache_control: { type: &quot;ephemeral&quot; },
+  system: &quot;You are the Moviu movie assistant.&quot;,
+  messages: [
+    {
+      role: &quot;user&quot;,
+      content: &quot;Recommend comedy movies.&quot;
+    }
+  ]
+});</code></pre>
+
+      <p>Actual cache creation and hit behavior depends on eligibility and cache requirements.</p>
+
+      <h2>9. Claude API pricing</h2>
+
+      <p>The official Claude API pricing documentation lists these standard token rates:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Model</th><th scope="col">Input / 1M tokens</th><th scope="col">Output / 1M tokens</th></tr></thead>
+<tbody>
+<tr><td>Claude Haiku 5.5</td><td>$0.10*</td><td>$0.50</td></tr>
+<tr><td>Claude Sonnet 5.5</td><td>$2.00</td><td>$10.00</td></tr>
+<tr><td>Claude Opus 5.5</td><td>$4.00</td><td>$20.00</td></tr>
+</tbody>
+</table></div>
+
+      <p>*Haiku 5.5 input pricing shown for prompts up to 100,000 tokens. Longer prompts and optional features may have different rates. Pricing can change; verify before deployment.</p>
+
+      <h3>Interactive cost calculator</h3>
+
+      <p>Estimate Claude API token costs</p>
+
+      <p>Haiku 5.5</p>
+
+      <p>Sonnet 5.5</p>
+
+      <p>Opus 5.5</p>
+
+      <p>Requests per day</p>
+
+      <p>10,000</p>
+
+      <p>Input tokens per request</p>
+
+      <p>500</p>
+
+      <p>Output tokens per request</p>
+
+      <p>200</p>
+
+      <p>Daily cost</p>
+
+      <p><strong>$30.00</strong></p>
+
+      <p>Monthly (30 days)</p>
+
+      <p><strong>$900.00</strong></p>
+
+      <p>Illustrative standard token charges only. Excludes cache discounts, long-context premiums, tools, and infrastructure costs.</p>
+
+      <h2>10. Production architecture for Moviu</h2>
+
+      <p>Moviu — React Native</p>
+
+      <p>AWS ALB → Node.js ECS API</p>
+
+      <p>Authentication, quotas, request validation</p>
+
+      <p>Redis</p>
+
+      <p>Cache eligible AI responses</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Movie data</p>
+
+      <p>Claude API</p>
+
+      <p>AI inference</p>
+
+      <p>Validate Output + Monitor Tokens</p>
+
+      <p>Return AI Response</p>
+
+      <p>For your AWS infrastructure, store the Anthropic API key in AWS Secrets Manager and inject it securely into your ECS tasks.</p>
+
+      <h2>11. Production best practices</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Practice</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Keep API keys on backend</td><td>Prevent credential exposure</td></tr>
+<tr><td>Set <code>max_tokens</code></td><td>Control response length and spending</td></tr>
+<tr><td>Implement retries with backoff</td><td>Handle temporary failures and rate limits</td></tr>
+<tr><td>Use streaming</td><td>Improve perceived responsiveness</td></tr>
+<tr><td>Cache eligible requests</td><td>Reduce repeated processing</td></tr>
+<tr><td>Validate tool arguments</td><td>Protect application operations</td></tr>
+<tr><td>Ground answers in MongoDB</td><td>Reduce invented movie information</td></tr>
+<tr><td>Measure P95 latency</td><td>Monitor slow responses</td></tr>
+<tr><td>Log token usage</td><td>Track costs</td></tr>
+<tr><td>Run model evaluations</td><td>Compare quality before deployment</td></tr>
+<tr><td>Add provider fallback</td><td>Improve resilience where appropriate</td></tr>
+</tbody>
+</table></div>
+
+      <h2>12. Common Claude API errors</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">HTTP status</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>400</td><td>Invalid request</td></tr>
+<tr><td>401</td><td>Authentication error</td></tr>
+<tr><td>403</td><td>Permission error</td></tr>
+<tr><td>404</td><td>Resource not found</td></tr>
+<tr><td>413</td><td>Request too large</td></tr>
+<tr><td>429</td><td>Rate limit exceeded</td></tr>
+<tr><td>500</td><td>Internal API error</td></tr>
+<tr><td>529</td><td>API overloaded</td></tr>
+</tbody>
+</table></div>
+
+      <p>Use bounded retries for temporary failures, but don&#x27;t blindly retry invalid requests.</p>
+
+      <h2>13. Quick knowledge check</h2>
+
+      <p><strong>1. Which Claude API endpoint is used for conversations?</strong></p>
+
+      <p>Messages API</p>
+
+      <p>MongoDB API</p>
+
+      <p>Redis API</p>
+
+      <p><strong>2. Where should the Anthropic API key be stored?</strong></p>
+
+      <p>React Native source code</p>
+
+      <p>Backend secrets management</p>
+
+      <p>Public GitHub repository</p>
+
+      <p><strong>3. What happens when Claude requests a custom tool?</strong></p>
+
+      <p>Claude automatically gains database access</p>
+
+      <p>The model is retrained</p>
+
+      <p>Your backend validates and executes the requested operation</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Messages API</li>
+<li>Backend secrets management</li>
+<li>Your backend validates and executes the requested operation</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Important for developers building multi-provider AI applications.</p>
+
+      <p>Key takeaway: The Anthropic Claude API lets your Node.js application access Claude models through the Messages API. For Moviu, concentrate on SDK integration, streaming, tool use, prompt caching, security, and comparing quality and cost against OpenAI models.</p>
+
+      <p>Next recommended topic: 56. Google Gemini API.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

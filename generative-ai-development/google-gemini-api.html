@@ -3,9 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Google Gemini API | Engineering-App</title>
+  <title>Google Gemini API — Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,357 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Google Gemini API</h1>
+    <article class="prose">
+      <h1>56. Google Gemini API — Developer Guide</h1>
+
+      <h2>What is the Google Gemini API?</h2>
+
+      <p>The Google Gemini API allows developers to integrate Google&#x27;s Gemini AI models into applications using REST APIs or official SDKs.</p>
+
+      <p>It supports text generation, image understanding, document analysis, audio and video processing, structured outputs, function calling, and other AI capabilities, depending on the model.</p>
+
+      <p>Example in Moviu: A user asks, &quot;Analyze this movie poster and tell me which movie it belongs to.&quot; Your Node.js backend sends the poster image to a compatible Gemini model, receives its analysis, and returns the result to your React Native app.</p>
+
+      <h2>1. How the Gemini API works</h2>
+
+      <p>Moviu — React Native</p>
+
+      <p>Text, poster image, or voice input</p>
+
+      <p>Node.js / TypeScript Backend</p>
+
+      <p>Authentication, validation, prompt preparation</p>
+
+      <p>Google Gemini API</p>
+
+      <p>AI inference using a selected Gemini model</p>
+
+      <p>Validate and Format Response</p>
+
+      <p>Return Response to Moviu</p>
+
+      <h2>2. Important Gemini API concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>API Key</td><td>Credential used to authenticate Gemini API requests</td></tr>
+<tr><td>Gemini Model</td><td>AI model selected for inference</td></tr>
+<tr><td>Generate Content</td><td>Main operation for generating responses</td></tr>
+<tr><td>System Instruction</td><td>Instructions controlling model behavior</td></tr>
+<tr><td>Multimodal Input</td><td>Text, images, audio, or video</td></tr>
+<tr><td>Function Calling</td><td>Model requests application-defined functions</td></tr>
+<tr><td>Structured Output</td><td>Generate JSON conforming to a supported schema</td></tr>
+<tr><td>Streaming</td><td>Receive generated content incrementally</td></tr>
+<tr><td>Embeddings</td><td>Convert supported content into numerical vectors</td></tr>
+<tr><td>Context Caching</td><td>Reuse eligible input context</td></tr>
+<tr><td>Token Usage</td><td>Measure model input and output consumption</td></tr>
+<tr><td>Rate Limits</td><td>Request and token usage restrictions</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Google Gemini vs OpenAI vs Claude</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Gemini API</th><th scope="col">OpenAI API</th><th scope="col">Claude API</th></tr></thead>
+<tbody>
+<tr><td>Primary generation method</td><td><code>generateContent</code></td><td><code>responses.create</code></td><td><code>messages.create</code></td></tr>
+<tr><td>Node.js SDK</td><td><code>@google/genai</code></td><td><code>openai</code></td><td><code>@anthropic-ai/sdk</code></td></tr>
+<tr><td>Streaming</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Function calling</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Structured outputs</td><td>Yes</td><td>Yes</td><td>Yes, model-dependent</td></tr>
+<tr><td>Image understanding</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Audio capabilities</td><td>Model-dependent</td><td>Model-dependent</td><td>Model-dependent</td></tr>
+<tr><td>Embeddings</td><td>Yes</td><td>Yes</td><td>Separate embedding service typically needed</td></tr>
+<tr><td>Caching</td><td>Context caching</td><td>Prompt caching</td><td>Prompt caching</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu: Don&#x27;t select a provider based only on model popularity. Evaluate response quality, cost, latency, multimodal features, and reliability using the same test dataset.</p>
+
+      <h2>4. Gemini model families</h2>
+
+      <p>Google offers several models optimized for different workloads.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Model</th><th scope="col">Typical use case</th></tr></thead>
+<tbody>
+<tr><td>Gemini 3.5 Flash-Lite</td><td>High-volume, cost-sensitive tasks</td></tr>
+<tr><td>Gemini 3.8 Flash</td><td>General-purpose AI, coding, reasoning</td></tr>
+<tr><td>Gemini 4 Argon</td><td>Advanced reasoning and demanding tasks</td></tr>
+<tr><td>Gemini 3.8 Live</td><td>Real-time voice interactions</td></tr>
+<tr><td>Gemini Embedding</td><td>Semantic search and RAG</td></tr>
+<tr><td>Nano Banana</td><td>Image generation and editing</td></tr>
+</tbody>
+</table></div>
+
+      <p>These models have different capabilities, pricing, and availability. Google lists their identifiers in its <a href="https://ai.google.dev/gemini-api/docs/models?utm_source=chatgpt.com">official model catalog</a>.</p>
+
+      <p>For Moviu, start by evaluating a Flash or Flash-Lite model for everyday requests, then use a more capable model only when needed.</p>
+
+      <h2>5. Setup Gemini API with Node.js and TypeScript</h2>
+
+      <h3>Step 1 — Get your API key</h3>
+
+      <p>Open <a href="https://aistudio.google.com/apikey?utm_source=chatgpt.com">Google AI Studio API Keys</a> and create a key.</p>
+
+      <h3>Step 2 — Install dependencies</h3>
+
+      <pre><code>npm install @google/genai dotenv
+npm install -D typescript tsx</code></pre>
+
+      <h3>Step 3 — Configure environment variables</h3>
+
+      <p>Create <code>.env</code>:</p>
+
+      <pre><code>GEMINI_API_KEY=your_secret_api_key
+GEMINI_MODEL=gemini-3.8-flash</code></pre>
+
+      <p>Add <code>.env</code> to <code>.gitignore</code>.</p>
+
+      <h3>Step 4 — Make your first Gemini API request</h3>
+
+      <p>Create <code>gemini.ts</code>:</p>
+
+      <pre><code>import &quot;dotenv/config&quot;;
+import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY!
+});
+
+async function main() {
+  const response = await ai.models.generateContent({
+    model: process.env.GEMINI_MODEL!,
+    contents:
+      &quot;Recommend 5 emotional science fiction movies.&quot;,
+    config: {
+      systemInstruction:
+        &quot;You are a helpful movie recommendation assistant.&quot;
+    }
+  });
+
+  console.log(response.text);
+  console.log(response.usageMetadata);
+}
+
+main().catch(console.error);</code></pre>
+
+      <p>Run:</p>
+
+      <pre><code>npx tsx gemini.ts</code></pre>
+
+      <p>The SDK&#x27;s <code>generateContent</code> method is documented by Google.</p>
+
+      <h2>6. Streaming AI responses</h2>
+
+      <p>Streaming is useful for Moviu&#x27;s AI chat feature.</p>
+
+      <pre><code>const stream = await ai.models.generateContentStream({
+  model: process.env.GEMINI_MODEL!,
+  contents: &quot;Explain the movie Interstellar.&quot;
+});
+
+for await (const chunk of stream) {
+  process.stdout.write(chunk.text ?? &quot;&quot;);
+}</code></pre>
+
+      <p>This allows your backend to receive response chunks as they are generated.</p>
+
+      <h2>7. Multimodal AI — Movie poster analysis</h2>
+
+      <p>Gemini can analyze images with compatible models.</p>
+
+      <p>For example, your backend can receive a poster image and send it to Gemini:</p>
+
+      <pre><code>import { readFile } from &quot;node:fs/promises&quot;;
+
+const image = await readFile(&quot;./poster.jpg&quot;);
+
+const response = await ai.models.generateContent({
+  model: process.env.GEMINI_MODEL!,
+  contents: [
+    {
+      inlineData: {
+        mimeType: &quot;image/jpeg&quot;,
+        data: image.toString(&quot;base64&quot;)
+      }
+    },
+    {
+      text: &quot;Describe this movie poster.&quot;
+    }
+  ]
+});
+
+console.log(response.text);</code></pre>
+
+      <p>Important: Image identification can be incorrect. If Moviu needs the exact movie, use Gemini to extract visual clues and verify the result against your movie database.</p>
+
+      <h2>8. Function calling with MongoDB Atlas</h2>
+
+      <p>Gemini supports function calling so the model can request data from your backend.</p>
+
+      <p>Example user query:</p>
+
+      <blockquote><p>&quot;Show me action movies released after 2020.&quot;</p></blockquote>
+
+      <p>User Query</p>
+
+      <p>Gemini requests searchMovies</p>
+
+      <p>Node.js validates arguments</p>
+
+      <p>MongoDB Atlas Query</p>
+
+      <p>Return Search Results to Gemini</p>
+
+      <p>Grounded Movie Recommendations</p>
+
+      <p>Your backend remains responsible for executing tools and enforcing authorization.</p>
+
+      <h2>9. Gemini embeddings for semantic search</h2>
+
+      <p>Gemini embedding models convert text into vectors.</p>
+
+      <p>Example:</p>
+
+      <pre><code>const result = await ai.models.embedContent({
+  model: &quot;gemini-embedding-001&quot;,
+  contents: &quot;Emotional science fiction movies&quot;
+});
+
+console.log(result.embeddings);</code></pre>
+
+      <p>You can store compatible embeddings in MongoDB Atlas Vector Search and retrieve movies based on semantic similarity rather than exact keywords.</p>
+
+      <p>Remember: Use compatible embedding models and consistent vector dimensions for stored data and search queries.</p>
+
+      <h2>10. Gemini API pricing</h2>
+
+      <p>Google publishes standard paid-tier rates for these models:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Model</th><th scope="col">Input / 1M tokens</th><th scope="col">Output / 1M tokens</th></tr></thead>
+<tbody>
+<tr><td>Gemini 3.5 Flash-Lite</td><td>$0.30</td><td>$2.50</td></tr>
+<tr><td>Gemini 3.8 Flash</td><td>$0.75</td><td>$3.75</td></tr>
+</tbody>
+</table></div>
+
+      <p>The Gemini 3.8 Flash prices are introductory rates through December 31, 2026. Google lists higher standard rates beginning January 1, 2027.</p>
+
+      <h3>Interactive API cost calculator</h3>
+
+      <p>Estimate Gemini API costs</p>
+
+      <p>Gemini 3.5 Flash-Lite</p>
+
+      <p>Gemini 3.8 Flash</p>
+
+      <p>Requests per day</p>
+
+      <p>10,000</p>
+
+      <p>Input tokens per request</p>
+
+      <p>500</p>
+
+      <p>Output tokens per request</p>
+
+      <p>200</p>
+
+      <p>Daily estimate</p>
+
+      <p><strong>$6.50</strong></p>
+
+      <p>Monthly (30 days)</p>
+
+      <p><strong>$195.00</strong></p>
+
+      <p>Illustrative token cost only. Actual charges may include thinking tokens, caching, grounding, and other features.</p>
+
+      <h2>11. Production architecture for Moviu</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>AWS ALB → Node.js ECS API</p>
+
+      <p>Authentication, quotas, validation</p>
+
+      <p>Redis</p>
+
+      <p>Response caching and rate limiting</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Movie data and vector search</p>
+
+      <p>Gemini API</p>
+
+      <p>AI inference</p>
+
+      <p>Output Validation + Usage Monitoring</p>
+
+      <p>Return AI Response</p>
+
+      <h2>12. Production best practices</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Practice</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Keep API keys on the backend</td><td>Protect credentials</td></tr>
+<tr><td>Use structured outputs</td><td>Make responses easier to validate</td></tr>
+<tr><td>Apply per-user rate limits</td><td>Prevent abuse</td></tr>
+<tr><td>Use Redis caching</td><td>Reduce repeated API calls</td></tr>
+<tr><td>Route simple tasks to cheaper models</td><td>Control cost</td></tr>
+<tr><td>Implement retries with backoff</td><td>Handle temporary failures</td></tr>
+<tr><td>Use MongoDB for factual movie data</td><td>Reduce hallucinations</td></tr>
+<tr><td>Monitor tokens and latency</td><td>Track performance</td></tr>
+<tr><td>Version prompts and models</td><td>Support reliable rollbacks</td></tr>
+<tr><td>Evaluate responses before deployment</td><td>Prevent quality regressions</td></tr>
+</tbody>
+</table></div>
+
+      <h2>13. Quick knowledge check</h2>
+
+      <p><strong>1. Which official JavaScript package is used for Gemini?</strong></p>
+
+      <p>@google/genai</p>
+
+      <p>@anthropic-ai/sdk</p>
+
+      <p>mongoose</p>
+
+      <p><strong>2. Where should the Gemini API key be stored?</strong></p>
+
+      <p>React Native app bundle</p>
+
+      <p>Secure Node.js backend</p>
+
+      <p>Public GitHub repository</p>
+
+      <p><strong>3. What is useful for semantic movie search?</strong></p>
+
+      <p>Only exact string matching</p>
+
+      <p>Changing HTTP ports</p>
+
+      <p>Embeddings and vector search</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li><code>@google/genai</code></li>
+<li>Secure Node.js backend</li>
+<li>Embeddings and vector search</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Important for building multi-provider AI applications.</p>
+
+      <p>Key takeaway: The Gemini API lets you integrate Google&#x27;s multimodal AI models into your Node.js applications. For Moviu, focus on text generation, image analysis, streaming, function calling, embeddings, caching, and cost optimization.</p>
+
+      <p>Next recommended topic: 57. Hugging Face.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -3,9 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Hugging Face | Engineering-App</title>
+  <title>Hugging Face — AI Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,314 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Hugging Face</h1>
+    <article class="prose">
+      <h1>58. Hugging Face — AI Developer Guide</h1>
+
+      <h2>What is Hugging Face?</h2>
+
+      <p>Hugging Face is an AI platform where developers can discover, download, test, fine-tune, and deploy machine learning models.</p>
+
+      <p>Think of it as GitHub for AI models, with additional tools for datasets, model training, demos, and inference.</p>
+
+      <p>Example in Moviu: Instead of training a sentiment-analysis model from scratch, you can find a pretrained model on Hugging Face and use it to classify movie reviews as positive or negative.</p>
+
+      <h2>1. How Hugging Face works</h2>
+
+      <p>Hugging Face Hub</p>
+
+      <p>Models, datasets, and applications</p>
+
+      <p>Download Model</p>
+
+      <p>Run locally or self-host</p>
+
+      <p>Hosted Inference</p>
+
+      <p>Call model through API</p>
+
+      <p>Model Processes Input</p>
+
+      <p>Classification, embeddings, generation, etc.</p>
+
+      <p>Prediction / AI Response</p>
+
+      <h2>2. Important Hugging Face components</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Component</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Model Hub</td><td>Discover and share AI models</td></tr>
+<tr><td>Datasets Hub</td><td>Find datasets for training and evaluation</td></tr>
+<tr><td>Spaces</td><td>Host interactive AI demonstrations</td></tr>
+<tr><td>Transformers</td><td>Load and run pretrained models</td></tr>
+<tr><td>Tokenizers</td><td>Convert text into model tokens</td></tr>
+<tr><td>Datasets Library</td><td>Load and process datasets</td></tr>
+<tr><td>PEFT</td><td>Parameter-efficient fine-tuning, including LoRA</td></tr>
+<tr><td>Accelerate</td><td>Simplify distributed and mixed-precision training</td></tr>
+<tr><td>Diffusers</td><td>Work with diffusion-based generative models</td></tr>
+<tr><td>Inference Providers</td><td>Access hosted model inference</td></tr>
+<tr><td>Inference Endpoints</td><td>Deploy managed, dedicated model endpoints</td></tr>
+<tr><td>Safetensors</td><td>Store model tensors in a safer serialization format</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Explore the Hugging Face ecosystem</h2>
+
+      <p><a href="https://images.openai.com/static-rsc-4/oqxgC6S-r5VkXKIukhA8Wv6tHrkiq4SmS4y1qGq7gPVvMT3kDWGCXZ7KVS2t60KXynENWqgVM16Tg92JvWz65HV1mhIO93_dzU6vzg2i-Lj4Pbj1WYqqKc5UJHHDeNenG3g1kNC43GO5hpqul0uTqKgeUiauAT2_xreb33Rt7j4?purpose=inline">Hugging Face in Action</a></p>
+
+      <p><a href="https://huggingface.co/models?utm_source=chatgpt.com">Model Hub</a></p>
+
+      <p>Browse language models, embedding models, image classifiers, speech models, and other AI systems. Check the license, model card, hardware requirements, and usage examples.</p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/UmU52tgb4tH6CkU5g8ZgwSi6vUoUVnJI6kLXNu8lSRvW7QR4otWIt9OuAjbBW30cEgKOZAiolE3X92Nf4a7Cx7K3ls67iT8TyqTxSYyH8Ys29cC2JjfAJ57BjDqSlkGbwARv1Ewx9gPoU-C-ldJFMtv8XM1exHl6mMnfG8Iazy4?purpose=inline">Getting Started with Data Loading in Python: A Beginner-Friendly Guide to the Hugging Face load_dataset | by Emanuele | Medium</a></p>
+
+      <p><a href="https://huggingface.co/datasets?utm_source=chatgpt.com">Datasets</a></p>
+
+      <p>Explore datasets for sentiment analysis, classification, language modeling, and model evaluation.</p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/HG8N-ufD_iJfDKzQnl5DtfvPfPLBlWSu59xdFF0Z4bu9pjGS87dOBVMn5XGw106N5f6QGbsZhsraZ3veQA5QDk5lrSzgrAvFcx5ZHHJPpjUvrYhi3BA_YDcqftxXRbFwjndZIkLp5xGQa1Dj8OA0ZSwg-tQLoSUOA8E-UwwPL0c?purpose=inline">Hugging Face Tutorial: Unleashing the Power of AI and Machine Learning / Habr</a></p>
+
+      <p><a href="https://huggingface.co/spaces?utm_source=chatgpt.com">Spaces</a></p>
+
+      <p>Try interactive AI applications, commonly built using Gradio or other supported frameworks.</p>
+
+      <h2>4. Popular AI tasks on Hugging Face</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">AI task</th><th scope="col">Example in Moviu</th></tr></thead>
+<tbody>
+<tr><td>Text Classification</td><td>Positive/negative movie reviews</td></tr>
+<tr><td>Sentiment Analysis</td><td>Understand user feedback</td></tr>
+<tr><td>Text Generation</td><td>Generate movie descriptions</td></tr>
+<tr><td>Text Embeddings</td><td>Semantic movie search</td></tr>
+<tr><td>Image Classification</td><td>Classify poster styles</td></tr>
+<tr><td>Image-to-Text</td><td>Describe movie posters</td></tr>
+<tr><td>Automatic Speech Recognition</td><td>Transcribe voice reviews</td></tr>
+<tr><td>Text-to-Speech</td><td>Read movie summaries aloud</td></tr>
+<tr><td>Summarization</td><td>Summarize long reviews</td></tr>
+<tr><td>Translation</td><td>Translate movie descriptions</td></tr>
+<tr><td>Named Entity Recognition</td><td>Extract actor or movie names</td></tr>
+</tbody>
+</table></div>
+
+      <h2>5. Run your first Hugging Face model using Python</h2>
+
+      <p>Python has the most comprehensive Hugging Face machine learning ecosystem.</p>
+
+      <p>Install dependencies:</p>
+
+      <pre><code>pip install transformers torch</code></pre>
+
+      <p>Run a sentiment-analysis model:</p>
+
+      <pre><code>from transformers import pipelineclassifier = pipeline(    &quot;sentiment-analysis&quot;,    model=&quot;distilbert/distilbert-base-uncased-finetuned-sst-2-english&quot;)result = classifier(    &quot;This movie has amazing acting and storytelling!&quot;)print(result)</code></pre>
+
+      <p>Example output:</p>
+
+      <pre><code>[
+  {
+    &quot;label&quot;: &quot;POSITIVE&quot;,
+    &quot;score&quot;: 0.999
+  }
+]</code></pre>
+
+      <p>The confidence score is illustrative; actual predictions vary. This model performs general English sentiment classification, not movie-specific evaluation.</p>
+
+      <h2>6. Hugging Face with Node.js and TypeScript</h2>
+
+      <p>You can use the JavaScript Transformers library for supported local inference.</p>
+
+      <h3>Install</h3>
+
+      <pre><code>npm install @huggingface/transformers</code></pre>
+
+      <h3>Example</h3>
+
+      <pre><code>import { pipeline } from &quot;@huggingface/transformers&quot;;
+
+const classifier = await pipeline(
+  &quot;sentiment-analysis&quot;,
+  &quot;Xenova/distilbert-base-uncased-finetuned-sst-2-english&quot;
+);
+
+const result = await classifier(
+  &quot;Interstellar is an incredible science fiction movie!&quot;
+);
+
+console.log(result);</code></pre>
+
+      <p>The first execution may download model assets. Subsequent executions can reuse cached files.</p>
+
+      <p>The compatibility of particular models depends on the runtime and supported model format.</p>
+
+      <h2>7. Hosted inference using Hugging Face</h2>
+
+      <p>If you do not want to download and run models locally, you can use hosted inference.</p>
+
+      <p>Install:</p>
+
+      <pre><code>npm install @huggingface/inference</code></pre>
+
+      <p>Example:</p>
+
+      <pre><code>import { InferenceClient } from &quot;@huggingface/inference&quot;;
+
+const hf = new InferenceClient(
+  process.env.HF_TOKEN!
+);
+
+const result = await hf.textClassification({
+  model:
+    &quot;distilbert/distilbert-base-uncased-finetuned-sst-2-english&quot;,
+  inputs:
+    &quot;This movie has excellent performances.&quot;
+});
+
+console.log(result);</code></pre>
+
+      <p>Model availability varies by inference provider. A model being listed on the Hub does not guarantee that it is available through a particular hosted inference service.</p>
+
+      <h2>8. Hugging Face vs Ollama vs vLLM</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Hugging Face</th><th scope="col">Ollama</th><th scope="col">vLLM</th></tr></thead>
+<tbody>
+<tr><td>Primary purpose</td><td>AI ecosystem and model hub</td><td>Simple local model runtime</td><td>High-throughput model serving</td></tr>
+<tr><td>Model discovery</td><td>Excellent</td><td>Supported model catalog</td><td>Uses compatible external models</td></tr>
+<tr><td>Local inference</td><td>Through supported libraries</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Model training</td><td>Yes, through libraries</td><td>Not primary purpose</td><td>Not primary purpose</td></tr>
+<tr><td>Fine-tuning</td><td>Transformers + PEFT</td><td>External tools</td><td>External tools</td></tr>
+<tr><td>Production serving</td><td>Hosted endpoints or integrations</td><td>Possible for smaller deployments</td><td>Designed for production throughput</td></tr>
+<tr><td>Best use</td><td>Discover, train, evaluate, deploy</td><td>Local experimentation</td><td>GPU-backed LLM serving</td></tr>
+</tbody>
+</table></div>
+
+      <p>These tools can work together. For example, you can download a model from Hugging Face and deploy it with vLLM.</p>
+
+      <h2>9. Fine-tuning with Hugging Face</h2>
+
+      <p>Hugging Face provides libraries for adapting pretrained models to specialized tasks.</p>
+
+      <p>Pretrained Model from Hugging Face</p>
+
+      <p>Moviu Review Dataset</p>
+
+      <p>Labeled positive, negative, and neutral examples</p>
+
+      <p>Fine-Tuning</p>
+
+      <p>Transformers + PEFT / LoRA when appropriate</p>
+
+      <p>Model Evaluation</p>
+
+      <p>Deploy Specialized Model</p>
+
+      <p>Fine-tuning is most useful when you have a representative dataset and clear evidence that a pretrained baseline is insufficient.</p>
+
+      <h2>10. Production architecture — Hugging Face with Moviu</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>AWS ALB</p>
+
+      <p>Node.js API — AWS ECS</p>
+
+      <p>Auth, rate limiting, business logic</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Movie data and vectors</p>
+
+      <p>Redis</p>
+
+      <p>Cache responses</p>
+
+      <p>Hugging Face Model Inference</p>
+
+      <p>Hosted provider, dedicated endpoint, or self-hosted runtime</p>
+
+      <p>Output Validation + Monitoring</p>
+
+      <p>AI Response to Moviu</p>
+
+      <h2>11. How to choose a model on Hugging Face</h2>
+
+      <p>When you open a model page, evaluate these properties:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Property</th><th scope="col">Why it matters</th></tr></thead>
+<tbody>
+<tr><td>Model License</td><td>Determines permitted use</td></tr>
+<tr><td>Model Card</td><td>Describes intended use and limitations</td></tr>
+<tr><td>Parameter Count</td><td>Affects memory and compute needs</td></tr>
+<tr><td>Architecture</td><td>Determines compatible inference runtimes</td></tr>
+<tr><td>Quantization</td><td>Can reduce memory usage</td></tr>
+<tr><td>Supported Languages</td><td>Important for multilingual users</td></tr>
+<tr><td>Context Length</td><td>Limits input size</td></tr>
+<tr><td>Benchmarks</td><td>Provides comparative evidence</td></tr>
+<tr><td>Download Format</td><td>Affects deployment compatibility</td></tr>
+<tr><td>Hardware Requirements</td><td>Determines infrastructure cost</td></tr>
+<tr><td>Maintenance</td><td>Helps assess long-term suitability</td></tr>
+</tbody>
+</table></div>
+
+      <p>Avoid choosing a model only because it has the most downloads or parameters.</p>
+
+      <h2>12. Common mistakes</h2>
+
+      <ul>
+<li>Assuming all Hugging Face models are open-source.</li>
+<li>Ignoring model licenses.</li>
+<li>Downloading models without checking hardware requirements.</li>
+<li>Assuming every model supports the same inference API.</li>
+<li>Confusing Hugging Face Hub with an inference engine.</li>
+<li>Running large models on insufficient RAM.</li>
+<li>Deploying models without evaluation.</li>
+<li>Using different embedding models for indexing and querying.</li>
+<li>Exposing inference endpoints without authentication.</li>
+<li>Ignoring model versioning and supply-chain security.</li>
+</ul>
+
+      <h2>13. Quick knowledge check</h2>
+
+      <p><strong>1. What is Hugging Face primarily known for?</strong></p>
+
+      <p>Hosting AI models and datasets</p>
+
+      <p>Managing AWS VPCs</p>
+
+      <p>Running MongoDB clusters</p>
+
+      <p><strong>2. Which library is commonly used for pretrained transformer models?</strong></p>
+
+      <p>Express.js</p>
+
+      <p>Transformers</p>
+
+      <p>Mongoose</p>
+
+      <p><strong>3. Which tool is designed for high-throughput LLM serving?</strong></p>
+
+      <p>GitHub Actions</p>
+
+      <p>MongoDB Compass</p>
+
+      <p>vLLM</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Hosting AI models and datasets</li>
+<li>Transformers</li>
+<li>vLLM</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Important for AI developers working with pretrained and self-hosted models.</p>
+
+      <p>Key takeaway: Hugging Face is a major platform for discovering, testing, training, fine-tuning, and deploying AI models. For Moviu, focus on Model Hub, Transformers, hosted inference, embeddings, PEFT/LoRA, model evaluation, and production serving.</p>
+
+      <p>Next recommended topic: 59. Ollama.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

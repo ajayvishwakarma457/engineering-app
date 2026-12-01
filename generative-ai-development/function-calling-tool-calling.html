@@ -3,9 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Function Calling / Tool Calling | Engineering-App</title>
+  <title>Function Calling / Tool Calling — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,453 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Function Calling / Tool Calling</h1>
+    <article class="prose">
+      <h1>62. Function Calling / Tool Calling — Complete Developer Guide</h1>
+
+      <h2>What is Function Calling / Tool Calling?</h2>
+
+      <p>Function Calling allows an AI model to request that your application execute a predefined function to retrieve information or perform an action.</p>
+
+      <p>The AI decides which tool to request and generates its arguments, but your backend executes the function.</p>
+
+      <p>For example, in Moviu, a user asks:</p>
+
+      <blockquote><p>&quot;Find the top 5 thriller movies released after 2020.&quot;</p></blockquote>
+
+      <p>Instead of inventing recommendations, AI can request a <code>searchMovies()</code> function that queries MongoDB Atlas and returns actual movie records.</p>
+
+      <h2>1. How Function Calling works</h2>
+
+      <p>Moviu React Native</p>
+
+      <p>&quot;Find thriller movies after 2020&quot;</p>
+
+      <p>Node.js API → AI Model</p>
+
+      <p>Send user request + available tool definitions</p>
+
+      <p>AI Requests Tool Call</p>
+
+      <p>searchMovies(genre=&quot;Thriller&quot;, yearFrom=2021)</p>
+
+      <p>Node.js Executes Tool</p>
+
+      <p>Validate arguments → MongoDB Atlas query</p>
+
+      <p>Tool Results → AI Model</p>
+
+      <p>Actual movies, IDs, titles, release years</p>
+
+      <p>Final Answer to Moviu</p>
+
+      <p>Grounded movie recommendations</p>
+
+      <p>The important distinction is that the model requests a function call; it does not automatically gain permission to execute arbitrary code.</p>
+
+      <h2>2. Important concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Tool Definition</td><td>Describes a function available to the model</td></tr>
+<tr><td>Function Name</td><td>Identifier such as <code>search_movies</code></td></tr>
+<tr><td>Parameters</td><td>Inputs the function accepts</td></tr>
+<tr><td>JSON Schema</td><td>Describes argument types and requirements</td></tr>
+<tr><td>Tool Call</td><td>Model-generated request to invoke a function</td></tr>
+<tr><td>Tool Executor</td><td>Backend code that performs the operation</td></tr>
+<tr><td>Tool Result</td><td>Data returned after execution</td></tr>
+<tr><td>Tool Call ID</td><td>Connects a tool result to its original request</td></tr>
+<tr><td>Tool Choice</td><td>Controls whether and how the model selects tools</td></tr>
+<tr><td>Parallel Tool Calls</td><td>Model requests multiple tools in one response</td></tr>
+<tr><td>Tool Loop</td><td>Repeated tool requests and results until completion</td></tr>
+<tr><td>Authorization</td><td>Backend verification of allowed operations</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Function Calling vs Structured Outputs vs RAG</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Function Calling</th><th scope="col">Structured Outputs</th><th scope="col">RAG</th></tr></thead>
+<tbody>
+<tr><td>Main purpose</td><td>Request backend operations</td><td>Return predictable data</td><td>Retrieve external knowledge</td></tr>
+<tr><td>Calls application functions</td><td>Yes</td><td>No</td><td>Sometimes</td></tr>
+<tr><td>Returns JSON</td><td>Usually tool arguments</td><td>Usually final response</td><td>Not necessarily</td></tr>
+<tr><td>Accesses MongoDB</td><td>Through backend tools</td><td>Not by itself</td><td>Through retrieval</td></tr>
+<tr><td>Can perform actions</td><td>Yes, with authorization</td><td>Not by itself</td><td>Usually retrieval-focused</td></tr>
+</tbody>
+</table></div>
+
+      <p>Example:</p>
+
+      <ul>
+<li>Structured Outputs: Return recommendations as <code>{ movies: [...] }</code>.</li>
+<li>Function Calling: Request <code>searchMovies({ genre: &quot;Thriller&quot; })</code>.</li>
+<li>RAG: Retrieve relevant movie descriptions and provide them as context to the AI.</li>
+</ul>
+
+      <p>A production AI system can combine all three.</p>
+
+      <h2>4. Real-world Function Calling examples for Moviu</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Tool</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>searchMovies()</code></td><td>Search movies by title, genre, year</td></tr>
+<tr><td><code>getMovieDetails()</code></td><td>Retrieve a specific movie</td></tr>
+<tr><td><code>getActorDetails()</code></td><td>Retrieve actor information</td></tr>
+<tr><td><code>getUserPreferences()</code></td><td>Retrieve authorized user preferences</td></tr>
+<tr><td><code>getTrendingMovies()</code></td><td>Retrieve trending movie records</td></tr>
+<tr><td><code>getMovieReviews()</code></td><td>Retrieve reviews</td></tr>
+<tr><td><code>searchCollections()</code></td><td>Find user collections</td></tr>
+<tr><td><code>createCollection()</code></td><td>Create a movie collection</td></tr>
+<tr><td><code>addMovieToCollection()</code></td><td>Add a movie to a collection</td></tr>
+<tr><td><code>followUser()</code></td><td>Follow another user</td></tr>
+<tr><td><code>sendNotification()</code></td><td>Trigger a notification</td></tr>
+<tr><td><code>getSimilarMovies()</code></td><td>Retrieve similar movies using vector search</td></tr>
+</tbody>
+</table></div>
+
+      <p>Read-only tools are usually simpler and safer to introduce first. Write operations require stronger permission checks and sometimes explicit user confirmation.</p>
+
+      <h2>5. Define a tool using JSON Schema</h2>
+
+      <p>Let&#x27;s create a <code>search_movies</code> tool.</p>
+
+      <pre><code>const searchMoviesTool = {
+  type: &quot;function&quot;,
+  name: &quot;search_movies&quot;,
+  description:
+    &quot;Search the Moviu movie catalog by genre and release year.&quot;,
+  strict: true,
+  parameters: {
+    type: &quot;object&quot;,
+    properties: {
+      genre: {
+        type: &quot;string&quot;,
+        description: &quot;Movie genre&quot;
+      },
+      yearFrom: {
+        type: &quot;integer&quot;,
+        description: &quot;Minimum release year&quot;
+      }
+    },
+    required: [&quot;genre&quot;, &quot;yearFrom&quot;],
+    additionalProperties: false
+  }
+} as const;</code></pre>
+
+      <p>This definition tells the model what the tool does and which arguments it must supply.</p>
+
+      <p>It does not contain the actual MongoDB implementation.</p>
+
+      <h2>6. Complete Node.js + TypeScript example</h2>
+
+      <p>The following example uses OpenAI&#x27;s Responses API and MongoDB through Mongoose.</p>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install openai mongoose dotenv zod</code></pre>
+
+      <h3>Step 2 — Create the MongoDB function</h3>
+
+      <pre><code>import { z } from &quot;zod&quot;;
+import Movie from &quot;./models/Movie&quot;;
+
+const SearchArgs = z.object({
+  genre: z.string().min(1).max(40),
+  yearFrom: z.number().int().min(1888).max(2100)
+});
+
+async function searchMovies(args: unknown) {
+  const { genre, yearFrom } = SearchArgs.parse(args);
+
+  const movies = await Movie.find({
+    genres: genre,
+    releaseYear: { $gte: yearFrom }
+  })
+    .select(&quot;_id title releaseYear genres&quot;)
+    .limit(10)
+    .lean();
+
+  return movies;
+}</code></pre>
+
+      <p>This assumes your <code>Movie</code> schema contains <code>genres</code> and <code>releaseYear</code> fields. Adjust them to match your database.</p>
+
+      <h3>Step 3 — Call AI with the tool</h3>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const client = new OpenAI();
+
+async function askMoviuAI(userQuery: string) {
+  const firstResponse = await client.responses.create({
+    model: process.env.OPENAI_MODEL!,
+    instructions: `
+      You are Moviu AI.
+      Use the search_movies tool for catalog questions.
+      Never invent movie records.
+    `,
+    input: userQuery,
+    tools: [searchMoviesTool]
+  });
+
+  const toolOutputs = [];
+
+  for (const item of firstResponse.output) {
+    if (
+      item.type !== &quot;function_call&quot; ||
+      item.name !== &quot;search_movies&quot;
+    ) {
+      continue;
+    }
+
+    const args = JSON.parse(item.arguments);
+
+    const movies = await searchMovies(args);
+
+    toolOutputs.push({
+      type: &quot;function_call_output&quot; as const,
+      call_id: item.call_id,
+      output: JSON.stringify(movies)
+    });
+  }
+
+  if (toolOutputs.length === 0) {
+    return firstResponse.output_text;
+  }
+
+  const finalResponse = await client.responses.create({
+    model: process.env.OPENAI_MODEL!,
+    previous_response_id: firstResponse.id,
+    input: toolOutputs,
+    tools: [searchMoviesTool]
+  });
+
+  return finalResponse.output_text;
+}</code></pre>
+
+      <p>Usage:</p>
+
+      <pre><code>const result = await askMoviuAI(
+  &quot;Recommend thriller movies released after 2020.&quot;
+);
+
+console.log(result);</code></pre>
+
+      <p>This is a simplified single-round tool execution example. A production implementation should continue handling subsequent tool calls until the model returns a final answer, with limits on iterations, time, and tool usage. It should also handle malformed arguments, failed tools, and unavailable results.</p>
+
+      <h2>7. Interactive Function Calling simulator</h2>
+
+      <p>This example shows the tool call for a request to find thriller movies.</p>
+
+      <p>Example scenarios</p>
+
+      <p>Find thriller movies</p>
+
+      <p>Get movie details</p>
+
+      <p>Create collection</p>
+
+      <p>User request</p>
+
+      <p>Show thriller movies released after 2020.</p>
+
+      <p>Illustrative AI tool call</p>
+
+      <p>search_movies</p>
+
+      <pre class="example-output"><code>{
+  &quot;genre&quot;: &quot;Thriller&quot;,
+  &quot;yearFrom&quot;: 2021
+}</code></pre>
+
+      <p>Backend execution</p>
+
+      <p>MongoDB returns matching movie records.</p>
+
+      <p>This is a simulated workflow, not a live model or database call.</p>
+
+      <h2>8. Tool Calling with multiple tools</h2>
+
+      <p>A more advanced AI assistant may use several tools for one request.</p>
+
+      <p>User: &quot;Find science fiction movies similar to Interstellar and add the best three to my collection.&quot;</p>
+
+      <p>Step 1 — <code>get_movie_details()</code></p>
+
+      <p>Retrieve the reference movie.</p>
+
+      <p>Step 2 — <code>get_similar_movies()</code></p>
+
+      <p>Find relevant movies from MongoDB Atlas.</p>
+
+      <p>Step 3 — Confirm selection</p>
+
+      <p>Show the selected movies and ask the user to approve the change.</p>
+
+      <p>Step 4 — <code>add_movies_to_collection()</code></p>
+
+      <p>Check permissions, avoid duplicates, and update the collection.</p>
+
+      <p>Step 5 — Return result</p>
+
+      <p>Confirm only the changes actually completed.</p>
+
+      <p>This is often called a multi-step tool-calling workflow.</p>
+
+      <h2>9. Production architecture — Tool Calling in Moviu</h2>
+
+      <p>React Native App</p>
+
+      <p>AWS ALB → Node.js API (ECS)</p>
+
+      <p>Authentication, validation, rate limiting</p>
+
+      <p>AI Model + Tool Definitions</p>
+
+      <p>Select requested tools and arguments</p>
+
+      <p>Tool Dispatcher</p>
+
+      <p>Allowlist, schema validation, authorization, timeout</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Movie and user data</p>
+
+      <p>Redis</p>
+
+      <p>Caching and rate limits</p>
+
+      <p>Internal APIs</p>
+
+      <p>Collections and follows</p>
+
+      <p>External APIs</p>
+
+      <p>Authorized integrations</p>
+
+      <p>Tool Results → AI Model</p>
+
+      <p>Validated Final Response</p>
+
+      <h2>10. Tool Calling security — Very important</h2>
+
+      <p>The AI model should never have unrestricted access to your database or backend.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Security control</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Tool allowlist</td><td>Restrict which functions can be called</td></tr>
+<tr><td>Schema validation</td><td>Reject invalid arguments</td></tr>
+<tr><td>Authorization</td><td>Verify the user&#x27;s permissions</td></tr>
+<tr><td>Server-side identity</td><td>Never trust user IDs generated by AI</td></tr>
+<tr><td>Confirmation</td><td>Approve sensitive write operations</td></tr>
+<tr><td>Timeouts</td><td>Prevent hanging operations</td></tr>
+<tr><td>Rate limits</td><td>Control abuse and cost</td></tr>
+<tr><td>Idempotency</td><td>Prevent duplicate writes</td></tr>
+<tr><td>Audit logs</td><td>Track tool execution</td></tr>
+<tr><td>Output validation</td><td>Verify results before using them</td></tr>
+</tbody>
+</table></div>
+
+      <p>For example, if AI requests:</p>
+
+      <pre><code>{
+  &quot;userId&quot;: &quot;another-user&quot;,
+  &quot;collectionName&quot;: &quot;Favorites&quot;
+}</code></pre>
+
+      <p>Your backend must not trust the supplied <code>userId</code>. It should derive the authenticated user&#x27;s identity from the verified session or token.</p>
+
+      <h2>11. Function Calling vs MCP</h2>
+
+      <p>You may also encounter the term Model Context Protocol (MCP).</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Function Calling</th><th scope="col">MCP</th></tr></thead>
+<tbody>
+<tr><td>What it is</td><td>Model-to-application tool request mechanism</td><td>Protocol for exposing tools and context</td></tr>
+<tr><td>Main purpose</td><td>Let AI request operations</td><td>Standardize tool integrations</td></tr>
+<tr><td>Tool execution</td><td>Application-controlled</td><td>MCP client/server architecture</td></tr>
+<tr><td>Example</td><td><code>search_movies()</code></td><td>MongoDB tool exposed through an MCP server</td></tr>
+<tr><td>Relationship</td><td>Can use MCP-provided tools</td><td>Can supply tools to an AI application</td></tr>
+</tbody>
+</table></div>
+
+      <p>Simple explanation: Function Calling describes how AI requests a tool. MCP provides a standardized way for applications to discover and connect to tools.</p>
+
+      <h2>12. Performance and cost optimization</h2>
+
+      <ul>
+<li>Provide only tools relevant to the current task.</li>
+<li>Keep tool descriptions short but precise.</li>
+<li>Validate arguments before accessing external services.</li>
+<li>Cache safe read-only tool results in Redis.</li>
+<li>Limit tool-call iterations.</li>
+<li>Parallelize independent read-only operations where supported.</li>
+<li>Set execution timeouts.</li>
+<li>Avoid returning unnecessarily large database results.</li>
+<li>Monitor tool latency and error rates.</li>
+<li>Use smaller models for simple tool-selection tasks when evaluation shows they work reliably.</li>
+</ul>
+
+      <h2>13. Common mistakes</h2>
+
+      <ul>
+<li>Assuming the AI directly executes functions.</li>
+<li>Trusting AI-generated arguments without validation.</li>
+<li>Allowing unrestricted database operations.</li>
+<li>Exposing sensitive user data through tools.</li>
+<li>Not handling repeated tool calls.</li>
+<li>Forgetting tool-call IDs.</li>
+<li>Ignoring tool errors.</li>
+<li>Returning huge database documents to the model.</li>
+<li>Allowing write operations without authorization.</li>
+<li>Not testing tool-selection accuracy.</li>
+</ul>
+
+      <h2>14. Quick knowledge check</h2>
+
+      <p><strong>1. Who actually executes a function requested by the AI?</strong></p>
+
+      <p>Your backend or tool executor</p>
+
+      <p>The model&#x27;s neural network</p>
+
+      <p>The React Native UI automatically</p>
+
+      <p><strong>2. What should happen before a tool updates MongoDB?</strong></p>
+
+      <p>Trust all model arguments</p>
+
+      <p>Validate inputs and user authorization</p>
+
+      <p>Disable authentication</p>
+
+      <p><strong>3. What is a multi-step tool-calling workflow?</strong></p>
+
+      <p>Only one model response</p>
+
+      <p>Training a model with multiple GPUs</p>
+
+      <p>Several tool requests and results used to complete a task</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Your backend or tool executor</li>
+<li>Validate inputs and user authorization</li>
+<li>Several tool requests and results used to complete a task</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for building production AI assistants and agents.</p>
+
+      <p>Key takeaway: Function Calling connects AI reasoning to real application capabilities. For Moviu, focus on tool definitions, JSON Schema, Node.js execution, MongoDB integration, authorization, multi-step tool loops, and safe write operations.</p>
+
+      <p>Next recommended topic: 63. AI Agents.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

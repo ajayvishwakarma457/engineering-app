@@ -3,9 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Ollama | Engineering-App</title>
+  <title>Ollama — Complete Developer Guide | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,467 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Ollama</h1>
+    <article class="prose">
+      <h1>59. Ollama — Complete Developer Guide</h1>
+
+      <h2>What is Ollama?</h2>
+
+      <p>Ollama is a tool that lets developers download, run, and interact with AI models locally on their own computers or servers.</p>
+
+      <p>You can use models such as Llama, Qwen, Gemma, and DeepSeek without sending every request to a third-party AI API.</p>
+
+      <p>Example in Moviu: Instead of calling OpenAI for every movie recommendation, your Node.js backend can send a request to an Ollama server running a local AI model.</p>
+
+      <h2>1. How Ollama works</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>&quot;Recommend 5 thriller movies&quot;</p>
+
+      <p>Node.js / TypeScript Backend</p>
+
+      <p>Validate request and build prompt</p>
+
+      <p>Ollama Server</p>
+
+      <p>Default local API: localhost:11434</p>
+
+      <p>Downloaded AI Model</p>
+
+      <p>Qwen / Llama / Gemma</p>
+
+      <p>AI Response to Moviu</p>
+
+      <p>Ollama is the model runtime, not the model itself. It loads compatible model files, performs inference, and exposes APIs for your application.</p>
+
+      <h2>2. Important Ollama concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Model</td><td>AI system that generates predictions</td></tr>
+<tr><td>Ollama Runtime</td><td>Software that executes compatible models</td></tr>
+<tr><td>Model Weights</td><td>Learned parameters stored in model files</td></tr>
+<tr><td>Modelfile</td><td>Configuration for creating customized model variants</td></tr>
+<tr><td>Inference</td><td>Generating output from a trained model</td></tr>
+<tr><td>Quantization</td><td>Reducing model memory requirements</td></tr>
+<tr><td>Context Window</td><td>Amount of input/history a model can process</td></tr>
+<tr><td>Embeddings</td><td>Numerical representations of text</td></tr>
+<tr><td>Streaming</td><td>Receive generated text incrementally</td></tr>
+<tr><td>GPU Acceleration</td><td>Use supported GPUs for faster inference</td></tr>
+<tr><td>REST API</td><td>Communicate with Ollama over HTTP</td></tr>
+<tr><td>Model Registry</td><td>Catalog of models available to download</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Popular models available through Ollama</h2>
+
+      <p><a href="https://images.openai.com/static-rsc-4/wDD9nK6dE97GsQ5vEzRgKYoxUuxEtIY-N12SfyVm4syJFQV4zhNtaHPPwnYKpzJJMrWcA_zCmUVkSYiz21ZlAOspMgo0BNypfB9mjPG5sgkcBkIJ4e74-3-Nw3b9r9X8Z7lnKRFC3orEXKdA_8TjL4dYbsfomT7PiBz26UH2dHc?purpose=inline">Qwen IA - Suite de modelos de lenguaje de Alibaba Cloud</a></p>
+
+      <p>Qwen</p>
+
+      <p>Useful for multilingual tasks, general chat, coding, and reasoning. Available in multiple sizes.</p>
+
+      <p><a href="https://ollama.com/library/qwen3?utm_source=chatgpt.com">Explore Qwen models</a></p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/jPUUOZrcFNazzcfFkUcoP8-2gTezhwq0PXPY3Kn_TQz30X-D3nWL5m3SkSWDXoah5Qd5rjY5hQltEsrJnu4fwifs6RtvjoaNy4nGCvxdK1I6P97bSnt2ujXiM6o09OczFj85Sxzj1agPObxwtWwOSWWLlMAPLISbNd8hvA_Jjss?purpose=inline">Llama AI: Mô Hình Xử Lý Ngôn Ngữ Lớn Phát Triển Bởi Meta AI</a></p>
+
+      <p>Llama</p>
+
+      <p>General-purpose language model family with a large community ecosystem.</p>
+
+      <p><a href="https://ollama.com/library/llama3.2?utm_source=chatgpt.com">Explore Llama models</a></p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/6_Yhk3Zv4h4NhQuSP3c1gBJyIZ2cLX04ZyD6T7SkeWVk-UDSHc6-yW-S0Vmmu0dt6FKfvjXmwxxlxHiVBTKtkCJTkXKXgTgTT72iFlAZrwalNci8IDPdmmYZSPgJZmouQrN7nB12f2UoOILp48vPgGiKeqfJOvf3Z90JC3Lfa4w?purpose=inline">Unveiling the Potential of Gemma as Open Source LLM | by JOAN SANTOSO | Medium</a></p>
+
+      <p>Gemma</p>
+
+      <p>Google&#x27;s open-weight model family, useful for local AI applications.</p>
+
+      <p><a href="https://ollama.com/library/gemma3?utm_source=chatgpt.com">Explore Gemma models</a></p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/PmzUdcH1NRFQS50s3q_fRh5sUveTYu38a_vH3GnMZqyv_smXqhc8oko6w8F58qMAMpcN9y1YI2K9cn3b_okSuxjvBMZt0qB_yaB8BqaW0zjQFO1X6XqfBJtaMDd_VDY4UCan8HX7632smW3YTRMI0tDL9sB-dPK3JVJzPrlMKqg?purpose=inline">DeepSeek AI - Guidance for Safe Use | Staff Gateway</a></p>
+
+      <p>DeepSeek</p>
+
+      <p>Model family with reasoning and coding-focused variants.</p>
+
+      <p><a href="https://ollama.com/library/deepseek-r1?utm_source=chatgpt.com">Explore DeepSeek models</a></p>
+
+      <p>Model performance and hardware requirements depend on the specific version, parameter count, and quantization.</p>
+
+      <h2>4. Install Ollama on macOS</h2>
+
+      <p>Since you&#x27;re using macOS, follow these steps.</p>
+
+      <p>Step 1 — Download Ollama</p>
+
+      <p>Visit <a href="https://ollama.com/download?utm_source=chatgpt.com">Ollama Downloads</a> and install the macOS application.</p>
+
+      <p>Step 2 — Verify installation</p>
+
+      <p>Open Terminal:</p>
+
+      <pre><code>ollama --version</code></pre>
+
+      <p>Step 3 — Download your first model</p>
+
+      <pre><code>ollama pull qwen3:4b</code></pre>
+
+      <p>Step 4 — Run the model</p>
+
+      <pre><code>ollama run qwen3:4b</code></pre>
+
+      <p>Now enter:</p>
+
+      <pre><code>Recommend 5 Bollywood thriller movies.</code></pre>
+
+      <p>Ollama will generate a response using the downloaded model.</p>
+
+      <p>Step 5 — Exit interactive mode</p>
+
+      <pre><code>/bye</code></pre>
+
+      <h2>5. Essential Ollama commands</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Command</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>ollama --version</code></td><td>Check installed version</td></tr>
+<tr><td><code>ollama pull qwen3:4b</code></td><td>Download a model</td></tr>
+<tr><td><code>ollama run qwen3:4b</code></td><td>Run a model interactively</td></tr>
+<tr><td><code>ollama list</code></td><td>List downloaded models</td></tr>
+<tr><td><code>ollama ps</code></td><td>Show loaded/running models</td></tr>
+<tr><td><code>ollama show qwen3:4b</code></td><td>Inspect model details</td></tr>
+<tr><td><code>ollama stop qwen3:4b</code></td><td>Unload a running model</td></tr>
+<tr><td><code>ollama rm qwen3:4b</code></td><td>Remove downloaded model</td></tr>
+<tr><td><code>ollama serve</code></td><td>Start an Ollama server</td></tr>
+<tr><td><code>ollama create moviu-ai -f Modelfile</code></td><td>Create a customized model</td></tr>
+</tbody>
+</table></div>
+
+      <p>On macOS, the Ollama application may already be running the server. You don&#x27;t need to start a second instance with <code>ollama serve</code>.</p>
+
+      <h2>6. Connect Ollama with Node.js and TypeScript</h2>
+
+      <p>Install the official JavaScript library:</p>
+
+      <pre><code>npm install ollama</code></pre>
+
+      <p>Create <code>ollama.ts</code>:</p>
+
+      <pre><code>import ollama from &quot;ollama&quot;;
+
+async function recommendMovies(query: string) {
+  const response = await ollama.chat({
+    model: &quot;qwen3:4b&quot;,
+    messages: [
+      {
+        role: &quot;system&quot;,
+        content:
+          &quot;You are a movie recommendation assistant.&quot;
+      },
+      {
+        role: &quot;user&quot;,
+        content: query
+      }
+    ]
+  });
+
+  return response.message.content;
+}
+
+async function main() {
+  const result = await recommendMovies(
+    &quot;Recommend 5 science fiction movies.&quot;
+  );
+
+  console.log(result);
+}
+
+main().catch(console.error);</code></pre>
+
+      <p>Run:</p>
+
+      <pre><code>npx tsx ollama.ts</code></pre>
+
+      <p>Important: The Ollama server must be running, and the requested model must already be downloaded.</p>
+
+      <h2>7. Ollama REST API</h2>
+
+      <p>Ollama exposes a local HTTP API, usually on port <code>11434</code>.</p>
+
+      <h3>Generate API</h3>
+
+      <pre><code>curl http://localhost:11434/api/generate \
+  -d &#x27;{
+    &quot;model&quot;: &quot;qwen3:4b&quot;,
+    &quot;prompt&quot;: &quot;Explain the movie Interstellar.&quot;,
+    &quot;stream&quot;: false
+  }&#x27;</code></pre>
+
+      <h3>Chat API</h3>
+
+      <pre><code>curl http://localhost:11434/api/chat \
+  -d &#x27;{
+    &quot;model&quot;: &quot;qwen3:4b&quot;,
+    &quot;messages&quot;: [
+      {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;Recommend 3 thriller movies.&quot;
+      }
+    ],
+    &quot;stream&quot;: false
+  }&#x27;</code></pre>
+
+      <h3>List available models</h3>
+
+      <pre><code>curl http://localhost:11434/api/tags</code></pre>
+
+      <h3>Check server health</h3>
+
+      <pre><code>curl http://localhost:11434/</code></pre>
+
+      <p>A running server typically responds with a short status message.</p>
+
+      <h2>8. Streaming responses</h2>
+
+      <p>Streaming is useful for AI chat applications because users can see text progressively.</p>
+
+      <pre><code>import ollama from &quot;ollama&quot;;
+
+const stream = await ollama.chat({
+  model: &quot;qwen3:4b&quot;,
+  messages: [
+    {
+      role: &quot;user&quot;,
+      content: &quot;Explain the movie Inception.&quot;
+    }
+  ],
+  stream: true
+});
+
+for await (const chunk of stream) {
+  process.stdout.write(chunk.message.content);
+}</code></pre>
+
+      <p>For Moviu, your backend can forward these chunks to React Native using a suitable streaming transport.</p>
+
+      <h2>9. Create your own customized model with a Modelfile</h2>
+
+      <p>Ollama lets you create customized model configurations.</p>
+
+      <p>Create a file named <code>Modelfile</code>:</p>
+
+      <pre><code>FROM qwen3:4b
+
+PARAMETER temperature 0.4
+
+SYSTEM &quot;&quot;&quot;
+You are Moviu AI, a movie recommendation assistant.
+
+Rules:
+- Recommend movies based on user preferences.
+- Keep answers concise.
+- Do not invent movie ratings or release dates.
+- Respond in a friendly and professional tone.
+&quot;&quot;&quot;</code></pre>
+
+      <p>Create your customized model:</p>
+
+      <pre><code>ollama create moviu-ai -f Modelfile</code></pre>
+
+      <p>Run it:</p>
+
+      <pre><code>ollama run moviu-ai</code></pre>
+
+      <p>Now your application can use <code>moviu-ai</code> as the model name.</p>
+
+      <p>A Modelfile configures a model&#x27;s behavior and parameters. It does not fine-tune the model&#x27;s weights.</p>
+
+      <h2>10. Ollama embeddings with MongoDB Atlas</h2>
+
+      <p>Ollama can generate embeddings for semantic movie search.</p>
+
+      <p>Download an embedding model:</p>
+
+      <pre><code>ollama pull nomic-embed-text</code></pre>
+
+      <p>Generate embeddings:</p>
+
+      <pre><code>import ollama from &quot;ollama&quot;;
+
+const result = await ollama.embed({
+  model: &quot;nomic-embed-text&quot;,
+  input: &quot;Emotional science fiction movies&quot;
+});
+
+console.log(result.embeddings[0]);</code></pre>
+
+      <p>You can store the vector in MongoDB Atlas Vector Search.</p>
+
+      <p>User Search</p>
+
+      <p>&quot;Emotional science fiction movies&quot;</p>
+
+      <p>Ollama Embedding Model</p>
+
+      <p>Vector Search — MongoDB Atlas</p>
+
+      <p>Relevant Movie Results</p>
+
+      <p>Use the same embedding model and compatible vector dimensions when indexing and querying.</p>
+
+      <h2>11. Model memory requirements</h2>
+
+      <p>Model memory depends on parameter count, precision, context length, and runtime overhead.</p>
+
+      <p>Interactive model memory estimator</p>
+
+      <p>Model size</p>
+
+      <p>3B parameters</p>
+
+      <p>7B parameters</p>
+
+      <p>14B parameters</p>
+
+      <p>32B parameters</p>
+
+      <p>Precision</p>
+
+      <p>FP16</p>
+
+      <p>8-bit</p>
+
+      <p>4-bit</p>
+
+      <p>Estimated raw model-weight memory</p>
+
+      <p><strong>3.5 GB</strong></p>
+
+      <p>Actual RAM/VRAM usage is higher due to runtime overhead, KV cache, and other allocations.</p>
+
+      <p>For local experimentation, start with a smaller quantized model and measure its actual memory usage.</p>
+
+      <h2>12. Ollama vs vLLM vs OpenAI API</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Ollama</th><th scope="col">vLLM</th><th scope="col">OpenAI API</th></tr></thead>
+<tbody>
+<tr><td>Local inference</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>Model hosting</td><td>You manage</td><td>You manage</td><td>OpenAI manages</td></tr>
+<tr><td>Setup difficulty</td><td>Low</td><td>Medium/high</td><td>Low</td></tr>
+<tr><td>GPU required</td><td>No, but helpful</td><td>Generally GPU-oriented</td><td>No</td></tr>
+<tr><td>Production throughput</td><td>Workload-dependent</td><td>Optimized for high throughput</td><td>Provider-managed</td></tr>
+<tr><td>Usage-based API billing</td><td>Not for local inference</td><td>Not for self-hosted inference</td><td>Yes</td></tr>
+<tr><td>Best use</td><td>Local AI development</td><td>Production model serving</td><td>Managed AI inference</td></tr>
+</tbody>
+</table></div>
+
+      <p>Ollama is excellent for development, prototypes, and some production workloads. For large-scale inference, benchmark dedicated serving solutions such as vLLM.</p>
+
+      <h2>13. Production architecture — Ollama with Moviu</h2>
+
+      <p>Moviu React Native</p>
+
+      <p>AWS Application Load Balancer</p>
+
+      <p>Node.js API — ECS Fargate</p>
+
+      <p>Auth, validation, rate limits, business logic</p>
+
+      <p>Redis</p>
+
+      <p>Caching and quotas</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Movie data and vectors</p>
+
+      <p>Private Ollama Inference Server</p>
+
+      <p>Dedicated EC2 instance with appropriate CPU/GPU resources</p>
+
+      <p>Validate AI Output + Monitor Performance</p>
+
+      <p>AI Response to Moviu</p>
+
+      <p>Security: Keep Ollama&#x27;s inference endpoint on a private network. Do not expose an unauthenticated Ollama server directly to the internet.</p>
+
+      <h2>14. Production optimization techniques</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Quantization</td><td>Reduce memory consumption</td></tr>
+<tr><td>Smaller models</td><td>Reduce inference cost</td></tr>
+<tr><td>GPU acceleration</td><td>Improve generation speed</td></tr>
+<tr><td>Response caching</td><td>Avoid repeated inference</td></tr>
+<tr><td>Prompt optimization</td><td>Reduce processing workload</td></tr>
+<tr><td>Context-window limits</td><td>Control memory usage</td></tr>
+<tr><td>Model warm-up</td><td>Reduce cold-start delays</td></tr>
+<tr><td>Batching</td><td>Improve throughput where supported</td></tr>
+<tr><td>Concurrency limits</td><td>Prevent server overload</td></tr>
+<tr><td>Metrics and logging</td><td>Identify bottlenecks</td></tr>
+</tbody>
+</table></div>
+
+      <h2>15. Common Ollama problems</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Problem</th><th scope="col">Possible cause</th><th scope="col">Solution</th></tr></thead>
+<tbody>
+<tr><td>Connection refused</td><td>Ollama server not running</td><td>Start Ollama</td></tr>
+<tr><td>Model not found</td><td>Model not downloaded</td><td>Run <code>ollama pull</code></td></tr>
+<tr><td>Very slow responses</td><td>CPU inference or large model</td><td>Try smaller quantized model</td></tr>
+<tr><td>Out of memory</td><td>Model too large</td><td>Reduce model size or context</td></tr>
+<tr><td>Port 11434 in use</td><td>Another Ollama instance running</td><td>Check existing server</td></tr>
+<tr><td>High first-request latency</td><td>Model loading</td><td>Keep model warm where appropriate</td></tr>
+<tr><td>Poor output quality</td><td>Model/task mismatch</td><td>Evaluate another model or improve prompts</td></tr>
+</tbody>
+</table></div>
+
+      <h2>16. Quick knowledge check</h2>
+
+      <p><strong>1. What is Ollama primarily used for?</strong></p>
+
+      <p>Running AI models locally</p>
+
+      <p>Managing MongoDB clusters</p>
+
+      <p>Deploying React Native apps</p>
+
+      <p><strong>2. What is the default Ollama API port?</strong></p>
+
+      <p>3000</p>
+
+      <p>11434</p>
+
+      <p>27017</p>
+
+      <p><strong>3. What does an Ollama Modelfile do?</strong></p>
+
+      <p>Train a model from scratch</p>
+
+      <p>Create an AWS VPC</p>
+
+      <p>Configure and create a customized model variant</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Running AI models locally</li>
+<li>11434</li>
+<li>Configure and create a customized model variant</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Important for developers learning self-hosted AI.</p>
+
+      <p>Key takeaway: Ollama makes it easy to download, run, and integrate compatible AI models through a local API. For Moviu, focus on model installation, Node.js integration, streaming, embeddings, Modelfiles, memory optimization, and secure deployment.</p>
+
+      <p>Next recommended topic: 60. Prompt Engineering.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

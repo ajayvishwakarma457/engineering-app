@@ -130,7 +130,7 @@ const localNavigationHtml = [
   "      <a class=\"sub\" href=\"generative-ai-development/open-source-models.html\">– <span>Open-Source Models</span></a>",
   "      <a class=\"sub\" href=\"generative-ai-development/hugging-face.html\">– <span>Hugging Face</span></a>",
   "      <a class=\"sub\" href=\"generative-ai-development/ollama.html\">– <span>Ollama</span></a>",
-  "      <a class=\"sub\" href=\"generative-ai-development/prompt-engineering.html\">– <span>Prompt Engineering – Start from here</span></a>",
+  "      <a class=\"sub\" href=\"generative-ai-development/prompt-engineering.html\">– <span>Prompt Engineering</span></a>",
   "      <a class=\"sub\" href=\"generative-ai-development/structured-outputs.html\">– <span>Structured Outputs</span></a>",
   "      <a class=\"sub\" href=\"generative-ai-development/function-calling-tool-calling.html\">– <span>Function Calling / Tool Calling</span></a>",
   "      <a class=\"sub\" href=\"generative-ai-development/streaming-ai-responses.html\">– <span>Streaming AI Responses</span></a>",
