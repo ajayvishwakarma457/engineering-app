@@ -6,6 +6,12 @@
   <title>Query Optimization | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,477 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Query Optimization</h1>
+    <article class="prose">
+      <h1>32. Query Optimization</h1>
+
+      <h2>What is Query Optimization?</h2>
+
+      <p>Query Optimization is the process of improving database queries so they execute faster, use fewer resources, and handle large amounts of data efficiently.</p>
+
+      <p>Example in Moviu: If fetching 20 movie reviews takes 2 seconds, query optimization can help reduce the response time by improving indexes, filtering, sorting, pagination, and database access patterns.</p>
+
+      <h2>1. How Query Optimization works</h2>
+
+      <p>Moviu App</p>
+
+      <p>GET /movies/123/reviews</p>
+
+      <p>Node.js API</p>
+
+      <p>MongoDB Query Optimizer</p>
+
+      <p>Selects an execution plan using available indexes and query conditions</p>
+
+      <p>COLLSCAN</p>
+
+      <p>Scan collection documents</p>
+
+      <p>IXSCAN</p>
+
+      <p>Scan matching index entries</p>
+
+      <p>Return Query Results</p>
+
+      <p>A collection scan is not always bad. For small collections or queries returning most records, it can be an appropriate execution plan.</p>
+
+      <h2>2. Important Query Optimization concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Query Planner</td><td>Selects how a query executes</td></tr>
+<tr><td>Execution Plan</td><td>Steps used to retrieve data</td></tr>
+<tr><td>Index Scan</td><td>Reads index entries</td></tr>
+<tr><td>Collection Scan</td><td>Reads collection documents</td></tr>
+<tr><td>Selectivity</td><td>How much a filter narrows results</td></tr>
+<tr><td>Projection</td><td>Returns only required fields</td></tr>
+<tr><td>Pagination</td><td>Retrieves data in smaller batches</td></tr>
+<tr><td>Cursor Pagination</td><td>Uses a position/key to fetch subsequent records</td></tr>
+<tr><td>Aggregation Optimization</td><td>Improves pipeline efficiency</td></tr>
+<tr><td>Covered Query</td><td>Retrieves results using only index data</td></tr>
+<tr><td>Query Caching</td><td>Reuses previously computed results</td></tr>
+<tr><td>N+1 Query Problem</td><td>Executes many unnecessary related queries</td></tr>
+<tr><td>Compound Index</td><td>Index covering multiple fields</td></tr>
+<tr><td>Query Latency</td><td>Time required to execute a query</td></tr>
+<tr><td>Throughput</td><td>Number of queries handled per second</td></tr>
+<tr><td>Slow Query</td><td>Query exceeding an expected latency threshold</td></tr>
+<tr><td>Query Profiling</td><td>Measures database execution behavior</td></tr>
+<tr><td>Connection Pooling</td><td>Reuses database connections</td></tr>
+<tr><td>Denormalization</td><td>Stores selected related data together to reduce repeated lookups</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Query Optimization techniques</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Proper indexing</td><td>Reduces unnecessary scans</td></tr>
+<tr><td>Projection</td><td>Transfers fewer fields</td></tr>
+<tr><td>Pagination</td><td>Limits records returned</td></tr>
+<tr><td>Cursor-based pagination</td><td>Avoids expensive deep offsets</td></tr>
+<tr><td>Early filtering</td><td>Reduces data processed</td></tr>
+<tr><td>Efficient sorting</td><td>Avoids expensive in-memory sorts</td></tr>
+<tr><td>Aggregation optimization</td><td>Reduces pipeline workload</td></tr>
+<tr><td>Avoiding N+1 queries</td><td>Reduces database round trips</td></tr>
+<tr><td>Connection pooling</td><td>Reduces connection overhead</td></tr>
+<tr><td>Caching with Redis</td><td>Reduces repeated database queries</td></tr>
+<tr><td>Query plan analysis</td><td>Identifies bottlenecks</td></tr>
+<tr><td>Data modeling</td><td>Reduces expensive joins/lookups</td></tr>
+<tr><td>Batch operations</td><td>Reduces repeated network requests</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. Technique 1 — Use proper indexes</h2>
+
+      <p>Suppose Moviu stores millions of reviews.</p>
+
+      <h3>Query</h3>
+
+      <pre><code>db.reviews.find({
+  movieId: ObjectId(&quot;507f1f77bcf86cd799439011&quot;)
+})
+.sort({ createdAt: -1 })
+.limit(20);</code></pre>
+
+      <p>Create a compound index:</p>
+
+      <pre><code>db.reviews.createIndex({
+  movieId: 1,
+  createdAt: -1
+});</code></pre>
+
+      <p>This index helps MongoDB locate reviews for a movie in the requested order.</p>
+
+      <p>Important: The index should match your filtering and sorting patterns.</p>
+
+      <h2>5. Technique 2 — Use Projection</h2>
+
+      <p>Avoid retrieving fields your API does not need.</p>
+
+      <h3>Without optimization</h3>
+
+      <pre><code>const users = await User.find({});</code></pre>
+
+      <p>This retrieves all matching user documents and their selected-by-default fields.</p>
+
+      <h3>With optimization</h3>
+
+      <pre><code>const users = await User.find({})
+  .select(&quot;name avatar&quot;)
+  .limit(20)
+  .lean();</code></pre>
+
+      <p>Benefits: Smaller responses, less data transfer, and potentially less memory usage.</p>
+
+      <p>In Mongoose, <code>.lean()</code> skips creating full Mongoose document instances, which is useful for read-only queries.</p>
+
+      <h2>6. Technique 3 — Pagination</h2>
+
+      <p>Imagine Moviu has 1 million comments.</p>
+
+      <p>You should not retrieve all comments at once.</p>
+
+      <h3>Offset-based pagination</h3>
+
+      <pre><code>const comments = await Comment.find({ movieId })
+  .sort({ createdAt: -1 })
+  .skip(10000)
+  .limit(20);</code></pre>
+
+      <p>Problem: Deep pagination can become expensive because the database may need to traverse many earlier results.</p>
+
+      <h3>Cursor-based pagination</h3>
+
+      <pre><code>const comments = await Comment.find({
+  movieId,
+  createdAt: { $lt: cursorDate }
+})
+  .sort({ createdAt: -1 })
+  .limit(20);</code></pre>
+
+      <p>For production, use a stable tie-breaker such as <code>_id</code> when multiple comments share the same timestamp.</p>
+
+      <p>Recommended index:</p>
+
+      <pre><code>db.comments.createIndex({
+  movieId: 1,
+  createdAt: -1,
+  _id: -1
+});</code></pre>
+
+      <h3>Pagination comparison</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Offset</th><th scope="col">Cursor</th></tr></thead>
+<tbody>
+<tr><td>Implementation</td><td>Simple</td><td>Slightly more complex</td></tr>
+<tr><td>Deep pagination</td><td>Can be slow</td><td>Often efficient</td></tr>
+<tr><td>Changing datasets</td><td>Can skip/duplicate records</td><td>More stable with correct cursor</td></tr>
+<tr><td>Jump to page 50</td><td>Easy</td><td>Not naturally supported</td></tr>
+<tr><td>Infinite scrolling</td><td>Acceptable</td><td>Usually preferred</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu comments, chat history, and notifications, cursor pagination is a strong choice.</p>
+
+      <h2>7. Technique 4 — Optimize Aggregation Pipelines</h2>
+
+      <h3>Less efficient pattern</h3>
+
+      <pre><code>db.reviews.aggregate([
+  { $sort: { createdAt: -1 } },
+  { $match: { movieId: movieObjectId } },
+  { $limit: 20 }
+]);</code></pre>
+
+      <h3>Prefer filtering early</h3>
+
+      <pre><code>db.reviews.aggregate([
+  { $match: { movieId: movieObjectId } },
+  { $sort: { createdAt: -1 } },
+  { $limit: 20 },
+  {
+    $project: {
+      userId: 1,
+      rating: 1,
+      comment: 1,
+      createdAt: 1
+    }
+  }
+]);</code></pre>
+
+      <p>Filtering early often reduces work. MongoDB&#x27;s optimizer can also reorder certain pipeline stages automatically, so compare actual execution plans rather than assuming stage order alone determines performance.</p>
+
+      <h2>8. Technique 5 — Avoid the N+1 Query Problem</h2>
+
+      <p>Suppose you fetch 100 reviews and then query the user collection separately for every review.</p>
+
+      <p>N+1 Query Problem</p>
+
+      <p>Unoptimized</p>
+
+      <p><strong>101</strong></p>
+
+      <p>1 reviews query + 100 user queries</p>
+
+      <p>Batched</p>
+
+      <p><strong>2</strong></p>
+
+      <p>1 reviews query + 1 users query</p>
+
+      <p>Illustrative query counts for a batch of 100 reviews.</p>
+
+      <h3>Unoptimized</h3>
+
+      <pre><code>const reviews = await Review.find({ movieId });
+
+for (const review of reviews) {
+  const user = await User.findById(review.userId);
+}</code></pre>
+
+      <h3>Optimized with batching</h3>
+
+      <pre><code>const reviews = await Review.find({ movieId })
+  .limit(100)
+  .lean();
+
+const userIds = [
+  ...new Set(reviews.map(r =&gt; String(r.userId)))
+];
+
+const users = await User.find({
+  _id: { $in: userIds }
+})
+  .select(&quot;name avatar&quot;)
+  .lean();
+
+const userMap = new Map(
+  users.map(user =&gt; [String(user._id), user])
+);
+
+const result = reviews.map(review =&gt; ({
+  ...review,
+  user: userMap.get(String(review.userId)) ?? null
+}));</code></pre>
+
+      <p>This reduces repeated database round trips.</p>
+
+      <h2>9. Technique 6 — Use Redis caching</h2>
+
+      <p>For frequently requested data:</p>
+
+      <p>Node.js API</p>
+
+      <p>Redis — Check Cache</p>
+
+      <p>Cache Hit</p>
+
+      <p>Return result</p>
+
+      <p>Cache Miss</p>
+
+      <p>Query MongoDB</p>
+
+      <p>Example:</p>
+
+      <pre><code>async function getMovie(movieId: string) {
+  const key = `movie:${movieId}`;
+
+  const cached = await redis.get(key);
+
+  if (cached) {
+    return JSON.parse(cached);
+  }
+
+  const movie = await Movie.findById(movieId).lean();
+
+  if (movie) {
+    await redis.set(key, JSON.stringify(movie), {
+      EX: 1800
+    });
+  }
+
+  return movie;
+}</code></pre>
+
+      <p>Redis reduces repeated database work but requires cache invalidation and sensible TTL settings.</p>
+
+      <h2>10. Analyze MongoDB queries with <code>explain()</code></h2>
+
+      <p>This is one of the most important production skills.</p>
+
+      <pre><code>db.reviews.find({
+  movieId: movieObjectId
+})
+.sort({ createdAt: -1 })
+.limit(20)
+.explain(&quot;executionStats&quot;);</code></pre>
+
+      <h3>Important metrics</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">What to check</th></tr></thead>
+<tbody>
+<tr><td><code>executionTimeMillis</code></td><td>How long the query took</td></tr>
+<tr><td><code>totalDocsExamined</code></td><td>Documents read</td></tr>
+<tr><td><code>totalKeysExamined</code></td><td>Index entries scanned</td></tr>
+<tr><td><code>nReturned</code></td><td>Results returned</td></tr>
+<tr><td><code>COLLSCAN</code></td><td>Full collection scan</td></tr>
+<tr><td><code>IXSCAN</code></td><td>Index scan</td></tr>
+<tr><td><code>SORT</code></td><td>Whether sorting requires extra work</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Example</h3>
+
+      <p>Illustrative query improvement</p>
+
+      <p>Before</p>
+
+      <p><strong>1,200 ms</strong></p>
+
+      <p>Hypothetical latency</p>
+
+      <p>After</p>
+
+      <p><strong>35 ms</strong></p>
+
+      <p>Hypothetical latency</p>
+
+      <p>Query latency comparison</p>
+
+      <p>Illustrative values, not measured from Moviu.</p>
+
+      <p>0 ms350 ms700 ms1K ms1.4K msBeforeAfter</p>
+
+      <p>Actual improvements depend on dataset size, hardware, indexes, workload, and query selectivity.</p>
+
+      <h2>11. PostgreSQL Query Optimization</h2>
+
+      <p>The same principles apply to PostgreSQL.</p>
+
+      <h3>Avoid unnecessary columns</h3>
+
+      <pre><code>SELECT id, name, email
+FROM users
+WHERE is_active = TRUE
+LIMIT 20;</code></pre>
+
+      <h3>Create an appropriate index</h3>
+
+      <pre><code>CREATE INDEX idx_reviews_movie_created
+ON reviews(movie_id, created_at DESC);</code></pre>
+
+      <h3>Analyze execution</h3>
+
+      <pre><code>EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, rating, comment
+FROM reviews
+WHERE movie_id = 123
+ORDER BY created_at DESC
+LIMIT 20;</code></pre>
+
+      <p>PostgreSQL query plans may include:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Operation</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Sequential Scan</td><td>Reads table rows</td></tr>
+<tr><td>Index Scan</td><td>Uses index and accesses table</td></tr>
+<tr><td>Index Only Scan</td><td>May retrieve data using index</td></tr>
+<tr><td>Nested Loop</td><td>Join strategy</td></tr>
+<tr><td>Hash Join</td><td>Join using a hash table</td></tr>
+<tr><td>Merge Join</td><td>Join sorted inputs</td></tr>
+<tr><td>Sort</td><td>Orders results</td></tr>
+</tbody>
+</table></div>
+
+      <h2>12. Connection Pooling</h2>
+
+      <p>Creating a new database connection for every API request is inefficient.</p>
+
+      <p>With Mongoose:</p>
+
+      <pre><code>await mongoose.connect(process.env.MONGODB_URI!, {
+  maxPoolSize: 20,
+  minPoolSize: 2,
+  serverSelectionTimeoutMS: 5000
+});</code></pre>
+
+      <p>For two ECS tasks, a <code>maxPoolSize</code> of 20 can allow up to approximately 40 application connections in the relevant pool, though actual MongoDB driver connection counts can be higher due to monitoring connections, multiple server pools, and other behavior.</p>
+
+      <p>Configure pool sizes according to workload, database limits, and observed metrics.</p>
+
+      <h2>13. Query Optimization in production — Moviu</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Likely bottleneck</th><th scope="col">Optimization</th></tr></thead>
+<tbody>
+<tr><td>Movie search</td><td>Expensive search queries</td><td>Search indexes and pagination</td></tr>
+<tr><td>Movie reviews</td><td>Sorting large collections</td><td>Compound index</td></tr>
+<tr><td>Comments</td><td>Deep pagination</td><td>Cursor pagination</td></tr>
+<tr><td>Chat messages</td><td>Large message history</td><td>Conversation index + cursor</td></tr>
+<tr><td>Notifications</td><td>User-specific sorting</td><td>Compound index</td></tr>
+<tr><td>User profiles</td><td>Excess fields</td><td>Projection</td></tr>
+<tr><td>Followers</td><td>Repeated lookups</td><td>Batching and appropriate indexes</td></tr>
+<tr><td>Trending movies</td><td>Repeated aggregations</td><td>Precomputation and caching</td></tr>
+<tr><td>AI recommendations</td><td>Expensive computations</td><td>Background jobs + caching</td></tr>
+</tbody>
+</table></div>
+
+      <p>For movie title search, consider MongoDB Atlas Search where appropriate; a regular B-tree index does not efficiently support every kind of substring or fuzzy search.</p>
+
+      <h2>14. Query Optimization checklist</h2>
+
+      <ul>
+<li>Measure slow queries before changing code.</li>
+<li>Use <code>explain()</code> to inspect execution plans.</li>
+<li>Index common filters and sort patterns.</li>
+<li>Return only necessary fields.</li>
+<li>Use pagination for large result sets.</li>
+<li>Prefer cursor pagination for deep scrolling.</li>
+<li>Avoid N+1 database calls.</li>
+<li>Optimize aggregation pipelines.</li>
+<li>Cache suitable repeated reads.</li>
+<li>Monitor index usage and storage.</li>
+<li>Use connection pooling.</li>
+<li>Avoid unnecessary database round trips.</li>
+<li>Test with production-like data volumes.</li>
+<li>Measure p50, p95, and p99 latency.</li>
+<li>Recheck performance after deployment.</li>
+</ul>
+
+      <h2>15. Practical exercise — Optimize a Moviu query</h2>
+
+      <p>Consider this query:</p>
+
+      <pre><code>const reviews = await Review.find({
+  movieId
+})
+  .sort({ createdAt: -1 })
+  .skip(50000)
+  .limit(20);</code></pre>
+
+      <p>It becomes slow as pagination goes deeper.</p>
+
+      <p>Which improvement would you choose?</p>
+
+      <p>Remove the limit and fetch all reviews</p>
+
+      <p>Use a compound index and cursor pagination</p>
+
+      <p>Increase <code>.skip()</code> to 100000</p>
+
+      <details><summary>Check Answer</summary><p>Use a compound index and cursor pagination. The index supports filtering and sorting, and the cursor lets the next page continue from the last result without a large offset.</p></details>
+
+      <p>Priority: P0 — Critical for production backend performance.</p>
+
+      <p>Key takeaway: Query Optimization is not just about adding indexes. It involves measuring query execution, choosing appropriate indexes, reducing returned data, avoiding unnecessary queries, implementing efficient pagination, and monitoring real production performance.</p>
+
+      <p>For your Moviu backend, start with MongoDB Atlas slow-query analysis, <code>explain(&quot;executionStats&quot;)</code>, and the most frequently used endpoints such as movie search, reviews, chat messages, and notifications.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

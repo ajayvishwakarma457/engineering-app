@@ -6,6 +6,12 @@
   <title>Transactions and ACID | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,331 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Transactions and ACID</h1>
+    <article class="prose">
+      <h1>33. Transactions and ACID</h1>
+
+      <h2>What are Transactions and ACID?</h2>
+
+      <p>A Database Transaction is a group of database operations that execute as one logical unit. Either all required operations succeed, or the transaction is rolled back.</p>
+
+      <p>ACID stands for Atomicity, Consistency, Isolation, and Durability. These properties help ensure reliable database operations, especially when multiple users access or modify data simultaneously.</p>
+
+      <p>Example in Moviu: When a user purchases a premium subscription, the system needs to record the payment and activate the subscription reliably.</p>
+
+      <h2>1. How a database transaction works</h2>
+
+      <p>User purchases Moviu Premium</p>
+
+      <p>BEGIN TRANSACTION</p>
+
+      <p><strong>1. Record confirmed payment</strong></p>
+
+      <p><strong>2. Activate subscription</strong></p>
+
+      <p><strong>3. Update user&#x27;s premium status</strong></p>
+
+      <p>COMMIT</p>
+
+      <p>All changes saved</p>
+
+      <p>ROLLBACK</p>
+
+      <p>Changes undone if an operation fails</p>
+
+      <p>A database transaction can make the local database updates atomic. It cannot automatically roll back a payment already processed by an external payment provider.</p>
+
+      <h2>2. The four ACID properties</h2>
+
+      <p><strong>A</strong></p>
+
+      <p>Atomicity</p>
+
+      <p>All operations succeed or none are committed.</p>
+
+      <p><strong>C</strong></p>
+
+      <p>Consistency</p>
+
+      <p>Database rules and constraints remain valid.</p>
+
+      <p><strong>I</strong></p>
+
+      <p>Isolation</p>
+
+      <p>Concurrent transactions interact under defined isolation rules.</p>
+
+      <p><strong>D</strong></p>
+
+      <p>Durability</p>
+
+      <p>Committed changes survive failures under configured guarantees.</p>
+
+      <h3>ACID examples</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Property</th><th scope="col">Moviu example</th></tr></thead>
+<tbody>
+<tr><td>Atomicity</td><td>Payment record and subscription update succeed together</td></tr>
+<tr><td>Consistency</td><td>A unique constraint prevents duplicate subscription records</td></tr>
+<tr><td>Isolation</td><td>Concurrent subscription updates do not improperly overwrite each other</td></tr>
+<tr><td>Durability</td><td>A committed subscription update remains stored after a database restart</td></tr>
+</tbody>
+</table></div>
+
+      <p>Remember: ACID does not mean every concurrent transaction behaves as though it ran alone. That depends on the transaction&#x27;s isolation level.</p>
+
+      <h2>3. Transaction lifecycle</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Command</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>BEGIN</code></td><td>Starts a transaction</td></tr>
+<tr><td><code>COMMIT</code></td><td>Saves changes</td></tr>
+<tr><td><code>ROLLBACK</code></td><td>Cancels uncommitted changes</td></tr>
+<tr><td><code>SAVEPOINT</code></td><td>Creates a rollback point</td></tr>
+<tr><td><code>ROLLBACK TO SAVEPOINT</code></td><td>Reverts part of a transaction</td></tr>
+</tbody>
+</table></div>
+
+      <h3>PostgreSQL example</h3>
+
+      <pre><code>BEGIN;
+
+UPDATE wallets
+SET balance = balance - 500
+WHERE user_id = 101
+  AND balance &gt;= 500;
+
+UPDATE wallets
+SET balance = balance + 500
+WHERE user_id = 102;
+
+COMMIT;</code></pre>
+
+      <p>This illustrates transaction syntax, but a real transfer must verify that the sender&#x27;s update affected exactly one row and that the receiver exists. Otherwise, the application must roll back.</p>
+
+      <h2>4. Interactive transaction simulation</h2>
+
+      <p>This example shows the balances after a ₹500 transfer commits.</p>
+
+      <p>Account A</p>
+
+      <p><strong>₹1,500</strong></p>
+
+      <p>Sender</p>
+
+      <p>Account B</p>
+
+      <p><strong>₹1,500</strong></p>
+
+      <p>Receiver</p>
+
+      <p>COMMIT — ₹500 transferred successfully.</p>
+
+      <p>Combined balance: ₹3,000</p>
+
+      <p>Illustrative transaction simulation, not a real database operation.</p>
+
+      <p>Notice that when a transaction fails, neither account balance changes.</p>
+
+      <h2>5. Isolation levels</h2>
+
+      <p>Isolation determines how transactions behave when running concurrently.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Isolation level</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Read Uncommitted</td><td>Allows the weakest isolation in the SQL standard</td></tr>
+<tr><td>Read Committed</td><td>Prevents dirty reads</td></tr>
+<tr><td>Repeatable Read</td><td>Provides a stable view for repeated reads, with database-specific behavior</td></tr>
+<tr><td>Serializable</td><td>Strongest standard isolation; equivalent to some serial ordering</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Common concurrency problems</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Problem</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Dirty Read</td><td>Reading uncommitted data from another transaction</td></tr>
+<tr><td>Non-repeatable Read</td><td>Reading a changed value twice in one transaction</td></tr>
+<tr><td>Phantom Read</td><td>A repeated query returns a changed set of matching rows</td></tr>
+<tr><td>Lost Update</td><td>One transaction overwrites another transaction&#x27;s update</td></tr>
+<tr><td>Write Skew</td><td>Concurrent transactions violate a cross-record business rule</td></tr>
+</tbody>
+</table></div>
+
+      <p>PostgreSQL&#x27;s default isolation level is Read Committed. PostgreSQL also maps Read Uncommitted to Read Committed, and its Repeatable Read provides stronger guarantees than the SQL standard minimum.</p>
+
+      <p>MongoDB uses a different concurrency model and does not expose these four SQL isolation levels in the same way.</p>
+
+      <h2>6. MongoDB transactions with Node.js and TypeScript</h2>
+
+      <p>MongoDB supports multi-document transactions, and Mongoose provides a convenient transaction API.</p>
+
+      <h3>Example: Activate Moviu Premium</h3>
+
+      <pre><code>import mongoose from &quot;mongoose&quot;;
+
+async function activatePremium(
+  userId: string,
+  paymentId: string
+) {
+  await mongoose.connection.transaction(
+    async (session) =&gt; {
+      const payment = await Payment.findOneAndUpdate(
+        {
+          _id: paymentId,
+          userId,
+          status: &quot;confirmed&quot;,
+          subscriptionActivated: { $ne: true }
+        },
+        {
+          $set: { subscriptionActivated: true }
+        },
+        {
+          session,
+          new: true
+        }
+      );
+
+      if (!payment) {
+        throw new Error(
+          &quot;Payment invalid or already processed&quot;
+        );
+      }
+
+      await Subscription.updateOne(
+        { userId },
+        {
+          $set: {
+            plan: &quot;premium&quot;,
+            status: &quot;active&quot;
+          }
+        },
+        {
+          upsert: true,
+          session
+        }
+      );
+
+      await User.updateOne(
+        { _id: userId },
+        {
+          $set: { isPremium: true }
+        },
+        { session }
+      );
+    }
+  );
+}</code></pre>
+
+      <p>For production, validate identifiers, verify the payment with the provider, enforce appropriate unique indexes, and design idempotent retry handling.</p>
+
+      <p>Important: Every database operation participating in the transaction must use the transaction session. Avoid external API calls and unnecessary long-running work inside transactions.</p>
+
+      <h2>7. MongoDB vs PostgreSQL transactions</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">MongoDB</th><th scope="col">PostgreSQL</th></tr></thead>
+<tbody>
+<tr><td>Single-record atomicity</td><td>Single-document writes</td><td>Individual SQL statements</td></tr>
+<tr><td>Multi-record transactions</td><td>Supported</td><td>Supported</td></tr>
+<tr><td>ACID transactions</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Transaction interface</td><td>Sessions / driver APIs</td><td>SQL <code>BEGIN</code> / <code>COMMIT</code></td></tr>
+<tr><td>Concurrency control</td><td>Document-level concurrency and snapshot-based transaction behavior</td><td>MVCC and locking</td></tr>
+<tr><td>Isolation options</td><td>Read/write concerns and transaction options</td><td>SQL isolation levels</td></tr>
+<tr><td>Multi-node transactions</td><td>Supported in sharded clusters</td><td>Requires appropriate distributed architecture</td></tr>
+</tbody>
+</table></div>
+
+      <p>For a MongoDB application, prefer modeling data so related changes can happen within one document when appropriate. Use multi-document transactions when business rules genuinely require them.</p>
+
+      <h2>8. Transactions vs Sagas</h2>
+
+      <p>This distinction is important when building microservices.</p>
+
+      <p>Database Transaction</p>
+
+      <p>Payment record → Subscription record → User status</p>
+
+      <p>All operations inside one database transaction</p>
+
+      <p>Saga Pattern</p>
+
+      <p>Payment Service</p>
+
+      <p>Subscription Service</p>
+
+      <p>Notification Service</p>
+
+      <p>Each service commits its own local transaction; failures require retries or compensating actions.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Database Transaction</th><th scope="col">Saga</th></tr></thead>
+<tbody>
+<tr><td>Atomic changes within a database transaction</td><td>Coordinates multiple local transactions</td></tr>
+<tr><td>Uses commit/rollback</td><td>Uses retries and compensating actions</td></tr>
+<tr><td>Suitable for tightly coupled database updates</td><td>Suitable for distributed service workflows</td></tr>
+<tr><td>Usually simpler</td><td>More complex failure handling</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, a database transaction can update local payment and subscription records, while a Saga can coordinate external payment processing and notifications.</p>
+
+      <h2>9. Production best practices</h2>
+
+      <ul>
+<li>Keep transactions short.</li>
+<li>Use transactions only when atomicity is required.</li>
+<li>Ensure every participating query uses the correct transaction/session.</li>
+<li>Use unique indexes and constraints to enforce business rules.</li>
+<li>Handle write conflicts, deadlocks, and transient failures.</li>
+<li>Retry only when safe; ensure business operations are idempotent.</li>
+<li>Never assume external HTTP calls are rolled back with database changes.</li>
+<li>Monitor transaction duration and failures.</li>
+<li>Avoid unnecessary transactions for single-document MongoDB updates.</li>
+<li>Use appropriate isolation levels and read/write concerns.</li>
+<li>Test concurrent requests, not just single-user workflows.</li>
+<li>Avoid sending emails or notifications before the relevant database transaction commits; consider a transactional outbox pattern.</li>
+</ul>
+
+      <h2>10. Quick knowledge check</h2>
+
+      <p><strong>1. What does Atomicity guarantee?</strong></p>
+
+      <p>Queries always run faster</p>
+
+      <p>All transaction operations succeed or none commit</p>
+
+      <p>Data is stored only in RAM</p>
+
+      <p><strong>2. Which ACID property controls concurrent transaction behavior?</strong></p>
+
+      <p>Isolation</p>
+
+      <p>Durability</p>
+
+      <p>Atomicity</p>
+
+      <p><strong>3. Can a MongoDB transaction automatically undo a completed external payment?</strong></p>
+
+      <p>Yes</p>
+
+      <p>No</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>All transaction operations succeed or none commit</li>
+<li>Isolation</li>
+<li>No</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for reliable backend systems, payment workflows, and data consistency.</p>
+
+      <p>Key takeaway: Transactions group related database changes into one atomic operation, while ACID ensures Atomicity, Consistency, Isolation, and Durability. For Moviu, understanding transactions, concurrent updates, idempotency, and distributed Sagas is especially valuable when implementing subscriptions, payments, and other multi-step operations.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

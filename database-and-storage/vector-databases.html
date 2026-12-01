@@ -6,6 +6,12 @@
   <title>Vector Databases | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,368 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Vector Databases</h1>
+    <article class="prose">
+      <h1>37. Vector Databases</h1>
+
+      <h2>What is a Vector Database?</h2>
+
+      <p>A Vector Database stores and searches numerical representations of data called embeddings. It helps AI applications find information based on meaning and similarity, rather than only exact keyword matches.</p>
+
+      <p>Example in Moviu: A user searches for &quot;emotional movies about space and family.&quot; A vector search can find movies such as Interstellar even when the movie description doesn&#x27;t contain those exact words.</p>
+
+      <h2>1. How Vector Databases work</h2>
+
+      <p>Moviu Search</p>
+
+      <p>&quot;Movies about space and family&quot;</p>
+
+      <p>Embedding Model</p>
+
+      <p>Converts text into a numerical vector</p>
+
+      <p>Example vector</p>
+
+      <p>[0.21, -0.45, 0.87, 0.12, ...]</p>
+
+      <p>Vector Database</p>
+
+      <p>Finds similar stored vectors</p>
+
+      <p>Relevant Movies</p>
+
+      <p>Interstellar · Arrival · Contact</p>
+
+      <p>The main process is:</p>
+
+      <p>User Query → Embedding → Similarity Search → Relevant Results</p>
+
+      <h2>2. Traditional Database vs Vector Database</h2>
+
+      <div class="guide-table"><table class="learning-table"><thead><tr><th scope="col">Feature</th><th scope="col">Traditional Database</th><th scope="col">Vector Database</th></tr></thead><tbody>
+<tr><td>Search</td><td>Exact values, filters, text matching</td><td>Semantic similarity</td></tr>
+<tr><td>Data</td><td>Documents, rows, columns</td><td>Embeddings + metadata</td></tr>
+<tr><td>Example</td><td><code>genre = &quot;Sci-Fi&quot;</code></td><td>&quot;Movies about exploring the unknown&quot;</td></tr>
+<tr><td>Index</td><td>B-tree, hash, etc.</td><td>HNSW, IVF, etc.</td></tr>
+<tr><td>Main purpose</td><td>Structured data operations</td><td>Similarity retrieval</td></tr>
+<tr><td>Use cases</td><td>CRUD, transactions</td><td>AI search, recommendations, RAG</td></tr>
+</tbody></table></div>
+
+      <p>A vector database doesn&#x27;t necessarily replace MongoDB or PostgreSQL. It usually complements them.</p>
+
+      <h2>3. Important Vector Database concepts</h2>
+
+      <div class="guide-table"><table class="learning-table"><thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead><tbody>
+<tr><td>Embedding</td><td>Numerical representation of data</td></tr>
+<tr><td>Vector</td><td>Array of numbers</td></tr>
+<tr><td>Dimensions</td><td>Number of values in a vector</td></tr>
+<tr><td>Similarity Search</td><td>Finds vectors close to a query vector</td></tr>
+<tr><td>Semantic Search</td><td>Searches by meaning</td></tr>
+<tr><td>Cosine Similarity</td><td>Measures directional similarity</td></tr>
+<tr><td>Euclidean Distance</td><td>Measures geometric distance</td></tr>
+<tr><td>Dot Product</td><td>Measures vector alignment</td></tr>
+<tr><td>ANN</td><td>Approximate Nearest Neighbor search</td></tr>
+<tr><td>KNN</td><td>K-Nearest Neighbors</td></tr>
+<tr><td>HNSW</td><td>Graph-based approximate vector index</td></tr>
+<tr><td>IVF</td><td>Clustering-based approximate index</td></tr>
+<tr><td>Top-K</td><td>Number of results to retrieve</td></tr>
+<tr><td>Metadata Filtering</td><td>Restricts results by attributes</td></tr>
+<tr><td>Hybrid Search</td><td>Combines keyword and vector search</td></tr>
+<tr><td>Reranking</td><td>Reorders retrieved candidates using a more precise model</td></tr>
+<tr><td>Chunking</td><td>Divides documents into smaller sections</td></tr>
+<tr><td>RAG</td><td>Retrieves relevant information for an LLM</td></tr>
+</tbody></table></div>
+
+      <h2>4. Understanding Embeddings</h2>
+
+      <p>Suppose an embedding model converts movie descriptions into vectors.</p>
+
+      <pre><code>const movies = [
+  {
+    title: &quot;Interstellar&quot;,
+    embedding: [0.82, 0.73, 0.91]
+  },
+  {
+    title: &quot;Arrival&quot;,
+    embedding: [0.79, 0.76, 0.88]
+  },
+  {
+    title: &quot;The Notebook&quot;,
+    embedding: [0.18, 0.35, 0.12]
+  }
+];
+</code></pre>
+
+      <p>These numbers are illustrative, not actual model outputs.</p>
+
+      <p>Conceptual semantic similarity map</p>
+
+      <p>Similar movie descriptions tend to be closer in embedding space. Real embeddings often contain hundreds or thousands of dimensions.</p>
+
+      <h2>5. Similarity Search algorithms</h2>
+
+      <div class="guide-table"><table class="learning-table"><thead><tr><th scope="col">Algorithm</th><th scope="col">Benefit</th><th scope="col">Trade-off</th></tr></thead><tbody>
+<tr><td>Exact KNN</td><td>Accurate nearest neighbors</td><td>Expensive at large scale</td></tr>
+<tr><td>HNSW</td><td>Fast approximate search</td><td>Memory and index overhead</td></tr>
+<tr><td>IVF</td><td>Efficient large-scale retrieval</td><td>Requires tuning and may miss neighbors</td></tr>
+<tr><td>Product Quantization</td><td>Reduces vector storage</td><td>Some precision loss</td></tr>
+</tbody></table></div>
+
+      <p>HNSW is an important algorithm to understand because it is widely used in production vector search systems.</p>
+
+      <p>Approximate search trades some retrieval accuracy for lower latency and better scalability.</p>
+
+      <h2>6. Popular Vector Databases</h2>
+
+      <p><a href="https://images.openai.com/static-rsc-4/apCTd8RdDB40PimnPQqqp0ZO2lb0G1og4jWoCthkA478QWZcUwsMETPUt9s5Lpa8zZ5kTqA2N8hkbtb9Z1fFLCtexKtUPYwCrQPTXB4oil0cylOXjCikHU3ssN8Hp82aFL8Oap-arFKdiVrHO3713o5Rap8347cJ1nXnVnb0fQA?purpose=inline">MongoDB Atlas Search &amp; Vector Search (DS110) - Credly</a></p>
+
+      <p>MongoDB Atlas Vector Search</p>
+
+      <p>Useful when your application already stores its data in MongoDB Atlas. Supports vector search alongside document metadata.</p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/uBZRGnpQTIjbh4wFuc6FecPb_SHzl_2AoB6FyUJuGJa9SSq9kP1n-IIwwM4Ip9JY4Rc6vB7rIpXHIHkr-2j3R4ZjJOl0YXtGkksyB1isWsh1VyEovj8_2tnVm1m1dYw_Dd4ZlmDTiV7WK_J_q8pRsoqqPVVgb2BdRYVTMi2yXzE?purpose=inline">Pinecone Logo PNG,  Vector (AI, EPS, CDR, PDF, SVG) - iconLogoVector</a></p>
+
+      <p>Pinecone</p>
+
+      <p>Managed vector database designed for similarity search and AI retrieval workloads.</p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/Ais5_PO1Q56lnD04G32Sa9OvzjljEw3O6tdYc-8PMK7p_5K9QpkMAg5Pmk0uI4UzILesmZm2eR-gVp2kGg1yvxjYFlu6fPcQk4i5V2hvE2OTpew59H-VjVlQKDxKl4VKyLCWREm2VDQxsKr2Pb4spxLXKRRt6ijY6juSYnsWlu4?purpose=inline">Qdrant Logo PNG Vector (SVG) Free Download</a></p>
+
+      <p>Qdrant</p>
+
+      <p>Vector search engine with filtering capabilities and self-hosted or managed deployment options.</p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/ia-NxUoqvbM9XdzCFUhHI08leLTibhsWw5rRVqIesD40H_wVPbjgNAjiS44S9_9DiT3DUtdqQ110Dk90JUbs3WdySrLQiKqjQ6HDK_VJ9PXFoRoVHP7uolMY0r5i_GnmETDSXvpKJD8xHQdLEJLy7-HpYXXrazpXMQV2gstYz7w?purpose=inline">Weaviate demo – Deep Hack</a></p>
+
+      <p>Weaviate</p>
+
+      <p>Supports semantic and hybrid search with integrated AI retrieval features.</p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/3R62aZlhml_PlesCr3DpYpkKcWvsy7SKuI8ljdWLeKNfOiY0UYJQUHrX83EvTsu1mZokGEtsu_X0Y_mDLb669RASckzDuLoxnnPjAiskvcA3_3IP8PtV1dQKeoKKkNoQe6QWKljbkUaFKWcyzyxQR_PLC6UvKSNmfakgWJ5e9YM?purpose=inline">Transform PostgreSQL into a Vector Database with pgvector - DEV Community</a></p>
+
+      <p>pgvector</p>
+
+      <p>PostgreSQL extension that adds vector similarity search to a relational database.</p>
+
+      <p>For Moviu, MongoDB Atlas Vector Search is a sensible first option because it can work alongside your existing MongoDB collections without introducing another database service.</p>
+
+      <h2>7. MongoDB Atlas Vector Search — Practical example</h2>
+
+      <p>Suppose a movie document looks like:</p>
+
+      <pre><code>{
+  _id: ObjectId(&quot;507f1f77bcf86cd799439011&quot;),
+  title: &quot;Interstellar&quot;,
+  genres: [&quot;Sci-Fi&quot;, &quot;Drama&quot;],
+  overview: &quot;A team travels through space...&quot;,
+  embedding: [0.21, -0.45, 0.87, ...]
+}
+</code></pre>
+
+      <h3>Step 1 — Generate embeddings</h3>
+
+      <p>Using Node.js and TypeScript:</p>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const openai = new OpenAI();
+
+async function createEmbedding(text: string) {
+  const response = await openai.embeddings.create({
+    model: &quot;text-embedding-3-small&quot;,
+    input: text
+  });
+
+  return response.data[0].embedding;
+}
+</code></pre>
+
+      <p>Store the resulting embedding with the movie document.</p>
+
+      <h3>Step 2 — Create a vector search index</h3>
+
+      <p>Example Atlas Vector Search index definition:</p>
+
+      <pre><code>{
+  &quot;fields&quot;: [
+    {
+      &quot;type&quot;: &quot;vector&quot;,
+      &quot;path&quot;: &quot;embedding&quot;,
+      &quot;numDimensions&quot;: 1536,
+      &quot;similarity&quot;: &quot;cosine&quot;
+    },
+    {
+      &quot;type&quot;: &quot;filter&quot;,
+      &quot;path&quot;: &quot;genres&quot;
+    }
+  ]
+}
+</code></pre>
+
+      <p>The vector dimensions must match the output of your embedding model. The index must be created as an Atlas Vector Search index, not a normal MongoDB B-tree index.</p>
+
+      <h3>Step 3 — Perform semantic search</h3>
+
+      <pre><code>const queryEmbedding = await createEmbedding(
+  &quot;Emotional movies about space and family&quot;
+);
+
+const results = await Movie.aggregate([
+  {
+    $vectorSearch: {
+      index: &quot;movie_vector_index&quot;,
+      path: &quot;embedding&quot;,
+      queryVector: queryEmbedding,
+      numCandidates: 100,
+      limit: 10
+    }
+  },
+  {
+    $project: {
+      title: 1,
+      genres: 1,
+      overview: 1,
+      score: { $meta: &quot;vectorSearchScore&quot; }
+    }
+  }
+]);
+</code></pre>
+
+      <p><code>numCandidates</code> controls the candidate search breadth for approximate nearest-neighbor retrieval. A higher value can improve recall but increase latency.</p>
+
+      <p>Important: Use the same embedding model and compatible vector dimensions for both stored movie descriptions and incoming user queries.</p>
+
+      <h2>8. Semantic Search vs Keyword Search</h2>
+
+      <p>Search: &quot;emotional space adventure&quot;</p>
+
+      <p>KeywordSemantic</p>
+
+      <p>Semantic search — illustrative</p>
+
+      <p>Interstellar</p>
+
+      <p>High similarity</p>
+
+      <p>Arrival</p>
+
+      <p>High similarity</p>
+
+      <p>Contact</p>
+
+      <p>Related themes</p>
+
+      <p>Example relevance judgments, not actual model scores.</p>
+
+      <p>Hybrid Search combines keyword and semantic retrieval. This is especially useful for movie search because users may search by exact titles, actor names, or broad descriptions.</p>
+
+      <h2>9. Vector Databases in RAG Architecture</h2>
+
+      <p>Vector databases are also commonly used in Retrieval-Augmented Generation (RAG).</p>
+
+      <p>User asks AI a question</p>
+
+      <p>Convert question into embedding</p>
+
+      <p>Vector Database — Retrieve relevant content</p>
+
+      <p>LLM receives question + retrieved context</p>
+
+      <p>AI generates grounded response</p>
+
+      <p>For example, Moviu AI could retrieve relevant movie plots, reviews, or catalog information before generating recommendations. Retrieved content improves grounding, but does not guarantee that the final answer will be accurate.</p>
+
+      <h2>10. Production architecture for Moviu</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>AWS ALB → Node.js ECS API</p>
+
+      <p>Embedding Model</p>
+
+      <p>MongoDB Atlas Vector Search</p>
+
+      <p>Redis</p>
+
+      <p>Cache repeated queries</p>
+
+      <p>LLM / Reranker</p>
+
+      <p>Optional ranking or generation</p>
+
+      <p>Relevant Movies / AI Recommendations</p>
+
+      <p>In production, movie embeddings should generally be generated during ingestion or when descriptions change, rather than recalculated for every search.</p>
+
+      <h2>11. Cost and performance optimization</h2>
+
+      <div class="guide-table"><table class="learning-table"><thead><tr><th scope="col">Technique</th><th scope="col">Benefit</th></tr></thead><tbody>
+<tr><td>Precompute movie embeddings</td><td>Avoids repeated embedding API calls</td></tr>
+<tr><td>Cache query embeddings</td><td>Reduces cost for repeated searches</td></tr>
+<tr><td>Batch embedding generation</td><td>Improves ingestion efficiency</td></tr>
+<tr><td>Use metadata filters</td><td>Narrows retrieval</td></tr>
+<tr><td>Tune <code>numCandidates</code></td><td>Balances recall and latency</td></tr>
+<tr><td>Use smaller embedding models where sufficient</td><td>Reduces cost</td></tr>
+<tr><td>Hybrid search</td><td>Improves exact-match and semantic relevance</td></tr>
+<tr><td>Rerank only top results</td><td>Limits expensive model calls</td></tr>
+<tr><td>Monitor vector index size</td><td>Controls infrastructure costs</td></tr>
+<tr><td>Evaluate relevance with test queries</td><td>Measures actual search quality</td></tr>
+</tbody></table></div>
+
+      <p>Vector search quality should be evaluated using metrics such as Recall@K, Precision@K, NDCG, and application-specific user engagement.</p>
+
+      <h2>12. Common production mistakes</h2>
+
+      <ul>
+<li>Using different embedding models for stored documents and search queries.</li>
+<li>Creating indexes with the wrong vector dimensions.</li>
+<li>Regenerating every embedding on each user request.</li>
+<li>Ignoring exact keyword searches.</li>
+<li>Storing outdated embeddings after source content changes.</li>
+<li>Retrieving too many candidates without measuring relevance.</li>
+<li>Forgetting authorization filters for private documents.</li>
+<li>Treating vector similarity scores as guaranteed relevance probabilities.</li>
+<li>Introducing a separate vector database before evaluating existing database capabilities.</li>
+<li>Failing to monitor embedding costs and query latency.</li>
+</ul>
+
+      <h2>13. Quick knowledge check</h2>
+
+      <p><strong>1. What is an embedding?</strong></p>
+
+      <p>A database backup</p>
+
+      <p>A numerical representation of data</p>
+
+      <p>An AWS storage bucket</p>
+
+      <p><strong>2. Which search finds movies based on meaning?</strong></p>
+
+      <p>Semantic search</p>
+
+      <p>Exact ID lookup</p>
+
+      <p>Primary key search</p>
+
+      <p><strong>3. Which option is a practical starting point for Moviu?</strong></p>
+
+      <p>Replace MongoDB entirely</p>
+
+      <p>Store embeddings only in Redis</p>
+
+      <p>Evaluate MongoDB Atlas Vector Search</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>A numerical representation of data</li>
+<li>Semantic search</li>
+<li>Evaluate MongoDB Atlas Vector Search</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Highly valuable for AI-powered search, recommendations, and RAG systems.</p>
+
+      <p>Key takeaway: Vector databases enable semantic similarity search using embeddings. For Moviu, focus on embedding generation, MongoDB Atlas Vector Search, HNSW, hybrid search, metadata filtering, reranking, and cost optimization. These skills will help you build more relevant AI-powered movie discovery and recommendation features.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

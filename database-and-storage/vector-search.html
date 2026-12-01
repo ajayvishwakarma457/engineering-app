@@ -6,6 +6,12 @@
   <title>Vector Search (pgvector, MongoDB Atlas Vector Search) | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,410 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Vector Search (pgvector, MongoDB Atlas Vector Search)</h1>
+    <article class="prose">
+      <h1>38. Vector Search (pgvector, MongoDB Atlas Vector Search)</h1>
+
+      <h2>What is Vector Search?</h2>
+
+      <p>Vector Search is a technique that finds similar information by comparing numerical representations called embeddings, instead of relying only on exact keywords.</p>
+
+      <p>Two popular ways to implement it are:</p>
+
+      <ul>
+        <li>pgvector: A PostgreSQL extension that adds vector similarity search.</li>
+        <li>MongoDB Atlas Vector Search: A managed vector search capability integrated with MongoDB Atlas.</li>
+      </ul>
+
+      <p>Moviu example: A user searches for &quot;movies where astronauts explore distant planets and experience emotional family struggles.&quot; Vector Search can retrieve semantically related movies such as Interstellar.</p>
+
+      <h2>1. How Vector Search works</h2>
+
+      <p>User enters a search query</p>
+
+      <p>&quot;Emotional space exploration movies&quot;</p>
+
+      <p>Embedding Model</p>
+
+      <p>Converts text into numerical vectors</p>
+
+      <p>Vector Search Engine</p>
+
+      <p>pgvector or MongoDB Atlas Vector Search</p>
+
+      <p>Similarity Ranking</p>
+
+      <p>Find nearest matching embeddings</p>
+
+      <p>Relevant Movie Results</p>
+
+      <h2>2. pgvector vs MongoDB Atlas Vector Search</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col">pgvector</th><th scope="col">MongoDB Atlas Vector Search</th></tr></thead>
+          <tbody>
+            <tr><td>Database</td><td>PostgreSQL</td><td>MongoDB Atlas</td></tr>
+            <tr><td>Data model</td><td>Relational tables</td><td>JSON-like documents</td></tr>
+            <tr><td>Vector storage</td><td><code>vector</code> column</td><td>Array of numbers</td></tr>
+            <tr><td>Query language</td><td>SQL</td><td>MongoDB aggregation</td></tr>
+            <tr><td>Similarity</td><td>Cosine, L2, inner product, etc.</td><td>Cosine, Euclidean, dot product</td></tr>
+            <tr><td>ANN indexing</td><td>HNSW, IVFFlat</td><td>Managed vector indexes</td></tr>
+            <tr><td>Metadata filtering</td><td>SQL <code>WHERE</code></td><td>Vector index filter fields</td></tr>
+            <tr><td>Deployment</td><td>Self-managed or managed PostgreSQL</td><td>MongoDB Atlas</td></tr>
+            <tr><td>Transactions</td><td>PostgreSQL ACID transactions</td><td>MongoDB transaction support</td></tr>
+            <tr><td>Best fit</td><td>Existing PostgreSQL applications</td><td>Existing MongoDB Atlas applications</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>For Moviu: MongoDB Atlas Vector Search is the more natural starting point because your backend already uses MongoDB Atlas.</p>
+
+      <h2>3. Understanding similarity metrics</h2>
+
+      <p>Three important similarity metrics are:</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th><th scope="col">Typical use</th></tr></thead>
+          <tbody>
+            <tr><td>Cosine Similarity</td><td>Measures similarity of vector directions</td><td>Semantic text search</td></tr>
+            <tr><td>Euclidean Distance</td><td>Measures geometric distance</td><td>Spatial-style similarity</td></tr>
+            <tr><td>Dot Product</td><td>Measures vector alignment</td><td>Normalized embedding retrieval and ranking</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Cosine similarity formula</h3>
+
+      <p>Cosine Similarity(A, B) = (A · B) / (‖A‖ × ‖B‖)</p>
+
+      <p>For nonzero vectors, cosine similarity ranges from -1 to 1. Higher values indicate more similar directions.</p>
+
+      <p>Interactive vector similarity example</p>
+
+      <p>Angle between vectors</p>
+
+      <p>25°</p>
+
+      <p>Cosine similarity</p>
+
+      <p><strong>0.906</strong></p>
+
+      <p>Very similar directions</p>
+
+      <p>Illustrates the geometry of cosine similarity, not actual movie embeddings.</p>
+
+      <h2>4. pgvector — PostgreSQL implementation</h2>
+
+      <h3>Step 1: Enable the extension</h3>
+
+      <pre><code>CREATE EXTENSION IF NOT EXISTS vector;
+</code></pre>
+
+      <h3>Step 2: Create a movies table</h3>
+
+      <pre><code>CREATE TABLE movies (
+    id BIGSERIAL PRIMARY KEY,
+    title TEXT NOT NULL,
+    genre TEXT,
+    embedding VECTOR(1536)
+);
+</code></pre>
+
+      <p>Here, <code>1536</code> is an example embedding dimension supported by the chosen model and column type.</p>
+
+      <h3>Step 3: Insert movie embeddings</h3>
+
+      <pre><code>INSERT INTO movies (title, genre, embedding)
+VALUES (
+    &#x27;Interstellar&#x27;,
+    &#x27;Sci-Fi&#x27;,
+    &#x27;[0.12, 0.45, 0.78, ...]&#x27;
+);
+</code></pre>
+
+      <p>The embedding above is illustrative. In executable SQL, the vector must contain exactly 1,536 valid numerical values.</p>
+
+      <h3>Step 4: Search similar movies</h3>
+
+      <pre><code>SELECT
+    id,
+    title,
+    genre,
+    embedding &lt;=&gt; $1::vector AS distance
+FROM movies
+ORDER BY embedding &lt;=&gt; $1::vector
+LIMIT 10;
+</code></pre>
+
+      <p><code>&lt;=&gt;</code> calculates cosine distance.</p>
+
+      <p>Smaller cosine distance means more similar vector directions.</p>
+
+      <h3>Step 5: Create an HNSW index</h3>
+
+      <pre><code>CREATE INDEX movies_embedding_idx
+ON movies
+USING hnsw (
+    embedding vector_cosine_ops
+);
+</code></pre>
+
+      <p>This can speed up approximate nearest-neighbor queries.</p>
+
+      <p>For production, consider concurrent index creation, workload benchmarking, memory usage, and index maintenance.</p>
+
+      <h2>5. MongoDB Atlas Vector Search implementation</h2>
+
+      <h3>Step 1: Store movie embeddings</h3>
+
+      <pre><code>{
+  title: &quot;Interstellar&quot;,
+  genres: [&quot;Sci-Fi&quot;, &quot;Drama&quot;],
+  overview: &quot;A journey through space...&quot;,
+  embedding: [0.12, 0.45, 0.78, ...]
+}
+</code></pre>
+
+      <h3>Step 2: Create a Vector Search index</h3>
+
+      <p>Example index definition:</p>
+
+      <pre><code>{
+  &quot;fields&quot;: [
+    {
+      &quot;type&quot;: &quot;vector&quot;,
+      &quot;path&quot;: &quot;embedding&quot;,
+      &quot;numDimensions&quot;: 1536,
+      &quot;similarity&quot;: &quot;cosine&quot;
+    },
+    {
+      &quot;type&quot;: &quot;filter&quot;,
+      &quot;path&quot;: &quot;genres&quot;
+    }
+  ]
+}
+</code></pre>
+
+      <p>Create this as an Atlas Vector Search index named <code>movie_vector_index</code>.</p>
+
+      <h3>Step 3: Perform vector search</h3>
+
+      <pre><code>const results = await Movie.aggregate([
+  {
+    $vectorSearch: {
+      index: &quot;movie_vector_index&quot;,
+      path: &quot;embedding&quot;,
+      queryVector: queryEmbedding,
+      numCandidates: 100,
+      limit: 10,
+      filter: {
+        genres: &quot;Sci-Fi&quot;
+      }
+    }
+  },
+  {
+    $project: {
+      title: 1,
+      genres: 1,
+      score: {
+        $meta: &quot;vectorSearchScore&quot;
+      }
+    }
+  }
+]);
+</code></pre>
+
+      <p>This searches for semantically similar movies while filtering for the Sci-Fi genre.</p>
+
+      <p><code>numCandidates</code> should be tuned based on recall and latency measurements rather than always using a fixed value.</p>
+
+      <h2>6. Node.js + TypeScript — Generate embeddings</h2>
+
+      <p>You can use an embedding model to convert movie descriptions and search queries into vectors.</p>
+
+      <pre><code>import OpenAI from &quot;openai&quot;;
+
+const openai = new OpenAI();
+
+async function generateEmbedding(
+  text: string
+): Promise&lt;number[]&gt; {
+  const response = await openai.embeddings.create({
+    model: &quot;text-embedding-3-small&quot;,
+    input: text
+  });
+
+  return response.data[0].embedding;
+}
+</code></pre>
+
+      <p>Example usage:</p>
+
+      <pre><code>const embedding = await generateEmbedding(
+  &quot;A science fiction movie about space, time, and family&quot;
+);
+</code></pre>
+
+      <p>The same embedding model should be used for indexing movie descriptions and embedding search queries.</p>
+
+      <h2>7. HNSW vs IVFFlat</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col">HNSW</th><th scope="col">IVFFlat</th></tr></thead>
+          <tbody>
+            <tr><td>Technique</td><td>Graph-based nearest-neighbor search</td><td>Cluster-based nearest-neighbor search</td></tr>
+            <tr><td>Search speed</td><td>Typically fast</td><td>Fast when tuned</td></tr>
+            <tr><td>Index creation</td><td>Can be resource-intensive</td><td>Requires suitable training data</td></tr>
+            <tr><td>Memory</td><td>Often higher</td><td>Often lower</td></tr>
+            <tr><td>Recall</td><td>Strong with appropriate tuning</td><td>Depends on cluster/probe settings</td></tr>
+            <tr><td>pgvector support</td><td>Yes</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>For many pgvector semantic search workloads, HNSW is a strong starting choice.</p>
+
+      <h2>8. Exact Search vs Approximate Search</h2>
+
+      <p>Exact KNN</p>
+
+      <p>Evaluates distances to find the exact nearest neighbors.</p>
+
+      <p>High accuracy, potentially expensive at scale</p>
+
+      <p>Approximate ANN</p>
+
+      <p>Uses an index to find likely nearest neighbors efficiently.</p>
+
+      <p>Faster, with possible recall trade-offs</p>
+
+      <p>For a small movie catalog, exact search may be sufficient. For millions of embeddings, approximate indexing can provide significant performance benefits.</p>
+
+      <h2>9. Hybrid Search</h2>
+
+      <p>Hybrid Search = Keyword Search + Vector Search</p>
+
+      <p>For Moviu, users might search:</p>
+
+      <ul>
+        <li><code>&quot;Interstellar&quot;</code> — exact title match matters.</li>
+        <li><code>&quot;Christopher Nolan movies&quot;</code> — structured metadata matters.</li>
+        <li><code>&quot;mind-bending movies about time&quot;</code> — semantic similarity matters.</li>
+      </ul>
+
+      <p>A hybrid search system combines these signals.</p>
+
+      <p>User Search Query</p>
+
+      <p>Keyword Search</p>
+
+      <p>Title / actor / genre</p>
+
+      <p>Vector Search</p>
+
+      <p>Semantic meaning</p>
+
+      <p>Merge and Rerank Results</p>
+
+      <p>Final Movie Results</p>
+
+      <p>One common technique for merging ranked results is Reciprocal Rank Fusion (RRF).</p>
+
+      <h2>10. Production architecture — Moviu</h2>
+
+      <p>React Native — Moviu App</p>
+
+      <p>AWS ALB → Node.js ECS API</p>
+
+      <p>Embedding Generation / Query Cache</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Vector Search</p>
+
+      <p>Redis</p>
+
+      <p>Cache results</p>
+
+      <p>Ranked Movies and Recommendations</p>
+
+      <p>In this architecture, PostgreSQL with pgvector is an alternative implementation, not an additional required service.</p>
+
+      <h2>11. Performance and cost optimization</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Optimization</th><th scope="col">Benefit</th></tr></thead>
+          <tbody>
+            <tr><td>Precompute embeddings</td><td>Avoids generating them for every search</td></tr>
+            <tr><td>Cache repeated query embeddings</td><td>Reduces embedding API cost</td></tr>
+            <tr><td>Use metadata filters</td><td>Improves retrieval relevance</td></tr>
+            <tr><td>Tune ANN search parameters</td><td>Balances speed and recall</td></tr>
+            <tr><td>Batch embedding generation</td><td>Improves ingestion efficiency</td></tr>
+            <tr><td>Use hybrid search</td><td>Handles both exact and semantic queries</td></tr>
+            <tr><td>Rerank top candidates</td><td>Improves final ordering</td></tr>
+            <tr><td>Monitor p95 latency</td><td>Detects slow search requests</td></tr>
+            <tr><td>Measure Recall@K</td><td>Evaluates retrieval quality</td></tr>
+            <tr><td>Re-embed changed content</td><td>Keeps results relevant</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>12. Common production mistakes</h2>
+
+      <ul>
+        <li>Using different embedding models for indexing and querying.</li>
+        <li>Creating indexes with incorrect dimensions.</li>
+        <li>Assuming a vector score is a probability of relevance.</li>
+        <li>Ignoring keyword search for exact movie titles.</li>
+        <li>Returning results without authorization or metadata filtering.</li>
+        <li>Generating embeddings repeatedly for unchanged documents.</li>
+        <li>Using approximate search without measuring recall.</li>
+        <li>Storing vectors without tracking their model version.</li>
+        <li>Ignoring index memory, query latency, and cost.</li>
+      </ul>
+
+      <h2>13. Quick knowledge check</h2>
+
+      <p><strong>1. Which PostgreSQL extension supports vector similarity search?</strong></p>
+
+      <p>pgvector</p>
+
+      <p>pgAdmin</p>
+
+      <p>PostGIS only</p>
+
+      <p><strong>2. What does the pgvector &lt;=&gt; operator calculate?</strong></p>
+
+      <p>Exact string equality</p>
+
+      <p>Cosine distance</p>
+
+      <p>Database replication lag</p>
+
+      <p><strong>3. Which option best fits Moviu&#x27;s existing MongoDB stack?</strong></p>
+
+      <p>Always replace MongoDB</p>
+
+      <p>Use only SQL LIKE queries</p>
+
+      <p>Evaluate MongoDB Atlas Vector Search</p>
+
+      <details>
+        <summary>Check Answers</summary>
+        <ol>
+          <li>pgvector</li>
+          <li>Cosine distance</li>
+          <li>Evaluate MongoDB Atlas Vector Search</li>
+        </ol>
+      </details>
+
+      <p>Priority: P1 — Important for AI search, recommendations, and RAG applications.</p>
+
+      <p>Key takeaway: Both pgvector and MongoDB Atlas Vector Search enable semantic similarity retrieval. For Moviu, start with MongoDB Atlas Vector Search, learn cosine similarity and HNSW, implement hybrid search, and evaluate search quality using real movie queries before adding more infrastructure.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -6,6 +6,12 @@
   <title>Redis | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,477 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Redis</h1>
+    <article class="prose">
+      <h1>30. Redis</h1>
+
+      <h2>What is Redis?</h2>
+
+      <p>Redis is a high-performance, in-memory data store commonly used for caching, session management, rate limiting, message queues, counters, and real-time applications.</p>
+
+      <p>Example in Moviu: Instead of querying MongoDB Atlas every time someone opens a popular movie, your Node.js API can retrieve cached movie data from Redis, reducing database load and improving response time.</p>
+
+      <h2>1. Important Redis concepts</h2>
+
+      <div class="guide-table"><table class="learning-table"><thead><tr><th>Concept</th><th>Explanation</th></tr></thead><tbody>
+<tr><td>In-Memory Storage</td><td>Primarily stores data in RAM for fast access</td></tr>
+<tr><td>Key-Value Store</td><td>Stores values using unique keys</td></tr>
+<tr><td>Cache</td><td>Stores frequently accessed data</td></tr>
+<tr><td>TTL</td><td>Automatically expires a key after a duration</td></tr>
+<tr><td>Eviction</td><td>Removes keys when configured memory limits are reached</td></tr>
+<tr><td>Persistence</td><td>Saves Redis data to disk using RDB or AOF</td></tr>
+<tr><td>RDB</td><td>Point-in-time snapshots</td></tr>
+<tr><td>AOF</td><td>Append-only persistence log</td></tr>
+<tr><td>Pub/Sub</td><td>Sends messages to active subscribers</td></tr>
+<tr><td>Streams</td><td>Persistent, append-style event data structure</td></tr>
+<tr><td>Lists</td><td>Ordered sequences of values</td></tr>
+<tr><td>Sets</td><td>Collections of unique values</td></tr>
+<tr><td>Sorted Sets</td><td>Values ordered by score</td></tr>
+<tr><td>Hashes</td><td>Field-value maps</td></tr>
+<tr><td>Transactions</td><td>Groups commands using <code>MULTI</code> and <code>EXEC</code></td></tr>
+<tr><td>Lua Scripts</td><td>Executes server-side logic atomically</td></tr>
+<tr><td>Pipelining</td><td>Sends multiple commands efficiently</td></tr>
+<tr><td>Replication</td><td>Maintains copies of Redis data</td></tr>
+<tr><td>Redis Cluster</td><td>Distributes keys across multiple nodes</td></tr>
+<tr><td>Sentinel</td><td>Provides monitoring and failover for non-clustered deployments</td></tr>
+<tr><td>Connection Pooling</td><td>Manages reusable connections, depending on the client</td></tr>
+<tr><td>Distributed Lock</td><td>Coordinates access to shared resources</td></tr>
+</tbody></table></div>
+
+      <h2>2. How Redis works</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>GET /api/movies/123</p>
+
+      <p>Node.js API</p>
+
+      <p>Redis Cache</p>
+
+      <p>Check key: movie:123</p>
+
+      <p>Cache Hit</p>
+
+      <p>Return cached movie</p>
+
+      <p>Skip MongoDB query</p>
+
+      <p>Cache Miss</p>
+
+      <p>Query MongoDB</p>
+
+      <p>Save result in Redis</p>
+
+      <p>Return API Response</p>
+
+      <p>This is called the Cache-Aside Pattern, one of the most common Redis caching strategies.</p>
+
+      <h2>3. Redis data structures</h2>
+
+      <p>Redis is much more than a simple string cache.</p>
+
+      <div class="guide-table"><table class="learning-table"><thead><tr><th>Data structure</th><th>Example</th><th>Use case</th></tr></thead><tbody>
+<tr><td>String</td><td><code>movie:123</code></td><td>Cached JSON</td></tr>
+<tr><td>Hash</td><td><code>user:123</code></td><td>User attributes</td></tr>
+<tr><td>List</td><td><code>recent:movies</code></td><td>Recent items</td></tr>
+<tr><td>Set</td><td><code>movie:123:likes</code></td><td>Unique users</td></tr>
+<tr><td>Sorted Set</td><td><code>trending:movies</code></td><td>Leaderboards</td></tr>
+<tr><td>Stream</td><td><code>events:reviews</code></td><td>Event processing</td></tr>
+<tr><td>Bitmap</td><td><code>daily:active:users</code></td><td>Compact boolean tracking</td></tr>
+<tr><td>HyperLogLog</td><td><code>unique:visitors</code></td><td>Approximate unique counts</td></tr>
+<tr><td>Geospatial</td><td><code>nearby:cinemas</code></td><td>Location-based queries</td></tr>
+</tbody></table></div>
+
+      <h3>Basic Redis commands</h3>
+
+      <pre><code>SET name &quot;Moviu&quot;
+GET name
+
+SET movie:123 &#x27;{&quot;title&quot;:&quot;Interstellar&quot;}&#x27; EX 3600
+
+INCR movie:123:views
+
+HSET user:123 name &quot;Ajay&quot; status &quot;active&quot;
+HGETALL user:123
+
+SADD movie:123:likes user1 user2
+SCARD movie:123:likes
+
+ZADD trending:movies 150 movie123
+ZREVRANGE trending:movies 0 9 WITHSCORES</code></pre>
+
+      <p><code>EX 3600</code> means the key expires after 3,600 seconds (one hour).</p>
+
+      <h2>4. Redis caching strategies</h2>
+
+      <div class="guide-table"><table class="learning-table"><thead><tr><th>Strategy</th><th>How it works</th><th>Benefit</th></tr></thead><tbody>
+<tr><td>Cache-Aside</td><td>Application checks cache, then database</td><td>Simple and widely used</td></tr>
+<tr><td>Read-Through</td><td>Cache layer loads missing data</td><td>Centralized cache loading</td></tr>
+<tr><td>Write-Through</td><td>Writes cache and database together</td><td>Cache stays relatively fresh</td></tr>
+<tr><td>Write-Behind</td><td>Cache accepts writes, database updated later</td><td>Potentially faster writes</td></tr>
+<tr><td>Write-Around</td><td>Writes bypass cache</td><td>Avoids caching rarely read data</td></tr>
+<tr><td>TTL-Based</td><td>Keys expire automatically</td><td>Limits stale data</td></tr>
+<tr><td>Refresh-Ahead</td><td>Refreshes cache before expiration</td><td>Reduces cache misses</td></tr>
+</tbody></table></div>
+
+      <p>For Moviu&#x27;s movie details, Cache-Aside + TTL + invalidation on updates is a practical starting point.</p>
+
+      <h2>5. Interactive Redis cache simulation</h2>
+
+      <p>Movie Details API</p>
+
+      <p>Cache populated</p>
+
+      <p>Cache Hits</p>
+
+      <p><strong>0</strong></p>
+
+      <p>Cache Misses</p>
+
+      <p><strong>1</strong></p>
+
+      <p>Last request</p>
+
+      <p>Cache MISS → Query MongoDB → Populate Redis</p>
+
+      <p>This simulation demonstrates cache behavior; it is not connected to a live Redis server.</p>
+
+      <h2>6. Node.js + TypeScript + Redis</h2>
+
+      <h3>Step 1 — Install Redis client</h3>
+
+      <pre><code>npm install redis</code></pre>
+
+      <h3>Step 2 — Create Redis connection</h3>
+
+      <p><code>config/redis.ts</code></p>
+
+      <pre><code>import { createClient } from &quot;redis&quot;;
+
+export const redis = createClient({
+  url: process.env.REDIS_URL ??
+    &quot;redis://localhost:6379&quot;
+});
+
+redis.on(&quot;error&quot;, (error) =&gt; {
+  console.error(&quot;Redis error:&quot;, error);
+});
+
+export async function connectRedis() {
+  await redis.connect();
+}</code></pre>
+
+      <h3>Step 3 — Implement Cache-Aside</h3>
+
+      <pre><code>import { redis } from &quot;./config/redis&quot;;
+import { Movie } from &quot;./models/movie.model&quot;;
+
+export async function getMovieById(movieId: string) {
+  const cacheKey = `movie:${movieId}`;
+
+  const cached = await redis.get(cacheKey);
+
+  if (cached) {
+    return JSON.parse(cached);
+  }
+
+  const movie = await Movie.findById(movieId).lean();
+
+  if (!movie) {
+    return null;
+  }
+
+  await redis.set(cacheKey, JSON.stringify(movie), {
+    EX: 3600
+  });
+
+  return movie;
+}</code></pre>
+
+      <p>This example assumes MongoDB/Mongoose and Redis connections are already established.</p>
+
+      <h3>Step 4 — Invalidate cache after updating</h3>
+
+      <pre><code>export async function updateMovie(
+  movieId: string,
+  updates: Record&lt;string, unknown&gt;
+) {
+  const movie = await Movie.findByIdAndUpdate(
+    movieId,
+    { $set: updates },
+    { new: true, runValidators: true }
+  );
+
+  if (movie) {
+    await redis.del(`movie:${movieId}`);
+  }
+
+  return movie;
+}</code></pre>
+
+      <p>In production, validate and allowlist update fields. Also handle Redis outages and cache/database race conditions.</p>
+
+      <p>Important: Cache invalidation is one of the hardest parts of caching. A simple delete-after-update is useful, but concurrent requests can still reintroduce stale data.</p>
+
+      <h2>7. Redis for Rate Limiting</h2>
+
+      <p>Redis can maintain request counters across multiple ECS API tasks.</p>
+
+      <p>Example: maximum 100 requests per minute.</p>
+
+      <pre><code>const key = `rate:user:${userId}`;
+
+const count = await redis.incr(key);
+
+if (count === 1) {
+  await redis.expire(key, 60);
+}
+
+if (count &gt; 100) {
+  throw new Error(&quot;Rate limit exceeded&quot;);
+}</code></pre>
+
+      <p>This illustrates a fixed-window counter, but the increment and expiration are separate commands. A production implementation should make counter initialization and expiry atomic, for example with a Lua script or a well-tested rate-limiting library.</p>
+
+      <h2>8. Redis Pub/Sub vs Redis Streams</h2>
+
+      <div class="guide-table"><table class="learning-table"><thead><tr><th>Feature</th><th>Pub/Sub</th><th>Streams</th></tr></thead><tbody>
+<tr><td>Delivery</td><td>Active subscribers</td><td>Stored entries</td></tr>
+<tr><td>Message history</td><td>No</td><td>Yes, subject to trimming</td></tr>
+<tr><td>Consumer groups</td><td>No</td><td>Yes</td></tr>
+<tr><td>Replay</td><td>No</td><td>Yes</td></tr>
+<tr><td>Offline consumers</td><td>Miss messages</td><td>Can read retained messages</td></tr>
+<tr><td>Typical use</td><td>Live notifications</td><td>Event processing</td></tr>
+</tbody></table></div>
+
+      <h3>Pub/Sub example</h3>
+
+      <p>Publisher:</p>
+
+      <pre><code>await redis.publish(
+  &quot;movie-updates&quot;,
+  JSON.stringify({
+    movieId: &quot;123&quot;,
+    event: &quot;movie.updated&quot;
+  })
+);</code></pre>
+
+      <p>Subscriber:</p>
+
+      <pre><code>const subscriber = redis.duplicate();
+
+await subscriber.connect();
+
+await subscriber.subscribe(
+  &quot;movie-updates&quot;,
+  (message) =&gt; {
+    console.log(&quot;Received:&quot;, message);
+  }
+);</code></pre>
+
+      <p>Moviu example: Redis Pub/Sub can distribute live events between Node.js servers, but offline subscribers will not receive missed messages.</p>
+
+      <p>For reliable background work, use Redis Streams, BullMQ, SQS, or another durable queue appropriate to the requirements.</p>
+
+      <h2>9. Redis for Background Jobs</h2>
+
+      <p>Since you&#x27;ve already studied Background Jobs and Scheduled Jobs, Redis is especially relevant.</p>
+
+      <p>Moviu API — Producer</p>
+
+      <p>Redis + BullMQ</p>
+
+      <p>Waiting, active, delayed, failed jobs</p>
+
+      <p>Worker 1</p>
+
+      <p>Worker 2</p>
+
+      <p>MongoDB / S3 / Notifications</p>
+
+      <p>Example BullMQ job:</p>
+
+      <pre><code>await notificationQueue.add(
+  &quot;movie-release&quot;,
+  {
+    movieId: &quot;123&quot;,
+    userId: &quot;456&quot;
+  },
+  {
+    attempts: 3,
+    backoff: {
+      type: &quot;exponential&quot;,
+      delay: 2000
+    }
+  }
+);</code></pre>
+
+      <p>Redis stores BullMQ&#x27;s job state, while separate workers process the jobs.</p>
+
+      <h2>10. Redis Persistence: RDB vs AOF</h2>
+
+      <p>Redis is primarily in-memory, but it can persist data to disk.</p>
+
+      <div class="guide-table"><table class="learning-table"><thead><tr><th>Feature</th><th>RDB</th><th>AOF</th></tr></thead><tbody>
+<tr><td>Method</td><td>Periodic snapshots</td><td>Logs write operations</td></tr>
+<tr><td>Recovery</td><td>Loads snapshot</td><td>Replays logged operations</td></tr>
+<tr><td>Data loss window</td><td>Since last snapshot</td><td>Depends on fsync policy</td></tr>
+<tr><td>Disk usage</td><td>Often compact</td><td>Depends on rewrite and workload</td></tr>
+<tr><td>Use case</td><td>Backups, fast restarts</td><td>Stronger persistence requirements</td></tr>
+</tbody></table></div>
+
+      <p>For a disposable cache, losing Redis contents may be acceptable.</p>
+
+      <p>For job queues or critical state, evaluate persistence, failover, recovery, and whether a managed durable queue such as SQS is more appropriate.</p>
+
+      <h2>11. Redis Replication vs Redis Cluster</h2>
+
+      <p>Replication</p>
+
+      <p>Primary</p>
+
+      <p>Replica 1</p>
+
+      <p>Replica 2</p>
+
+      <p>Redundancy and read scaling</p>
+
+      <p>Redis Cluster</p>
+
+      <p>Client / Cluster Routing</p>
+
+      <p>Shard A</p>
+
+      <p>Shard B</p>
+
+      <p>Horizontal data distribution</p>
+
+      <div class="guide-table"><table class="learning-table"><thead><tr><th>Feature</th><th>Replication</th><th>Cluster</th></tr></thead><tbody>
+<tr><td>Main purpose</td><td>Availability/read scaling</td><td>Horizontal scaling</td></tr>
+<tr><td>Data</td><td>Copies of dataset</td><td>Keys partitioned across shards</td></tr>
+<tr><td>Failover</td><td>With Sentinel or managed failover</td><td>Cluster failover</td></tr>
+<tr><td>Complexity</td><td>Lower</td><td>Higher</td></tr>
+<tr><td>Typical use</td><td>Smaller production workloads</td><td>Larger distributed workloads</td></tr>
+</tbody></table></div>
+
+      <h2>12. Production architecture — AWS ECS + Redis + MongoDB</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>AWS Application Load Balancer</p>
+
+      <p>ECS API 1</p>
+
+      <p>ECS API 2</p>
+
+      <p>ElastiCache Redis</p>
+
+      <p>Cache, counters, queues</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Primary application data</p>
+
+      <p>CloudWatch + Redis Monitoring</p>
+
+      <p>Memory, evictions, latency, connections</p>
+
+      <p>AWS offers managed Redis-compatible deployments through ElastiCache. Confirm engine compatibility and required commands when selecting Redis or Valkey offerings.</p>
+
+      <h3>Production checklist</h3>
+
+      <ul><li>Keep Redis in private subnets.</li>
+<li>Restrict access using security groups.</li>
+<li>Enable TLS and supported authentication mechanisms.</li>
+<li>Use AWS Secrets Manager for credentials.</li>
+<li>Configure memory limits and eviction policy.</li>
+<li>Define TTLs for cache keys.</li>
+<li>Monitor cache hit rate and memory usage.</li>
+<li>Track evictions, CPU, connections, and command latency.</li>
+<li>Configure failover and persistence according to workload.</li>
+<li>Avoid storing critical permanent data only in Redis without an appropriate durability design.</li>
+<li>Separate cache and durable queue workloads when their memory and persistence requirements differ.</li>
+<li>Prevent cache stampedes on popular keys.</li>
+<li>Implement graceful fallback when Redis is unavailable.</li></ul>
+
+      <h2>13. Common Redis production problems</h2>
+
+      <div class="guide-table"><table class="learning-table"><thead><tr><th>Problem</th><th>Solution</th></tr></thead><tbody>
+<tr><td>Cache stampede</td><td>Request coalescing, locking, TTL jitter</td></tr>
+<tr><td>Stale cache</td><td>Invalidation and versioning</td></tr>
+<tr><td>Memory exhaustion</td><td>TTLs, eviction policy, capacity planning</td></tr>
+<tr><td>Hot keys</td><td>Local caching, replication, workload redesign</td></tr>
+<tr><td>Redis outage</td><td>Fallback and circuit breaker</td></tr>
+<tr><td>Excessive connections</td><td>Connection reuse and limits</td></tr>
+<tr><td>Large keys</td><td>Keep payloads bounded</td></tr>
+<tr><td>Duplicate job execution</td><td>Idempotent workers</td></tr>
+<tr><td>Lost Pub/Sub messages</td><td>Use durable streams or queues</td></tr>
+<tr><td>Slow commands</td><td>Avoid expensive keyspace scans</td></tr>
+</tbody></table></div>
+
+      <h2>14. Redis learning roadmap</h2>
+
+      <p>1</p>
+
+      <p>Beginner</p>
+
+      <p>Install Redis, redis-cli, SET, GET, EXPIRE, DEL</p>
+
+      <p>2</p>
+
+      <p>Intermediate</p>
+
+      <p>Data structures, caching strategies, TTL, eviction, pipelines</p>
+
+      <p>3</p>
+
+      <p>Advanced</p>
+
+      <p>Pub/Sub, Streams, Lua, transactions, distributed locks</p>
+
+      <p>4</p>
+
+      <p>Scalability</p>
+
+      <p>Replication, Sentinel, Cluster, hot keys, memory optimization</p>
+
+      <p>5</p>
+
+      <p>Production</p>
+
+      <p>ElastiCache, security, monitoring, persistence, failover, BullMQ</p>
+
+      <h2>15. Quick knowledge check</h2>
+
+      <p><strong>1. What does TTL do in Redis?</strong></p>
+
+      <p>Encrypts a key</p>
+
+      <p>Automatically expires a key</p>
+
+      <p>Creates a replica</p>
+
+      <p><strong>2. Which Redis data structure is useful for a leaderboard?</strong></p>
+
+      <p>Sorted Set</p>
+
+      <p>String only</p>
+
+      <p>Bitmap only</p>
+
+      <p><strong>3. What happens to Redis Pub/Sub messages when a subscriber is offline?</strong></p>
+
+      <p>They are always replayed</p>
+
+      <p>They are stored in MongoDB</p>
+
+      <p>The subscriber misses them</p>
+
+      <details><summary>Check Answers</summary><ol><li>Automatically expires a key</li><li>Sorted Set</li><li>The subscriber misses them</li></ol></details>
+
+      <p>Priority: P0 — Essential for high-performance Node.js backends and distributed systems.</p>
+
+      <p>Key takeaway: Redis is a versatile in-memory data store used for caching, rate limiting, sessions, counters, leaderboards, Pub/Sub, Streams, and background jobs. For Moviu, the most valuable production skills are Cache-Aside, TTL, cache invalidation, Redis data structures, BullMQ, memory management, replication, and AWS ElastiCache integration.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

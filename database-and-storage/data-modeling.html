@@ -6,6 +6,12 @@
   <title>Data Modeling | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,402 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Data Modeling</h1>
+    <article class="prose">
+      <h1>39. Data Modeling</h1>
+
+      <h2>What is Data Modeling?</h2>
+
+      <p>Data Modeling is the process of designing how data is structured, stored, connected, and accessed in a database.</p>
+
+      <p>A good data model makes applications faster, easier to maintain, and more scalable.</p>
+
+      <p>Example in Moviu: You need to decide how to store users, movies, reviews, collections, followers, and chat messages in MongoDB.</p>
+
+      <h2>1. How Data Modeling works</h2>
+
+      <p>Understand business requirements</p>
+
+      <p>Users can review movies and create collections</p>
+
+      <p>Identify entities</p>
+
+      <p>Users · Movies · Reviews · Collections</p>
+
+      <p>Define relationships</p>
+
+      <p>One-to-one · One-to-many · Many-to-many</p>
+
+      <p>Design database schema</p>
+
+      <p>Fields · Types · Indexes · Constraints</p>
+
+      <p>Optimize for application queries</p>
+
+      <h2>2. Three levels of Data Modeling</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Level</th><th scope="col">Description</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><td>Conceptual</td><td>Identifies main business entities</td><td>User, Movie, Review</td></tr>
+            <tr><td>Logical</td><td>Defines fields and relationships</td><td>Review belongs to User and Movie</td></tr>
+            <tr><td>Physical</td><td>Defines actual database implementation</td><td>MongoDB collections, ObjectIds, indexes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>The conceptual model describes what exists, while the physical model defines how it is stored.</p>
+
+      <h2>3. Important Data Modeling concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+          <tbody>
+            <tr><td>Entity</td><td>Object being represented, such as a User</td></tr>
+            <tr><td>Attribute</td><td>Property, such as email</td></tr>
+            <tr><td>Primary Key</td><td>Unique identifier</td></tr>
+            <tr><td>Foreign Key</td><td>Reference to another record</td></tr>
+            <tr><td>Relationship</td><td>Connection between entities</td></tr>
+            <tr><td>Cardinality</td><td>Number of records participating in a relationship</td></tr>
+            <tr><td>Normalization</td><td>Reduces unnecessary duplication</td></tr>
+            <tr><td>Denormalization</td><td>Duplicates selected data to optimize reads</td></tr>
+            <tr><td>Embedding</td><td>Stores related data within a MongoDB document</td></tr>
+            <tr><td>Referencing</td><td>Stores IDs pointing to other documents</td></tr>
+            <tr><td>Index</td><td>Accelerates selected queries</td></tr>
+            <tr><td>Constraint</td><td>Enforces data rules</td></tr>
+            <tr><td>Schema Validation</td><td>Validates field types and structure</td></tr>
+            <tr><td>Partitioning</td><td>Divides data into manageable parts</td></tr>
+            <tr><td>Sharding</td><td>Distributes data across database servers</td></tr>
+            <tr><td>Data Integrity</td><td>Ensures valid and consistent data</td></tr>
+            <tr><td>Access Pattern</td><td>How the application reads and writes data</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>4. Entity Relationship Diagram — Moviu</h2>
+
+      <p>Simplified Moviu data model</p>
+
+      <p>Conceptual relationship diagram. Collections and follows reference users; reviews reference both users and movies.</p>
+
+      <h2>5. Database relationships</h2>
+
+      <h3>One-to-One (1:1)</h3>
+
+      <p>One user has one profile settings document.</p>
+
+      <pre><code>{
+  userId: ObjectId(&quot;...&quot;),
+  theme: &quot;dark&quot;,
+  language: &quot;en&quot;
+}
+</code></pre>
+
+      <h3>One-to-Many (1:N)</h3>
+
+      <p>One movie has many reviews.</p>
+
+      <pre><code>{
+  _id: ObjectId(&quot;...&quot;),
+  movieId: ObjectId(&quot;...&quot;),
+  userId: ObjectId(&quot;...&quot;),
+  rating: 4.5,
+  comment: &quot;Amazing movie!&quot;
+}
+</code></pre>
+
+      <h3>Many-to-Many (M:N)</h3>
+
+      <p>Users can follow many users, and each user can have many followers.</p>
+
+      <pre><code>{
+  followerId: ObjectId(&quot;...&quot;),
+  followingId: ObjectId(&quot;...&quot;)
+}
+</code></pre>
+
+      <p>For production, a unique compound index on <code>(followerId, followingId)</code> helps prevent duplicate follow relationships.</p>
+
+      <h2>6. Embedding vs Referencing in MongoDB</h2>
+
+      <p>This is one of the most important MongoDB Data Modeling decisions.</p>
+
+      <p>Embedding</p>
+
+      <p>User Document</p>
+
+      <p>name</p>
+
+      <p>settings: { theme, language }</p>
+
+      <p>Related data is stored inside the parent document.</p>
+
+      <p>Good for small, bounded related data</p>
+
+      <p>Referencing</p>
+
+      <p>Review Document</p>
+
+      <p>userId → User</p>
+
+      <p>movieId → Movie</p>
+
+      <p>Related records are stored separately and connected by IDs.</p>
+
+      <p>Good for large, growing relationships</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Factor</th><th scope="col">Embedding</th><th scope="col">Referencing</th></tr></thead>
+          <tbody>
+            <tr><td>Read performance</td><td>Often one document read</td><td>May require additional queries</td></tr>
+            <tr><td>Atomic updates</td><td>Single-document atomicity</td><td>May require transactions</td></tr>
+            <tr><td>Data duplication</td><td>Can increase</td><td>Often lower</td></tr>
+            <tr><td>Unbounded growth</td><td>Poor fit</td><td>Better fit</td></tr>
+            <tr><td>Typical use</td><td>User settings</td><td>Movie reviews, chat messages</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Moviu recommendation: Embed small profile preferences, but store reviews, followers, and chat messages in separate collections because they can grow indefinitely.</p>
+
+      <h2>7. Normalization vs Denormalization</h2>
+
+      <h3>Normalized model</h3>
+
+      <p>Store movie details once and reference the movie from reviews.</p>
+
+      <pre><code>// movies
+{
+  _id: movieId,
+  title: &quot;Interstellar&quot;
+}
+
+// reviews
+{
+  movieId,
+  userId,
+  rating: 5
+}
+</code></pre>
+
+      <h3>Denormalized model</h3>
+
+      <p>Store selected movie information inside review documents.</p>
+
+      <pre><code>{
+  movieId,
+  movieTitle: &quot;Interstellar&quot;,
+  userId,
+  rating: 5
+}
+</code></pre>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Normalization</th><th scope="col">Denormalization</th></tr></thead>
+          <tbody>
+            <tr><td>Less duplicated data</td><td>Faster reads in some workloads</td></tr>
+            <tr><td>Easier centralized updates</td><td>Requires synchronization</td></tr>
+            <tr><td>Often more joins/lookups</td><td>Often fewer joins/lookups</td></tr>
+            <tr><td>Better for data integrity</td><td>Better for selected read-heavy workloads</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Denormalize only when the performance benefit justifies maintaining duplicated data.</p>
+
+      <h2>8. Practical MongoDB schema for Moviu</h2>
+
+      <h3>User schema</h3>
+
+      <pre><code>import mongoose from &quot;mongoose&quot;;
+
+const userSchema = new mongoose.Schema(
+  {
+    username: {
+      type: String,
+      required: true,
+      unique: true
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true
+    },
+    profileImageKey: String,
+    preferences: {
+      language: String,
+      theme: String
+    }
+  },
+  { timestamps: true }
+);
+
+export const User = mongoose.model(
+  &quot;User&quot;,
+  userSchema
+);
+</code></pre>
+
+      <h3>Review schema</h3>
+
+      <pre><code>const reviewSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: &quot;User&quot;,
+      required: true
+    },
+    movieId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: &quot;Movie&quot;,
+      required: true
+    },
+    rating: {
+      type: Number,
+      min: 0,
+      max: 5,
+      required: true
+    },
+    comment: String
+  },
+  { timestamps: true }
+);
+
+reviewSchema.index({
+  movieId: 1,
+  createdAt: -1
+});
+</code></pre>
+
+      <p>This index supports retrieving recent reviews for a particular movie.</p>
+
+      <p>Remember that Mongoose <code>ref</code> does not create a database-enforced foreign key. The application must manage referential integrity.</p>
+
+      <h2>9. Query-first Data Modeling</h2>
+
+      <p>A good MongoDB schema should be designed around the application&#x27;s access patterns, not only the entity diagram.</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Moviu feature</th><th scope="col">Typical query</th><th scope="col">Design consideration</th></tr></thead>
+          <tbody>
+            <tr><td>Movie details</td><td>Find movie by ID</td><td>Indexed <code>_id</code></td></tr>
+            <tr><td>Recent reviews</td><td>Reviews by movie, newest first</td><td>Compound index</td></tr>
+            <tr><td>User profile</td><td>User by username</td><td>Unique username index</td></tr>
+            <tr><td>Followers</td><td>Followers of a user</td><td>Follow relationship indexes</td></tr>
+            <tr><td>Chat</td><td>Recent messages by conversation</td><td>Compound index and pagination</td></tr>
+            <tr><td>Search</td><td>Movies by title or meaning</td><td>Text and vector search indexes</td></tr>
+            <tr><td>Collections</td><td>Collections belonging to user</td><td>Index on <code>userId</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>For example, chat messages should not be stored as an indefinitely growing array inside one conversation document.</p>
+
+      <p>Instead:</p>
+
+      <pre><code>{
+  conversationId: ObjectId(&quot;...&quot;),
+  senderId: ObjectId(&quot;...&quot;),
+  text: &quot;Hello!&quot;,
+  createdAt: new Date()
+}
+</code></pre>
+
+      <p>With an index:</p>
+
+      <pre><code>db.messages.createIndex({
+  conversationId: 1,
+  createdAt: -1,
+  _id: -1
+});
+</code></pre>
+
+      <p>This supports efficient conversation-history retrieval with cursor pagination.</p>
+
+      <h2>10. Common Data Modeling patterns</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Pattern</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>Embedded Document</td><td>Keep closely related data together</td></tr>
+            <tr><td>Reference Pattern</td><td>Link independently growing entities</td></tr>
+            <tr><td>Extended Reference</td><td>Duplicate a few frequently needed fields</td></tr>
+            <tr><td>Bucket Pattern</td><td>Group related records into bounded buckets</td></tr>
+            <tr><td>Subset Pattern</td><td>Store frequently accessed subset in parent</td></tr>
+            <tr><td>Computed Pattern</td><td>Precompute expensive values</td></tr>
+            <tr><td>Polymorphic Pattern</td><td>Store different document types in one collection</td></tr>
+            <tr><td>Schema Versioning</td><td>Support evolving document structures</td></tr>
+            <tr><td>Outlier Pattern</td><td>Handle unusually large records separately</td></tr>
+            <tr><td>Attribute Pattern</td><td>Model flexible repeated attributes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>For Moviu, the Computed Pattern could maintain <code>reviewCount</code> and <code>averageRating</code> on movie documents instead of recalculating them for every page load. These values need a reliable update or reconciliation strategy.</p>
+
+      <h2>11. Production Data Modeling checklist</h2>
+
+      <ul>
+        <li>Identify important queries before designing collections.</li>
+        <li>Define relationships and cardinality.</li>
+        <li>Choose embedding versus referencing based on data growth.</li>
+        <li>Avoid unbounded arrays.</li>
+        <li>Use consistent field names and data types.</li>
+        <li>Add indexes for actual access patterns.</li>
+        <li>Enforce uniqueness where required.</li>
+        <li>Use schema validation.</li>
+        <li>Plan data migrations.</li>
+        <li>Consider concurrency and atomicity.</li>
+        <li>Avoid unnecessary duplication.</li>
+        <li>Store large media in S3 rather than MongoDB documents.</li>
+        <li>Monitor query performance as data grows.</li>
+        <li>Consider sharding only when scaling measurements justify it.</li>
+      </ul>
+
+      <h2>12. Quick knowledge check</h2>
+
+      <p><strong>1. Where should Moviu store millions of chat messages?</strong></p>
+
+      <p>One growing array inside a user document</p>
+
+      <p>A separate messages collection</p>
+
+      <p>Inside a single movie document</p>
+
+      <p><strong>2. Which MongoDB approach is suitable for small user preferences?</strong></p>
+
+      <p>Embedding</p>
+
+      <p>Sharding every preference</p>
+
+      <p>Creating a new database per preference</p>
+
+      <p><strong>3. What should guide MongoDB schema design?</strong></p>
+
+      <p>Only collection names</p>
+
+      <p>Only the number of servers</p>
+
+      <p>Application query and update patterns</p>
+
+      <details>
+        <summary>Check Answers</summary>
+        <ol>
+          <li>A separate messages collection</li>
+          <li>Embedding</li>
+          <li>Application query and update patterns</li>
+        </ol>
+      </details>
+
+      <p>Priority: P0 — Essential for every backend and database engineer.</p>
+
+      <p>Key takeaway: Data Modeling determines how efficiently your application stores and accesses information. For Moviu, focus on relationships, embedding vs referencing, normalization, indexing, query-first schema design, and managing large collections. A well-designed data model prevents many performance and scalability problems before they occur.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

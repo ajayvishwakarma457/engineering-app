@@ -6,6 +6,12 @@
   <title>MongoDB | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,603 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>MongoDB</h1>
+    <article class="prose">
+      <h1>29. MongoDB</h1>
+
+      <h2>What is MongoDB?</h2>
+
+      <p>MongoDB is a NoSQL, document-oriented database that stores data in flexible, JSON-like BSON documents instead of traditional relational tables.</p>
+
+      <p>Example in Moviu: MongoDB can store user profiles, movies, reviews, collections, notifications, and chat messages.</p>
+
+      <p>Since you&#x27;re already using MongoDB Atlas with Node.js, we&#x27;ll focus on MongoDB concepts, query optimization, scalability, and production architecture.</p>
+
+      <h2>1. Important MongoDB concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Database</td><td>Contains collections</td></tr>
+<tr><td>Collection</td><td>Group of documents</td></tr>
+<tr><td>Document</td><td>Individual BSON record</td></tr>
+<tr><td>BSON</td><td>Binary representation of JSON-like data</td></tr>
+<tr><td><code>_id</code></td><td>Unique identifier for a document</td></tr>
+<tr><td>ObjectId</td><td>Common 12-byte identifier type</td></tr>
+<tr><td>CRUD</td><td>Create, Read, Update, Delete</td></tr>
+<tr><td>Schema Design</td><td>Organizing documents and relationships</td></tr>
+<tr><td>Embedding</td><td>Storing related data inside a document</td></tr>
+<tr><td>Referencing</td><td>Linking documents using identifiers</td></tr>
+<tr><td>Indexing</td><td>Improves query performance</td></tr>
+<tr><td>Aggregation Pipeline</td><td>Processes and transforms data</td></tr>
+<tr><td>Replica Set</td><td>Provides redundancy and failover</td></tr>
+<tr><td>Sharding</td><td>Distributes data across shards</td></tr>
+<tr><td>Transactions</td><td>Supports atomic multi-document operations</td></tr>
+<tr><td>Change Streams</td><td>Subscribes to database changes</td></tr>
+<tr><td>TTL Index</td><td>Automatically expires documents</td></tr>
+<tr><td>Read Preference</td><td>Controls where reads are routed</td></tr>
+<tr><td>Write Concern</td><td>Controls acknowledgment guarantees</td></tr>
+<tr><td>Read Concern</td><td>Controls consistency and isolation guarantees</td></tr>
+<tr><td>Connection Pooling</td><td>Reuses database connections</td></tr>
+<tr><td>Explain Plan</td><td>Analyzes query execution</td></tr>
+<tr><td>Atlas</td><td>MongoDB&#x27;s managed database platform</td></tr>
+</tbody>
+</table></div>
+
+      <h2>2. How MongoDB works</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>Node.js + TypeScript API</p>
+
+      <p>Authentication, validation, business logic</p>
+
+      <p>Mongoose / MongoDB Driver</p>
+
+      <p>Queries, schemas, connection pooling</p>
+
+      <p>MongoDB Atlas Cluster</p>
+
+      <p>Collections, indexes, replication</p>
+
+      <p>The mobile application communicates with your backend. It should not directly connect to your production MongoDB database using privileged database credentials.</p>
+
+      <h2>3. MongoDB vs PostgreSQL</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">MongoDB</th><th scope="col">PostgreSQL</th></tr></thead>
+<tbody>
+<tr><td>Database model</td><td>Document-oriented</td><td>Relational</td></tr>
+<tr><td>Data storage</td><td>BSON documents</td><td>Tables and rows</td></tr>
+<tr><td>Schema</td><td>Flexible</td><td>Explicit table schema</td></tr>
+<tr><td>Query language</td><td>MongoDB Query Language</td><td>SQL</td></tr>
+<tr><td>Relationships</td><td>Embedding, references, <code>$lookup</code></td><td>Foreign keys, JOINs</td></tr>
+<tr><td>Transactions</td><td>Supported</td><td>Supported</td></tr>
+<tr><td>Horizontal scaling</td><td>Built-in sharding</td><td>Additional architecture/tools</td></tr>
+<tr><td>JSON support</td><td>Native document model</td><td>JSON / JSONB</td></tr>
+<tr><td>Typical strengths</td><td>Flexible documents and document access patterns</td><td>Relational integrity and complex SQL</td></tr>
+</tbody>
+</table></div>
+
+      <p>Important: MongoDB supports transactions, indexing, aggregation, and schema validation. It is not simply a database without structure.</p>
+
+      <h2>4. MongoDB document structure</h2>
+
+      <p>Example user document:</p>
+
+      <pre><code>{
+  _id: ObjectId(&quot;507f1f77bcf86cd799439011&quot;),
+  name: &quot;Ajay&quot;,
+  email: &quot;ajay@example.com&quot;,
+  languages: [&quot;English&quot;, &quot;Hindi&quot;],
+  preferences: {
+    genres: [&quot;Action&quot;, &quot;Thriller&quot;],
+    notifications: true
+  },
+  createdAt: ISODate(&quot;2026-10-21T07:00:00Z&quot;)
+}</code></pre>
+
+      <p>Unlike a traditional relational table, one document can contain nested objects and arrays.</p>
+
+      <h2>5. CRUD operations</h2>
+
+      <h3>Create</h3>
+
+      <pre><code>db.users.insertOne({
+  name: &quot;Ajay&quot;,
+  email: &quot;ajay@example.com&quot;,
+  isActive: true
+});</code></pre>
+
+      <h3>Read</h3>
+
+      <pre><code>db.users.find({
+  isActive: true
+});</code></pre>
+
+      <h3>Update</h3>
+
+      <pre><code>db.users.updateOne(
+  { email: &quot;ajay@example.com&quot; },
+  { $set: { isActive: false } }
+);</code></pre>
+
+      <h3>Delete</h3>
+
+      <pre><code>db.users.deleteOne({
+  email: &quot;ajay@example.com&quot;
+});</code></pre>
+
+      <h3>Common query operators</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Operator</th><th scope="col">Purpose</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td><code>$eq</code></td><td>Equal</td><td><code>{ age: { $eq: 25 } }</code></td></tr>
+<tr><td><code>$ne</code></td><td>Not equal</td><td><code>{ status: { $ne: &quot;deleted&quot; } }</code></td></tr>
+<tr><td><code>$gt</code></td><td>Greater than</td><td><code>{ rating: { $gt: 4 } }</code></td></tr>
+<tr><td><code>$gte</code></td><td>Greater than or equal</td><td><code>{ rating: { $gte: 4 } }</code></td></tr>
+<tr><td><code>$in</code></td><td>Matches listed values</td><td><code>{ genre: { $in: [&quot;Action&quot;, &quot;Drama&quot;] } }</code></td></tr>
+<tr><td><code>$or</code></td><td>Match either condition</td><td><code>{ $or: [...] }</code></td></tr>
+<tr><td><code>$regex</code></td><td>Regular-expression match</td><td><code>{ name: /^Ajay/i }</code></td></tr>
+<tr><td><code>$exists</code></td><td>Field existence</td><td><code>{ phone: { $exists: true } }</code></td></tr>
+<tr><td><code>$elemMatch</code></td><td>Array element matching</td><td><code>{ scores: { $elemMatch: { $gt: 90 } } }</code></td></tr>
+</tbody>
+</table></div>
+
+      <h2>6. MongoDB Data Modeling</h2>
+
+      <p>Two important approaches are embedding and referencing.</p>
+
+      <p>Embedding</p>
+
+      <p>Related data inside one document</p>
+
+      <pre><code>{
+  &quot;name&quot;: &quot;Ajay&quot;,
+  &quot;settings&quot;: {
+    &quot;theme&quot;: &quot;dark&quot;,
+    &quot;language&quot;: &quot;en&quot;
+  }
+}</code></pre>
+
+      <p>Best for small, bounded data frequently read together.</p>
+
+      <p>Referencing</p>
+
+      <p>Related data stored separately</p>
+
+      <pre><code>// Review document
+{
+  movieId: ObjectId(&quot;...&quot;),
+  userId: ObjectId(&quot;...&quot;),
+  rating: 5
+}</code></pre>
+
+      <p>Best for large or independently growing relationships.</p>
+
+      <h3>For Moviu</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Data</th><th scope="col">Suggested approach</th></tr></thead>
+<tbody>
+<tr><td>User settings</td><td>Embed inside user document</td></tr>
+<tr><td>Movie genres</td><td>Embed array</td></tr>
+<tr><td>Movie reviews</td><td>Separate collection</td></tr>
+<tr><td>User followers</td><td>Separate relationship collection</td></tr>
+<tr><td>Chat messages</td><td>Separate collection</td></tr>
+<tr><td>User notifications</td><td>Separate collection</td></tr>
+<tr><td>Movie cast</td><td>Embed bounded summaries or reference actors</td></tr>
+</tbody>
+</table></div>
+
+      <p>Rule: Design collections based on how your application reads and updates data, not simply by copying SQL table designs.</p>
+
+      <h2>7. Indexing — Critical for production</h2>
+
+      <p>Suppose your Moviu database has millions of reviews.</p>
+
+      <p>Without a suitable index, MongoDB may need to scan many documents.</p>
+
+      <pre><code>db.reviews.find({
+  movieId: ObjectId(&quot;507f1f77bcf86cd799439011&quot;)
+});</code></pre>
+
+      <p>Create an index:</p>
+
+      <pre><code>db.reviews.createIndex({
+  movieId: 1
+});</code></pre>
+
+      <h3>Common MongoDB indexes</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Index</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>Single-field</td><td>Search one field</td></tr>
+<tr><td>Compound</td><td>Optimize queries using multiple fields</td></tr>
+<tr><td>Multikey</td><td>Index array values</td></tr>
+<tr><td>Unique</td><td>Prevent duplicate values</td></tr>
+<tr><td>TTL</td><td>Expire documents automatically</td></tr>
+<tr><td>Text</td><td>Basic text search</td></tr>
+<tr><td>Partial</td><td>Index documents meeting a filter</td></tr>
+<tr><td>Wildcard</td><td>Index varying document fields</td></tr>
+<tr><td>Hashed</td><td>Support hashed-key access/sharding patterns</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu reviews, a compound index may be useful:</p>
+
+      <pre><code>db.reviews.createIndex({
+  movieId: 1,
+  createdAt: -1
+});</code></pre>
+
+      <p>This can support queries that filter by movie and sort reviews by newest first.</p>
+
+      <pre><code>db.reviews
+  .find({ movieId: movieObjectId })
+  .sort({ createdAt: -1 })
+  .limit(20);</code></pre>
+
+      <p>The best index depends on your actual queries and data distribution.</p>
+
+      <h2>8. Query optimization with <code>explain()</code></h2>
+
+      <p>Use:</p>
+
+      <pre><code>db.reviews
+  .find({ movieId: movieObjectId })
+  .explain(&quot;executionStats&quot;);</code></pre>
+
+      <p>Important metrics:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>executionTimeMillis</code></td><td>Query execution time</td></tr>
+<tr><td><code>totalDocsExamined</code></td><td>Documents examined</td></tr>
+<tr><td><code>totalKeysExamined</code></td><td>Index entries examined</td></tr>
+<tr><td><code>nReturned</code></td><td>Documents returned</td></tr>
+<tr><td><code>COLLSCAN</code></td><td>Collection scan</td></tr>
+<tr><td><code>IXSCAN</code></td><td>Index scan</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Example query comparison</h3>
+
+      <p>Illustrative query performance</p>
+
+      <p>Without index</p>
+
+      <p><strong>1,000,000</strong></p>
+
+      <p>Documents examined</p>
+
+      <p>With index</p>
+
+      <p><strong>20</strong></p>
+
+      <p>Documents examined</p>
+
+      <p>Hypothetical numbers for explanation, not a benchmark. Actual query plans vary.</p>
+
+      <p>A useful goal is to avoid examining vastly more documents than the query returns, where the workload allows it.</p>
+
+      <h2>9. Aggregation Pipeline</h2>
+
+      <p>Aggregation pipelines process data through multiple stages.</p>
+
+      <p>Moviu example: Find the top five highest-rated movies based on reviews.</p>
+
+      <pre><code>db.reviews.aggregate([
+  {
+    $group: {
+      _id: &quot;$movieId&quot;,
+      averageRating: { $avg: &quot;$rating&quot; },
+      totalReviews: { $sum: 1 }
+    }
+  },
+  {
+    $match: {
+      totalReviews: { $gte: 10 }
+    }
+  },
+  {
+    $sort: {
+      averageRating: -1,
+      totalReviews: -1
+    }
+  },
+  {
+    $limit: 5
+  }
+]);</code></pre>
+
+      <h3>Important aggregation stages</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Stage</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>$match</code></td><td>Filter documents</td></tr>
+<tr><td><code>$project</code></td><td>Select or transform fields</td></tr>
+<tr><td><code>$group</code></td><td>Aggregate records</td></tr>
+<tr><td><code>$sort</code></td><td>Sort results</td></tr>
+<tr><td><code>$limit</code></td><td>Limit output</td></tr>
+<tr><td><code>$skip</code></td><td>Skip results</td></tr>
+<tr><td><code>$lookup</code></td><td>Join data from another collection</td></tr>
+<tr><td><code>$unwind</code></td><td>Expand array elements</td></tr>
+<tr><td><code>$facet</code></td><td>Run multiple pipelines</td></tr>
+<tr><td><code>$set</code></td><td>Add or update computed fields</td></tr>
+<tr><td><code>$count</code></td><td>Count documents</td></tr>
+</tbody>
+</table></div>
+
+      <h2>10. Transactions and ACID</h2>
+
+      <p>MongoDB supports multi-document transactions.</p>
+
+      <p>Example with Mongoose:</p>
+
+      <pre><code>import mongoose from &quot;mongoose&quot;;
+
+await mongoose.connection.transaction(
+  async (session) =&gt; {
+    await Subscription.create(
+      [{
+        userId,
+        plan: &quot;premium&quot;,
+        status: &quot;active&quot;
+      }],
+      { session }
+    );
+
+    await Payment.updateOne(
+      { _id: paymentId, status: &quot;confirmed&quot; },
+      { $set: { subscriptionActivated: true } },
+      { session }
+    );
+  }
+);</code></pre>
+
+      <p>This is a simplified illustration. Production subscription activation must verify payment ownership and status, prevent duplicate activations, and account for retries.</p>
+
+      <p>Use transactions when multiple document changes must be atomic. Single-document writes are already atomic.</p>
+
+      <h2>11. Replication vs Sharding</h2>
+
+      <p>Replication</p>
+
+      <p>Primary</p>
+
+      <p>Writes</p>
+
+      <p>Secondary 1</p>
+
+      <p>Secondary 2</p>
+
+      <p>Copies data for redundancy and failover</p>
+
+      <p>Sharding</p>
+
+      <p>Query Router</p>
+
+      <p>Shard A</p>
+
+      <p>Shard B</p>
+
+      <p>Distributes data across shards</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Replication</th><th scope="col">Sharding</th></tr></thead>
+<tbody>
+<tr><td>Main purpose</td><td>High availability</td><td>Horizontal scaling</td></tr>
+<tr><td>Data</td><td>Replicated copies</td><td>Partitioned across shards</td></tr>
+<tr><td>Failure recovery</td><td>Replica set election</td><td>Shards typically use replica sets</td></tr>
+<tr><td>Complexity</td><td>Lower</td><td>Higher</td></tr>
+<tr><td>Typical use</td><td>Production availability</td><td>Very large workloads</td></tr>
+</tbody>
+</table></div>
+
+      <p>Important: Sharding requires careful shard-key selection. A poor shard key can create hotspots and uneven distribution.</p>
+
+      <h2>12. MongoDB Change Streams</h2>
+
+      <p>Change Streams allow your backend to listen for database changes.</p>
+
+      <p>For example, detect newly inserted notifications:</p>
+
+      <pre><code>const changeStream = Notification.watch([
+  {
+    $match: {
+      operationType: &quot;insert&quot;
+    }
+  }
+]);
+
+for await (const change of changeStream) {
+  console.log(&quot;New notification:&quot;, change);
+}</code></pre>
+
+      <p>This can be useful for event-driven processing, but production consumers need resume-token handling, recovery, and careful coordination across multiple instances.</p>
+
+      <p>Change Streams are not automatically a replacement for a durable message queue.</p>
+
+      <h2>13. MongoDB + Node.js + TypeScript</h2>
+
+      <h3>Install</h3>
+
+      <pre><code>npm install mongoose</code></pre>
+
+      <h3>Connect to MongoDB Atlas</h3>
+
+      <pre><code>import mongoose from &quot;mongoose&quot;;
+
+export async function connectDB() {
+  await mongoose.connect(
+    process.env.MONGODB_URI!,
+    {
+      maxPoolSize: 20,
+      serverSelectionTimeoutMS: 5000
+    }
+  );
+
+  console.log(&quot;MongoDB connected&quot;);
+}</code></pre>
+
+      <h3>Create a Movie model</h3>
+
+      <pre><code>import mongoose, { Schema } from &quot;mongoose&quot;;
+
+const movieSchema = new Schema(
+  {
+    title: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    releaseYear: Number,
+    genres: [String],
+    rating: Number
+  },
+  {
+    timestamps: true
+  }
+);
+
+movieSchema.index({
+  releaseYear: -1
+});
+
+export const Movie = mongoose.model(
+  &quot;Movie&quot;,
+  movieSchema
+);</code></pre>
+
+      <h3>Query movies</h3>
+
+      <pre><code>const movies = await Movie.find({
+  genres: &quot;Action&quot;
+})
+  .sort({ releaseYear: -1 })
+  .limit(20)
+  .lean();</code></pre>
+
+      <p><code>.lean()</code> can reduce Mongoose document-hydration overhead for read-only results.</p>
+
+      <h2>14. MongoDB Atlas production architecture on AWS</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>AWS Application Load Balancer</p>
+
+      <p>ECS API 1</p>
+
+      <p>Node.js</p>
+
+      <p>ECS API 2</p>
+
+      <p>Node.js</p>
+
+      <p>MongoDB Atlas Replica Set</p>
+
+      <p>Private connectivity where supported</p>
+
+      <p>Redis</p>
+
+      <p>Caching</p>
+
+      <p>Monitoring</p>
+
+      <p>Atlas + CloudWatch</p>
+
+      <h3>Production checklist</h3>
+
+      <ul>
+<li>Use dedicated database users with least-privilege roles.</li>
+<li>Prefer private connectivity where available.</li>
+<li>Restrict Atlas network access.</li>
+<li>Store credentials in AWS Secrets Manager.</li>
+<li>Enable TLS.</li>
+<li>Configure appropriate connection pool sizes.</li>
+<li>Monitor slow queries and index usage.</li>
+<li>Enable backups and test restoration.</li>
+<li>Choose appropriate read and write concerns.</li>
+<li>Monitor CPU, memory, connections, storage, and replication lag.</li>
+<li>Use retryable operations and idempotency where applicable.</li>
+<li>Keep indexes aligned with actual query patterns.</li>
+<li>Avoid unbounded document and array growth.</li>
+</ul>
+
+      <h2>15. MongoDB learning roadmap</h2>
+
+      <p>1</p>
+
+      <p>Beginner</p>
+
+      <p>Documents, collections, BSON, CRUD, query operators</p>
+
+      <p>2</p>
+
+      <p>Intermediate</p>
+
+      <p>Data modeling, indexes, aggregation, $lookup, schema validation</p>
+
+      <p>3</p>
+
+      <p>Advanced</p>
+
+      <p>Transactions, MVCC-related concurrency concepts, read/write concerns, Change Streams</p>
+
+      <p>4</p>
+
+      <p>Scalability</p>
+
+      <p>Replica sets, sharding, shard keys, performance tuning</p>
+
+      <p>5</p>
+
+      <p>Production</p>
+
+      <p>Atlas security, backups, monitoring, connection pooling, disaster recovery</p>
+
+      <h2>16. Quick knowledge check</h2>
+
+      <p><strong>1. Which index is useful for filtering by movieId and sorting by createdAt?</strong></p>
+
+      <p>{ movieId: 1, createdAt: -1 }</p>
+
+      <p>{ userId: 1 }</p>
+
+      <p>No index is needed</p>
+
+      <p><strong>2. What is the main purpose of a replica set?</strong></p>
+
+      <p>Store JSON files</p>
+
+      <p>High availability and redundancy</p>
+
+      <p>Replace indexes</p>
+
+      <p><strong>3. Which MongoDB feature processes data through stages such as $match and $group?</strong></p>
+
+      <p>Aggregation Pipeline</p>
+
+      <p>TTL Index</p>
+
+      <p>Connection Pool</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li><code>{ movieId: 1, createdAt: -1 }</code></li>
+<li>High availability and redundancy</li>
+<li>Aggregation Pipeline</li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential for your current Node.js and MongoDB Atlas backend.</p>
+
+      <p>Key takeaway: MongoDB is a flexible document database, but production expertise requires more than CRUD. The most valuable skills for Moviu are data modeling, compound indexing, aggregation pipelines, query optimization, transactions, replica sets, sharding, Change Streams, and Atlas security/monitoring.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

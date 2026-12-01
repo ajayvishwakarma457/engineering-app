@@ -6,6 +6,12 @@
   <title>Replication and Sharding | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,396 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Replication and Sharding</h1>
+    <article class="prose">
+      <h1>34. Replication and Sharding</h1>
+
+      <h2>What are Replication and Sharding?</h2>
+
+      <ul>
+<li>Replication: Copies the same database data across multiple servers to improve high availability, redundancy, and failover.</li>
+<li>Sharding: Distributes database data across multiple servers to improve horizontal scalability and handle large datasets.</li>
+</ul>
+
+      <p>Example in Moviu: Replication helps keep MongoDB available when a database server fails, while sharding helps distribute millions of users, reviews, and chat messages across database servers.</p>
+
+      <h2>1. Replication vs Sharding — Visual explanation</h2>
+
+      <p>Replication</p>
+
+      <p>Primary</p>
+
+      <p>Data A + B + C</p>
+
+      <p>Secondary 1</p>
+
+      <p>Data A + B + C</p>
+
+      <p>Secondary 2</p>
+
+      <p>Data A + B + C</p>
+
+      <p>Same dataset on multiple nodes</p>
+
+      <p>Sharding</p>
+
+      <p>Query Router</p>
+
+      <p>Distributes requests</p>
+
+      <p>Shard 1</p>
+
+      <p>Data A</p>
+
+      <p>Shard 2</p>
+
+      <p>Data B</p>
+
+      <p>Shard 3</p>
+
+      <p>Data C</p>
+
+      <p>Different portions of data on different shards</p>
+
+      <p>The fundamental difference is:</p>
+
+      <p>Replication copies data. Sharding splits data.</p>
+
+      <h2>2. Comparison</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">Replication</th><th scope="col">Sharding</th></tr></thead>
+<tbody>
+<tr><td>Primary purpose</td><td>High availability</td><td>Horizontal scaling</td></tr>
+<tr><td>Data storage</td><td>Multiple copies</td><td>Data distributed across shards</td></tr>
+<tr><td>Failure handling</td><td>Failover to another replica</td><td>Usually replication within each shard</td></tr>
+<tr><td>Read scaling</td><td>Possible using secondary reads</td><td>Reads distributed by shard key</td></tr>
+<tr><td>Write scaling</td><td>Primary handles normal writes</td><td>Writes distributed across shards</td></tr>
+<tr><td>Storage scaling</td><td>Each replica stores the dataset</td><td>Each shard stores part of the dataset</td></tr>
+<tr><td>Complexity</td><td>Moderate</td><td>Higher</td></tr>
+<tr><td>MongoDB implementation</td><td>Replica Set</td><td>Sharded Cluster</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. How MongoDB Replication works</h2>
+
+      <p>MongoDB uses a Replica Set, a group of MongoDB processes that maintain the same logical dataset.</p>
+
+      <p>A typical configuration has one primary and two secondaries.</p>
+
+      <p>Node.js API — Database Write</p>
+
+      <p>Primary Node</p>
+
+      <p>Accepts normal application writes</p>
+
+      <p>Oplog replication</p>
+
+      <p>Secondary 1</p>
+
+      <p>Replicates writes</p>
+
+      <p>Secondary 2</p>
+
+      <p>Replicates writes</p>
+
+      <h3>Important replication concepts</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Primary</td><td>Receives normal writes</td></tr>
+<tr><td>Secondary</td><td>Replicates primary&#x27;s operations</td></tr>
+<tr><td>Oplog</td><td>Records database operations for replication</td></tr>
+<tr><td>Election</td><td>Selects a new primary</td></tr>
+<tr><td>Failover</td><td>Restores write availability after primary failure</td></tr>
+<tr><td>Replication Lag</td><td>Delay before a secondary applies changes</td></tr>
+<tr><td>Write Concern</td><td>Controls required acknowledgment</td></tr>
+<tr><td>Read Preference</td><td>Controls which members can serve reads</td></tr>
+<tr><td>Majority</td><td>Required voting majority for certain operations</td></tr>
+</tbody>
+</table></div>
+
+      <h2>4. What happens when the primary fails?</h2>
+
+      <p>Suppose Moviu has three MongoDB nodes.</p>
+
+      <p>Replica Set Failover Simulation</p>
+
+      <p>Healthy</p>
+
+      <p>Node A</p>
+
+      <p>Primary</p>
+
+      <p>Node B</p>
+
+      <p>Secondary</p>
+
+      <p>Node C</p>
+
+      <p>Secondary</p>
+
+      <p>Node A accepts writes while Nodes B and C replicate data.</p>
+
+      <p>Simulate Primary FailureReal failover involves elections, timeouts, and a temporary period when writes may be unavailable.</p>
+
+      <p>Important: Replication improves availability, but it does not guarantee zero downtime or zero data loss under every configuration.</p>
+
+      <h2>5. Read Preference and Write Concern</h2>
+
+      <h3>Read Preference</h3>
+
+      <p>Controls where MongoDB reads data.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Option</th><th scope="col">Behavior</th></tr></thead>
+<tbody>
+<tr><td><code>primary</code></td><td>Reads from primary</td></tr>
+<tr><td><code>primaryPreferred</code></td><td>Prefers primary</td></tr>
+<tr><td><code>secondary</code></td><td>Reads from secondary</td></tr>
+<tr><td><code>secondaryPreferred</code></td><td>Prefers secondary</td></tr>
+<tr><td><code>nearest</code></td><td>Selects suitable low-latency members</td></tr>
+</tbody>
+</table></div>
+
+      <p>Example:</p>
+
+      <pre><code>const movies = await Movie.find({})
+  .read(&quot;secondaryPreferred&quot;)
+  .lean();</code></pre>
+
+      <p>Secondary reads may return stale data because replication is asynchronous.</p>
+
+      <h3>Write Concern</h3>
+
+      <p>Example using Mongoose:</p>
+
+      <pre><code>await Movie.create(
+  [{
+    title: &quot;Interstellar&quot;
+  }],
+  {
+    writeConcern: {
+      w: &quot;majority&quot;,
+      j: true
+    }
+  }
+);</code></pre>
+
+      <p><code>w: &quot;majority&quot;</code> requests acknowledgment from a majority of data-bearing voting members under MongoDB&#x27;s write-concern rules.</p>
+
+      <p><code>j: true</code> requests journal acknowledgment. Actual durability guarantees depend on deployment and configuration.</p>
+
+      <h2>6. How MongoDB Sharding works</h2>
+
+      <p>Sharding distributes collections across multiple shards using a shard key.</p>
+
+      <p>Moviu Node.js API</p>
+
+      <p>mongos Query Router</p>
+
+      <p>Routes operations to shards</p>
+
+      <p>Shard A</p>
+
+      <p>Subset 1</p>
+
+      <p>Replica Set</p>
+
+      <p>Shard B</p>
+
+      <p>Subset 2</p>
+
+      <p>Replica Set</p>
+
+      <p>Shard C</p>
+
+      <p>Subset 3</p>
+
+      <p>Replica Set</p>
+
+      <p>Config Server Replica Set</p>
+
+      <p>Stores cluster metadata</p>
+
+      <p>Each shard commonly operates as a replica set, combining sharding for scale and replication for availability.</p>
+
+      <h2>7. What is a Shard Key?</h2>
+
+      <p>A shard key determines how MongoDB distributes documents.</p>
+
+      <p>Example: Sharding Moviu chat messages using a hashed <code>conversationId</code>.</p>
+
+      <pre><code>sh.shardCollection(
+  &quot;moviu.messages&quot;,
+  { conversationId: &quot;hashed&quot; }
+);</code></pre>
+
+      <p>This is illustrative. The collection and shard-key configuration must meet the deployment&#x27;s sharding prerequisites.</p>
+
+      <h3>Good shard-key characteristics</h3>
+
+      <ul>
+<li>High cardinality: many distinct values.</li>
+<li>Good distribution: avoids concentrating traffic on one shard.</li>
+<li>Frequently present in queries: allows targeted routing.</li>
+<li>Stable values: minimizes operational complexity.</li>
+<li>Appropriate for the workload&#x27;s read and write patterns.</li>
+</ul>
+
+      <h3>Bad shard-key example</h3>
+
+      <pre><code>{ isActive: 1 }</code></pre>
+
+      <p>A boolean field has very low cardinality and is generally a poor shard key.</p>
+
+      <h3>Better candidate</h3>
+
+      <pre><code>{ userId: &quot;hashed&quot; }</code></pre>
+
+      <p>A hashed user identifier can distribute users more evenly, but it may not efficiently support range queries or workloads concentrated on one user.</p>
+
+      <h2>8. Targeted queries vs Scatter-Gather</h2>
+
+      <p>Targeted Query</p>
+
+      <p>Query includes suitable shard-key information</p>
+
+      <p>Shard A</p>
+
+      <p>Queries relevant shard(s)</p>
+
+      <p>Scatter-Gather</p>
+
+      <p>Query cannot be targeted efficiently</p>
+
+      <p>Shard A</p>
+
+      <p>Shard B</p>
+
+      <p>Shard C</p>
+
+      <p>Queries multiple shards</p>
+
+      <p>Queries that include the shard key can often be routed more efficiently. Queries without suitable shard-key predicates may need to contact multiple shards.</p>
+
+      <h2>9. Sharding strategies</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Strategy</th><th scope="col">Explanation</th><th scope="col">Trade-off</th></tr></thead>
+<tbody>
+<tr><td>Range-based</td><td>Distributes documents by shard-key ranges</td><td>Supports ranges but can create hotspots</td></tr>
+<tr><td>Hashed</td><td>Uses a hash of the shard-key value</td><td>Better distribution, less efficient range targeting</td></tr>
+<tr><td>Zoned</td><td>Assigns selected shard-key ranges to zones</td><td>Supports data placement requirements</td></tr>
+</tbody>
+</table></div>
+
+      <p>MongoDB distributes sharded data in chunks or ranges and can rebalance placement as needed.</p>
+
+      <h2>10. MongoDB Replication vs Sharding — Practical scenarios</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Scenario</th><th scope="col">Better starting choice</th></tr></thead>
+<tbody>
+<tr><td>One MongoDB server failure must not take down the database</td><td>Replication</td></tr>
+<tr><td>Need automatic primary failover</td><td>Replication</td></tr>
+<tr><td>Need additional read capacity</td><td>Secondary reads, where acceptable</td></tr>
+<tr><td>Dataset exceeds practical capacity of one replica set</td><td>Sharding</td></tr>
+<tr><td>Write workload must be distributed across multiple shards</td><td>Sharding</td></tr>
+<tr><td>Need both high availability and horizontal scaling</td><td>Sharded replica sets</td></tr>
+</tbody>
+</table></div>
+
+      <p>Sharding should not be the first solution for every slow database. Indexing, query optimization, schema design, and capacity tuning are often simpler starting points.</p>
+
+      <h2>11. Production architecture — Moviu + AWS ECS + MongoDB Atlas</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>AWS Application Load Balancer</p>
+
+      <p>ECS API 1</p>
+
+      <p>ECS API 2</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Replica set initially; sharded cluster if required</p>
+
+      <p>Redis</p>
+
+      <p>Cache</p>
+
+      <p>Monitoring</p>
+
+      <p>Atlas + CloudWatch</p>
+
+      <h3>Suggested approach for Moviu</h3>
+
+      <ol>
+<li>Start with an appropriately sized MongoDB Atlas replica set.</li>
+<li>Optimize indexes and frequently executed queries.</li>
+<li>Use Redis for suitable repeated reads.</li>
+<li>Monitor CPU, memory, storage, query latency, and replication lag.</li>
+<li>Scale the replica set&#x27;s resources as needed.</li>
+<li>Consider sharding only when measurements justify distributing the workload.</li>
+</ol>
+
+      <h2>12. Common production mistakes</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Mistake</th><th scope="col">Consequence</th></tr></thead>
+<tbody>
+<tr><td>Assuming replication scales writes horizontally</td><td>Primary write bottleneck remains</td></tr>
+<tr><td>Reading secondaries without considering lag</td><td>Stale results</td></tr>
+<tr><td>Poor shard-key selection</td><td>Hotspots and uneven distribution</td></tr>
+<tr><td>Sharding before optimizing queries</td><td>Higher complexity without solving root cause</td></tr>
+<tr><td>Ignoring replication lag</td><td>Unexpected read behavior</td></tr>
+<tr><td>Assuming replicas replace backups</td><td>Accidental deletes can replicate</td></tr>
+<tr><td>Using scatter-gather for every query</td><td>Increased cross-shard work</td></tr>
+<tr><td>Not testing failover</td><td>Unexpected application errors</td></tr>
+<tr><td>Assuming failover is instantaneous</td><td>Temporary write unavailability</td></tr>
+</tbody>
+</table></div>
+
+      <h2>13. Quick knowledge check</h2>
+
+      <p><strong>1. What is the main purpose of replication?</strong></p>
+
+      <p>Distribute data across shards</p>
+
+      <p>High availability and redundancy</p>
+
+      <p>Replace indexes</p>
+
+      <p><strong>2. What is the main purpose of sharding?</strong></p>
+
+      <p>Horizontal scaling</p>
+
+      <p>Automatic backups</p>
+
+      <p>Encrypting documents</p>
+
+      <p><strong>3. What happens when a query cannot be targeted to specific shards?</strong></p>
+
+      <p>It always fails</p>
+
+      <p>It may become a scatter-gather query</p>
+
+      <p>MongoDB deletes the query</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>High availability and redundancy</li>
+<li>Horizontal scaling</li>
+<li>It may become a scatter-gather query</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Important for database scalability and high availability.</p>
+
+      <p>Key takeaway: Replication = High Availability. Sharding = Horizontal Scalability. In production MongoDB systems, both techniques can work together: each shard can be a replica set. For Moviu, replication is the natural starting point, while sharding should be introduced when real workload and capacity measurements justify it.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

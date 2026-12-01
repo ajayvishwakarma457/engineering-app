@@ -6,6 +6,12 @@
   <title>PostgreSQL | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,490 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>PostgreSQL</h1>
+    <article class="prose">
+      <h1>28. PostgreSQL</h1>
+
+      <h2>What is PostgreSQL?</h2>
+
+      <p>PostgreSQL is a powerful, open-source relational database management system (RDBMS) that stores structured data in tables and uses SQL to query and manage it.</p>
+
+      <p>Example in Moviu: You can use PostgreSQL to store users, movies, reviews, subscriptions, payments, and other data requiring relationships, constraints, and transactions.</p>
+
+      <h2>1. Important PostgreSQL concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Database</td><td>Collection of related data</td></tr>
+<tr><td>Table</td><td>Stores records in rows and columns</td></tr>
+<tr><td>Row</td><td>Individual record</td></tr>
+<tr><td>Column</td><td>Field with a defined data type</td></tr>
+<tr><td>Primary Key</td><td>Uniquely identifies a row</td></tr>
+<tr><td>Foreign Key</td><td>Connects related tables</td></tr>
+<tr><td>SQL</td><td>Language used to manage relational data</td></tr>
+<tr><td>Schema</td><td>Organizes database objects</td></tr>
+<tr><td>Index</td><td>Speeds up data retrieval</td></tr>
+<tr><td>JOIN</td><td>Combines data from related tables</td></tr>
+<tr><td>Constraint</td><td>Enforces data rules</td></tr>
+<tr><td>Transaction</td><td>Groups operations into one logical unit</td></tr>
+<tr><td>ACID</td><td>Ensures reliable transaction behavior</td></tr>
+<tr><td>MVCC</td><td>Supports concurrent database operations</td></tr>
+<tr><td>View</td><td>Saved SQL query exposed like a table</td></tr>
+<tr><td>Materialized View</td><td>Stores a query result for reuse</td></tr>
+<tr><td>Stored Function</td><td>Reusable logic executed inside the database</td></tr>
+<tr><td>Trigger</td><td>Automatically executes logic on database events</td></tr>
+<tr><td>JSONB</td><td>Stores and queries JSON documents</td></tr>
+<tr><td>Partitioning</td><td>Splits large tables into partitions</td></tr>
+<tr><td>Replication</td><td>Copies database changes to other servers</td></tr>
+<tr><td>Connection Pooling</td><td>Reuses database connections</td></tr>
+<tr><td>VACUUM</td><td>Reclaims or makes dead-row space reusable</td></tr>
+<tr><td>WAL</td><td>Write-Ahead Log used for durability and recovery</td></tr>
+</tbody>
+</table></div>
+
+      <h2>2. How PostgreSQL works</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>Node.js + TypeScript API</p>
+
+      <p>Express / NestJS / Fastify</p>
+
+      <p>PostgreSQL Driver / ORM</p>
+
+      <p>pg / Prisma / Drizzle / TypeORM</p>
+
+      <p>PostgreSQL Database</p>
+
+      <p>Tables, indexes, transactions, constraints</p>
+
+      <p>Persistent Storage</p>
+
+      <p>Data files + WAL</p>
+
+      <p>Your React Native application should communicate with PostgreSQL through a backend API, not connect directly to the database.</p>
+
+      <h2>3. PostgreSQL vs MongoDB</h2>
+
+      <p>Since you already use MongoDB, this comparison is particularly useful.</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Feature</th><th scope="col">PostgreSQL</th><th scope="col">MongoDB</th></tr></thead>
+<tbody>
+<tr><td>Database type</td><td>Relational</td><td>Document</td></tr>
+<tr><td>Data format</td><td>Tables and rows</td><td>BSON documents</td></tr>
+<tr><td>Query language</td><td>SQL</td><td>MongoDB Query Language</td></tr>
+<tr><td>Schema</td><td>Defined columns and types</td><td>Flexible document structure</td></tr>
+<tr><td>Relationships</td><td>Foreign keys and JOINs</td><td>References and embedding</td></tr>
+<tr><td>Transactions</td><td>ACID</td><td>ACID transactions supported</td></tr>
+<tr><td>JSON support</td><td>JSON / JSONB</td><td>Native documents</td></tr>
+<tr><td>Indexing</td><td>B-tree, GIN, GiST, BRIN, etc.</td><td>Multiple index types</td></tr>
+<tr><td>Best suited for</td><td>Relational data and complex queries</td><td>Document-oriented models</td></tr>
+<tr><td>Horizontal scaling</td><td>Requires specific architecture/tools</td><td>Native sharding available</td></tr>
+</tbody>
+</table></div>
+
+      <p>Example:</p>
+
+      <p>MongoDB stores a user as a document:</p>
+
+      <pre><code>{
+  &quot;_id&quot;: &quot;user_123&quot;,
+  &quot;name&quot;: &quot;Ajay&quot;,
+  &quot;email&quot;: &quot;ajay@example.com&quot;
+}</code></pre>
+
+      <p>PostgreSQL stores user information as a row in a table:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">id</th><th scope="col">name</th><th scope="col">email</th></tr></thead>
+<tbody>
+<tr><td>123</td><td>Ajay</td><td>ajay\@example.com</td></tr>
+</tbody>
+</table></div>
+
+      <p>Neither database is universally better. Choose based on data relationships, query patterns, consistency requirements, and operational needs.</p>
+
+      <h2>4. PostgreSQL data types</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Data type</th><th scope="col">Example</th><th scope="col">Usage</th></tr></thead>
+<tbody>
+<tr><td><code>INTEGER</code></td><td><code>100</code></td><td>Whole numbers</td></tr>
+<tr><td><code>BIGINT</code></td><td><code>10000000000</code></td><td>Large integers</td></tr>
+<tr><td><code>VARCHAR(255)</code></td><td><code>&quot;Interstellar&quot;</code></td><td>Limited-length text</td></tr>
+<tr><td><code>TEXT</code></td><td><code>&quot;Movie description&quot;</code></td><td>Variable-length text</td></tr>
+<tr><td><code>BOOLEAN</code></td><td><code>TRUE</code></td><td>True/false</td></tr>
+<tr><td><code>NUMERIC(10,2)</code></td><td><code>499.00</code></td><td>Exact decimal values</td></tr>
+<tr><td><code>DATE</code></td><td><code>2026-10-21</code></td><td>Calendar dates</td></tr>
+<tr><td><code>TIMESTAMP</code></td><td>Date and time</td><td>Timestamp without time zone</td></tr>
+<tr><td><code>TIMESTAMPTZ</code></td><td>Instant in time</td><td>Timestamp with time zone semantics</td></tr>
+<tr><td><code>UUID</code></td><td>UUID identifier</td><td>Unique identifiers</td></tr>
+<tr><td><code>JSONB</code></td><td>JSON object</td><td>Structured JSON data</td></tr>
+<tr><td><code>TEXT[]</code></td><td>Array of strings</td><td>Multiple text values</td></tr>
+</tbody>
+</table></div>
+
+      <p>For payment amounts, prefer exact numeric values or integer minor units rather than floating-point types.</p>
+
+      <h2>5. Basic PostgreSQL commands</h2>
+
+      <h3>Create a database</h3>
+
+      <pre><code>CREATE DATABASE moviu;</code></pre>
+
+      <h3>Create a table</h3>
+
+      <pre><code>CREATE TABLE users (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);</code></pre>
+
+      <h3>Insert data</h3>
+
+      <pre><code>INSERT INTO users (name, email)
+VALUES (&#x27;Ajay&#x27;, &#x27;ajay@example.com&#x27;);</code></pre>
+
+      <h3>Read data</h3>
+
+      <pre><code>SELECT * FROM users;</code></pre>
+
+      <h3>Update data</h3>
+
+      <pre><code>UPDATE users
+SET name = &#x27;Ajay Vishwakarma&#x27;
+WHERE id = 1;</code></pre>
+
+      <h3>Delete data</h3>
+
+      <pre><code>DELETE FROM users
+WHERE id = 1;</code></pre>
+
+      <p>These are the four core CRUD operations: Create, Read, Update, Delete.</p>
+
+      <h2>6. Relationships in PostgreSQL</h2>
+
+      <p>PostgreSQL supports relationships using primary and foreign keys.</p>
+
+      <p>users</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">🔑 id</th><th scope="col">BIGINT</th></tr></thead>
+<tbody>
+<tr><td>name</td><td>VARCHAR</td></tr>
+<tr><td>email</td><td>VARCHAR</td></tr>
+</tbody>
+</table></div>
+
+      <p>One user</p>
+
+      <p>Many reviews</p>
+
+      <p>reviews</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">🔑 id</th><th scope="col">BIGINT</th></tr></thead>
+<tbody>
+<tr><td>user_id (FK)</td><td>BIGINT</td></tr>
+<tr><td>movie_id</td><td>BIGINT</td></tr>
+<tr><td>rating</td><td>INTEGER</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Create the reviews table</h3>
+
+      <pre><code>CREATE TABLE reviews (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id),
+    movie_id BIGINT NOT NULL,
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);</code></pre>
+
+      <p><code>user_id</code> references the <code>users</code> table. The <code>CHECK</code> constraint ensures ratings remain between 1 and 5.</p>
+
+      <h2>7. SQL JOIN example</h2>
+
+      <p>Suppose you want to display reviews with the user&#x27;s name.</p>
+
+      <pre><code>SELECT
+    users.name,
+    reviews.movie_id,
+    reviews.rating
+FROM reviews
+INNER JOIN users
+    ON reviews.user_id = users.id;</code></pre>
+
+      <p>Example result:</p>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">name</th><th scope="col">movie_id</th><th scope="col">rating</th></tr></thead>
+<tbody>
+<tr><td>Ajay</td><td>101</td><td>5</td></tr>
+<tr><td>Rahul</td><td>102</td><td>4</td></tr>
+<tr><td>Priya</td><td>101</td><td>5</td></tr>
+</tbody>
+</table></div>
+
+      <h3>Common JOIN types</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">JOIN</th><th scope="col">Purpose</th></tr></thead>
+<tbody>
+<tr><td>INNER JOIN</td><td>Matching rows in both tables</td></tr>
+<tr><td>LEFT JOIN</td><td>All left-table rows and matching right rows</td></tr>
+<tr><td>RIGHT JOIN</td><td>All right-table rows and matching left rows</td></tr>
+<tr><td>FULL OUTER JOIN</td><td>All rows from both tables</td></tr>
+<tr><td>CROSS JOIN</td><td>Every combination of rows</td></tr>
+</tbody>
+</table></div>
+
+      <h2>8. Indexing in PostgreSQL</h2>
+
+      <p>An index helps PostgreSQL find records without scanning every row.</p>
+
+      <p>For example:</p>
+
+      <pre><code>CREATE INDEX idx_reviews_movie_id
+ON reviews(movie_id);</code></pre>
+
+      <p>Then:</p>
+
+      <pre><code>SELECT *
+FROM reviews
+WHERE movie_id = 101;</code></pre>
+
+      <p>PostgreSQL may use the index to retrieve matching reviews more efficiently.</p>
+
+      <h3>Common index types</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Index</th><th scope="col">Best use</th></tr></thead>
+<tbody>
+<tr><td>B-tree</td><td>Equality and range searches</td></tr>
+<tr><td>Hash</td><td>Equality comparisons</td></tr>
+<tr><td>GIN</td><td>JSONB, arrays, full-text search</td></tr>
+<tr><td>GiST</td><td>Spatial and specialized searches</td></tr>
+<tr><td>BRIN</td><td>Very large tables with naturally ordered data</td></tr>
+</tbody>
+</table></div>
+
+      <p>Indexes improve many reads but consume storage and add overhead to writes.</p>
+
+      <h2>9. Transactions and ACID</h2>
+
+      <p>Transactions ensure related database operations succeed or fail together.</p>
+
+      <p>For example, transferring ₹500 between two wallet balances:</p>
+
+      <pre><code>BEGIN;
+
+UPDATE wallets
+SET balance = balance - 500
+WHERE user_id = 1;
+
+UPDATE wallets
+SET balance = balance + 500
+WHERE user_id = 2;
+
+COMMIT;</code></pre>
+
+      <p>This demonstrates transaction syntax, but it is not a complete safe money-transfer implementation. Production logic must verify sufficient funds, affected rows, correct locking, and transaction failure handling.</p>
+
+      <h3>ACID properties</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Property</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>Atomicity</td><td>All operations succeed or none do</td></tr>
+<tr><td>Consistency</td><td>Constraints and database rules remain valid</td></tr>
+<tr><td>Isolation</td><td>Concurrent transactions are controlled</td></tr>
+<tr><td>Durability</td><td>Committed data survives failures under the configured durability guarantees</td></tr>
+</tbody>
+</table></div>
+
+      <h2>10. PostgreSQL with Node.js + TypeScript</h2>
+
+      <h3>Step 1 — Install packages</h3>
+
+      <pre><code>npm install pg
+npm install -D @types/pg typescript tsx</code></pre>
+
+      <h3>Step 2 — Create database connection</h3>
+
+      <p><code>db.ts</code></p>
+
+      <pre><code>import { Pool } from &quot;pg&quot;;
+
+export const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 10,
+  connectionTimeoutMillis: 5000,
+  idleTimeoutMillis: 30000
+});</code></pre>
+
+      <h3>Step 3 — Query users</h3>
+
+      <pre><code>import { pool } from &quot;./db&quot;;
+
+async function getUsers() {
+  const result = await pool.query(
+    &quot;SELECT id, name, email FROM users LIMIT $1&quot;,
+    [20]
+  );
+
+  return result.rows;
+}
+
+getUsers()
+  .then(console.log)
+  .catch(console.error)
+  .finally(() =&gt; pool.end());</code></pre>
+
+      <p>Using <code>$1</code>, <code>$2</code>, and other query parameters helps prevent SQL injection when inserting untrusted values.</p>
+
+      <h2>11. PostgreSQL production architecture on AWS</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>Application Load Balancer</p>
+
+      <p>ECS API 1</p>
+
+      <p>Node.js</p>
+
+      <p>ECS API 2</p>
+
+      <p>Node.js</p>
+
+      <p>RDS Proxy (Optional)</p>
+
+      <p>Connection pooling and management</p>
+
+      <p>Amazon RDS for PostgreSQL</p>
+
+      <p>Primary database — Multi-AZ optional</p>
+
+      <p>CloudWatch + Backups</p>
+
+      <p>Monitoring, recovery, performance metrics</p>
+
+      <h3>AWS services</h3>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Service</th><th scope="col">Responsibility</th></tr></thead>
+<tbody>
+<tr><td>Amazon RDS PostgreSQL</td><td>Managed PostgreSQL database</td></tr>
+<tr><td>Amazon Aurora PostgreSQL</td><td>PostgreSQL-compatible managed database</td></tr>
+<tr><td>RDS Proxy</td><td>Connection pooling and management</td></tr>
+<tr><td>AWS Secrets Manager</td><td>Database credentials</td></tr>
+<tr><td>CloudWatch</td><td>Monitoring and alerts</td></tr>
+<tr><td>ECS Fargate</td><td>Runs Node.js applications</td></tr>
+<tr><td>Terraform</td><td>Infrastructure provisioning</td></tr>
+</tbody>
+</table></div>
+
+      <p>For production, keep the database in private subnets and allow access only from authorized application services.</p>
+
+      <h2>12. PostgreSQL performance optimization</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Technique</th><th scope="col">Benefit</th></tr></thead>
+<tbody>
+<tr><td>Proper indexing</td><td>Faster queries</td></tr>
+<tr><td><code>EXPLAIN ANALYZE</code></td><td>Understand actual query execution</td></tr>
+<tr><td>Connection pooling</td><td>Reduce connection overhead</td></tr>
+<tr><td>Pagination</td><td>Avoid loading excessive records</td></tr>
+<tr><td>Query optimization</td><td>Reduce CPU and I/O</td></tr>
+<tr><td>Partitioning</td><td>Manage large tables</td></tr>
+<tr><td>Materialized views</td><td>Reuse expensive query results</td></tr>
+<tr><td>Read replicas</td><td>Scale read-heavy workloads</td></tr>
+<tr><td>VACUUM / Autovacuum</td><td>Manage dead tuples and table maintenance</td></tr>
+<tr><td>Slow query monitoring</td><td>Identify bottlenecks</td></tr>
+</tbody>
+</table></div>
+
+      <p>Example:</p>
+
+      <pre><code>EXPLAIN (ANALYZE, BUFFERS)
+SELECT *
+FROM reviews
+WHERE movie_id = 101;</code></pre>
+
+      <p>This shows how PostgreSQL executed the query and how much work it performed.</p>
+
+      <h2>13. PostgreSQL learning roadmap</h2>
+
+      <p>1</p>
+
+      <p>Beginner</p>
+
+      <p>Installation, psql, databases, tables, CRUD, data types</p>
+
+      <p>2</p>
+
+      <p>Intermediate</p>
+
+      <p>Keys, constraints, JOINs, indexes, transactions, views</p>
+
+      <p>3</p>
+
+      <p>Advanced</p>
+
+      <p>MVCC, locks, query plans, JSONB, CTEs, window functions</p>
+
+      <p>4</p>
+
+      <p>Production</p>
+
+      <p>Replication, backups, pooling, monitoring, partitioning, security</p>
+
+      <p>5</p>
+
+      <p>AWS</p>
+
+      <p>RDS, Aurora, Multi-AZ, read replicas, Terraform, ECS integration</p>
+
+      <h2>14. Quick knowledge check</h2>
+
+      <p><strong>1. Which SQL command retrieves data?</strong></p>
+
+      <p>SELECT</p>
+
+      <p>INSERT</p>
+
+      <p>DELETE</p>
+
+      <p><strong>2. What does a foreign key do?</strong></p>
+
+      <p>Encrypts data</p>
+
+      <p>Connects related tables</p>
+
+      <p>Creates backups</p>
+
+      <p><strong>3. Which PostgreSQL command helps analyze query performance?</strong></p>
+
+      <p>EXPLAIN ANALYZE</p>
+
+      <p>CREATE DATABASE</p>
+
+      <p>COMMIT</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li><code>SELECT</code></li>
+<li>Connects related tables</li>
+<li><code>EXPLAIN ANALYZE</code></li>
+</ol>
+</details>
+
+      <p>Priority: P0 — Essential database skill for backend developers and system design.</p>
+
+      <p>Key takeaway: PostgreSQL is a relational database that provides SQL, strong data integrity, complex queries, transactions, indexing, and mature production tooling. Since you already work with MongoDB, learning PostgreSQL will help you choose the right database architecture for each workload, especially when handling relational data, financial records, and complex reporting.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

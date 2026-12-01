@@ -6,6 +6,12 @@
   <title>Database Migrations | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,379 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Database Migrations</h1>
+    <article class="prose">
+      <h1>35. Database Migrations</h1>
+
+      <h2>What are Database Migrations?</h2>
+
+      <p>Database Migrations are controlled, versioned changes to a database&#x27;s schema, indexes, constraints, or existing data as an application evolves.</p>
+
+      <p>Example in Moviu: Suppose your <code>users</code> collection currently contains <code>name</code> and <code>email</code>. You now want to introduce <code>username</code>, <code>accountStatus</code>, and a unique index on <code>username</code>. A database migration helps apply those changes safely across development, staging, and production.</p>
+
+      <h2>1. How Database Migrations work</h2>
+
+      <p>Developer changes application model</p>
+
+      <p>Add username and accountStatus</p>
+
+      <p>Create versioned migration</p>
+
+      <p>20261021-add-user-fields.ts</p>
+
+      <p>CI/CD Deployment Pipeline</p>
+
+      <p>Validate → Backup → Apply migration</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Apply database changes</p>
+
+      <p>Verify and deploy compatible application</p>
+
+      <p>The objective is to keep the database structure and application code compatible throughout deployment.</p>
+
+      <h2>2. Important Database Migration concepts</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+<tbody>
+<tr><td>Schema Migration</td><td>Changes database structure</td></tr>
+<tr><td>Data Migration</td><td>Transforms existing records</td></tr>
+<tr><td>Versioning</td><td>Tracks migration history</td></tr>
+<tr><td>Up Migration</td><td>Applies a change</td></tr>
+<tr><td>Down Migration</td><td>Reverts a change where possible</td></tr>
+<tr><td>Rollback</td><td>Restores an earlier state</td></tr>
+<tr><td>Backfill</td><td>Populates new fields in existing records</td></tr>
+<tr><td>Idempotency</td><td>Allows safe repeated execution</td></tr>
+<tr><td>Zero-Downtime Migration</td><td>Avoids interrupting application availability</td></tr>
+<tr><td>Expand-Contract</td><td>Makes changes gradually for compatibility</td></tr>
+<tr><td>Migration Runner</td><td>Executes pending migrations</td></tr>
+<tr><td>Migration History</td><td>Records completed migrations</td></tr>
+<tr><td>Transactional Migration</td><td>Applies supported changes atomically</td></tr>
+<tr><td>Schema Drift</td><td>Differences between expected and actual schema</td></tr>
+<tr><td>Destructive Migration</td><td>Removes or irreversibly changes data</td></tr>
+</tbody>
+</table></div>
+
+      <h2>3. Types of Database Migrations</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Type</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Add field</td><td>Add <code>username</code> to users</td></tr>
+<tr><td>Rename field</td><td><code>fullName</code> → <code>displayName</code></td></tr>
+<tr><td>Remove field</td><td>Delete deprecated <code>oldAvatar</code></td></tr>
+<tr><td>Change data type</td><td>Convert string date to BSON Date</td></tr>
+<tr><td>Create index</td><td>Index <code>email</code></td></tr>
+<tr><td>Drop index</td><td>Remove unused index</td></tr>
+<tr><td>Add constraint</td><td>Unique email or username</td></tr>
+<tr><td>Data backfill</td><td>Set <code>accountStatus: &quot;active&quot;</code></td></tr>
+<tr><td>Data transformation</td><td>Normalize email addresses</td></tr>
+<tr><td>Collection restructuring</td><td>Split embedded data into another collection</td></tr>
+</tbody>
+</table></div>
+
+      <p>MongoDB is schema-flexible, but existing documents and indexes still need managed changes.</p>
+
+      <h2>4. Up vs Down Migration</h2>
+
+      <p>Consider adding an <code>accountStatus</code> field.</p>
+
+      <h3>Up Migration</h3>
+
+      <pre><code>db.users.updateMany(
+  { accountStatus: { $exists: false } },
+  { $set: { accountStatus: &quot;active&quot; } }
+);</code></pre>
+
+      <h3>Down Migration</h3>
+
+      <pre><code>db.users.updateMany(
+  { accountStatus: &quot;active&quot; },
+  { $unset: { accountStatus: &quot;&quot; } }
+);</code></pre>
+
+      <p>Warning: This Down Migration is not safe for all production situations. It could remove legitimate <code>accountStatus</code> values created after the migration.</p>
+
+      <p>For production systems, rollback scripts must distinguish migration-created data from later application changes, or use a forward-fix strategy.</p>
+
+      <h2>5. Database Migration strategies</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Strategy</th><th scope="col">How it works</th><th scope="col">Best for</th></tr></thead>
+<tbody>
+<tr><td>Big Bang</td><td>Apply all changes in one maintenance window</td><td>Small systems with acceptable downtime</td></tr>
+<tr><td>Expand-Contract</td><td>Add compatible structure, migrate, then remove old structure</td><td>Zero-downtime deployments</td></tr>
+<tr><td>Rolling Migration</td><td>Migrate gradually while instances run</td><td>Distributed applications</td></tr>
+<tr><td>Blue-Green</td><td>Switch traffic between compatible environments</td><td>Controlled deployments</td></tr>
+<tr><td>Online Migration</td><td>Change data while application stays available</td><td>Production databases</td></tr>
+<tr><td>Batch Migration</td><td>Process records in manageable batches</td><td>Large collections</td></tr>
+</tbody>
+</table></div>
+
+      <p>For Moviu, Expand-Contract is generally the most useful approach.</p>
+
+      <h2>6. Expand-Contract Migration</h2>
+
+      <p>Suppose you want to rename <code>name</code> to <code>displayName</code>.</p>
+
+      <p>1</p>
+
+      <p>Expand</p>
+
+      <p>Introduce displayName while retaining name</p>
+
+      <p>{ name: &#x27;Ajay&#x27;, displayName: &#x27;Ajay&#x27; }</p>
+
+      <p>2</p>
+
+      <p>Migrate</p>
+
+      <p>Backfill existing documents and update application code to read displayName</p>
+
+      <p>{ name: &#x27;Ajay&#x27;, displayName: &#x27;Ajay&#x27; }</p>
+
+      <p>3</p>
+
+      <p>Contract</p>
+
+      <p>After all readers and writers are compatible, remove the old name field</p>
+
+      <p>{ displayName: &#x27;Ajay&#x27; }</p>
+
+      <p>This avoids immediately breaking older API instances that still expect <code>name</code>.</p>
+
+      <h2>7. MongoDB migrations with Node.js + TypeScript</h2>
+
+      <p>For a practical production workflow, you can use a migration runner such as <code>migrate-mongo</code> or build a controlled migration framework using the MongoDB driver.</p>
+
+      <h3>Step 1 — Install migrate-mongo</h3>
+
+      <pre><code>npm install --save-dev migrate-mongo</code></pre>
+
+      <h3>Step 2 — Initialize</h3>
+
+      <pre><code>npx migrate-mongo init</code></pre>
+
+      <p>This generates a migration configuration and migration directory.</p>
+
+      <h3>Step 3 — Create migration</h3>
+
+      <pre><code>npx migrate-mongo create add-account-status</code></pre>
+
+      <h3>Step 4 — Write migration</h3>
+
+      <p>Example JavaScript migration:</p>
+
+      <pre><code>module.exports = {
+  async up(db) {
+    await db.collection(&quot;users&quot;).updateMany(
+      { accountStatus: { $exists: false } },
+      { $set: { accountStatus: &quot;active&quot; } }
+    );
+  },
+
+  async down(db) {
+    // Deliberately avoid destructive rollback.
+    // Use a verified restoration strategy if needed.
+  }
+};</code></pre>
+
+      <h3>Step 5 — Execute pending migrations</h3>
+
+      <pre><code>npx migrate-mongo up</code></pre>
+
+      <p>Check status:</p>
+
+      <pre><code>npx migrate-mongo status</code></pre>
+
+      <p>A production migration should use the correct environment-specific configuration and credentials. Never point a development command at production accidentally.</p>
+
+      <h2>8. Large data migrations — Batch processing</h2>
+
+      <p>Suppose Moviu has 10 million users.</p>
+
+      <p>Avoid loading all users into Node.js memory.</p>
+
+      <p>Instead, process records in batches or use bounded database-side updates.</p>
+
+      <p>Example using the MongoDB driver:</p>
+
+      <pre><code>import { ObjectId } from &quot;mongodb&quot;;
+
+async function backfillUsers(db: any) {
+  const users = db.collection(&quot;users&quot;);
+
+  let lastId: ObjectId | null = null;
+  const batchSize = 1000;
+
+  while (true) {
+    const filter = lastId
+      ? { _id: { $gt: lastId } }
+      : {};
+
+    const batch = await users
+      .find(filter, {
+        projection: { _id: 1 }
+      })
+      .sort({ _id: 1 })
+      .limit(batchSize)
+      .toArray();
+
+    if (batch.length === 0) break;
+
+    await users.updateMany(
+      {
+        _id: {
+          $in: batch.map((u: any) =&gt; u._id)
+        },
+        accountStatus: { $exists: false }
+      },
+      {
+        $set: { accountStatus: &quot;active&quot; }
+      }
+    );
+
+    lastId = batch[batch.length - 1]._id;
+  }
+}</code></pre>
+
+      <p>This is a simplified batch migration. For production, persist progress checkpoints, monitor write load, and make the job safely resumable after failure.</p>
+
+      <h2>9. PostgreSQL migrations</h2>
+
+      <p>In PostgreSQL, migrations often change tables and constraints.</p>
+
+      <h3>Add a column</h3>
+
+      <pre><code>ALTER TABLE users
+ADD COLUMN account_status VARCHAR(20);</code></pre>
+
+      <h3>Backfill existing data</h3>
+
+      <pre><code>UPDATE users
+SET account_status = &#x27;active&#x27;
+WHERE account_status IS NULL;</code></pre>
+
+      <h3>Add a default</h3>
+
+      <pre><code>ALTER TABLE users
+ALTER COLUMN account_status SET DEFAULT &#x27;active&#x27;;</code></pre>
+
+      <h3>Create an index</h3>
+
+      <pre><code>CREATE INDEX CONCURRENTLY idx_users_account_status
+ON users(account_status);</code></pre>
+
+      <p><code>CREATE INDEX CONCURRENTLY</code> helps avoid blocking normal writes during index creation, but it cannot run inside a transaction block.</p>
+
+      <p>Common PostgreSQL migration tools include Prisma Migrate, Flyway, Liquibase, Knex migrations, and TypeORM migrations.</p>
+
+      <h2>10. Database Migrations in AWS CI/CD</h2>
+
+      <p>GitHub Repository</p>
+
+      <p>GitHub Actions</p>
+
+      <p>Build + Test + Validate</p>
+
+      <p>One-off ECS Migration Task</p>
+
+      <p>Run pending migrations once</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Deploy / Roll ECS Application</p>
+
+      <p>Important: Not every migration should run before application deployment. With Expand-Contract, the safe sequence may require several application releases and migration phases.</p>
+
+      <p>Also avoid having every ECS API container independently execute migrations during startup.</p>
+
+      <h2>11. Migration failures and recovery</h2>
+
+      <div class="guide-table"><table class="learning-table">
+<thead><tr><th scope="col">Failure</th><th scope="col">Recommended approach</th></tr></thead>
+<tbody>
+<tr><td>Migration stops halfway</td><td>Resume idempotently from a checkpoint</td></tr>
+<tr><td>Duplicate index values</td><td>Clean data before creating unique index</td></tr>
+<tr><td>Large update overloads DB</td><td>Reduce batch size and throttle</td></tr>
+<tr><td>Old API version breaks</td><td>Use Expand-Contract compatibility</td></tr>
+<tr><td>Migration contains a bug</td><td>Stop rollout, assess impact, restore or forward-fix</td></tr>
+<tr><td>Index creation takes too long</td><td>Plan build timing and monitor resources</td></tr>
+<tr><td>Schema differs across environments</td><td>Audit migration history and schema drift</td></tr>
+</tbody>
+</table></div>
+
+      <h2>12. Interactive migration simulation</h2>
+
+      <p><strong>1. Original</strong></p>
+
+      <p><strong>2. Expand</strong></p>
+
+      <p><strong>3. Contract</strong></p>
+
+      <p>Original phase</p>
+
+      <pre class="example-output"><code>{ &quot;name&quot;: &quot;Ajay&quot; }</code></pre>
+
+      <p>Old application reads name.</p>
+
+      <h2>13. Production best practices</h2>
+
+      <ul>
+<li>Keep every migration in version control.</li>
+<li>Test migrations against production-like datasets.</li>
+<li>Take verified backups before high-risk changes.</li>
+<li>Use Expand-Contract for breaking schema changes.</li>
+<li>Make large data migrations resumable and idempotent.</li>
+<li>Run migrations using a dedicated controlled process.</li>
+<li>Avoid destructive rollbacks unless their safety is proven.</li>
+<li>Validate unique constraints before creating indexes.</li>
+<li>Monitor CPU, disk, locks, replication lag, and database latency.</li>
+<li>Use least-privilege migration credentials.</li>
+<li>Never assume a migration can always be rolled back.</li>
+<li>Prefer forward fixes when rollback would lose data.</li>
+<li>Track migration status and completion time.</li>
+</ul>
+
+      <h2>14. Quick knowledge check</h2>
+
+      <p><strong>1. What is the purpose of a database migration?</strong></p>
+
+      <p>Version and apply database changes</p>
+
+      <p>Replace backups</p>
+
+      <p>Increase CPU resources</p>
+
+      <p><strong>2. Which strategy is best suited for zero-downtime schema evolution?</strong></p>
+
+      <p>Immediately delete old fields</p>
+
+      <p>Expand-Contract</p>
+
+      <p>Stop all servers permanently</p>
+
+      <p><strong>3. Why should a large data migration be idempotent?</strong></p>
+
+      <p>So it always uses more memory</p>
+
+      <p>So it cannot be monitored</p>
+
+      <p>So it can be safely retried or resumed</p>
+
+      <details><summary>Check Answers</summary>
+<ol>
+<li>Version and apply database changes</li>
+<li>Expand-Contract</li>
+<li>So it can be safely retried or resumed</li>
+</ol>
+</details>
+
+      <p>Priority: P1 — Important for safe production releases and database evolution.</p>
+
+      <p>Key takeaway: Database Migrations let you safely evolve your database as your application changes. For Moviu, focus on versioned migrations, Expand-Contract, batch backfills, idempotency, index migrations, and running migrations through controlled GitHub Actions/AWS ECS deployment workflows.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
