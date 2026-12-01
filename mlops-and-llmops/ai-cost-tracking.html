@@ -14,8 +14,39 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>AI Cost Tracking</h1>
+  <main class="main prose os-guide">
+    <h1>AI Cost Tracking — Complete Developer Guide</h1>
+    <p>AI cost tracking measures the spend caused by models, prompts, tokens, tools, retrieval, storage, infrastructure, and human review so teams can understand, budget, forecast, and control the cost of AI features.</p>
+    <h2>1. AI Cost Tracking Architecture</h2>
+    <p>AI usage events → cost aggregator → provider price catalog → dashboards, budgets, alerts, and allocation reports. Record request, user, feature, model, prompt, token, latency, success, and cost metadata with privacy-safe identifiers.</p>
+    <h2>2. Why AI Cost Tracking Matters</h2>
+    <ul><li>Shows which features, models, and users drive spending.</li><li>Separates estimated request cost from provider invoices.</li><li>Finds retries, oversized prompts, and unused capacity.</li><li>Supports budgets, quotas, chargeback, and forecasting.</li><li>Measures cost per successful task rather than cost alone.</li></ul>
+    <h2>3. AI Cost Components</h2>
+    <table><thead><tr><th>Component</th><th>Examples</th></tr></thead><tbody><tr><td>Model usage</td><td>Input and output tokens, requests, images, audio</td></tr><tr><td>Inference infrastructure</td><td>GPU/CPU hours, endpoints, containers, serverless</td></tr><tr><td>Retrieval</td><td>Embeddings, vector queries, reranking, storage</td></tr><tr><td>Tools and data</td><td>Search, APIs, databases, external services</td></tr><tr><td>Operations</td><td>Logs, traces, monitoring, bandwidth</td></tr><tr><td>Human review</td><td>Evaluation, labeling, moderation, support</td></tr></tbody></table>
+    <h2>4. Usage Events and Cost Attribution</h2>
+    <p>Capture a stable request ID, feature or route, model and provider, prompt version, input and output tokens, cache hits, retries, tool calls, status, latency, user or tenant allocation, and a calculated cost. Avoid logging raw sensitive prompts when an aggregate is sufficient.</p>
+    <h2>5. Input vs Output Tokens</h2>
+    <p>Record input and output tokens separately because providers may price them differently. Also track cached tokens, reasoning or tool tokens where applicable, context size, and the number of model calls per successful task.</p>
+    <h2>6. Cost Dashboards</h2>
+    <table><thead><tr><th>View</th><th>Question answered</th></tr></thead><tbody><tr><td>Daily and monthly spend</td><td>Are we within budget?</td></tr><tr><td>Cost by model</td><td>Which provider or model is expensive?</td></tr><tr><td>Cost by feature</td><td>Which product flow drives spend?</td></tr><tr><td>Cost per task</td><td>What does a successful outcome cost?</td></tr><tr><td>Token and retry trends</td><td>Are prompts or failures inflating usage?</td></tr><tr><td>Forecast and variance</td><td>Will spend exceed the plan?</td></tr></tbody></table>
+    <h2>7. Budgets, Quotas, and Alerts</h2>
+    <p>Define budgets by environment, team, tenant, feature, model, and billing period. Alert on budget burn rate, sudden spikes, unusual retry rates, provider invoice variance, and projected overage. Decide whether alerts notify, throttle, route to a cheaper model, or disable a non-critical feature.</p>
+    <h2>8. Reconciling Provider Billing</h2>
+    <p>Compare application estimates with provider invoices by time, model, region, and account. Investigate rounding, minimum charges, cached usage, free tiers, asynchronous jobs, shared infrastructure, and requests that bypassed application instrumentation.</p>
+    <h2>9. Cost per Successful Task</h2>
+    <p>Pair cost with outcome metrics such as a completed recommendation, accepted summary, resolved support request, or valid structured response. A cheaper model is not better if it causes retries, human correction, or poor user outcomes.</p>
+    <h2>10. Cost Tracking for RAG and Agents</h2>
+    <p>Track embedding and retrieval calls, retrieved context size, reranking, number of agent steps, tool calls, retries, and failed or duplicate actions. Use traces to allocate the total cost across each span and workflow.</p>
+    <h2>11. Node.js Implementation</h2>
+    <p>Wrap provider calls in one instrumented service that records model metadata, token usage, price version, latency, status, and cost. Store aggregate usage in an analytics table or stream and keep a versioned price catalog so historical estimates remain reproducible.</p>
+    <h2>12. AI Cost Tracking vs AI Cost Optimization</h2>
+    <p>Tracking measures and explains spend. Optimization changes the system to reduce spend while preserving quality, using prompt reduction, caching, batching, model routing, rate limits, quantization, autoscaling, and removal of unnecessary calls.</p>
+    <h2>13. Production AI Cost Tracking Checklist</h2>
+    <ul><li>All model, provider, feature, prompt, token, tool, and infrastructure usage is instrumented.</li><li>Input and output tokens, retries, cache hits, and failed calls are recorded.</li><li>Costs are attributable by feature, team, tenant, model, environment, and time.</li><li>Budgets, quotas, forecasts, spike alerts, and response actions are defined.</li><li>Estimates reconcile against provider billing and infrastructure invoices.</li><li>Cost per successful task is reported with quality and latency.</li><li>Privacy, retention, access control, price versions, and auditability are reviewed.</li></ul>
+    <h2>14. Learning Roadmap</h2>
+    <p>Learn usage instrumentation, token accounting, provider pricing, cost allocation, dashboards, budgets, forecasting, invoice reconciliation, RAG and agent costs, FinOps, optimization, quality tradeoffs, and production governance.</p>
+    <h2>Key Takeaway</h2>
+    <p>AI cost tracking makes AI economics visible. Measure every meaningful usage event, attribute cost to outcomes, reconcile estimates with billing, and connect alerts to practical controls.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

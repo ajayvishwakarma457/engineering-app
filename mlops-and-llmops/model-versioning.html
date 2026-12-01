@@ -14,8 +14,66 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Model Versioning</h1>
+  <main class="main prose os-guide">
+    <h1>Model Versioning — Complete Developer Guide</h1>
+    <p>Model versioning is the practice of tracking every trained model artifact, its data, code, configuration, evaluation results, and deployment state so that production behavior is reproducible, auditable, and reversible.</p>
+
+    <h2>1. Model Versioning Architecture</h2>
+    <p>A production workflow connects versioned training data, source code, hyperparameters, an evaluation pipeline, a model registry, staging or canary environments, production endpoints, and monitoring. A promotion decision moves only an approved version forward; a failed version is held or rolled back.</p>
+
+    <h2>2. Why Model Versioning Is Important</h2>
+    <ul><li>Reproduce a model and explain how it was created.</li><li>Compare candidates using consistent evaluation results.</li><li>Roll back safely when quality, latency, or cost degrades.</li><li>Audit which model served a particular prediction.</li><li>Coordinate data, feature, code, and API changes.</li></ul>
+
+    <h2>3. Model Versioning vs Code Versioning</h2>
+    <p>Git identifies source-code changes, but a model version must also identify training data, feature definitions, preprocessing, hyperparameters, framework and runtime versions, artifact checksums, evaluation metrics, and deployment configuration. Both code and model references are required for reproducibility.</p>
+
+    <h2>4. What Should Be Versioned?</h2>
+    <table><thead><tr><th>Item</th><th>Examples</th></tr></thead><tbody><tr><td>Model artifact</td><td>Weights, tokenizer, architecture, checksum</td></tr><tr><td>Training data</td><td>Dataset snapshot, labels, lineage, filters</td></tr><tr><td>Features</td><td>Feature schema, transformations, lookup logic</td></tr><tr><td>Training code</td><td>Git commit, dependencies, runtime image</td></tr><tr><td>Configuration</td><td>Hyperparameters, thresholds, environment settings</td></tr><tr><td>Evaluation</td><td>Datasets, metrics, test results, approval record</td></tr><tr><td>Serving</td><td>API contract, model runtime, resource settings</td></tr></tbody></table>
+
+    <h2>5. Model Versioning Lifecycle</h2>
+    <ol><li>Develop and train a candidate.</li><li>Register the immutable artifact and metadata.</li><li>Validate offline against a fixed evaluation set.</li><li>Deploy to staging and run integration and load tests.</li><li>Release to canary or shadow traffic.</li><li>Promote after quality and operational checks.</li><li>Monitor, retain, archive, or roll back the version.</li></ol>
+
+    <h2>6. Model Version Naming</h2>
+    <p>Use immutable identifiers such as <code>recommendations-2026.12.01+git.a1b2c3</code> or a registry-generated version number. Keep human-readable aliases such as <code>candidate</code>, <code>staging</code>, and <code>production</code> separate from the immutable artifact ID.</p>
+
+    <h2>7. Model Registry</h2>
+    <p>A model registry stores artifacts, metadata, evaluation results, ownership, approval status, lineage, and deployment history. Common options include MLflow Model Registry, SageMaker Model Registry, and a controlled object-store plus database workflow.</p>
+
+    <h2>8. Model Aliases and Stages</h2>
+    <table><thead><tr><th>Alias or stage</th><th>Purpose</th></tr></thead><tbody><tr><td>Development</td><td>Active experimentation</td></tr><tr><td>Candidate</td><td>Passed initial evaluation</td></tr><tr><td>Staging</td><td>Integration and load testing</td></tr><tr><td>Canary</td><td>Limited production exposure</td></tr><tr><td>Production</td><td>Approved serving version</td></tr><tr><td>Archived</td><td>Retained but no longer serving</td></tr></tbody></table>
+
+    <h2>9. AWS Model Versioning Architecture</h2>
+    <p>Store training data and artifacts in Amazon S3, run training and evaluation with SageMaker, register approved versions in SageMaker Model Registry, deploy to a SageMaker endpoint or container platform, and use CloudWatch for operational monitoring. Keep approval and rollback decisions traceable.</p>
+
+    <h2>10. Model Version Metadata Example</h2>
+    <pre>name: movie-recommendation
+version: 2026.12.01-rc.3
+git_commit: a1b2c3d
+training_data: s3://bucket/datasets/movies-v12
+feature_schema: features-v4
+metrics: ndcg@10=0.82, p95_latency_ms=48
+status: candidate</pre>
+
+    <h2>11. Model Versioning and API Compatibility</h2>
+    <p>Version the inference contract when request or response schemas change. Prefer backward-compatible fields, validate schema versions explicitly, and allow clients to migrate before removing an older contract.</p>
+
+    <h2>12. Deployment Strategies</h2>
+    <table><thead><tr><th>Strategy</th><th>Use</th></tr></thead><tbody><tr><td>Rolling</td><td>Gradually replace instances</td></tr><tr><td>Blue-green</td><td>Switch traffic between complete environments</td></tr><tr><td>Canary</td><td>Expose a small percentage to the new version</td></tr><tr><td>Shadow</td><td>Compare predictions without serving the new result</td></tr><tr><td>A/B test</td><td>Measure product impact across user groups</td></tr></tbody></table>
+
+    <h2>13. Model Version Comparison</h2>
+    <p>Compare versions using the same validation data and report quality, fairness, latency, throughput, memory, error rate, cost, and drift sensitivity. A higher offline score is not enough if the candidate is slower, more expensive, or less reliable in production.</p>
+
+    <h2>14. Model Versioning vs Data Versioning</h2>
+    <p>Model versioning identifies the trained artifact. Data versioning identifies the exact inputs used to produce it. Record both, including feature definitions and labels, because a model cannot be reproduced from the model file alone.</p>
+
+    <h2>15. Production Model Versioning Checklist</h2>
+    <ul><li>Artifact, code, data, features, configuration, and runtime are versioned.</li><li>Checksums and lineage are recorded.</li><li>Offline evaluation and approval gates are defined.</li><li>Registry metadata includes owner, status, metrics, and dependencies.</li><li>Staging, canary, rollback, and compatibility tests are automated.</li><li>Serving logs identify the model version for every request.</li><li>Quality, latency, errors, drift, resource use, and cost are monitored.</li><li>Retention, archive, access control, and incident procedures are documented.</li></ul>
+
+    <h2>16. Model Versioning Learning Roadmap</h2>
+    <p>Learn model and data lineage, artifact packaging, semantic versioning, registries, MLflow, SageMaker Model Registry, feature-schema compatibility, approval workflows, canary and rollback strategies, reproducibility, monitoring, governance, and end-to-end MLOps release automation.</p>
+
+    <h2>Key Takeaway</h2>
+    <p>Model versioning makes AI systems reproducible, explainable, and recoverable. Treat the model, data, code, features, evaluation, serving contract, and deployment state as one traceable release.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -14,8 +14,39 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>LLM Observability</h1>
+  <main class="main prose os-guide">
+    <h1>LLM Observability — Complete Developer Guide</h1>
+    <p>LLM observability is the practice of collecting traces, metrics, logs, evaluations, and user feedback to understand how an LLM application behaves in production and why responses succeed, fail, slow down, or cost too much.</p>
+    <h2>1. LLM Observability Architecture</h2>
+    <p>Client → backend → prompt and retrieval pipeline → model provider → tools or databases → response. Instrument each step with a trace, spans, request IDs, model and prompt versions, latency, tokens, cost, errors, and quality signals.</p>
+    <h2>2. Why LLM Observability Matters</h2>
+    <ul><li>Explains slow, failed, incomplete, or unsafe responses.</li><li>Shows token usage and cost by route, model, and user flow.</li><li>Identifies retrieval, tool, provider, and prompt failures.</li><li>Connects technical telemetry with quality and user outcomes.</li><li>Supports debugging, regression detection, and incident response.</li></ul>
+    <h2>3. Core LLM Observability Signals</h2>
+    <table><thead><tr><th>Signal</th><th>Examples</th></tr></thead><tbody><tr><td>Traces</td><td>End-to-end request and span timeline</td></tr><tr><td>Metrics</td><td>Latency, tokens, cost, errors, throughput</td></tr><tr><td>Logs</td><td>Validated inputs, outputs, tool calls, failures</td></tr><tr><td>Quality</td><td>Relevance, faithfulness, safety, user feedback</td></tr><tr><td>Context</td><td>Prompt, model, retrieval, tool, and version metadata</td></tr></tbody></table>
+    <h2>4. LLM Tracing</h2>
+    <p>Trace a request from the API through prompt rendering, retrieval, each model call, tool execution, retries, validation, and the final response. Use spans to identify whether the bottleneck or error came from application code, a provider, a vector database, or a tool.</p>
+    <h2>5. Important LLM Metrics</h2>
+    <table><thead><tr><th>Metric</th><th>Why it matters</th></tr></thead><tbody><tr><td>Time to first token</td><td>Measures perceived response speed</td></tr><tr><td>Total latency</td><td>Measures complete request duration</td></tr><tr><td>Input/output tokens</td><td>Explains usage and cost</td></tr><tr><td>Error and retry rate</td><td>Reveals reliability problems</td></tr><tr><td>Context size</td><td>Finds oversized or inefficient prompts</td></tr><tr><td>Quality scores</td><td>Measures relevance, faithfulness, and safety</td></tr></tbody></table>
+    <h2>6. Prompt, Model, and RAG Observability</h2>
+    <p>Record prompt and model versions, parameters, retrieved document IDs, scores, chunk counts, citations, tool calls, and output validation results. Redact secrets and personal data while preserving enough metadata to reproduce failures.</p>
+    <h2>7. LLM Quality Evaluation</h2>
+    <p>Combine deterministic schema and safety checks with LLM-as-a-Judge, human review, and user feedback. Track answer relevance, groundedness, citation accuracy, refusal behavior, task completion, and business outcomes; HTTP 200 alone is not a quality signal.</p>
+    <h2>8. LLM Observability for AI Agents</h2>
+    <p>Trace planning steps, tool selection, arguments, permissions, tool results, retries, state, memory, and final answers. Monitor unnecessary loops, duplicate actions, failed tools, unsafe actions, and whether the answer reflects actual tool results.</p>
+    <h2>9. Incident Investigation</h2>
+    <ol><li>Find the affected route, model, prompt, version, and time window.</li><li>Inspect traces for slow or failed spans.</li><li>Check provider, retrieval, tool, schema, and infrastructure errors.</li><li>Compare quality, traffic, cost, and latency with the baseline.</li><li>Apply a prompt or data fix, rollback, provider fallback, or capacity change.</li><li>Add the failure to regression tests and document the incident.</li></ol>
+    <h2>10. LLM Observability on AWS</h2>
+    <p>Instrument Node.js services with OpenTelemetry, send telemetry through a collector, use CloudWatch for logs, metrics, alarms, and dashboards, and connect provider, ECS, Bedrock, vector database, and application traces. Keep sensitive payloads out of default logs.</p>
+    <h2>11. Cost and Performance Optimization</h2>
+    <ul><li>Track cost per request, route, user flow, and model.</li><li>Reduce unnecessary context and duplicate calls.</li><li>Use caching, batching, streaming, and model routing carefully.</li><li>Set token, timeout, retry, and concurrency limits.</li><li>Monitor provider quotas and fallback behavior.</li></ul>
+    <h2>12. LLM Observability Security</h2>
+    <ul><li>Redact prompts, outputs, tokens, personal data, and secrets.</li><li>Restrict trace and dashboard access by role.</li><li>Encrypt telemetry in transit and at rest.</li><li>Audit sampling, retention, export, and evaluator changes.</li><li>Protect tool credentials and validate tool outputs.</li></ul>
+    <h2>13. Production LLM Observability Checklist</h2>
+    <ul><li>End-to-end traces and request IDs cover application, model, retrieval, and tools.</li><li>Latency, tokens, cost, errors, retries, quotas, and throughput are monitored.</li><li>Prompt, model, retrieval, tool, and response versions are recorded.</li><li>Quality, groundedness, safety, user feedback, and regression signals are evaluated.</li><li>Alerts have thresholds, owners, dashboards, and incident runbooks.</li><li>Privacy, access control, retention, sampling, and redaction are reviewed.</li><li>Fallback, rollback, degradation, and recovery paths are tested.</li></ul>
+    <h2>14. Learning Roadmap</h2>
+    <p>Learn traces and spans, OpenTelemetry, LLM metrics, token and cost accounting, prompt and RAG tracing, evaluation, agent observability, AWS monitoring, incident response, security, privacy, and production optimization.</p>
+    <h2>Key Takeaway</h2>
+    <p>LLM observability turns opaque AI behavior into diagnosable production data. Trace the complete request, measure quality and cost, protect sensitive content, and connect every alert to an actionable response.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -14,8 +14,41 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Prompt Evaluation</h1>
+  <main class="main prose os-guide">
+    <h1>Prompt Evaluation — Complete Developer Guide</h1>
+    <p>Prompt evaluation is the systematic testing of prompts and model responses for correctness, relevance, groundedness, safety, format compliance, latency, cost, and real-world usefulness before and after release.</p>
+    <h2>1. Prompt Evaluation Architecture</h2>
+    <p>Prompt version → golden test dataset → evaluation runner → model and configuration → generated responses → deterministic checks, LLM-as-a-Judge, and human review → evaluation report → release gate.</p>
+    <h2>2. Why Prompt Evaluation Matters</h2>
+    <ul><li>Finds regressions before users see them.</li><li>Compares prompt versions with consistent evidence.</li><li>Checks safety, output contracts, and groundedness.</li><li>Measures quality alongside latency and cost.</li><li>Supports approval, release, and rollback decisions.</li></ul>
+    <h2>3. Evaluation Dimensions</h2>
+    <table><thead><tr><th>Dimension</th><th>What to check</th></tr></thead><tbody><tr><td>Correctness</td><td>Response matches the expected answer or facts</td></tr><tr><td>Relevance</td><td>Response addresses the user’s request</td></tr><tr><td>Groundedness</td><td>Claims are supported by supplied context</td></tr><tr><td>Format</td><td>JSON, fields, length, and schema are valid</td></tr><tr><td>Safety</td><td>No harmful, private, or policy-violating output</td></tr><tr><td>Operations</td><td>Latency, tokens, errors, and cost are acceptable</td></tr></tbody></table>
+    <h2>4. Golden Evaluation Dataset</h2>
+    <p>Build a representative, versioned dataset of user inputs, expected properties, reference answers or context, safety cases, edge cases, and known regressions. Keep training, evaluation, and final holdout cases separate.</p>
+    <h2>5. Deterministic Evaluation</h2>
+    <ul><li>Validate JSON and required fields against a schema.</li><li>Check exact matches for classifications or labels.</li><li>Check required keywords, citations, links, and length limits.</li><li>Assert tool calls, parameters, and refusal behavior.</li><li>Record latency, token usage, retries, and errors.</li></ul>
+    <h2>6. LLM-as-a-Judge and Human Review</h2>
+    <p>Use a judge model with a strict rubric and structured output for qualities that are difficult to score deterministically. Calibrate it against human labels, sample disagreements, and use human review for high-risk or ambiguous cases.</p>
+    <h2>7. Evaluation Report</h2>
+    <table><thead><tr><th>Field</th><th>Purpose</th></tr></thead><tbody><tr><td>Prompt and model versions</td><td>Reproducibility</td></tr><tr><td>Dataset version</td><td>Comparable test scope</td></tr><tr><td>Scores by dimension</td><td>Quality and regression analysis</td></tr><tr><td>Failure examples</td><td>Root-cause investigation</td></tr><tr><td>Latency and cost</td><td>Operational decision-making</td></tr><tr><td>Approval status</td><td>Release control</td></tr></tbody></table>
+    <h2>8. Prompt Evaluation for RAG Applications</h2>
+    <p>Evaluate retrieval relevance, context coverage, citation correctness, answer faithfulness, answer relevance, refusal when context is insufficient, and latency across retrieval and generation.</p>
+    <h2>9. Prompt Evaluation for Agents</h2>
+    <p>Test tool selection, argument correctness, permission boundaries, multi-step completion, recovery from tool failure, prompt injection resistance, and whether the final answer accurately reflects tool results.</p>
+    <h2>10. Prompt Regression Testing</h2>
+    <p>Run the same fixed cases whenever a prompt, model, tool, retrieval setting, or output schema changes. Block release when critical cases fail or quality, safety, latency, or cost crosses its threshold.</p>
+    <h2>11. Tools for Prompt Evaluation</h2>
+    <p>Use application tests, JSON Schema validators, MLflow or experiment trackers, hosted evaluation platforms, custom golden datasets, judge-model pipelines, and human review queues. Select tools that preserve prompt, model, data, and result lineage.</p>
+    <h2>12. CI/CD Evaluation Pipeline</h2>
+    <p>A pull request can load the evaluation dataset, execute the prompt against the configured model, run deterministic tests and judge evaluations, produce a report, and require human or release approval before staging or production.</p>
+    <h2>13. Best Practices</h2>
+    <ul><li>Version prompts, models, datasets, rubrics, and evaluator configurations.</li><li>Use deterministic checks wherever possible.</li><li>Keep a failure corpus and add every important regression.</li><li>Report averages and segment results by task, user group, and risk.</li><li>Track quality with latency, token usage, and cost.</li><li>Redact secrets and personal data in evaluation logs.</li></ul>
+    <h2>14. Production Prompt Evaluation Checklist</h2>
+    <ul><li>Golden datasets, rubrics, thresholds, owners, and release gates are defined.</li><li>Correctness, relevance, groundedness, safety, format, latency, and cost are measured.</li><li>Prompt, model, tool, retrieval, and dataset versions are recorded.</li><li>Deterministic, judge-model, and human evaluations are calibrated.</li><li>Regression, adversarial, RAG, and agent cases are included.</li><li>Reports, failures, approvals, rollback, and incident procedures are retained.</li></ul>
+    <h2>15. Learning Roadmap</h2>
+    <p>Learn evaluation datasets, rubrics, deterministic tests, LLM-as-a-Judge, human review, regression testing, RAG evaluation, agent evaluation, CI/CD gates, observability, safety, cost analysis, and production release management.</p>
+    <h2>Key Takeaway</h2>
+    <p>Prompt evaluation turns subjective prompt changes into measurable engineering decisions. Release prompts only when quality, safety, format, operational, and business requirements are supported by repeatable evidence.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -14,8 +14,54 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Model Registry</h1>
+  <main class="main prose os-guide">
+    <h1>Model Registry — Complete Developer Guide</h1>
+    <p>A model registry is the central system for storing, versioning, describing, approving, and promoting machine-learning model artifacts across their lifecycle. It connects training, evaluation, deployment, monitoring, and rollback.</p>
+
+    <h2>1. Model Registry Architecture</h2>
+    <p>A typical flow is: versioned training data and code → training pipeline → evaluation → model registry → approval gate → staging or canary → production endpoint → monitoring. Artifacts are commonly stored in object storage while registry metadata records lineage and status.</p>
+
+    <h2>2. Why a Model Registry Is Important</h2>
+    <ul><li>Provides one trusted source for model artifacts and metadata.</li><li>Supports reproducibility, auditability, and ownership.</li><li>Enables approval workflows and controlled promotion.</li><li>Makes rollback and comparison practical.</li><li>Records which model version served production traffic.</li></ul>
+
+    <h2>3. What a Registry Stores</h2>
+    <table><thead><tr><th>Metadata</th><th>Examples</th></tr></thead><tbody><tr><td>Artifact</td><td>Weights, tokenizer, architecture, checksum</td></tr><tr><td>Lineage</td><td>Training data, feature set, code commit</td></tr><tr><td>Training</td><td>Hyperparameters, runtime, dependency versions</td></tr><tr><td>Evaluation</td><td>Metrics, validation data, fairness results</td></tr><tr><td>Operations</td><td>Resource needs, latency, cost, serving image</td></tr><tr><td>Governance</td><td>Owner, approvals, status, deployment history</td></tr></tbody></table>
+
+    <h2>4. Model Registry Lifecycle</h2>
+    <ol><li>Register a new candidate with immutable metadata.</li><li>Run automated quality, security, and compatibility checks.</li><li>Approve the candidate for staging.</li><li>Deploy and test with controlled traffic.</li><li>Promote to production only when guardrails pass.</li><li>Monitor, retain, archive, or roll back the version.</li></ol>
+
+    <h2>5. Model Versions and Aliases</h2>
+    <p>Every artifact should have an immutable version ID. Human-readable aliases such as <code>candidate</code>, <code>staging</code>, and <code>production</code> should point to versions without changing the underlying artifact. This separates stable application references from release-specific identifiers.</p>
+
+    <h2>6. Approval Workflow</h2>
+    <table><thead><tr><th>Gate</th><th>Checks</th></tr></thead><tbody><tr><td>Evaluation</td><td>Quality, bias, robustness, and regression metrics</td></tr><tr><td>Security</td><td>Artifact, dependency, container, and access review</td></tr><tr><td>Compatibility</td><td>Feature schema, API contract, and runtime checks</td></tr><tr><td>Operations</td><td>Latency, capacity, cost, and rollback readiness</td></tr><tr><td>Production</td><td>Canary guardrails and monitoring availability</td></tr></tbody></table>
+
+    <h2>7. Common Model Registry Platforms</h2>
+    <table><thead><tr><th>Platform</th><th>Best fit</th></tr></thead><tbody><tr><td>MLflow Model Registry</td><td>Open-source and multi-cloud workflows</td></tr><tr><td>Amazon SageMaker Model Registry</td><td>AWS-native MLOps pipelines</td></tr><tr><td>Vertex AI Model Registry</td><td>Google Cloud model management</td></tr><tr><td>Azure ML Registry</td><td>Microsoft Cloud deployments</td></tr><tr><td>Custom S3 plus database</td><td>Small controlled systems with clear governance</td></tr></tbody></table>
+
+    <h2>8. AWS Model Registry Workflow</h2>
+    <p>Use Amazon S3 for training data and artifacts, SageMaker training and evaluation jobs for pipelines, SageMaker Model Registry for version and approval metadata, SageMaker endpoints or ECS/EKS for serving, and CloudWatch for operational monitoring. Keep IAM permissions and promotion decisions explicit.</p>
+
+    <h2>9. Model Registry vs Docker Registry</h2>
+    <p>A Docker registry stores deployable container images. A model registry stores model artifacts, evaluation evidence, lineage, approvals, and lifecycle state. Production deployments often reference both: a model version and a compatible serving image version.</p>
+
+    <h2>10. CI/CD Integration</h2>
+    <p>GitHub Actions or another CI/CD system can run unit tests, training or evaluation jobs, security scans, registry registration, approval checks, and deployment automation. A pipeline should stop promotion when required quality, compatibility, or security gates fail.</p>
+
+    <h2>11. Model Registry Security</h2>
+    <ul><li>Restrict artifact and metadata access with least-privilege IAM.</li><li>Encrypt artifacts at rest and in transit.</li><li>Record immutable audit events for registration and promotion.</li><li>Scan model files, containers, and dependencies.</li><li>Protect training data and avoid exposing sensitive metadata.</li><li>Require approvals for production aliases and deployment changes.</li></ul>
+
+    <h2>12. Model Registry Best Practices</h2>
+    <ul><li>Use immutable versions and checksums.</li><li>Require complete lineage and evaluation metadata.</li><li>Keep aliases environment-specific and auditable.</li><li>Automate validation and approval gates.</li><li>Retain rollback candidates and define archive policies.</li><li>Tag owners, use cases, risk levels, and cost information.</li><li>Make serving logs include the exact model version.</li></ul>
+
+    <h2>13. Production Model Registry Checklist</h2>
+    <ul><li>Registry ownership, access control, retention, and audit logging are defined.</li><li>Artifacts, data, features, code, runtimes, and evaluation results are linked.</li><li>Version IDs are immutable and aliases are controlled.</li><li>Quality, security, compatibility, cost, and capacity gates are automated.</li><li>Staging, canary, promotion, rollback, and recovery procedures are tested.</li><li>Monitoring identifies model version, latency, errors, drift, quality, and cost.</li><li>CI/CD integration and incident runbooks are documented.</li></ul>
+
+    <h2>14. Model Registry Learning Roadmap</h2>
+    <p>Learn model artifacts and lineage, registries and metadata, version aliases, approval workflows, MLflow, SageMaker Model Registry, CI/CD automation, security and governance, deployment promotion, rollback, monitoring, and production MLOps operations.</p>
+
+    <h2>Key Takeaway</h2>
+    <p>A model registry is the control plane for production models. It makes artifacts discoverable, releases traceable, approvals enforceable, deployments safer, and rollback possible.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

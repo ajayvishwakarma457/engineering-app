@@ -14,8 +14,39 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Continuous Model Evaluation</h1>
+  <main class="main prose os-guide">
+    <h1>Continuous Model Evaluation — Complete Developer Guide</h1>
+    <p>Continuous model evaluation repeatedly measures a deployed model against golden cases, production samples, delayed outcomes, and operational signals so quality regressions are detected throughout the model lifecycle.</p>
+    <h2>1. Continuous Model Evaluation Architecture</h2>
+    <p>AI events and feedback are sanitized, sampled, and evaluated on a schedule or after releases. Evaluation jobs compare results with baselines, publish metrics and failures, trigger alerts, and support promotion, rollback, or retraining decisions.</p>
+    <h2>2. Why Continuous Evaluation Matters</h2>
+    <ul><li>Detects quality changes after deployment.</li><li>Combines offline tests with real production behavior.</li><li>Finds drift, regressions, safety issues, and data problems.</li><li>Provides evidence for release and rollback decisions.</li><li>Measures evaluator and model changes over time.</li></ul>
+    <h2>3. Evaluation Data Sources</h2>
+    <table><thead><tr><th>Source</th><th>Purpose</th></tr></thead><tbody><tr><td>Golden dataset</td><td>Stable regression and quality baseline</td></tr><tr><td>Production samples</td><td>Real traffic, segments, and changing behavior</td></tr><tr><td>Delayed labels</td><td>Actual outcome and business quality</td></tr><tr><td>Human review</td><td>Calibration and high-risk judgments</td></tr><tr><td>Operational telemetry</td><td>Latency, errors, tokens, and cost</td></tr></tbody></table>
+    <h2>4. Continuous Evaluation Workflow</h2>
+    <ol><li>Capture privacy-safe inputs, outputs, versions, and outcomes.</li><li>Select golden, sampled, and labeled evaluation cases.</li><li>Run deterministic, semantic, safety, and operational checks.</li><li>Compare with baseline and segment results.</li><li>Publish reports, alerts, and failure examples.</li><li>Investigate and correct data, prompt, model, or infrastructure.</li><li>Promote, roll back, or retrain through controlled gates.</li></ol>
+    <h2>5. Evaluation Metrics</h2>
+    <table><thead><tr><th>Category</th><th>Examples</th></tr></thead><tbody><tr><td>Quality</td><td>Accuracy, relevance, faithfulness, task completion</td></tr><tr><td>Safety</td><td>Policy violations, leakage, injection resistance</td></tr><tr><td>Contract</td><td>Schema, fields, citations, tool arguments</td></tr><tr><td>Reliability</td><td>Error rate, retries, timeout, availability</td></tr><tr><td>Efficiency</td><td>Latency, tokens, throughput, cost</td></tr><tr><td>Fairness</td><td>Quality and error differences across groups</td></tr></tbody></table>
+    <h2>6. Golden Dataset and Production Samples</h2>
+    <p>Golden cases provide stable comparisons; production samples reveal changing users, data, prompts, and failure modes. Version both, sample safely, preserve important cohorts, and add confirmed production failures to the regression set.</p>
+    <h2>7. Evaluator Types</h2>
+    <ul><li>Deterministic validators for schemas, labels, fields, and tool calls.</li><li>Metric-based evaluators for numeric or classification quality.</li><li>LLM-as-a-Judge using a versioned rubric and structured output.</li><li>Human review for ambiguous, high-risk, or calibration cases.</li><li>Business evaluators for user and product outcomes.</li></ul>
+    <h2>8. Baselines and Quality Gates</h2>
+    <p>Compare candidate results with a versioned baseline using minimum scores, maximum regressions, safety requirements, and operational budgets. Critical safety or contract failures should block release even when average quality improves.</p>
+    <h2>9. Continuous Evaluation for RAG and Agents</h2>
+    <p>For RAG, evaluate retrieval relevance, context coverage, citations, and faithfulness. For agents, evaluate tool choice, arguments, permissions, multi-step completion, recovery, duplicate actions, and final-answer accuracy.</p>
+    <h2>10. Scheduling and CI/CD</h2>
+    <p>Run evaluations on pull requests, model or prompt releases, scheduled windows, and significant drift alerts. Use a scheduler or event bus to start jobs, store reports, emit metrics, and require approval before promotion.</p>
+    <h2>11. Evaluation Bias and Reliability</h2>
+    <p>Version evaluators, rubrics, judge models, and datasets. Calibrate judges against human labels, test evaluator drift, inspect disagreements, maintain multiple evaluators for critical decisions, and avoid optimizing solely for one automated score.</p>
+    <h2>12. Continuous Evaluation vs Related Concepts</h2>
+    <p>Regression testing checks known cases, monitoring observes production health, drift detection checks distribution changes, and continuous evaluation combines these signals with repeated quality measurement and release decisions.</p>
+    <h2>13. Production Continuous Evaluation Checklist</h2>
+    <ul><li>Golden datasets, production sampling, labels, evaluators, and rubrics are versioned.</li><li>Quality, safety, contract, fairness, reliability, latency, and cost metrics are defined.</li><li>Baselines, thresholds, owners, severity, and release gates are documented.</li><li>Evaluation jobs run after relevant changes and on a schedule.</li><li>Reports contain model, prompt, data, evaluator, and environment versions.</li><li>Critical failures alert owners and block promotion where appropriate.</li><li>Privacy, redaction, access, retention, rollback, and incident procedures are tested.</li></ul>
+    <h2>14. Learning Roadmap</h2>
+    <p>Learn golden datasets, production sampling, evaluators, rubrics, judge calibration, regression, RAG and agent evaluation, quality gates, scheduling, CI/CD, bias, observability, drift, rollback, and production governance.</p>
+    <h2>Key Takeaway</h2>
+    <p>Continuous evaluation keeps model quality visible after deployment. Combine stable regression cases, real production samples, delayed outcomes, reliable evaluators, operational metrics, and clear gates to make AI releases safer.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

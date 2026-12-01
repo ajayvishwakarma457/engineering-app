@@ -14,8 +14,39 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Dataset Management</h1>
+  <main class="main prose os-guide">
+    <h1>Dataset Management — Complete Developer Guide</h1>
+    <p>Dataset management is the disciplined collection, validation, cleaning, versioning, storage, lineage, access, and retirement of data used by analytics and machine-learning systems.</p>
+    <h2>1. Dataset Management Architecture</h2>
+    <p>Sources such as MongoDB, APIs, and events feed an ingestion layer, raw storage, validation and transformation jobs, versioned curated datasets, training and evaluation pipelines, experiment tracking, and a model registry.</p>
+    <h2>2. Why Dataset Management Matters</h2>
+    <ul><li>Makes training and evaluation reproducible.</li><li>Prevents silent schema and quality failures.</li><li>Supports lineage, auditability, and debugging.</li><li>Reduces leakage, duplication, and inconsistent features.</li><li>Controls privacy, retention, storage, and cost.</li></ul>
+    <h2>3. Dataset Lifecycle</h2>
+    <ol><li>Ingest and land immutable raw data.</li><li>Validate schema, freshness, completeness, and constraints.</li><li>Clean, normalize, deduplicate, and transform.</li><li>Create a versioned curated dataset or manifest.</li><li>Train and evaluate with the exact version recorded.</li><li>Monitor quality and lineage, then archive or retire safely.</li></ol>
+    <h2>4. Dataset Quality Dimensions</h2>
+    <table><thead><tr><th>Dimension</th><th>Checks</th></tr></thead><tbody><tr><td>Completeness</td><td>Missing fields, nulls, coverage</td></tr><tr><td>Validity</td><td>Types, ranges, formats, constraints</td></tr><tr><td>Consistency</td><td>Cross-field and cross-source agreement</td></tr><tr><td>Uniqueness</td><td>Duplicate records and identifiers</td></tr><tr><td>Freshness</td><td>Arrival time and update lag</td></tr><tr><td>Balance</td><td>Class, segment, and label distribution</td></tr><tr><td>Privacy</td><td>PII detection, masking, retention</td></tr></tbody></table>
+    <h2>5. Dataset Versioning</h2>
+    <p>Use immutable dataset IDs or manifests that record source snapshots, transformations, schema, row counts, checksums, labels, feature versions, and creation time. DVC, lakeFS, Delta Lake, Iceberg, Git-LFS, or cloud-native catalogs can support different operating models.</p>
+    <h2>6. Data Leakage and Splitting</h2>
+    <p>Split data by time, user, entity, or another appropriate boundary before fitting transformations. Prevent future information, duplicate entities, labels, and post-outcome fields from crossing into training or evaluation.</p>
+    <h2>7. Dataset Storage Layers</h2>
+    <table><thead><tr><th>Layer</th><th>Purpose</th></tr></thead><tbody><tr><td>Raw zone</td><td>Immutable source records for replay</td></tr><tr><td>Validated zone</td><td>Schema and quality-checked records</td></tr><tr><td>Curated zone</td><td>Cleaned, transformed, analytics-ready data</td></tr><tr><td>Training snapshot</td><td>Exact version consumed by a run</td></tr><tr><td>Evaluation set</td><td>Controlled holdout or golden dataset</td></tr></tbody></table>
+    <h2>8. Dataset Lineage</h2>
+    <p>Lineage describes where data came from, which jobs changed it, which schema and feature versions were used, and which experiments, models, reports, and deployments consumed it. Keep lineage searchable and linked to run IDs.</p>
+    <h2>9. Dataset Management on AWS</h2>
+    <p>A common design uses S3 for raw and curated zones, Glue Data Catalog for schemas, Glue or Spark for processing, Lake Formation and IAM for access, SageMaker for training, MLflow for experiments, and the model registry for approved artifacts.</p>
+    <h2>10. Dataset Management vs Feature Store</h2>
+    <p>Dataset management governs durable datasets, snapshots, transformations, lineage, and training inputs. A feature store serves reusable features consistently for training and online inference. They should share definitions and lineage but solve different serving needs.</p>
+    <h2>11. Dataset Monitoring</h2>
+    <p>Monitor row counts, schema changes, nulls, duplicates, freshness, distribution shifts, label balance, processing failures, access, storage growth, and cost. Alert on persistent or business-critical changes rather than every small fluctuation.</p>
+    <h2>12. Common Mistakes</h2>
+    <ul><li>Overwriting raw data without a replayable snapshot.</li><li>Training on untracked or changing files.</li><li>Using random splits when entities or time require grouped splits.</li><li>Ignoring leakage and duplicate users.</li><li>Changing preprocessing without a new dataset version.</li><li>Storing sensitive data without access and retention controls.</li></ul>
+    <h2>13. Production Dataset Management Checklist</h2>
+    <ul><li>Sources, owners, schemas, quality rules, and retention are documented.</li><li>Raw, validated, curated, training, and evaluation layers are separated.</li><li>Versions include manifests, checksums, transformations, and lineage.</li><li>Leakage, duplicates, privacy, balance, and freshness checks are automated.</li><li>Experiments and models link to exact dataset versions.</li><li>Access control, encryption, audit logging, backup, replay, and recovery are tested.</li><li>Quality, drift, processing failures, storage, and cost are monitored.</li></ul>
+    <h2>14. Learning Roadmap</h2>
+    <p>Learn schemas, data contracts, ingestion, validation, cleaning, deduplication, dataset versioning, lineage, data quality, leakage prevention, lakehouse storage, feature stores, privacy, AWS data services, and reproducible ML pipelines.</p>
+    <h2>Key Takeaway</h2>
+    <p>Reliable models begin with reliable datasets. Version the data, validate it, preserve lineage, prevent leakage, protect sensitive information, and make every training and evaluation input reproducible.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

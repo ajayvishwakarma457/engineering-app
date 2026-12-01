@@ -14,8 +14,39 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Model Monitoring</h1>
+  <main class="main prose os-guide">
+    <h1>Model Monitoring — Complete Developer Guide</h1>
+    <p>Model monitoring is the continuous observation of a deployed model’s inputs, outputs, quality, latency, errors, resource use, and cost so teams can detect degradation and take corrective action.</p>
+    <h2>1. Model Monitoring Architecture</h2>
+    <p>Client application → backend and model endpoint → predictions and traces → monitoring pipeline → drift, performance, and quality checks → alerts → investigation, rollback, data correction, or retraining.</p>
+    <h2>2. Types of Model Monitoring</h2>
+    <table><thead><tr><th>Type</th><th>What it checks</th></tr></thead><tbody><tr><td>Service</td><td>Availability, errors, timeouts, and saturation</td></tr><tr><td>Performance</td><td>Latency, throughput, queues, and resources</td></tr><tr><td>Data</td><td>Schema, missing values, ranges, and freshness</td></tr><tr><td>Drift</td><td>Input, feature, and prediction distributions</td></tr><tr><td>Quality</td><td>Accuracy, relevance, feedback, and business outcomes</td></tr><tr><td>Safety</td><td>Abuse, sensitive data, and unsafe outputs</td></tr></tbody></table>
+    <h2>3. Data Drift vs Concept Drift vs Prediction Drift</h2>
+    <p>Data drift means the input distribution changes. Concept drift means the relationship between inputs and the desired outcome changes. Prediction drift means the model’s output distribution changes. Investigate these signals with actual quality before retraining.</p>
+    <h2>4. Important Model Monitoring Metrics</h2>
+    <table><thead><tr><th>Metric</th><th>Why it matters</th></tr></thead><tbody><tr><td>Availability and error rate</td><td>Detects service failure</td></tr><tr><td>p50/p95/p99 latency</td><td>Detects slow predictions</td></tr><tr><td>Throughput and queue depth</td><td>Shows demand and overload</td></tr><tr><td>Missing or invalid inputs</td><td>Finds upstream data problems</td></tr><tr><td>Drift scores</td><td>Detects changing distributions</td></tr><tr><td>Quality and business metrics</td><td>Measures usefulness</td></tr><tr><td>Cost and resource use</td><td>Controls efficiency</td></tr></tbody></table>
+    <h2>5. Monitoring Dashboard</h2>
+    <p>Show request volume, success and error rates, p95 latency, model version, input freshness, drift, prediction distributions, quality feedback, resource use, cost, and active alerts. Segment results by model version, endpoint, region, and important user or content groups.</p>
+    <h2>6. How Data Drift Detection Works</h2>
+    <p>Capture a trusted reference window, validate incoming data, aggregate distributions by time window, compare them with statistical or threshold-based tests, and alert only when changes are meaningful and persistent. Check sample size and seasonality first.</p>
+    <h2>7. Delayed Ground Truth and Quality</h2>
+    <p>When labels arrive later, monitor proxy signals such as click-through, watch completion, user feedback, or human review, then join delayed labels back to prediction IDs. HTTP success alone does not prove model health.</p>
+    <h2>8. Model Monitoring with AWS</h2>
+    <p>Use CloudWatch metrics, logs, and alarms for service health; S3 for monitoring data and reports; SageMaker Model Monitor for data and quality checks; and dashboards or alerting workflows for investigation.</p>
+    <h2>9. Monitoring and Automated Retraining</h2>
+    <p>Drift or quality alerts should trigger investigation first. Confirm the root cause, validate new data, train a candidate, compare it with the current model, pass approval gates, and release through staging or canary. Do not retrain and promote on one noisy alert.</p>
+    <h2>10. Root-Cause Investigation</h2>
+    <p>Compare model versions, inspect upstream data and UI changes, check infrastructure and traffic mix, review drift and quality, and determine whether rollback, data correction, or retraining is appropriate.</p>
+    <h2>11. Security and Privacy</h2>
+    <ul><li>Redact personal and sensitive data from logs and traces.</li><li>Restrict access to dashboards, feedback, metrics, and alerts.</li><li>Encrypt monitoring data in transit and at rest.</li><li>Audit threshold changes and remediation actions.</li></ul>
+    <h2>12. Best Practices</h2>
+    <ul><li>Define thresholds, owners, severity, and response runbooks.</li><li>Monitor both service health and model quality.</li><li>Segment metrics instead of relying only on global averages.</li><li>Version reference windows and monitoring definitions.</li><li>Test alerts and remediation paths regularly.</li><li>Record model versions and request IDs for traceability.</li></ul>
+    <h2>13. Production Model Monitoring Checklist</h2>
+    <ul><li>Availability, latency, errors, throughput, and resources are monitored.</li><li>Input schema, freshness, missing values, and feature drift are checked.</li><li>Prediction drift and delayed ground-truth quality are tracked.</li><li>Dashboards identify model version, endpoint, segment, and request IDs.</li><li>Alerts have owners, severity, thresholds, and runbooks.</li><li>Rollback, data correction, retraining, and recovery are tested.</li><li>Privacy, access control, retention, and monitoring costs are reviewed.</li></ul>
+    <h2>14. Learning Roadmap</h2>
+    <p>Learn service observability, data quality, drift detection, delayed labels, model quality, dashboards, alerting, AWS monitoring, root-cause analysis, retraining, security, governance, and incident response.</p>
+    <h2>Key Takeaway</h2>
+    <p>Model monitoring makes deployed AI systems measurable and maintainable. Reliable monitoring combines service health, data quality, drift, real-world outcomes, traceability, alerts, and disciplined remediation.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

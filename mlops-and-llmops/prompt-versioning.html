@@ -14,8 +14,48 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Prompt Versioning</h1>
+  <main class="main prose os-guide">
+    <h1>Prompt Versioning — Complete Developer Guide</h1>
+    <p>Prompt versioning is the practice of storing, comparing, evaluating, releasing, and rolling back prompts as controlled production assets. It makes AI behavior reproducible even when prompts change more often than application code.</p>
+    <h2>1. Prompt Versioning Architecture</h2>
+    <p>Developer → prompt registry → immutable prompt versions → automated evaluation and quality gates → staging or canary → production AI backend → model provider → quality, latency, cost, and user feedback monitoring.</p>
+    <h2>2. Why Prompt Versioning Matters</h2>
+    <ul><li>Reproduces the instructions behind an AI response.</li><li>Compares prompt changes with consistent evaluations.</li><li>Supports approval, audit, and rollback.</li><li>Separates prompt releases from model releases.</li><li>Shows which prompt and model served each request.</li></ul>
+    <h2>3. Real-World Example: Moviu Movie Assistant</h2>
+    <p>Keep prompts for movie recommendations, review summaries, search, safety, and structured JSON responses in a registry. Each request should carry a prompt ID, prompt version, model ID, user or request ID, evaluation tags, and privacy-safe telemetry.</p>
+    <h2>4. What Should Be Versioned?</h2>
+    <table><thead><tr><th>Item</th><th>Examples</th></tr></thead><tbody><tr><td>Prompt text</td><td>System, developer, user, and fallback instructions</td></tr><tr><td>Variables</td><td>Template fields, defaults, and formatting rules</td></tr><tr><td>Model context</td><td>Model ID, temperature, token limits, tools</td></tr><tr><td>Output contract</td><td>JSON schema, validation, and retry behavior</td></tr><tr><td>Evaluation</td><td>Test cases, scores, safety and cost results</td></tr><tr><td>Ownership</td><td>Author, purpose, status, timestamps, approvals</td></tr></tbody></table>
+    <h2>5. Prompt Versioning vs Model Versioning</h2>
+    <p>Model versioning changes weights or the hosted model. Prompt versioning changes instructions, context, examples, or output rules. Track both together because a prompt that works with one model may behave differently with another.</p>
+    <h2>6. Prompt Registry</h2>
+    <p>A prompt registry stores immutable prompt versions, templates, variables, model configuration, evaluation results, aliases, owners, approvals, and release history. Use aliases such as <code>draft</code>, <code>staging</code>, and <code>production</code> without mutating old versions.</p>
+    <h2>7. Production Prompt Directory Structure</h2>
+    <pre>prompts/movie-assistant/
+  recommendation/v1.txt
+  recommendation/v2.txt
+  summary/v1.txt
+  evaluations/cases.json
+  metadata.json</pre>
+    <h2>8. Node.js Implementation</h2>
+    <p>Load an approved prompt by name and version, render variables with strict validation, call the model through an authenticated backend, validate the output schema, and log prompt version, model ID, latency, token usage, and a privacy-safe result.</p>
+    <h2>9. Prompt Version Metadata</h2>
+    <table><thead><tr><th>Field</th><th>Purpose</th></tr></thead><tbody><tr><td>prompt_name and version</td><td>Stable identity and immutable release</td></tr><tr><td>model_id</td><td>Compatibility and reproducibility</td></tr><tr><td>input/output schema</td><td>Validation and API compatibility</td></tr><tr><td>owner and status</td><td>Governance and release control</td></tr><tr><td>evaluation metrics</td><td>Evidence for promotion</td></tr></tbody></table>
+    <h2>10. Prompt Evaluation</h2>
+    <p>Evaluate correctness, relevance, groundedness, format compliance, safety, latency, token usage, cost, and user outcomes using a fixed test set. Include adversarial and regression cases, not only a few successful examples.</p>
+    <h2>11. Prompt A/B Testing</h2>
+    <p>Route comparable traffic to two prompt versions while keeping the model and other configuration stable. Compare quality, completion, user feedback, latency, token usage, and cost before selecting a winner.</p>
+    <h2>12. CI/CD for Prompts</h2>
+    <p>Pull requests should run syntax checks, template rendering, schema validation, regression evaluations, safety checks, and cost thresholds. Promote approved prompts through staging, canary, and production with an easy rollback path.</p>
+    <h2>13. Prompt Versioning vs Prompt Engineering</h2>
+    <p>Prompt engineering is the design and improvement activity. Prompt versioning is the operational discipline that records what changed, why it changed, how it was evaluated, and where it is released.</p>
+    <h2>14. Prompt Versioning Security</h2>
+    <ul><li>Keep secrets and personal data out of prompt templates and logs.</li><li>Restrict registry write and production-release permissions.</li><li>Validate variables and escape untrusted content.</li><li>Protect system instructions and tool permissions.</li><li>Test prompt injection, data leakage, unsafe outputs, and tool misuse.</li></ul>
+    <h2>15. Production Prompt Versioning Checklist</h2>
+    <ul><li>Prompts have immutable versions, owners, purpose, and status.</li><li>Model ID, parameters, input/output schemas, and tools are recorded.</li><li>Regression, quality, safety, latency, and cost evaluations are automated.</li><li>Staging, canary, approval, monitoring, and rollback are defined.</li><li>Requests identify prompt version and model version.</li><li>Secrets, personal data, access control, audit logs, and retention are handled.</li></ul>
+    <h2>16. Learning Roadmap</h2>
+    <p>Learn prompt templates, registries, metadata, evaluation datasets, regression testing, A/B testing, model compatibility, CI/CD, safety, observability, cost control, and production rollback.</p>
+    <h2>Key Takeaway</h2>
+    <p>Prompts are production code for AI behavior. Version, evaluate, approve, monitor, and roll them back with the same discipline used for models and application releases.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

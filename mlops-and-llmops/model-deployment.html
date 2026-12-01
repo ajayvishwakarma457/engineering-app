@@ -14,8 +14,71 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Model Deployment</h1>
+  <main class="main prose os-guide">
+    <h1>Model Deployment — Complete Developer Guide</h1>
+    <p>Model deployment is the process of taking a trained AI or machine-learning model and making it available in production, where applications send inputs and receive predictions or generated responses.</p>
+
+    <h2>1. Model Deployment Architecture</h2>
+    <p>A typical production path is: client application → API gateway or load balancer → authenticated model API → model serving runtime → model artifact and feature stores → metrics, logs, and traces. Redis can cache safe results, while MongoDB or an analytical store can retain application data and evaluation results.</p>
+
+    <h2>2. Model Deployment Lifecycle</h2>
+    <ol><li>Collect and prepare training data.</li><li>Train and evaluate the model offline.</li><li>Register and version the model artifact.</li><li>Package the serving runtime and dependencies.</li><li>Deploy to a tested environment.</li><li>Monitor quality, latency, cost, and drift.</li><li>Improve, retrain, or roll back when required.</li></ol>
+
+    <h2>3. Types of Model Deployment</h2>
+    <table><thead><tr><th>Type</th><th>Description</th><th>Example</th></tr></thead><tbody>
+      <tr><td>Real-time inference</td><td>Immediate prediction through an API</td><td>Movie recommendation</td></tr>
+      <tr><td>Batch inference</td><td>Processes many records together</td><td>Nightly recommendations</td></tr>
+      <tr><td>Streaming inference</td><td>Processes continuous events</td><td>Live content classification</td></tr>
+      <tr><td>Edge deployment</td><td>Runs on a device</td><td>On-device classification</td></tr>
+      <tr><td>Serverless inference</td><td>Scales with demand</td><td>Intermittent prediction API</td></tr>
+      <tr><td>Managed model API</td><td>Calls a provider-hosted model</td><td>LLM-powered chat</td></tr>
+    </tbody></table>
+
+    <h2>4. Common Model Deployment Platforms</h2>
+    <table><thead><tr><th>Platform</th><th>Best for</th></tr></thead><tbody>
+      <tr><td>Amazon SageMaker AI</td><td>Training and managed model hosting</td></tr><tr><td>Amazon Bedrock</td><td>Managed foundation-model inference</td></tr><tr><td>Amazon ECS</td><td>Custom containerized inference</td></tr><tr><td>Amazon EKS</td><td>Kubernetes-based model serving</td></tr><tr><td>NVIDIA Triton</td><td>High-performance multi-framework serving</td></tr><tr><td>vLLM</td><td>High-throughput LLM serving</td></tr><tr><td>KServe</td><td>Kubernetes-native inference</td></tr>
+    </tbody></table>
+    <p>For a Node.js application, a managed model API is often the simplest starting point before operating dedicated GPU infrastructure.</p>
+
+    <h2>5. Real-Time Model Inference</h2>
+    <p>A real-time request typically travels from the React Native client to a Node.js API, which authenticates and validates the request, checks a safe cache, calls the model endpoint, records metrics, and returns a bounded JSON response. Use timeouts, request IDs, rate limits, and clear error handling.</p>
+
+    <h2>6. Example Node.js Model API</h2>
+    <pre>POST /recommendations → validate user and input → check Redis → call model → validate prediction → store metrics → return JSON</pre>
+    <p>Cache only responses that are safe to reuse. Personalized or rapidly changing predictions need carefully designed cache keys and expiration policies.</p>
+
+    <h2>7. Deploying a Model with Docker</h2>
+    <ol><li>Pin the runtime and dependency versions.</li><li>Copy only required application and model files.</li><li>Run as a non-root user.</li><li>Expose a health endpoint and readiness check.</li><li>Configure CPU, memory, GPU, timeout, and concurrency limits.</li><li>Scan the image and publish an immutable versioned image.</li></ol>
+
+    <h2>8. CPU vs GPU Model Deployment</h2>
+    <table><thead><tr><th>CPU</th><th>GPU</th></tr></thead><tbody><tr><td>Lower cost and simpler operations</td><td>Higher throughput for parallel tensor workloads</td></tr><tr><td>Good for small models and low traffic</td><td>Useful for large models and high-volume inference</td></tr><tr><td>Often easier to autoscale</td><td>Requires capacity planning and memory sizing</td></tr></tbody></table>
+
+    <h2>9. Model Versioning</h2>
+    <p>Version the model artifact, training data lineage, code, configuration, serving runtime, and evaluation results together. Keep an immutable registry reference so a deployment can be reproduced or rolled back.</p>
+
+    <h2>10. Model Deployment Strategies</h2>
+    <table><thead><tr><th>Strategy</th><th>How it works</th><th>Benefit</th></tr></thead><tbody><tr><td>Rolling</td><td>Gradually replaces model instances</td><td>Controlled replacement</td></tr><tr><td>Blue-green</td><td>Switches traffic between environments</td><td>Fast rollback</td></tr><tr><td>Canary</td><td>Routes a small percentage to a new model</td><td>Limits exposure</td></tr><tr><td>Shadow</td><td>Sends copied requests without using the new response</td><td>Safe comparison</td></tr><tr><td>A/B testing</td><td>Serves versions to different user groups</td><td>Measures product impact</td></tr></tbody></table>
+
+    <h2>11. Model Monitoring</h2>
+    <table><thead><tr><th>Metric</th><th>Why it matters</th></tr></thead><tbody><tr><td>Inference p95 latency</td><td>Detects slow responses</td></tr><tr><td>Throughput and queue depth</td><td>Measures demand and overload</td></tr><tr><td>Error rate</td><td>Detects serving failures</td></tr><tr><td>CPU/GPU and memory usage</td><td>Reveals resource pressure</td></tr><tr><td>Input and prediction drift</td><td>Detects changing distributions</td></tr><tr><td>Model quality</td><td>Measures actual usefulness</td></tr><tr><td>Cost per inference</td><td>Tracks efficiency</td></tr></tbody></table>
+
+    <h2>12. Data Drift vs Model Drift</h2>
+    <p>Data drift means incoming data changes compared with the training or reference data. Concept drift means the relationship between inputs and the desired prediction changes over time. Drift does not automatically require retraining; first confirm whether model quality has degraded.</p>
+
+    <h2>13. Model Deployment Security</h2>
+    <ul><li>Authenticate and authorize inference requests.</li><li>Protect API keys and model credentials.</li><li>Encrypt traffic with TLS and restrict endpoint access.</li><li>Validate inputs, bound request sizes, and apply rate limits.</li><li>Scan containers, dependencies, and model artifacts.</li><li>Do not log sensitive user data.</li><li>For LLMs, address prompt injection, unsafe tool execution, data leakage, and output validation.</li></ul>
+
+    <h2>14. Model Deployment Cost Optimization</h2>
+    <p>Control GPU hours with right-sizing and autoscaling; reduce model memory with quantization when quality remains acceptable; use batching, efficient runtimes, caching, capacity planning, artifact lifecycle policies, and careful region selection.</p>
+
+    <h2>15. Production Model Deployment Checklist</h2>
+    <ul><li>Model evaluation and training-data lineage are complete.</li><li>Model artifact and serving runtime are versioned and tested.</li><li>Authentication, input validation, timeouts, and rate limits are configured.</li><li>CPU/GPU sizing, autoscaling, and load testing are complete.</li><li>Canary, rollback, recovery, and incident runbooks are prepared.</li><li>Latency, errors, throughput, cost, input drift, prediction drift, and quality are monitored.</li><li>Sensitive data is protected and container vulnerabilities are reviewed.</li></ul>
+
+    <h2>16. Model Deployment Learning Roadmap</h2>
+    <p>Learn fundamentals, training versus inference, real-time and batch inference, model packaging, Docker serving, registries, CPU/GPU hosting, SageMaker AI, Bedrock, ECS/EKS, vLLM/Triton, autoscaling, deployment strategies, quality evaluation, drift monitoring, security, cost optimization, load testing, and end-to-end MLOps deployment.</p>
+
+    <h2>Key Takeaway</h2>
+    <p>Model deployment turns a trained AI model into a reliable production service. Successful deployment requires serving infrastructure, model versioning, scaling, security, monitoring, quality evaluation, and rollback capabilities.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -14,8 +14,54 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Experiment Tracking</h1>
+  <main class="main prose os-guide">
+    <h1>Experiment Tracking — Complete Developer Guide</h1>
+    <p>Experiment tracking is the systematic recording of machine-learning runs so teams can reproduce training, compare candidates, understand failures, and select models for deployment.</p>
+
+    <h2>1. Experiment Tracking Architecture</h2>
+    <p>A typical workflow connects versioned datasets, training code, hyperparameters, experiment runs, metrics, model artifacts, an experiment-tracking server, evaluation gates, a model registry, and production monitoring.</p>
+
+    <h2>2. Why Experiment Tracking Matters</h2>
+    <ul><li>Reproduces the conditions that produced a result.</li><li>Compares many candidates consistently.</li><li>Shows which change improved or degraded quality.</li><li>Preserves artifacts, logs, and ownership for audits.</li><li>Creates evidence before registering or deploying a model.</li></ul>
+
+    <h2>3. What Should Be Tracked?</h2>
+    <table><thead><tr><th>Category</th><th>Examples</th></tr></thead><tbody><tr><td>Parameters</td><td>Learning rate, batch size, epochs, architecture</td></tr><tr><td>Data</td><td>Dataset version, split, filters, feature schema</td></tr><tr><td>Code</td><td>Git commit, dependencies, runtime image</td></tr><tr><td>Metrics</td><td>Loss, accuracy, precision, recall, latency, cost</td></tr><tr><td>Artifacts</td><td>Weights, plots, confusion matrices, reports</td></tr><tr><td>Context</td><td>Owner, timestamp, environment, hardware, notes</td></tr></tbody></table>
+
+    <h2>4. Experiment vs Run vs Model Version</h2>
+    <p>An experiment groups related attempts toward one objective. A run is one execution with a specific dataset, code, and parameter set. A model version is a selected artifact promoted for serving after evaluation and approval.</p>
+
+    <h2>5. Practical Experiment Workflow</h2>
+    <ol><li>Define the objective and success metrics.</li><li>Version the dataset, features, and code.</li><li>Start a run and log parameters and environment details.</li><li>Log metrics throughout training and validation.</li><li>Store artifacts and compare runs.</li><li>Evaluate the best candidate on a fixed holdout set.</li><li>Register only an approved artifact.</li></ol>
+
+    <h2>6. Popular Experiment Tracking Tools</h2>
+    <table><thead><tr><th>Tool</th><th>Use</th></tr></thead><tbody><tr><td>MLflow</td><td>Open-source tracking, artifacts, and model registry</td></tr><tr><td>Weights &amp; Biases</td><td>Collaborative dashboards and run comparison</td></tr><tr><td>Amazon SageMaker Experiments</td><td>AWS-native training and run tracking</td></tr><tr><td>TensorBoard</td><td>Training curves and deep-learning visualization</td></tr><tr><td>Neptune or Comet</td><td>Hosted experiment metadata and observability</td></tr></tbody></table>
+
+    <h2>7. Hyperparameter Tracking</h2>
+    <p>Track every parameter that can affect the result, including learning rate, optimizer, batch size, epochs, random seed, model architecture, regularization, feature configuration, and data sampling. Record the search strategy when using sweeps.</p>
+
+    <h2>8. Metrics Tracking</h2>
+    <p>Log training and validation metrics by step or epoch, then record final holdout metrics separately. For production models also track inference p95 latency, throughput, memory, error rate, cost, and business or recommendation quality.</p>
+
+    <h2>9. AWS Experiment Tracking Architecture</h2>
+    <p>Store datasets in Amazon S3, run training with SageMaker, track runs with SageMaker Experiments, keep source in GitHub, compare evaluation results, register approved artifacts, deploy to an endpoint, and monitor with CloudWatch.</p>
+
+    <h2>10. Experiment Tracking vs Model Registry</h2>
+    <p>Experiment tracking records the search and evidence across many runs. A model registry manages the selected artifacts and their approval and deployment lifecycle. Tracking answers “what did we try?”; the registry answers “what may serve production?”</p>
+
+    <h2>11. Best Practices</h2>
+    <ul><li>Use a consistent naming scheme and tags.</li><li>Track datasets, code commits, seeds, and environments.</li><li>Log metrics with clear definitions and units.</li><li>Save artifacts and evaluation reports with each important run.</li><li>Separate training, validation, and final holdout results.</li><li>Automate run creation in CI or training pipelines.</li><li>Keep access control, retention, and audit history.</li></ul>
+
+    <h2>12. Common Mistakes</h2>
+    <ul><li>Tracking accuracy without the dataset or split.</li><li>Overwriting results instead of creating immutable runs.</li><li>Comparing metrics produced by different definitions.</li><li>Failing to record preprocessing and feature versions.</li><li>Selecting the highest score without considering latency, cost, or robustness.</li></ul>
+
+    <h2>13. Production Experiment Tracking Checklist</h2>
+    <ul><li>Experiment goals, metrics, owners, and naming conventions are defined.</li><li>Data, features, code, dependencies, hardware, and random seeds are versioned.</li><li>Parameters, metrics, logs, artifacts, and evaluation reports are retained.</li><li>Runs are reproducible and comparable.</li><li>Final holdout evaluation and approval gates are required.</li><li>Selected artifacts link to the model registry and deployment version.</li><li>Tracking storage, access, retention, cost, and incident recovery are documented.</li></ul>
+
+    <h2>14. Experiment Tracking Learning Roadmap</h2>
+    <p>Learn reproducible training, parameters and metrics, dataset lineage, artifact management, MLflow or SageMaker Experiments, hyperparameter sweeps, run comparison, evaluation gates, model registries, CI/CD automation, governance, and production MLOps observability.</p>
+
+    <h2>Key Takeaway</h2>
+    <p>Experiment tracking turns model development into an evidence-based process. Every important result should be reproducible, comparable, linked to its data and code, and ready for a clear promotion decision.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

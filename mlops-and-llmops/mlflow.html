@@ -14,8 +14,63 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>MLflow</h1>
+  <main class="main prose os-guide">
+    <h1>MLflow — Complete Developer Guide</h1>
+    <p>MLflow is an open-source platform for tracking machine-learning experiments, packaging models, managing model versions, and serving approved artifacts. It helps teams move from repeatable training to observable deployment.</p>
+
+    <h2>1. MLflow Architecture</h2>
+    <p>Training code logs parameters, metrics, tags, and artifacts to an MLflow Tracking Server. Metadata is stored in a database, artifacts commonly live in object storage such as Amazon S3, and approved models can move through the MLflow Model Registry to serving infrastructure.</p>
+
+    <h2>2. Main Components of MLflow</h2>
+    <table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>MLflow Tracking</td><td>Records runs, parameters, metrics, tags, and artifacts</td></tr><tr><td>Projects</td><td>Packages reproducible training code and environments</td></tr><tr><td>Models</td><td>Defines model packaging and serving formats</td></tr><tr><td>Model Registry</td><td>Manages versions, aliases, approvals, and lifecycle</td></tr><tr><td>Tracing and evaluation</td><td>Observes and evaluates model or LLM behavior</td></tr></tbody></table>
+
+    <h2>3. MLflow vs Other Developer Tools</h2>
+    <p>Git versions code, data-versioning tools track datasets, Docker packages runtimes, and a model registry manages approved artifacts. MLflow can connect these concerns by storing their references alongside each run.</p>
+
+    <h2>4. MLflow Experiment Tracking</h2>
+    <p>Each run should record the dataset version, feature schema, code commit, environment, hyperparameters, training and validation metrics, artifacts, owner, and notes. Use experiments to group related runs and compare candidates consistently.</p>
+
+    <h2>5. Install MLflow on macOS</h2>
+    <pre>python3 -m venv .venv; source .venv/bin/activate; pip install mlflow; mlflow server --host 127.0.0.1 --port 5000</pre>
+    <p>For shared use, configure a persistent backend store and artifact store rather than relying on a local filesystem.</p>
+
+    <h2>6. Practical Tracking Example</h2>
+    <pre>import mlflow
+with mlflow.start_run():
+    mlflow.log_params({"learning_rate": 0.001, "epochs": 20})
+    mlflow.log_metrics({"validation_accuracy": 0.91})
+    mlflow.log_artifact("evaluation-report.json")</pre>
+    <p>Use stable metric names and log intermediate values when training curves matter. Never overwrite an old run; create a new run for every meaningful attempt.</p>
+
+    <h2>7. MLflow Dashboard</h2>
+    <p>The UI supports filtering runs, comparing parameters and metrics, inspecting artifacts, viewing tags, and selecting candidates. Add meaningful tags such as project, owner, dataset, environment, and release target.</p>
+
+    <h2>8. MLflow Model Registry</h2>
+    <p>Register only evaluated artifacts. Use immutable versions and aliases such as <code>candidate</code>, <code>staging</code>, and <code>production</code>. Store lineage, evaluation evidence, dependencies, approvals, and deployment history with each version.</p>
+
+    <h2>9. MLflow Model Serving</h2>
+    <p>MLflow models can be packaged with a flavor and served through a local or managed endpoint. Put an authenticated Node.js API in front of serving when the application needs request validation, authorization, rate limiting, caching, business logic, or a stable public contract.</p>
+
+    <h2>10. MLflow with AWS</h2>
+    <p>A production AWS setup can run the tracking server on ECS, store metadata in Amazon RDS, store artifacts in Amazon S3, execute training on SageMaker or ECS, use the MLflow registry for promotion, serve through ECS or SageMaker, and monitor with CloudWatch.</p>
+
+    <h2>11. MLflow vs SageMaker</h2>
+    <p>MLflow is open-source and portable across clouds. SageMaker provides AWS-native training, registry, hosting, IAM, and monitoring integrations. Teams can use MLflow for tracking and SageMaker for managed training and endpoints when portability and AWS operations both matter.</p>
+
+    <h2>12. MLflow for LLM Applications</h2>
+    <p>Track prompts, model identifiers, token usage, latency, costs, retrieval context, tool calls, safety checks, user feedback, and evaluation scores. Redact secrets and personal data before logging traces or prompts.</p>
+
+    <h2>13. Production MLflow Best Practices</h2>
+    <ul><li>Use a persistent database backend and durable artifact storage.</li><li>Secure the tracking server with authentication, TLS, and network controls.</li><li>Pin dependencies and record code and data versions.</li><li>Use consistent experiment names, tags, metrics, and units.</li><li>Separate development, staging, and production registries or aliases.</li><li>Automate evaluation gates and registry promotion.</li><li>Back up metadata and artifacts and test recovery.</li><li>Monitor server health, storage growth, latency, access, and cost.</li></ul>
+
+    <h2>14. MLflow Production Checklist</h2>
+    <ul><li>Tracking server, backend database, and artifact store are configured.</li><li>Runs capture parameters, metrics, artifacts, tags, lineage, and ownership.</li><li>Models are versioned, evaluated, approved, and linked to deployments.</li><li>Authentication, authorization, TLS, secrets, and sensitive-data redaction are enabled.</li><li>CI/CD, rollback, backups, retention, and disaster recovery are tested.</li><li>Model serving, latency, quality, drift, costs, and LLM traces are monitored.</li></ul>
+
+    <h2>15. MLflow Learning Roadmap</h2>
+    <p>Learn Tracking, runs and artifacts, the MLflow UI, Projects, model flavors, Model Registry, aliases, serving, evaluation, tracing, AWS deployment, security, CI/CD, LLM observability, and production operations.</p>
+
+    <h2>Key Takeaway</h2>
+    <p>MLflow provides a practical bridge from experimental notebooks to reproducible, versioned, and observable model delivery. Use it with disciplined data lineage, evaluation gates, secure storage, and production monitoring.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

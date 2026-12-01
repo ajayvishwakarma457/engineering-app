@@ -14,8 +14,41 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>AI Regression Testing</h1>
+  <main class="main prose os-guide">
+    <h1>AI Regression Testing — Complete Developer Guide</h1>
+    <p>AI regression testing verifies that changes to prompts, models, code, retrieval, tools, or data have not degraded an AI system’s correctness, safety, format, quality, latency, or cost.</p>
+    <h2>1. AI Regression Testing Architecture</h2>
+    <p>Prompt, model, code, and RAG changes trigger a CI/CD pipeline that loads a versioned golden dataset, runs the AI regression suite, applies deterministic assertions and judge or human evaluation, creates a report, and blocks release when critical gates fail.</p>
+    <h2>2. AI Regression Testing vs Traditional Regression Testing</h2>
+    <p>Traditional tests often expect exact deterministic outputs. AI tests should combine exact checks for schemas and tool calls with semantic, rubric-based, safety, and threshold checks because valid responses may vary in wording.</p>
+    <h2>3. What Can Cause AI Regressions?</h2>
+    <ul><li>Prompt or system-instruction changes.</li><li>Model, temperature, context, or provider changes.</li><li>Retrieval index, chunking, embedding, or ranking changes.</li><li>Tool schemas, permissions, or backend changes.</li><li>Training data, feature, or application changes.</li><li>Latency, token, quota, or infrastructure changes.</li></ul>
+    <h2>4. Real-World Example: Moviu Movie Recommendations</h2>
+    <p>Test recommendation relevance, genre and language constraints, grounded explanations, structured JSON, safe handling of unknown titles, response latency, token usage, and fallback behavior whenever the prompt, model, catalog, or retrieval pipeline changes.</p>
+    <h2>5. Types of AI Regression Testing</h2>
+    <table><thead><tr><th>Type</th><th>Checks</th></tr></thead><tbody><tr><td>Contract</td><td>JSON schema, fields, tool arguments, status codes</td></tr><tr><td>Quality</td><td>Correctness, relevance, groundedness, usefulness</td></tr><tr><td>Safety</td><td>Refusals, privacy, injection, unsafe outputs</td></tr><tr><td>RAG</td><td>Retrieval relevance, citations, faithfulness</td></tr><tr><td>Agent</td><td>Tool choice, permissions, recovery, completion</td></tr><tr><td>Operations</td><td>Latency, tokens, errors, rate limits, cost</td></tr></tbody></table>
+    <h2>6. Golden Dataset</h2>
+    <p>Maintain representative user inputs, expected properties, reference context, safety cases, edge cases, and known failures. Version the dataset and add every important production regression as a permanent test.</p>
+    <h2>7. How AI Regression Detection Works</h2>
+    <p>Run the baseline and candidate against the same cases, compare deterministic and semantic scores, inspect failures, apply critical and aggregate thresholds, and produce a release decision with the prompt, model, data, and evaluator versions.</p>
+    <h2>8. Node.js and TypeScript Testing</h2>
+    <p>Build a test runner that loads cases, calls the AI backend with timeouts, validates schemas, computes rubric scores, stores redacted outputs, and fails CI for critical safety or contract regressions. Keep test credentials and personal data out of the repository.</p>
+    <h2>9. AI Regression Testing in CI/CD</h2>
+    <p>On each relevant pull request, run unit tests, load the golden dataset, execute the regression suite, apply quality and safety gates, publish the report, and promote only after required approval. Use staging and canary monitoring for online confirmation.</p>
+    <h2>10. Testing Tools</h2>
+    <p>Use standard unit and integration frameworks, JSON Schema validators, prompt-evaluation runners, experiment trackers, judge-model pipelines, human review, and CI artifacts. Select tools that preserve reproducibility and result lineage.</p>
+    <h2>11. Handling Non-Deterministic Outputs</h2>
+    <p>Avoid exact full-text matching for open-ended answers. Check structure, required facts, citations, forbidden content, rubric scores, and score distributions. Use fixed seeds or temperature where supported, while testing acceptable variation ranges.</p>
+    <h2>12. RAG Regression Testing</h2>
+    <p>Test retrieval relevance and coverage, chunking, citations, answer faithfulness, refusal when context is insufficient, embedding and index changes, and end-to-end latency.</p>
+    <h2>13. AI Agent Regression Testing</h2>
+    <p>Test tool selection, argument correctness, permission boundaries, multi-step workflows, failure recovery, prompt injection resistance, duplicate actions, and whether the final response reflects actual tool results.</p>
+    <h2>14. Production AI Regression Testing Checklist</h2>
+    <ul><li>Golden datasets, baselines, rubrics, owners, and thresholds are versioned.</li><li>Prompt, model, retrieval, tool, code, and evaluator changes trigger appropriate tests.</li><li>Contract, quality, safety, RAG, agent, latency, and cost checks are included.</li><li>Critical failures block CI and produce actionable reports.</li><li>Outputs and traces are redacted and access-controlled.</li><li>Staging, canary, rollback, and incident procedures are tested.</li><li>Production failures feed back into the regression corpus.</li></ul>
+    <h2>15. Learning Roadmap</h2>
+    <p>Learn deterministic contracts, golden datasets, semantic evaluation, safety tests, prompt and model regression, RAG and agent testing, CI/CD gates, non-determinism, observability, cost analysis, and production release management.</p>
+    <h2>Key Takeaway</h2>
+    <p>AI regression testing makes changing AI behavior safe to release. Combine deterministic contracts with semantic, safety, RAG, agent, and operational checks, then block critical regressions before production.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
