@@ -14,8 +14,76 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>HTTPS / TLS</h1>
+  <main class="main prose os-guide">
+    <h1>HTTPS / TLS — Complete Developer Guide</h1>
+    <p>HTTPS is HTTP communication protected by Transport Layer Security (TLS). TLS provides encryption, integrity protection, and server authentication for traffic between clients and servers.</p>
+    <h2>1. HTTP vs HTTPS</h2>
+    <table><thead><tr><th>Feature</th><th>HTTP</th><th>HTTPS</th></tr></thead><tbody><tr><td>Default port</td><td>80</td><td>443</td></tr><tr><td>Encryption</td><td>No</td><td>Yes, using TLS</td></tr><tr><td>Server identity</td><td>Not verified</td><td>Verified through certificates</td></tr><tr><td>Integrity</td><td>Not cryptographically protected</td><td>Protected</td></tr><tr><td>Production login APIs</td><td>Not suitable</td><td>Suitable</td></tr></tbody></table>
+    <p>HTTPS protects data in transit but does not automatically prevent SQL injection, broken authorization, compromised servers, or other application vulnerabilities.</p>
+    <h2>2. HTTPS / TLS Production Architecture</h2>
+    <p>A typical architecture uses a React Native client, an HTTPS load balancer with a trusted certificate, Node.js services, MongoDB Atlas, Redis, and monitoring. TLS may be used both between the client and load balancer and between the load balancer and backend services. TLS termination at the load balancer with restricted private-network traffic is another option determined by the threat model.</p>
+    <h2>3. How HTTPS Works</h2>
+    <ol><li>The client connects to an HTTPS hostname.</li><li>The TLS handshake negotiates the version, algorithms, and key-establishment parameters.</li><li>The server presents a certificate and the client validates its chain, hostname, and validity.</li><li>The parties derive shared session keys; TLS 1.3 uses the handshake key exchange.</li><li>HTTP requests and responses are protected with authenticated encryption.</li></ol>
+    <h2>4. TLS 1.3 Handshake</h2>
+    <p>The client sends supported algorithms and a key share. The server responds with its key share, encrypted extensions, certificate, certificate verification, and Finished message. Both sides derive shared traffic keys, then exchange encrypted HTTP data. Resumed connections and negotiated modes may differ.</p>
+    <h2>5. TLS Versions</h2>
+    <table><thead><tr><th>Version</th><th>Status</th><th>Recommendation</th></tr></thead><tbody><tr><td>SSL 2.0 / SSL 3.0</td><td>Obsolete</td><td>Never use</td></tr><tr><td>TLS 1.0 / TLS 1.1</td><td>Deprecated</td><td>Disable</td></tr><tr><td>TLS 1.2</td><td>Supported</td><td>Use with secure configuration</td></tr><tr><td>TLS 1.3</td><td>Modern</td><td>Prefer</td></tr></tbody></table>
+    <h2>6. TLS Certificates</h2>
+    <p>A certificate binds a public key to an identity such as <code>api.example.com</code>. The client checks the trusted issuer, hostname, validity period, signature, and applicable certificate constraints. DV, OV, EV, wildcard, and SAN certificates differ mainly in identity validation and covered names.</p>
+    <h2>7. HTTPS with Node.js</h2>
+    <pre><code>import https from "node:https";
+import fs from "node:fs";
+import express from "express";
+
+const app = express();
+app.get("/health", (_req, res) =&gt; res.json({ status: "ok" }));
+
+https.createServer({
+  key: fs.readFileSync("/secure/server.key"),
+  cert: fs.readFileSync("/secure/server.crt"),
+  minVersion: "TLSv1.2"
+}, app).listen(443);</code></pre>
+    <p>In AWS, public HTTPS is often terminated at an Application Load Balancer using AWS Certificate Manager. Never commit private keys to Git or bake them into Docker images.</p>
+    <h2>8. HTTPS with Nginx</h2>
+    <pre><code>server {
+  listen 80;
+  server_name api.example.com;
+  return 301 https://$host$request_uri;
+}
+
+server {
+  listen 443 ssl;
+  server_name api.example.com;
+  ssl_certificate /etc/ssl/certs/server.crt;
+  ssl_certificate_key /etc/ssl/private/server.key;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+}</code></pre>
+    <h2>9. AWS HTTPS Architecture — ALB, ACM, and ECS</h2>
+    <ol><li>Register a stable domain and request a certificate in AWS Certificate Manager.</li><li>Validate domain ownership and attach the certificate to an ALB HTTPS listener on port 443.</li><li>Forward traffic to the ECS target group and restrict backend access with security groups.</li><li>Redirect HTTP to HTTPS, enable access logs and monitoring, and test certificate renewal.</li></ol>
+    <h2>10. Can HTTPS Work Without a Domain?</h2>
+    <p>Yes. AWS API Gateway and CloudFront provide HTTPS hostnames, localhost can use development certificates, and a public IP can use a certificate if the issuing authority supports it. A stable hostname with a publicly trusted certificate is usually easiest for production mobile apps.</p>
+    <h2>11. HTTPS in React Native Bare CLI</h2>
+    <pre><code>const response = await fetch("https://api.example.com/movies", {
+  headers: { Authorization: `Bearer ${accessToken}` }
+});
+if (!response.ok) throw new Error(`API failed: ${response.status}`);
+const data = await response.json();</code></pre>
+    <ul><li>Use HTTPS for every production API endpoint.</li><li>Never disable certificate validation or permit unrestricted cleartext traffic.</li><li>Store authentication tokens securely and do not log them.</li><li>Use appropriate timeouts.</li><li>Consider certificate pinning only when rotation and recovery are manageable.</li></ul>
+    <h2>12. Certificate Pinning</h2>
+    <p>Pinning adds a trust constraint beyond normal certificate validation and can reduce reliance on the public CA ecosystem. Incorrect rotation or lost backup pins can break connectivity. Correct platform TLS validation and secure backend configuration should come first.</p>
+    <h2>13. Mutual TLS (mTLS)</h2>
+    <p>Normal HTTPS authenticates the server to the client. Mutual TLS additionally authenticates the client with a client certificate, making it useful for service-to-service communication, internal APIs, and zero-trust architectures. mTLS does not replace application-level authorization.</p>
+    <h2>14. HTTPS / TLS Security Checklist</h2>
+    <ul><li>HTTPS is enabled on production endpoints and HTTP redirects to HTTPS.</li><li>TLS 1.3 is preferred; TLS 1.0 and 1.1 are disabled.</li><li>Certificates come from a trusted CA, match the hostname, and renew automatically.</li><li>Private keys are protected and backend network access is restricted.</li><li>Database and Redis connections use TLS where supported.</li><li>Credentials are excluded from logs.</li><li>Certificate expiry and invalid-certificate failures are monitored and tested.</li></ul>
+    <h2>15. Learning Roadmap</h2>
+    <p>Study HTTP vs HTTPS, TLS fundamentals and handshakes, TLS 1.2 vs 1.3, session encryption, public-key cryptography, certificates and CAs, certificate-chain validation, Node.js HTTPS, Nginx, AWS ALB/ACM, React Native networking, certificate pinning, mTLS, monitoring, and incident recovery.</p>
+    <h2>Key Takeaway</h2>
+    <p>Use HTTPS everywhere in production, prefer TLS 1.3, validate certificates and hostnames, protect private keys, configure renewal and monitoring, and combine transport security with strong application authorization.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

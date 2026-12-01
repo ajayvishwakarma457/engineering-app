@@ -14,8 +14,84 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Cloud IAM Security</h1>
+  <main class="main prose os-guide">
+    <h1>Cloud IAM Security — Complete Developer Guide</h1>
+    <p>Cloud IAM controls who or what can access cloud resources, which actions they can perform, and under what conditions. The core principle is least privilege: every user, service, and application receives only the permissions needed for its intended tasks.</p>
+    <h2>1. Cloud IAM Security Architecture</h2>
+    <p>A production architecture commonly uses workforce SSO or GitHub Actions OIDC, AWS STS, scoped ECS or EKS identities, IAM policy evaluation, and protected resources such as S3, Secrets Manager, KMS, and CloudWatch. An ECS application may read one secret but should not delete buckets or create IAM users.</p>
+    <h2>2. Important IAM Components</h2>
+    <table><thead><tr><th>Component</th><th>Purpose</th></tr></thead><tbody><tr><td>IAM user</td><td>Long-lived identity; avoid for automation where possible</td></tr><tr><td>IAM role</td><td>Assumable identity with permissions</td></tr><tr><td>IAM policy</td><td>Allows or denies actions</td></tr><tr><td>AWS STS</td><td>Issues temporary credentials</td></tr><tr><td>IAM Identity Center</td><td>Workforce SSO</td></tr><tr><td>Permission boundary</td><td>Limits maximum identity permissions</td></tr><tr><td>SCP</td><td>Organization-level guardrail</td></tr><tr><td>Resource policy</td><td>Controls access to a resource</td></tr></tbody></table>
+    <p>Prefer IAM Identity Center and temporary role-based access for human workforce access instead of long-lived IAM users.</p>
+    <h2>3. IAM Authentication vs Authorization</h2>
+    <p>Authentication confirms the caller’s identity through SSO, credentials, or federation. Authorization determines permitted actions through identity and resource policies. An authenticated principal can still receive <code>AccessDenied</code>.</p>
+    <h2>4. IAM Policy Structure</h2>
+    <pre><code>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "ReadMovieAssets",
+    "Effect": "Allow",
+    "Action": ["s3:GetObject"],
+    "Resource": ["arn:aws:s3:::moviu-assets/movies/*"]
+  }]
+}</code></pre>
+    <p>Important fields include <code>Effect</code>, <code>Action</code>, <code>Resource</code>, optional <code>Condition</code>, and <code>Principal</code> in applicable resource or trust policies. Scope permissions to exact resources and actions.</p>
+    <h2>5. IAM Permission Simulator</h2>
+    <p>A simplified simulator can evaluate a role, requested operation, resource scope, and explicit deny. Real AWS evaluation also includes identity policies, resource policies, trust policies, SCPs, permission boundaries, session policies, and other controls.</p>
+    <h2>6. Least Privilege</h2>
+    <pre><code>// Insecure
+{ "Effect": "Allow", "Action": "*", "Resource": "*" }
+
+// Better: only read matching production secrets
+{
+  "Effect": "Allow",
+  "Action": "secretsmanager:GetSecretValue",
+  "Resource": "arn:aws:secretsmanager:REGION:ACCOUNT:secret:moviu/prod/database-*"
+}</code></pre>
+    <p>Use the real account, region, and exact ARN in infrastructure. Review wildcard permissions regularly.</p>
+    <h2>7. IAM Roles vs Access Keys</h2>
+    <table><thead><tr><th>Approach</th><th>Recommended use</th></tr></thead><tbody><tr><td>IAM user access keys</td><td>Avoid long-lived credentials when possible</td></tr><tr><td>IAM roles</td><td>AWS workloads and temporary credentials</td></tr><tr><td>GitHub Actions OIDC</td><td>Federated CI/CD access</td></tr><tr><td>IAM Identity Center</td><td>Developer SSO and temporary access</td></tr><tr><td>Root user</td><td>Exceptional account-level tasks only</td></tr></tbody></table>
+    <h2>8. GitHub Actions OIDC</h2>
+    <p>OIDC lets GitHub Actions request temporary AWS credentials without storing permanent access keys.</p>
+    <pre><code>permissions:
+  id-token: write
+  contents: read
+
+- uses: aws-actions/configure-aws-credentials@v4
+  with:
+    role-to-assume: arn:aws:iam::ACCOUNT:role/github-deploy-role
+    aws-region: ap-south-1</code></pre>
+    <p>Restrict the role trust policy to the intended repository, branch, tag, or GitHub environment. Never trust every repository or branch.</p>
+    <h2>9. IAM Security for ECS</h2>
+    <table><thead><tr><th>Role</th><th>Used by</th><th>Purpose</th></tr></thead><tbody><tr><td>Task execution role</td><td>ECS infrastructure</td><td>Pull images, send logs, retrieve configured secrets</td></tr><tr><td>Task role</td><td>Application code</td><td>Access AWS services through the SDK</td></tr></tbody></table>
+    <p>Do not grant application permissions to the task execution role when the application needs them through the task role.</p>
+    <h2>10. IAM Security for Kubernetes EKS</h2>
+    <p>Scope workload permissions with EKS Pod Identity or IAM Roles for Service Accounts (IRSA). Do not assign every pod broad permissions through the underlying EC2 node role.</p>
+    <h2>11. IAM Permission Evaluation</h2>
+    <table><thead><tr><th>Concept</th><th>Behavior</th></tr></thead><tbody><tr><td>Implicit deny</td><td>Denied unless an applicable allow exists</td></tr><tr><td>Explicit deny</td><td>Overrides applicable allows</td></tr><tr><td>Identity policy</td><td>Permissions attached to an identity</td></tr><tr><td>Resource policy</td><td>Permissions attached to supported resources</td></tr><tr><td>Permission boundary</td><td>Restricts maximum identity permissions</td></tr><tr><td>SCP</td><td>Organization-level guardrail; does not grant access</td></tr></tbody></table>
+    <h2>12. IAM Security Monitoring</h2>
+    <p>Use CloudTrail, IAM Access Analyzer, AWS Config, GuardDuty, Security Hub, CloudWatch, and credential reports. Alert on unexpected policy changes, new privileged roles, suspicious AssumeRole activity, root activity, access-key creation, unauthorized requests, and logging changes.</p>
+    <h2>13. Terraform IAM Security</h2>
+    <pre><code>resource "aws_iam_role_policy" "moviu_s3_read" {
+  name = "moviu-s3-read"
+  role = aws_iam_role.moviu_task.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = ["s3:GetObject"]
+      Resource = ["arn:aws:s3:::moviu-assets/movies/*"]
+    }]
+  })
+}</code></pre>
+    <p>Before applying Terraform, run <code>terraform fmt -recursive</code>, <code>terraform validate</code>, and <code>terraform plan</code>. Review wildcard permissions and trust-policy changes carefully.</p>
+    <h2>14. IAM Security Best Practices</h2>
+    <ul><li>Use least privilege and temporary credentials.</li><li>Prefer MFA/passkeys, workforce SSO, and OIDC federation.</li><li>Separate development, staging, production, and workload identities.</li><li>Use permission boundaries, SCP guardrails, and restricted trust policies.</li><li>Monitor CloudTrail, review access regularly, and remove unused permissions.</li><li>Maintain emergency-access and recovery procedures without using everyday admin access.</li></ul>
+    <h2>15. Cloud IAM Security Checklist</h2>
+    <ul><li>Root access has strong MFA and is rarely used.</li><li>Workforce access uses SSO where practical.</li><li>Long-lived access keys are minimized.</li><li>IAM roles use least privilege and environment separation.</li><li>GitHub Actions OIDC trust is restricted to the intended repository and branch.</li><li>ECS task and execution roles are separate; EKS workloads use scoped identities.</li><li>Wildcards, trust policies, SCPs, CloudTrail, and Access Analyzer findings are reviewed.</li><li>Unused identities and permissions are removed and privileged changes require review.</li></ul>
+    <h2>16. Learning Roadmap</h2>
+    <p>Study IAM fundamentals, authentication and authorization, users/groups/roles, policy JSON, least privilege, STS, temporary credentials, Identity Center, OIDC, trust policies, ECS task roles, EKS Pod Identity, resource policies, boundaries, SCPs, cross-account access, monitoring, Terraform, and production cloud IAM architecture.</p>
+    <h2>Key Takeaway</h2>
+    <p>Secure cloud IAM with least privilege, temporary credentials, narrowly scoped trust and permission policies, workload-specific identities, continuous monitoring, and reviewed infrastructure changes.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -14,8 +14,65 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Authentication Security</h1>
+  <main class="main prose os-guide">
+    <h1>Authentication Security — Complete Developer Guide</h1>
+    <p>Authentication security verifies a user’s or service’s identity and protects that identity throughout login, session, and logout. A production system must verify credentials, issue secure sessions, protect tokens, and prevent impersonation.</p>
+    <h2>1. Production Authentication Architecture</h2>
+    <p>A typical flow includes a React Native app, HTTPS, AWS WAF/ALB, a Node.js authentication API, input validation, credential verification, MongoDB Atlas, Redis, MFA or passkeys, session management, access and refresh tokens, Secrets Manager, and security monitoring. Authentication is a complete lifecycle, not just a login endpoint.</p>
+    <h2>2. Authentication vs Authorization</h2>
+    <table><thead><tr><th>Authentication</th><th>Authorization</th></tr></thead><tbody><tr><td>Verifies identity</td><td>Checks permissions</td></tr><tr><td>“Who are you?”</td><td>“What can you access?”</td></tr><tr><td>Password, passkey, MFA</td><td>RBAC, ABAC, ownership</td></tr><tr><td>Failure commonly returns 401</td><td>Failure commonly returns 403</td></tr></tbody></table>
+    <p>A valid login does not give a user permission to access another user’s data.</p>
+    <h2>3. Authentication Methods</h2>
+    <table><thead><tr><th>Method</th><th>Security consideration</th></tr></thead><tbody><tr><td>Password</td><td>Phishing and credential stuffing</td></tr><tr><td>OTP / TOTP</td><td>Interception and phishing</td></tr><tr><td>Passkey</td><td>Phishing-resistant public-key authentication</td></tr><tr><td>Biometrics</td><td>Usually unlocks a device credential</td></tr><tr><td>OAuth 2.0 + OIDC</td><td>Validate identity tokens and authorization flow</td></tr><tr><td>MFA</td><td>Combines independent factors</td></tr><tr><td>Client certificates</td><td>Requires certificate lifecycle management</td></tr></tbody></table>
+    <p>Offer passkeys or strong MFA where practical, especially for administrator accounts.</p>
+    <h2>4. Authentication Flow</h2>
+    <ol><li>Receive credentials over HTTPS and validate the request.</li><li>Normalize the identifier and find the user.</li><li>Verify the password hash and MFA challenge when required.</li><li>Apply rate limits, account protections, and risk signals.</li><li>Create a session or refresh-token record.</li><li>Issue short-lived access credentials and a protected refresh credential.</li><li>Validate tokens and authorization on every protected operation.</li></ol>
+    <p>Authentication failures should not reveal whether a particular email address exists.</p>
+    <h2>5. Password Security</h2>
+    <p>Never store passwords in plaintext or reversible encryption. Use Argon2id and benchmark its parameters on your infrastructure.</p>
+    <pre><code>import argon2 from "argon2";
+
+export const hashPassword = (password: string) =&gt;
+  argon2.hash(password, { type: argon2.argon2id });
+
+export const verifyPassword = (hash: string, password: string) =&gt;
+  argon2.verify(hash, password);</code></pre>
+    <p>Support long passwords, block commonly compromised passwords, and avoid unnecessary periodic resets unless compromise is suspected.</p>
+    <h2>6. Authentication Decision Simulator</h2>
+    <p>A simplified login decision checks password validity, MFA requirements, MFA completion, temporary account blocks, and suspicious activity. Real risk engines use additional signals and policies.</p>
+    <h2>7. JWT Authentication Security</h2>
+    <p>Before trusting a JWT, validate its cryptographic signature, allowed algorithm, issuer (<code>iss</code>), audience (<code>aud</code>), expiration (<code>exp</code>), required subject (<code>sub</code>), and revocation or session status where applicable.</p>
+    <pre><code>const { payload } = await jwtVerify(token, secret, {
+  algorithms: ["HS256"],
+  issuer: "https://auth.example.com",
+  audience: "moviu-api"
+});
+if (!payload.sub) throw new Error("Missing token subject");</code></pre>
+    <p>Never use <code>jwt.decode()</code> alone to authenticate a user. External JWTs should be verified with the issuer’s trusted public keys.</p>
+    <h2>8. Access Tokens vs Refresh Tokens</h2>
+    <table><thead><tr><th>Feature</th><th>Access token</th><th>Refresh token</th></tr></thead><tbody><tr><td>Purpose</td><td>Access protected APIs</td><td>Obtain new access tokens</td></tr><tr><td>Lifetime</td><td>Usually short</td><td>Usually longer</td></tr><tr><td>Sent to resource APIs</td><td>Yes</td><td>No</td></tr><tr><td>Rotation</td><td>Design dependent</td><td>Recommended where applicable</td></tr></tbody></table>
+    <p>Refresh-token rotation should atomically invalidate the consumed token and issue a replacement. Reuse detection may revoke the token family and require reauthentication.</p>
+    <h2>9. Secure Authentication in React Native</h2>
+    <p>Do not store long-lived credentials in plain AsyncStorage. Use platform-backed secure storage such as Keychain/Keystore, keep access tokens short-lived, clear credentials on logout, handle revocation, use HTTPS, and never log tokens or passwords. Secure storage cannot eliminate every compromised-device risk.</p>
+    <h2>10. Multi-Factor Authentication</h2>
+    <table><thead><tr><th>Factor</th><th>Example</th></tr></thead><tbody><tr><td>Something you know</td><td>Password</td></tr><tr><td>Something you have</td><td>Authenticator device or security key</td></tr><tr><td>Something you are</td><td>Biometric verification</td></tr></tbody></table>
+    <p>Password plus another password is not MFA. Passkeys/FIDO2 provide strong phishing resistance through origin-bound public-key authentication.</p>
+    <h2>11. Account Takeover Prevention</h2>
+    <ul><li>Use throttling and detection against brute force, password spraying, and credential stuffing.</li><li>Rotate session IDs after login to prevent session fixation.</li><li>Use short token lifetimes, revocation, and reuse detection against token replay.</li><li>Use passkeys or phishing-resistant MFA against phishing and MFA fatigue.</li><li>Return generic responses and consistent timing to reduce account enumeration.</li></ul>
+    <h2>12. Rate Limiting and Login Protection</h2>
+    <table><thead><tr><th>Endpoint</th><th>Protection</th></tr></thead><tbody><tr><td><code>/auth/login</code></td><td>Per-account and per-IP throttling</td></tr><tr><td><code>/auth/register</code></td><td>Registration abuse controls</td></tr><tr><td><code>/auth/forgot-password</code></td><td>Per-account request limits</td></tr><tr><td><code>/auth/verify-otp</code></td><td>Challenge attempt limits</td></tr><tr><td><code>/auth/refresh</code></td><td>Refresh-token reuse detection</td></tr></tbody></table>
+    <p>Balance abuse prevention with the risk that account lockouts can create denial-of-service conditions.</p>
+    <h2>13. Password Reset Security</h2>
+    <ol><li>Accept a registered identifier without disclosing account existence.</li><li>Generate a cryptographically random, single-use token.</li><li>Store a hash of the token, not the raw value, with a short expiration.</li><li>Deliver the link through a verified recovery channel.</li><li>Invalidate it atomically, update the password hash, invalidate relevant sessions, and notify the user.</li></ol>
+    <p>Never send an existing password by email.</p>
+    <h2>14. Authentication Security with AWS</h2>
+    <table><thead><tr><th>Service</th><th>Purpose</th></tr></thead><tbody><tr><td>Amazon Cognito</td><td>Managed authentication and federation</td></tr><tr><td>AWS WAF</td><td>Request filtering and abuse controls</td></tr><tr><td>ALB</td><td>HTTPS traffic routing</td></tr><tr><td>Secrets Manager / KMS</td><td>Protect credentials and cryptographic keys</td></tr><tr><td>ElastiCache</td><td>Distributed rate limiting or session state</td></tr><tr><td>CloudWatch / CloudTrail</td><td>Metrics, alarms, and AWS API audit logs</td></tr></tbody></table>
+    <h2>15. Authentication Security Checklist</h2>
+    <ul><li>Passwords use Argon2id or an equivalent password hash.</li><li>HTTPS, JWT signature/claim validation, and short access-token lifetimes are enforced.</li><li>Refresh tokens are securely stored, rotated, and monitored for reuse.</li><li>Logout and password reset invalidate appropriate sessions.</li><li>Account enumeration, brute force, OTP abuse, and credential stuffing are addressed.</li><li>MFA is available for sensitive accounts.</li><li>Authentication audit logs redact secrets and tokens.</li><li>Mobile credentials use platform-backed secure storage.</li><li>Authorization is checked independently of authentication.</li></ul>
+    <h2>16. Learning Roadmap</h2>
+    <p>Study authentication fundamentals, password hashing, secure login APIs, JWT verification, access and refresh tokens, rotation, session management, MFA, passkeys, OAuth/OIDC, password reset, account recovery, rate limiting, credential-stuffing defense, mobile secure storage, Cognito, testing, and production architecture.</p>
+    <h2>Key Takeaway</h2>
+    <p>Authentication security is more than checking a password. Production systems protect credentials, verify tokens, secure sessions, defend against automated attacks, support strong authentication, and provide safe recovery and revocation.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

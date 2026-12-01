@@ -14,8 +14,68 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Supply Chain Security</h1>
+  <main class="main prose os-guide">
+    <h1>Supply Chain Security — Complete Developer Guide</h1>
+    <p>Software supply-chain security protects applications from threats introduced through third-party dependencies, source code, build tools, CI/CD pipelines, container images, and deployment infrastructure. A secure codebase can still be compromised by a malicious package or workflow.</p>
+    <h2>1. How Supply Chain Security Works</h2>
+    <p>The goal is confidence that production code came from authorized source, approved dependencies, trusted builds, and verified artifacts. Controls span source, dependencies, CI/CD, artifacts, deployment, and monitoring.</p>
+    <h2>2. Main Supply Chain Attack Vectors</h2>
+    <table><thead><tr><th>Attack</th><th>Example</th></tr></thead><tbody><tr><td>Dependency compromise</td><td>Malicious npm package release</td></tr><tr><td>Typosquatting</td><td>Installing a similarly named package</td></tr><tr><td>Dependency confusion</td><td>Public package shadows an internal package</td></tr><tr><td>Maintainer compromise</td><td>Attacker controls a publisher</td></tr><tr><td>CI/CD compromise</td><td>Malicious workflow or runner change</td></tr><tr><td>Secret theft</td><td>Exposed AWS credentials</td></tr><tr><td>Artifact tampering</td><td>Replaced Docker image</td></tr><tr><td>Build script abuse</td><td>Malicious install hook</td></tr><tr><td>AI dependency risk</td><td>Untrusted model or MCP server</td></tr></tbody></table>
+    <h2>3. Supply Chain Security vs Dependency Scanning</h2>
+    <p>Dependency scanning finds known package vulnerabilities. Supply-chain security covers the entire delivery process, including source access, dependencies, builds, signing, provenance, artifacts, deployment, and tampering. Scanning is one component, not the whole solution.</p>
+    <h2>4. Supply Chain Security Layers</h2>
+    <ul><li><strong>Source:</strong> protected branches, reviews, restricted access, and signed commits where appropriate.</li><li><strong>Dependencies:</strong> lockfiles, approved registries, package verification, and monitoring.</li><li><strong>Build:</strong> restricted CI permissions, isolated runners, short-lived credentials, and controlled builds.</li><li><strong>Artifacts:</strong> SBOMs, image digests, signatures, and provenance.</li><li><strong>Deployment:</strong> verify artifacts, enforce release policy, and monitor workloads.</li></ul>
+    <h2>5. Secure npm Installation</h2>
+    <pre><code>npm ci
+npm audit
+npm ls --all
+npm pkg get scripts</code></pre>
+    <p><code>npm ci</code> follows the committed lockfile and fails when the manifest and lockfile disagree. Review lifecycle scripts because installation can execute third-party code. In selected workflows, <code>npm ci --ignore-scripts</code> may reduce risk but can break packages that require install scripts.</p>
+    <h2>6. Supply Chain Risk Simulator</h2>
+    <p>Useful controls include mandatory code review, committed lockfiles, GitHub OIDC instead of long-lived AWS keys, dependency and container scans, and artifact signature/provenance verification. Control coverage is not a guarantee of security.</p>
+    <h2>7. Software Bill of Materials</h2>
+    <p>An SBOM inventories software components and helps identify releases containing a newly vulnerable library. Common formats are CycloneDX and SPDX.</p>
+    <pre><code>syft my-node-api:latest -o cyclonedx-json=sbom.json</code></pre>
+    <p>An SBOM does not prove that an artifact is trustworthy or vulnerability-free.</p>
+    <h2>8. Artifact Signing and Verification</h2>
+    <pre><code>cosign sign registry.example.com/moviu-api@sha256:&lt;DIGEST&gt;
+cosign verify --certificate-identity="&lt;EXPECTED_SIGNER&gt;" \
+  --certificate-oidc-issuer="&lt;EXPECTED_ISSUER&gt;" \
+  registry.example.com/moviu-api@sha256:&lt;DIGEST&gt;</code></pre>
+    <p>Verification must enforce the expected signer identity and issuer. A valid signature alone does not prove the signer is authorized to deploy the application.</p>
+    <h2>9. SLSA and Build Provenance</h2>
+    <p>SLSA helps assess artifact integrity and provenance. Key concepts include source integrity, build integrity, a trusted builder, provenance describing how an artifact was built, and verification of artifact identity. Claims should be based on the specific framework requirements and evidence.</p>
+    <h2>10. Secure GitHub Actions Pipeline</h2>
+    <pre><code>permissions:
+  contents: read
+steps:
+  - uses: actions/checkout@v4
+  - uses: actions/setup-node@v4
+    with:
+      node-version: "22"
+      cache: npm
+  - run: npm ci
+  - run: npm audit --audit-level=high
+  - run: npm test -- --runInBand
+  - run: npm run build</code></pre>
+    <p>For stronger protection, pin third-party actions to reviewed immutable commit SHAs, restrict workflow permissions and execution, isolate runners, sign artifacts, and verify before deployment.</p>
+    <h2>11. GitHub Actions OIDC with AWS</h2>
+    <p>Use GitHub OIDC and a scoped IAM role instead of permanent AWS keys in repository secrets. Restrict trust to the intended repository, branch, tag, or environment and grant only the actions required by the workflow.</p>
+    <h2>12. Container and Deployment Integrity</h2>
+    <p>Pin Docker base images, scan OS and application packages, generate an SBOM, sign images, verify signatures and provenance, and deploy by immutable digest. ECR and Inspector provide visibility but do not automatically block vulnerable images; an explicit release policy is required.</p>
+    <h2>13. Mobile and Infrastructure Supply Chain</h2>
+    <p>Review npm, Gradle, CocoaPods, native SDKs, Terraform providers, modules, GitHub Actions, signing credentials, and build tooling. Check package provenance, lockfiles, maintainer health, installation scripts, and update compatibility.</p>
+    <h2>14. AI Supply Chain Security</h2>
+    <table><thead><tr><th>Asset</th><th>Risk</th><th>Protection</th></tr></thead><tbody><tr><td>Model weights</td><td>Tampered or malicious model</td><td>Trusted source, hashes, safe loading</td></tr><tr><td>Datasets</td><td>Poisoned training data</td><td>Provenance and validation</td></tr><tr><td>Embedding models</td><td>Compromised dependency</td><td>Version and integrity checks</td></tr><tr><td>MCP servers</td><td>Untrusted integration</td><td>Review and scoped permissions</td></tr><tr><td>Prompt templates</td><td>Unauthorized modification</td><td>Version control and review</td></tr></tbody></table>
+    <p>Do not execute untrusted model-loading code or serialized objects without reviewing the format and runtime risks.</p>
+    <h2>15. Incident Response for a Compromised Dependency</h2>
+    <ol><li>Identify the package and affected versions.</li><li>Find affected builds and deployments.</li><li>Stop releases and isolate workloads.</li><li>Rotate potentially exposed credentials, signing keys, and deployment roles.</li><li>Rebuild from trusted inputs and verify artifacts.</li><li>Deploy a clean release and conduct a post-incident review.</li></ol>
+    <h2>16. Supply Chain Security Checklist</h2>
+    <ul><li>Protected branches and mandatory reviews are enabled.</li><li>Repository access, lockfiles, dependencies, installation scripts, and native packages are reviewed.</li><li>GitHub Actions permissions are minimized and third-party actions are pinned.</li><li>CI/CD uses short-lived credentials and isolated runners.</li><li>Docker images are pinned, scanned, signed, and deployed by digest.</li><li>SBOMs, provenance, and artifact verification are required for releases.</li><li>Terraform providers, modules, signing credentials, and AI assets are reviewed.</li><li>Supply-chain incident response procedures are documented.</li></ul>
+    <h2>17. Learning Roadmap</h2>
+    <p>Study supply-chain fundamentals, dependency attacks, typosquatting, dependency confusion, lockfiles, package scripts, SBOMs, signing, provenance, SLSA, GitHub Actions, OIDC, container security, Terraform, mobile signing, AI assets, incident response, and secure CI/CD architecture.</p>
+    <h2>Key Takeaway</h2>
+    <p>Supply-chain security requires continuous control of source, dependencies, builds, credentials, artifacts, and deployment. Combine scanning with provenance, signing, least privilege, immutable releases, and incident response.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -14,8 +14,54 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Encryption</h1>
+  <main class="main prose os-guide">
+    <h1>Encryption — Complete Developer Guide</h1>
+    <p>Encryption converts readable plaintext into ciphertext using a cryptographic algorithm and key. Only an authorized party with the appropriate key can decrypt it. Encryption protects confidentiality, while authenticated encryption can also detect unauthorized modification.</p>
+    <h2>1. How Encryption Works</h2>
+    <p>A sender encrypts plaintext with an algorithm and key. The receiver uses the corresponding decryption algorithm and key to recover the plaintext. Production systems must protect keys as carefully as the data they protect.</p>
+    <h2>2. Types of Encryption</h2>
+    <ul><li><strong>Symmetric encryption:</strong> uses one shared secret for encryption and decryption, such as AES-256-GCM.</li><li><strong>Asymmetric encryption:</strong> uses a public/private key pair, such as RSA-OAEP, mainly for key establishment and small payloads.</li><li><strong>Hybrid encryption:</strong> combines asymmetric cryptography for key agreement or key protection with symmetric encryption for application data.</li></ul>
+    <h2>3. Symmetric vs Asymmetric Encryption</h2>
+    <table><thead><tr><th>Feature</th><th>Symmetric</th><th>Asymmetric</th></tr></thead><tbody><tr><td>Keys</td><td>One shared secret</td><td>Public/private pair</td></tr><tr><td>Performance</td><td>Generally faster</td><td>Generally slower</td></tr><tr><td>Best for</td><td>Large amounts of data</td><td>Key establishment and small payloads</td></tr><tr><td>Example</td><td>AES-256-GCM</td><td>RSA-OAEP</td></tr><tr><td>Key challenge</td><td>Securely sharing the secret</td><td>Authenticating the public key</td></tr></tbody></table>
+    <h2>4. Encryption Simulator</h2>
+    <p>A Caesar-shift demonstration may illustrate encryption and decryption, but it is not secure and must never protect real data. Use modern, reviewed cryptographic libraries instead.</p>
+    <h2>5. Encryption at Rest vs Encryption in Transit</h2>
+    <table><thead><tr><th>Type</th><th>Protects</th><th>Example</th></tr></thead><tbody><tr><td>In transit</td><td>Data moving between systems</td><td>HTTPS / TLS</td></tr><tr><td>At rest</td><td>Stored data</td><td>Database and disk encryption</td></tr><tr><td>Application-level</td><td>Specific sensitive fields</td><td>AES-256-GCM before storage</td></tr><tr><td>End-to-end</td><td>Data readable only by intended endpoints</td><td>Secure messaging systems</td></tr></tbody></table>
+    <p>Encryption at rest does not protect data from a compromised application account that is authorized to read and decrypt it.</p>
+    <h2>6. AES-256-GCM in Node.js</h2>
+    <p>AES-256-GCM provides confidentiality and authentication. Use a unique random 12-byte IV for every encryption and store the IV, ciphertext, and authentication tag together.</p>
+    <pre><code>import { randomBytes, createCipheriv } from "node:crypto";
+
+function encrypt(text: string, key: Buffer) {
+  if (key.length !== 32) throw new Error("AES-256 requires a 32-byte key");
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const ciphertext = Buffer.concat([cipher.update(text, "utf8"), cipher.final()]);
+  return {
+    iv: iv.toString("base64"),
+    ciphertext: ciphertext.toString("base64"),
+    tag: cipher.getAuthTag().toString("base64")
+  };
+}</code></pre>
+    <p>During decryption, set the stored authentication tag before finalizing. Authentication failures must reject the ciphertext; never return partially decrypted data.</p>
+    <h2>7. Encryption vs Hashing</h2>
+    <p>Encryption is reversible with a key. Hashing is designed to be one-way. Encrypt data that must be recovered; hash passwords with a password-hashing algorithm such as Argon2id. Do not store passwords with reversible AES encryption or Base64 encoding.</p>
+    <h2>8. Passwords, Digital Signatures, and TLS</h2>
+    <ul><li>Use Argon2id for password hashing and verify hashes rather than decrypting passwords.</li><li>Use digital signatures to prove authenticity and integrity; signatures are not the same as encryption.</li><li>Use TLS with certificate validation to protect data transmitted between mobile apps, APIs, databases, and services.</li></ul>
+    <h2>9. Application and Cloud Encryption</h2>
+    <p>Protect mobile credentials with iOS Keychain and Android Keystore-backed storage. Review MongoDB Atlas encryption, S3 server-side encryption, HTTPS/TLS settings, and least-privilege access to decryption operations. Never log plaintext secrets.</p>
+    <h2>10. Envelope Encryption with AWS KMS</h2>
+    <ol><li>Generate a data encryption key.</li><li>Encrypt application data with the plaintext data key.</li><li>Protect the data key with an AWS KMS key.</li><li>Store the ciphertext and encrypted data key.</li><li>Decrypt the data key only when authorized.</li><li>Keep the plaintext data key in memory only as long as necessary.</li></ol>
+    <h2>11. Encryption Key Rotation</h2>
+    <p>Keys need a defined lifecycle: create, activate, rotate, retain for existing data, re-encrypt or migrate data when required, and retire safely. Rotating KMS backing key material is not automatically the same as re-encrypting every existing ciphertext. Never delete an old key until all dependent data and recovery procedures have been verified.</p>
+    <h2>12. Common Encryption Mistakes</h2>
+    <table><thead><tr><th>Mistake</th><th>Better approach</th></tr></thead><tbody><tr><td>Hardcoded keys</td><td>Managed secrets and KMS</td></tr><tr><td>Reusing AES-GCM IVs</td><td>Unique IV per encryption</td></tr><tr><td>Base64 treated as encryption</td><td>Use real authenticated encryption</td></tr><tr><td>Reversible password storage</td><td>Argon2id password hashing</td></tr><tr><td>Disabled TLS validation</td><td>Validate certificates</td></tr><tr><td>Plaintext secrets in logs</td><td>Redaction and secret-safe logging</td></tr><tr><td>No rotation plan</td><td>Key lifecycle management</td></tr><tr><td>Custom cryptography</td><td>Established reviewed libraries</td></tr></tbody></table>
+    <h2>13. Production Encryption Checklist</h2>
+    <ul><li>Sensitive data requiring encryption is identified and classified.</li><li>Encryption in transit, at rest, and at application level is reviewed.</li><li>Authenticated encryption, secure random keys, and unique nonces are used.</li><li>Secrets are stored in approved secret-management systems, not source code.</li><li>AWS KMS, Secrets Manager, MongoDB, S3, mobile secure storage, and IAM permissions are reviewed.</li><li>Key versioning, rotation, backup, recovery, and retirement procedures are documented.</li><li>Tests cover corrupted ciphertext, invalid tags, key access, and decryption failures.</li><li>Plaintext secrets are excluded from logs and error messages.</li></ul>
+    <h2>14. Learning Roadmap</h2>
+    <p>Study encryption fundamentals, symmetric and asymmetric cryptography, AES-256-GCM, hybrid encryption, hashing, password security, TLS/HTTPS, Node.js crypto, React Native secure storage, MongoDB encryption, AWS KMS, envelope encryption, key rotation, digital signatures, security testing, and production architecture.</p>
+    <h2>Key Takeaway</h2>
+    <p>Encryption protects sensitive information only when strong algorithms, correct implementation, secure key management, authenticated encryption, and proper access controls are used together.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

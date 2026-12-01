@@ -14,8 +14,30 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>OWASP Top 10</h1>
+  <main class="main prose os-guide">
+    <h1>OWASP Top 10 — Complete Developer Guide</h1>
+    <p>The OWASP Top 10 is an awareness and risk-prioritization guide for common, high-impact web application security risks. Use it to guide design, implementation, testing, monitoring, and remediation.</p>
+    <h2>1. Why OWASP Top 10 Matters</h2>
+    <p>Security is an application responsibility, not only an infrastructure concern. The list helps teams identify abuse paths, establish secure defaults, prioritize controls, and communicate risk across developers, reviewers, and operations.</p>
+    <h2>2. OWASP Top 10 — 2025 Edition</h2>
+    <table><thead><tr><th>Risk</th><th>Primary concern</th></tr></thead><tbody><tr><td>A01 Broken Access Control</td><td>Users can access or modify resources beyond their permissions</td></tr><tr><td>A02 Security Misconfiguration</td><td>Unsafe defaults, exposed services, or missing hardening</td></tr><tr><td>A03 Software Supply Chain Failures</td><td>Vulnerable, compromised, or untrusted dependencies and build systems</td></tr><tr><td>A04 Cryptographic Failures</td><td>Weak, missing, or incorrectly applied protection of sensitive data</td></tr><tr><td>A05 Injection</td><td>Untrusted input changes commands, queries, or interpreter behavior</td></tr><tr><td>A06 Insecure Design</td><td>Security controls are absent from requirements or architecture</td></tr><tr><td>A07 Authentication Failures</td><td>Weak identity, session, credential, or recovery controls</td></tr><tr><td>A08 Software or Data Integrity Failures</td><td>Untrusted updates, artifacts, deserialization, or pipelines</td></tr><tr><td>A09 Logging and Alerting Failures</td><td>Security events are missing, unclear, or not acted upon</td></tr><tr><td>A10 Mishandling of Exceptional Conditions</td><td>Errors and failures create unsafe or inconsistent behavior</td></tr></tbody></table>
+    <h2>3. Understanding the Risks</h2>
+    <p>Broken access control requires server-side authorization on every protected resource. Misconfiguration requires secure defaults and hardened environments. Supply-chain risk requires dependency, secret, artifact, and build-pipeline controls. Cryptographic failures require modern TLS, protected keys, and appropriate encryption.</p>
+    <p>Injection requires parameterized queries, safe APIs, validation, and output encoding. Insecure design requires threat modeling and abuse-case review. Authentication failures require strong sessions, MFA where appropriate, rate limits, and safe recovery. Integrity failures require signed and verified artifacts. Logging failures require useful, protected audit trails. Exceptional conditions require safe transactions, timeouts, and failure handling.</p>
+    <h2>4. Node.js Production Security Example</h2>
+    <ul><li>Authenticate requests and authorize the resource owner or permitted role.</li><li>Validate body, query, path, headers, and file inputs with explicit schemas.</li><li>Use parameterized database queries and safe driver APIs.</li><li>Set secure headers, CORS rules, cookie flags, and request limits.</li><li>Keep secrets in a secret manager or protected environment, never source code.</li><li>Return safe errors without stack traces, tokens, queries, or personal data.</li><li>Apply rate limits, timeouts, idempotency, and audit logging to sensitive operations.</li></ul>
+    <h2>5. Security Testing in CI/CD</h2>
+    <p>Run unit and integration tests, static analysis, dependency audits, secret scanning, container scanning, API security tests, and infrastructure checks. Block release on critical findings and document accepted residual risk.</p>
+    <h2>6. Practical Security Review</h2>
+    <table><thead><tr><th>Review area</th><th>Questions</th></tr></thead><tbody><tr><td>Identity</td><td>Who is the caller and how is the session protected?</td></tr><tr><td>Authorization</td><td>Can the caller access only permitted records and actions?</td></tr><tr><td>Input</td><td>Are types, sizes, formats, and dangerous values validated?</td></tr><tr><td>Data</td><td>Are secrets and sensitive records encrypted and minimized?</td></tr><tr><td>Dependencies</td><td>Are packages, images, and build artifacts trusted and current?</td></tr><tr><td>Operations</td><td>Are logs, alerts, backups, and incident procedures useful?</td></tr></tbody></table>
+    <h2>7. Security Incident Response</h2>
+    <ol><li>Detect and preserve relevant evidence.</li><li>Contain affected accounts, endpoints, data, or deployments.</li><li>Assess scope, impact, and exploitability.</li><li>Eradicate the cause and rotate exposed credentials.</li><li>Recover with verified code and data.</li><li>Document lessons, add regression tests, and improve controls.</li></ol>
+    <h2>8. Production OWASP Checklist</h2>
+    <ul><li>Threat modeling and abuse cases are part of design review.</li><li>Authentication, authorization, input validation, and output encoding are tested.</li><li>Secrets, keys, sensitive data, sessions, and cookies are protected.</li><li>Dependencies, containers, CI/CD, and artifacts are scanned.</li><li>Errors fail safely and transactions remain consistent.</li><li>Security events are logged, monitored, alerted, and retained appropriately.</li><li>Penetration tests, incident runbooks, backups, and recovery are maintained.</li></ul>
+    <h2>9. Learning Roadmap</h2>
+    <p>Learn HTTP and browser security, authentication, authorization, input validation, injection prevention, cryptography, secure design, dependency security, secure CI/CD, logging, threat modeling, testing, incident response, and cloud security.</p>
+    <h2>Key Takeaway</h2>
+    <p>OWASP Top 10 is a practical security baseline. Apply it through threat modeling, secure coding, automated testing, runtime monitoring, least privilege, and continuous remediation.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

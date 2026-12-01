@@ -14,8 +14,41 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>OAuth 2.0</h1>
+  <main class="main prose os-guide">
+    <h1>OAuth 2.0 — Complete Developer Guide</h1>
+    <p>OAuth 2.0 is an authorization framework that lets an application obtain limited access to resources on behalf of a user without handling the user’s password.</p>
+    <h2>1. OAuth 2.0 Production Architecture</h2>
+    <p>Resource owner → client application → authorization server → access token → resource server. The client requests only defined scopes, the authorization server authenticates and obtains consent, and the API validates the token before serving a protected resource.</p>
+    <h2>2. OAuth 2.0 Roles</h2>
+    <table><thead><tr><th>Role</th><th>Responsibility</th></tr></thead><tbody><tr><td>Resource owner</td><td>Controls the protected resource</td></tr><tr><td>Client</td><td>Requests access on behalf of the owner</td></tr><tr><td>Authorization server</td><td>Authenticates, obtains consent, and issues tokens</td></tr><tr><td>Resource server</td><td>Validates tokens and serves protected APIs</td></tr></tbody></table>
+    <h2>3. OAuth 2.0 vs OpenID Connect</h2>
+    <p>OAuth 2.0 provides delegated authorization. OpenID Connect adds authentication and identity information, including an ID token and user claims. Use OIDC when the application needs to sign a user in.</p>
+    <h2>4. Scopes and Consent</h2>
+    <p>Scopes express the minimum permission required, such as <code>profile</code>, <code>read:movies</code>, or <code>write:collections</code>. APIs must enforce scopes and resource ownership server-side; consent does not replace authorization policy.</p>
+    <h2>5. Authorization Code with PKCE</h2>
+    <ol><li>The mobile or web client creates a random code verifier and challenge.</li><li>The client sends the user to the authorization endpoint.</li><li>The authorization server authenticates and asks for consent.</li><li>The client receives a short-lived authorization code.</li><li>The client exchanges the code and verifier for tokens.</li><li>The API validates the access token and scopes.</li></ol>
+    <h2>6. Grant Types</h2>
+    <table><thead><tr><th>Grant</th><th>Use</th></tr></thead><tbody><tr><td>Authorization Code + PKCE</td><td>Recommended for mobile, SPA, and user-facing apps</td></tr><tr><td>Client Credentials</td><td>Service-to-service access without a user</td></tr><tr><td>Device Authorization</td><td>Devices with limited input or browser capability</td></tr><tr><td>Refresh Token</td><td>Obtains new access tokens without repeating login</td></tr><tr><td>Implicit</td><td>Legacy flow; avoid for modern applications</td></tr><tr><td>Resource Owner Password</td><td>Legacy flow; do not use for new systems</td></tr></tbody></table>
+    <h2>7. React Native Bare CLI</h2>
+    <p>Use the system browser or an approved authentication session for Authorization Code + PKCE. Register a public client, never embed a client secret in the mobile bundle, validate the redirect URI, and store tokens in platform-secure storage.</p>
+    <h2>8. Node.js Backend</h2>
+    <ul><li>Validate issuer, audience, signature, expiry, nonce where applicable, and scopes.</li><li>Authorize the requested user, tenant, object, and operation.</li><li>Use HTTPS, short-lived access tokens, and safe refresh-token rotation.</li><li>Return safe errors and never log raw tokens.</li><li>Revoke sessions and rotate credentials after compromise.</li></ul>
+    <h2>9. Access Tokens vs Refresh Tokens</h2>
+    <p>Access tokens are short-lived credentials sent to APIs. Refresh tokens are longer-lived credentials used to obtain new access tokens and must be stored and rotated more carefully. Revoke refresh-token families when reuse or compromise is detected.</p>
+    <h2>10. OAuth 2.0 Security Best Practices</h2>
+    <ul><li>Use Authorization Code with PKCE for public clients.</li><li>Use exact redirect URI allow-lists and state protection.</li><li>Use TLS, secure storage, token expiry, rotation, and revocation.</li><li>Request narrow scopes and validate them at the API.</li><li>Protect against code injection, token leakage, replay, and CSRF.</li><li>Do not put client secrets in mobile apps or browser code.</li></ul>
+    <h2>11. OAuth 2.0 vs API Keys vs JWT</h2>
+    <p>API keys identify an application or integration but usually provide weaker user delegation. JWT is a token format, not an authorization framework. OAuth defines delegated authorization and token flows; JWT may be used as one access-token format.</p>
+    <h2>12. OAuth 2.0 with AWS</h2>
+    <p>Use a managed identity provider or Cognito where appropriate, protect APIs with an authorizer or gateway, apply scopes and claims, store secrets in Secrets Manager, monitor with CloudWatch and CloudTrail, and keep resource authorization in the application.</p>
+    <h2>13. Common OAuth 2.0 Mistakes</h2>
+    <ul><li>Using implicit or password grants for new applications.</li><li>Skipping PKCE or accepting arbitrary redirect URIs.</li><li>Trusting a valid token without checking audience, issuer, scopes, or ownership.</li><li>Storing tokens in insecure browser or mobile storage.</li><li>Using long-lived access tokens without revocation.</li><li>Logging authorization codes, access tokens, or refresh tokens.</li></ul>
+    <h2>14. Production OAuth 2.0 Checklist</h2>
+    <ul><li>Client type, redirect URIs, scopes, issuer, audience, and token lifetimes are documented.</li><li>Authorization Code + PKCE is used for public user clients.</li><li>Access-token validation and object-level authorization are tested.</li><li>Refresh rotation, revocation, replay detection, and recovery are implemented.</li><li>TLS, secure storage, secret management, logging, monitoring, and alerts are configured.</li><li>Threat modeling, dependency scanning, abuse testing, and incident runbooks are maintained.</li></ul>
+    <h2>15. Learning Roadmap</h2>
+    <p>Learn OAuth roles, scopes, consent, Authorization Code + PKCE, OIDC, tokens, refresh rotation, API authorization, mobile security, Node.js integration, Cognito, threat modeling, testing, and incident response.</p>
+    <h2>Key Takeaway</h2>
+    <p>OAuth 2.0 delegates limited access without sharing passwords. Use PKCE, narrow scopes, secure token handling, strict validation, and server-side authorization for production systems.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

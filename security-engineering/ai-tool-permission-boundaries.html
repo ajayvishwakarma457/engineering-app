@@ -14,8 +14,62 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>AI Tool Permission Boundaries</h1>
+  <main class="main prose os-guide">
+    <h1>AI Tool Permission Boundaries — Complete Developer Guide</h1>
+    <p>AI tool permission boundaries define which tools an agent can access, which operations it can perform, which data it can use, and when human approval is required. An LLM may request an action, but it must never grant itself permission to execute that action.</p>
+    <h2>1. Production Architecture</h2>
+    <p>A secure flow is: authenticated user, Node.js AI API, agent/LLM, proposed tool call, schema validation, independent permission engine, optional human approval, and a tool executor. The executor performs only an authorized operation and records an audit event.</p>
+    <h2>2. Why Permission Boundaries Matter</h2>
+    <table><thead><tr><th>Tool</th><th>Allowed</th><th>Restricted</th></tr></thead><tbody><tr><td>MongoDB</td><td>Read authorized movie records</td><td>Delete production data</td></tr><tr><td>Gmail</td><td>Summarize authorized emails</td><td>Send without approval</td></tr><tr><td>GitHub</td><td>Read repository files</td><td>Merge or push unauthorized changes</td></tr><tr><td>AWS</td><td>Read CloudWatch metrics</td><td>Delete ECS services</td></tr><tr><td>Google Drive</td><td>Search permitted documents</td><td>Share confidential files externally</td></tr><tr><td>HTTP</td><td>Call approved APIs</td><td>Send private data to arbitrary URLs</td></tr></tbody></table>
+    <p>Give an agent only the tools and permissions required for its current task.</p>
+    <h2>3. Authentication vs Authorization vs Approval</h2>
+    <table><thead><tr><th>Control</th><th>Question</th><th>Example</th></tr></thead><tbody><tr><td>Authentication</td><td>Who is requesting?</td><td>Verified user session</td></tr><tr><td>Authorization</td><td>Is it permitted?</td><td><code>movie:delete</code> permission</td></tr><tr><td>Approval</td><td>Was it explicitly confirmed?</td><td>User approves exact deletion</td></tr><tr><td>Validation</td><td>Are arguments acceptable?</td><td>Valid movie ID</td></tr><tr><td>Audit</td><td>What occurred?</td><td>Logged deletion event</td></tr></tbody></table>
+    <p>Approval is not a substitute for authorization. The backend must verify permission even after approval.</p>
+    <h2>4. Tool Permission Simulator</h2>
+    <p>A policy simulator can evaluate the authenticated role, proposed action, tenant ownership, approval, and whether the request originated from injected document instructions. Production approvals must be bound to the exact operation, resource, parameters, identity, and expiration.</p>
+    <h2>5. Least Privilege for AI Agents</h2>
+    <p>Grant the minimum capability required for the task. Capability-based access gives the agent a narrowly scoped operation rather than unrestricted access to a broad service. An assistant summarizing sales should receive read-only reporting access, not administrator credentials.</p>
+    <h2>6. Read, Write, and Destructive Tools</h2>
+    <table><thead><tr><th>Level</th><th>Example</th><th>Control</th></tr></thead><tbody><tr><td>Read</td><td>Retrieve a movie title</td><td>Authorization</td></tr><tr><td>Create</td><td>Add a movie record</td><td>Authorization and validation</td></tr><tr><td>Update</td><td>Edit a description</td><td>Authorization and audit</td></tr><tr><td>Delete</td><td>Remove a movie</td><td>Authorization and explicit approval</td></tr><tr><td>Export / send</td><td>Download or email records</td><td>Strict data controls and approval</td></tr><tr><td>Infrastructure</td><td>Modify IAM roles</td><td>Highly restricted workflow</td></tr></tbody></table>
+    <h2>7. Secure Tool Execution</h2>
+    <pre><code>async function executeTool(toolCall, context) {
+  const tool = registry.get(toolCall.name);
+  if (!tool) throw new Error("Unknown tool");
+  const args = tool.schema.parse(toolCall.arguments);
+  await policy.authorize({ tool: tool.name, args, context });
+  return tool.execute(args, context);
+}</code></pre>
+    <p>Do not dispatch arbitrary tool names or arguments from model output. Validate schemas, enforce tenant and resource ownership, check permissions outside the LLM, require approval for sensitive actions, and audit the decision.</p>
+    <h2>8. Tool Argument Validation</h2>
+    <p>Validate types, ranges, allowed fields, resource identifiers, destinations, and maximum result sizes. Reject unknown fields and prevent path traversal, arbitrary URLs, mass assignment, and unrestricted database filters.</p>
+    <h2>9. Tenant and Resource Authorization</h2>
+    <p>Every tool query must include the authenticated tenant and resource-level authorization. A tool must not accept a tenant ID or user ID from untrusted model arguments without comparing it with trusted request context.</p>
+    <h2>10. MCP Tool Security</h2>
+    <p>Review MCP servers and tools before connecting them. Register approved tools, restrict scopes, treat tool descriptions and responses as untrusted input, constrain network destinations, and prevent tool output from granting new permissions.</p>
+    <h2>11. Preventing Data Exfiltration</h2>
+    <ul><li>Separate read, export, external-send, edit, and delete capabilities.</li><li>Minimize sensitive fields in tool results.</li><li>Allow only approved HTTP destinations and block arbitrary egress.</li><li>Require explicit approval for confidential exports and external transmission.</li><li>Apply rate limits, size limits, idempotency, and duplicate-execution controls.</li></ul>
+    <h2>12. AWS IAM for AI Agents</h2>
+    <p>Use a scoped workload role rather than broad credentials.</p>
+    <pre><code>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["s3:GetObject"],
+    "Resource": ["arn:aws:s3:::moviu-ai-documents/public/*"]
+  }]
+}</code></pre>
+    <p>Use separate workload identities for agents with different responsibilities and never give an agent IAM administration unless a separately controlled workflow requires it.</p>
+    <h2>13. Human-in-the-Loop Approval</h2>
+    <p>Pause sensitive tool calls until an authorized person approves the exact action. The approval record should include the tool, operation, target, parameters, approving identity, expiration, and single-use status. Approval must be checked again at execution time.</p>
+    <h2>14. Tool Permission Audit Logging</h2>
+    <table><thead><tr><th>Field</th><th>Example</th></tr></thead><tbody><tr><td>Request ID</td><td><code>req_123</code></td></tr><tr><td>User / agent</td><td>Authenticated principal and agent instance</td></tr><tr><td>Tool / resource</td><td><code>movie.delete</code> and movie ID</td></tr><tr><td>Decision</td><td>Allowed or denied</td></tr><tr><td>Approval</td><td>Approval reference</td></tr><tr><td>Outcome</td><td>Success or failure</td></tr></tbody></table>
+    <p>Avoid raw credentials, private documents, and unnecessary sensitive arguments in logs.</p>
+    <h2>15. Production Security Checklist</h2>
+    <ul><li>All tools are registered in an approved registry.</li><li>Tool access is scoped to authenticated users and tenants.</li><li>Arguments are strictly validated and resources are authorized.</li><li>Read-only tools are preferred by default.</li><li>Destructive, external-send, and privileged tools require appropriate approval.</li><li>Approvals are exact, expiring, single-use, and independently verified.</li><li>The executor enforces policy outside the LLM.</li><li>MCP servers, network egress, tool responses, AWS roles, and sensitive data are restricted.</li><li>Tool decisions and outcomes are audited with redaction.</li></ul>
+    <h2>16. Learning Roadmap</h2>
+    <p>Study tool permissions, least privilege, authentication, authorization, capability security, read-only design, write/delete controls, argument validation, tenant isolation, resource authorization, MCP, prompt injection defense, approvals, external HTTP security, exfiltration prevention, AWS IAM, audit logging, adversarial testing, and production architecture.</p>
+    <h2>Key Takeaway</h2>
+    <p>AI agents can propose actions but cannot authorize themselves. Every sensitive tool execution must pass through trusted authentication, authorization, validation, scoped approval, and audit controls.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

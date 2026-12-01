@@ -14,8 +14,60 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Dependency Scanning</h1>
+  <main class="main prose os-guide">
+    <h1>Dependency Scanning — Complete Developer Guide</h1>
+    <p>Dependency scanning checks third-party libraries and packages for known vulnerabilities, outdated versions, and supply-chain risks. It helps identify problems in direct and transitive dependencies before deployment.</p>
+    <h2>1. How Dependency Scanning Works</h2>
+    <p>A scanner compares package manifests, lockfiles, container layers, or SBOMs against vulnerability advisories such as CVEs and GitHub Security Advisories. An outdated package is not automatically vulnerable, and a package with a CVE is not automatically exploitable; reachability and exposure matter.</p>
+    <h2>2. Types of Dependency Scanning</h2>
+    <table><thead><tr><th>Type</th><th>Purpose</th><th>Examples</th></tr></thead><tbody><tr><td>SCA</td><td>Detect vulnerable third-party components</td><td>Snyk, Mend</td></tr><tr><td>Package audit</td><td>Check package vulnerabilities</td><td><code>npm audit</code></td></tr><tr><td>Update monitoring</td><td>Detect vulnerable or outdated versions</td><td>Dependabot</td></tr><tr><td>Container scanning</td><td>Inspect Docker packages and OS layers</td><td>Trivy</td></tr><tr><td>SBOM scanning</td><td>Analyze a software inventory</td><td>Grype</td></tr><tr><td>License scanning</td><td>Identify license obligations</td><td>SCA tools</td></tr></tbody></table>
+    <p>Secret scanning is related supply-chain security but is a separate control from dependency vulnerability scanning.</p>
+    <h2>3. Direct vs Transitive Dependencies</h2>
+    <p>Direct dependencies are packages declared by the application, such as Express, Mongoose, or Axios. Transitive dependencies are installed through those packages. A vulnerability can exist several levels deep even when the application never imports that package directly.</p>
+    <h2>4. Dependency Scanning with npm</h2>
+    <pre><code>npm audit
+npm audit --json
+npm audit --omit=dev
+npm audit fix --dry-run
+npm audit fix</code></pre>
+    <p>Review changes and run tests before deployment. Do not automatically run <code>npm audit fix --force</code> in production workflows because it can introduce breaking upgrades. Development dependencies still matter because build tools and CI/CD environments can be attacked.</p>
+    <h2>5. Vulnerability Triage</h2>
+    <p>Prioritize findings using severity, application exposure, whether vulnerable functionality is reachable, exploit activity, asset criticality, data sensitivity, fix availability, and compensating controls. A critical development-only issue may be less urgent than an actively exploited high-severity issue reachable through a public API.</p>
+    <h2>6. GitHub Dependabot</h2>
+    <pre><code>version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"</code></pre>
+    <p>For monorepos, configure each package directory. Dependabot alerts and update pull requests depend on repository and organization settings.</p>
+    <h2>7. CI/CD Dependency Scanning</h2>
+    <p>Run package audits and SCA checks on pull requests and builds, scan Docker images before publishing, and use explicit policy gates for critical findings. Blocking a release requires an implemented policy; enabling a scanner alone does not block deployment.</p>
+    <h2>8. Docker Image Scanning</h2>
+    <p>Scan base images, operating-system packages, application dependencies, and the exact image digest intended for deployment. Do not rely only on a mutable tag such as <code>latest</code>. Amazon ECR scanning, Amazon Inspector, and Trivy can support this workflow.</p>
+    <h2>9. React Native Dependency Scanning</h2>
+    <table><thead><tr><th>Layer</th><th>Examples</th><th>Review</th></tr></thead><tbody><tr><td>JavaScript</td><td>npm packages</td><td>npm audit / SCA</td></tr><tr><td>Android</td><td>Gradle and Maven</td><td>Native dependency analysis</td></tr><tr><td>iOS</td><td>CocoaPods</td><td>Native dependency analysis</td></tr><tr><td>Native SDKs</td><td>Camera, analytics, payment SDKs</td><td>Vendor advisories and SCA</td></tr><tr><td>CI/CD</td><td>GitHub Actions</td><td>Pin and monitor actions</td></tr></tbody></table>
+    <p>Running <code>npm audit</code> alone does not cover Android Gradle and iOS CocoaPods dependencies.</p>
+    <h2>10. Software Bill of Materials</h2>
+    <p>An SBOM is a structured inventory of software components. Common formats include CycloneDX and SPDX.</p>
+    <pre><code>syft my-node-api:latest -o cyclonedx-json &gt; sbom.json</code></pre>
+    <p>An SBOM supports release inventory, newly disclosed vulnerability investigation, and compliance workflows. It is an inventory, not proof that software is secure.</p>
+    <h2>11. AWS Supply-Chain Scanning</h2>
+    <p>A typical flow uses GitHub Actions to build and scan an image, publishes it to Amazon ECR, applies a security policy gate, and deploys only an approved immutable artifact to ECS Fargate. Amazon Inspector and ECR image scanning can provide additional findings.</p>
+    <h2>12. Vulnerability Prioritization</h2>
+    <table><thead><tr><th>Factor</th><th>Why it matters</th></tr></thead><tbody><tr><td>CVSS</td><td>Technical severity</td></tr><tr><td>EPSS / CISA KEV</td><td>Likelihood or evidence of exploitation</td></tr><tr><td>Reachability</td><td>Whether vulnerable code can be invoked</td></tr><tr><td>Internet exposure</td><td>Potential attack surface</td></tr><tr><td>Data sensitivity</td><td>Business impact</td></tr><tr><td>Fix availability</td><td>Remediation options</td></tr><tr><td>Runtime vs development use</td><td>Exposure context</td></tr></tbody></table>
+    <h2>13. Common Dependency Security Mistakes</h2>
+    <ul><li>Scanning only before release instead of PRs, builds, and deployed artifacts.</li><li>Ignoring transitive or native dependencies.</li><li>Forcing major upgrades without compatibility review.</li><li>Ignoring build-tool and CI/CD supply-chain exposure.</li><li>Trusting package popularity without reviewing provenance and maintainers.</li><li>Using unpinned dependencies or mutable container tags.</li><li>Ignoring vulnerabilities without documenting mitigation and ownership.</li><li>Treating every CVE equally or never rescanning deployed software.</li></ul>
+    <h2>14. Dependency Scanning Security Checklist</h2>
+    <ul><li>Package lockfiles are committed and reproducible installs are used.</li><li>npm audit, Dependabot or equivalent, and native dependency scans run in CI.</li><li>Direct, transitive, Android, iOS, GitHub Actions, and Docker dependencies are reviewed.</li><li>SBOMs are generated for releases.</li><li>Critical findings block release according to explicit policy.</li><li>Exceptions are documented with owners, expiration, and compensating controls.</li><li>Production artifacts are rescanned regularly.</li><li>Dependency updates are tested; secrets and licenses are scanned separately.</li></ul>
+    <h2>15. Learning Roadmap</h2>
+    <p>Study SCA, direct and transitive dependencies, npm audit, CVE/CVSS, EPSS, CISA KEV, Dependabot, native React Native dependencies, Docker scanning, Trivy, Grype, SBOM formats, ECR, Inspector, GitHub Actions security, CI/CD gates, remediation, and production supply-chain security.</p>
+    <h2>Key Takeaway</h2>
+    <p>Dependency scanning identifies known risks in third-party software, but production security requires continuous monitoring, risk-based prioritization, tested updates, and secure build pipelines.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

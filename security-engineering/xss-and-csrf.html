@@ -14,8 +14,66 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>XSS and CSRF</h1>
+  <main class="main prose os-guide">
+    <h1>XSS and CSRF — Complete Developer Guide</h1>
+    <p>Cross-Site Scripting (XSS) causes malicious JavaScript to execute in another user’s browser under a trusted origin. Cross-Site Request Forgery (CSRF) tricks an authenticated browser into sending an unwanted request. XSS injects code into a trusted page; CSRF abuses automatically attached credentials.</p>
+    <h2>1. XSS vs CSRF</h2>
+    <table><thead><tr><th>Feature</th><th>XSS</th><th>CSRF</th></tr></thead><tbody><tr><td>Main target</td><td>Browser execution context</td><td>Authenticated browser requests</td></tr><tr><td>Exploits</td><td>Unsafe untrusted content handling</td><td>Automatic credential submission</td></tr><tr><td>Common result</td><td>Data theft or unauthorized actions</td><td>Unauthorized state changes</td></tr><tr><td>Primary defense</td><td>Context-aware encoding</td><td>CSRF tokens and origin checks</td></tr><tr><td>Additional defense</td><td>Sanitization and CSP</td><td>SameSite cookies</td></tr></tbody></table>
+    <h2>2. XSS Types</h2>
+    <ul><li><strong>Stored XSS:</strong> malicious content is stored and displayed later, such as a user comment.</li><li><strong>Reflected XSS:</strong> malicious input is immediately returned in a response, such as search results.</li><li><strong>DOM-based XSS:</strong> client-side code sends untrusted input to dangerous browser APIs.</li></ul>
+    <h2>3. Stored XSS in React</h2>
+    <pre><code>// Unsafe: interprets user content as HTML
+&lt;div dangerouslySetInnerHTML={{ __html: review }} /&gt;
+
+// Safer: React renders the value as text
+&lt;p&gt;{review}&lt;/p&gt;</code></pre>
+    <p>React escapes text values by default. If rich HTML is genuinely required, sanitize it with a maintained sanitizer configured for an explicit set of elements and attributes.</p>
+    <h2>4. Reflected XSS</h2>
+    <pre><code>// Unsafe HTML interpolation
+app.get("/search", (req, res) =&gt; {
+  res.send(`&lt;h1&gt;Results for ${req.query.q}&lt;/h1&gt;`);
+});
+
+// Safer response shape
+app.get("/search", (req, res) =&gt; {
+  const query = typeof req.query.q === "string" ? req.query.q : "";
+  res.json({ query });
+});</code></pre>
+    <h2>5. DOM-Based XSS</h2>
+    <pre><code>// Unsafe
+element.innerHTML = query;
+
+// Safe text rendering
+element.textContent = query ?? "";</code></pre>
+    <p>Audit <code>innerHTML</code>, URL-derived values, HTML renderers, templates, and any use of <code>dangerouslySetInnerHTML</code>.</p>
+    <h2>6. Content Security Policy</h2>
+    <p>CSP adds browser defense in depth by restricting script and resource origins.</p>
+    <pre><code>Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'</code></pre>
+    <p>CSP does not replace output encoding or sanitization. Nonce- or hash-based strict policies can provide stronger script restrictions when compatible with the frontend architecture.</p>
+    <h2>7. CSRF — How It Works</h2>
+    <p>When a user is signed in with a session cookie, an attacker-controlled site may attempt a state-changing request to the trusted site. Exploitability depends on cookie SameSite settings, browser behavior, request format, and server validation.</p>
+    <h2>8. CSRF Protection Techniques</h2>
+    <table><thead><tr><th>Protection</th><th>Purpose</th></tr></thead><tbody><tr><td>Session-bound CSRF token</td><td>Validates the request came from the authorized workflow</td></tr><tr><td>SameSite cookies</td><td>Restrict cross-site cookie submission</td></tr><tr><td>Origin validation</td><td>Checks the request source</td></tr><tr><td>Fetch Metadata</td><td>Adds browser context signals</td></tr><tr><td>Safe HTTP semantics</td><td>Prevents GET requests from changing state</td></tr></tbody></table>
+    <h2>9. CSRF Middleware Example</h2>
+    <pre><code>function requireCsrf(req, res, next) {
+  const suppliedToken = req.get("X-CSRF-Token");
+  if (!suppliedToken || !verifyCsrfToken(req.session, suppliedToken)) {
+    return res.status(403).json({ error: "Invalid CSRF token" });
+  }
+  next();
+}</code></pre>
+    <p>Use a maintained CSRF solution and session-bound tokens. Do not invent a custom token protocol. CORS alone is not a complete CSRF defense.</p>
+    <h2>10. React Native Bare CLI</h2>
+    <p>Traditional browser DOM XSS and cookie-based CSRF are less directly applicable to native views, but WebViews, unsafe HTML rendering, token theft, malicious deep links, and web-based login flows remain relevant.</p>
+    <ul><li>Avoid injecting untrusted content into WebViews.</li><li>Use secure token storage and validate deep-link parameters.</li><li>Never rely on the mobile client to enforce authorization.</li><li>Protect browser and WebView login flows against CSRF and OAuth redirect attacks.</li><li>Bearer tokens explicitly attached to native API requests are not automatically vulnerable to traditional cookie-based CSRF.</li></ul>
+    <h2>11. Production Web Security Architecture</h2>
+    <p>Combine React/Next.js, HTTPS/TLS, AWS WAF where appropriate, an ALB, Node.js/Express, authentication and authorization, CSRF protection for cookie sessions, safe rendering, HTML sanitization, CSP, WebView review, security logging, and monitoring.</p>
+    <h2>12. XSS / CSRF Security Checklist</h2>
+    <ul><li>React user content is rendered as text by default.</li><li><code>dangerouslySetInnerHTML</code> and <code>innerHTML</code> usage is reviewed.</li><li>Required rich HTML is sanitized with an allowlist.</li><li>CSP is configured for the web frontend.</li><li>Sensitive cookies use HttpOnly, Secure, and an appropriate SameSite policy.</li><li>Cookie-authenticated state changes require session-bound CSRF protection.</li><li>Origin or Fetch Metadata checks are implemented where appropriate.</li><li>GET requests do not change application state.</li><li>WebViews, OAuth state, deep links, and automated XSS/CSRF regression tests are reviewed.</li><li>Tokens and secrets are excluded from logs.</li></ul>
+    <h2>13. Learning Roadmap</h2>
+    <p>Study XSS fundamentals, stored/reflected/DOM XSS, React output encoding, sanitization, CSP, CSRF, cookies, SameSite, CSRF tokens, Origin and Fetch Metadata, OAuth state validation, React Native WebViews, automated testing, AWS WAF, and production web security architecture.</p>
+    <h2>Key Takeaway</h2>
+    <p>Prevent XSS by safely handling untrusted browser content. Prevent CSRF by ensuring authenticated browser requests cannot be forged through cross-site interactions, especially when cookies are used for sessions.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

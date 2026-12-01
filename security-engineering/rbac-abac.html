@@ -14,8 +14,66 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>RBAC / ABAC</h1>
+  <main class="main prose os-guide">
+    <h1>RBAC / ABAC — Complete Developer Guide</h1>
+    <p>Role-Based Access Control (RBAC) grants permissions through roles such as Admin, Editor, and Viewer. Attribute-Based Access Control (ABAC) evaluates attributes such as ownership, organization, subscription, location, and time. Both models decide what an authenticated user is allowed to do.</p>
+    <h2>1. RBAC vs ABAC Architecture</h2>
+    <p><strong>RBAC:</strong> access is primarily determined by the permissions assigned to a user’s role.</p>
+    <p><strong>ABAC:</strong> access depends on the relationship between the user, resource, requested action, and environment.</p>
+    <h2>2. RBAC vs ABAC Comparison</h2>
+    <table><thead><tr><th>Feature</th><th>RBAC</th><th>ABAC</th></tr></thead><tbody><tr><td>Decision basis</td><td>User role</td><td>Attributes and policies</td></tr><tr><td>Example</td><td>Admin can delete movies</td><td>Editor can edit movies they own</td></tr><tr><td>Complexity</td><td>Low to medium</td><td>Medium to high</td></tr><tr><td>Best for</td><td>Admin panels and standard roles</td><td>Multi-tenant, context-aware access</td></tr><tr><td>Common risk</td><td>Role explosion</td><td>Policy complexity</td></tr></tbody></table>
+    <p>Use RBAC for broad permissions and ABAC for resource-specific restrictions. They work well together.</p>
+    <h2>3. Real-World Example — Moviu Application</h2>
+    <table><thead><tr><th>Role</th><th>View</th><th>Create</th><th>Edit</th><th>Delete</th><th>Manage users</th></tr></thead><tbody><tr><td>Admin</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Editor</td><td>Yes</td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>Viewer</td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>No</td></tr></tbody></table>
+    <p>RBAC allows an Editor to edit movies. ABAC can add the rule that an Editor may edit only a movie they own while it is still in draft status.</p>
+    <h2>4. RBAC Permission Simulator</h2>
+    <p>A permission simulator can evaluate a selected role against actions such as viewing, creating, editing, deleting movies, and managing users. For example, an Editor is granted permission to edit a movie but denied permission to delete one.</p>
+    <h2>5. RBAC Implementation with Node.js and TypeScript</h2>
+    <pre><code>type Role = "admin" | "editor" | "viewer";
+type Permission = "movies:read" | "movies:create" | "movies:update" | "movies:delete" | "users:manage";
+
+const rolePermissions: Record&lt;Role, Permission[]&gt; = {
+  admin: ["movies:read", "movies:create", "movies:update", "movies:delete", "users:manage"],
+  editor: ["movies:read", "movies:create", "movies:update"],
+  viewer: ["movies:read"]
+};
+
+function hasPermission(role: Role, permission: Permission): boolean {
+  return rolePermissions[role]?.includes(permission) ?? false;
+}</code></pre>
+    <p>Authorization middleware should run after trusted authentication, read the role from the validated session, and return <code>403 Forbidden</code> when permission is missing. Never accept a role directly from a client-controlled request body.</p>
+    <h2>6. ABAC — Four Types of Attributes</h2>
+    <table><thead><tr><th>Attribute</th><th>Examples</th></tr></thead><tbody><tr><td>Subject</td><td>User ID, department, subscription, organization</td></tr><tr><td>Resource</td><td>Movie owner, status, classification, tenant</td></tr><tr><td>Action</td><td>Read, create, update, delete</td></tr><tr><td>Environment</td><td>Current time, device trust, network context</td></tr></tbody></table>
+    <p>Example policy: allow a movie update only when the user is an Editor, owns the movie, the movie is in draft status, and both belong to the same tenant.</p>
+    <h2>7. ABAC Policy Simulator</h2>
+    <p>An ABAC policy evaluation lab can test role, ownership, organization membership, and movie status. All conditions must be satisfied before a movie update is allowed.</p>
+    <h2>8. ABAC Implementation in TypeScript</h2>
+    <pre><code>type User = { id: string; role: "admin" | "editor" | "viewer"; tenantId: string };
+type Movie = { id: string; ownerId: string; tenantId: string; status: "draft" | "published" };
+
+function canEditMovie(user: User, movie: Movie): boolean {
+  return user.role === "editor" &amp;&amp; user.id === movie.ownerId &amp;&amp;
+    user.tenantId === movie.tenantId &amp;&amp; movie.status === "draft";
+}</code></pre>
+    <p>Load the resource server-side, validate the update fields, and recheck authorization atomically when writing to prevent time-of-check/time-of-use races.</p>
+    <h2>9. Multi-Tenant Authorization</h2>
+    <p>Tenant isolation is critical in SaaS applications. Include the tenant constraint in database queries, for example <code>findOne({ _id: movieId, tenantId: req.user.tenantId })</code>. Never rely only on frontend filtering.</p>
+    <h2>10. RBAC / ABAC with JWT</h2>
+    <p>JWT claims may contain a role and tenant ID, but the backend must validate the signature, issuer, audience, expiration, and required claims. Roles can become stale, so sensitive operations should use short token lifetimes, session invalidation, or server-side permission lookups.</p>
+    <h2>11. AWS IAM — RBAC and ABAC</h2>
+    <p>AWS IAM supports role-based permissions and attribute-based policies. An IAM role can grant access to specific S3 objects, while tags such as <code>team=engineering</code> can be used in policy conditions. Tags never override explicit denies or other policy restrictions.</p>
+    <h2>12. Centralized Authorization Architecture</h2>
+    <p>Centralize policy decisions behind authorization middleware or a policy engine. Keep authentication, authorization, tenant checks, resource loading, and audit logging separate so every service applies the same rules.</p>
+    <h2>13. RBAC / ABAC Security Best Practices</h2>
+    <ul><li>Default to deny when a policy does not explicitly permit an action.</li><li>Enforce authorization on the backend for every protected resource.</li><li>Use least privilege, narrow permissions, and regular access reviews.</li><li>Prevent role explosion with permission-based policies.</li><li>Validate resource ownership and tenant boundaries server-side.</li><li>Protect policy changes with review, audit logs, and version control.</li><li>Test allow, deny, cross-tenant, stale-token, and race-condition cases.</li></ul>
+    <h2>14. Interactive Authorization Test</h2>
+    <p>Useful checks include: what is missing when an Editor can update every movie, which model assigns permissions through roles, whether authorization is enforced only in React Native, and what the safest default is when no policy explicitly permits an action.</p>
+    <h2>15. Production RBAC / ABAC Checklist</h2>
+    <ul><li>Roles, permissions, policies, attributes, and tenant boundaries are documented.</li><li>Authentication is completed before authorization.</li><li>Every API endpoint checks the requested action and resource.</li><li>Frontend controls are treated as usability features, not security boundaries.</li><li>JWT validation, policy changes, denials, and privileged actions are logged.</li><li>Cross-tenant access, privilege escalation, and fail-closed behavior are tested.</li></ul>
+    <h2>16. Learning Roadmap</h2>
+    <p>Learn authentication fundamentals, RBAC permissions, ABAC policies, JWT validation, tenant isolation, Node.js middleware, MongoDB query constraints, AWS IAM, policy engines, testing, auditing, and incident response.</p>
+    <h2>Key Takeaway</h2>
+    <p>RBAC answers “What can this role do?” ABAC answers “Can this user perform this action on this resource under these conditions?” Production systems commonly combine both, enforce them server-side, and fail closed.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -14,8 +14,69 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>AI Data Leakage Prevention</h1>
+  <main class="main prose os-guide">
+    <h1>AI Data Leakage Prevention — Complete Developer Guide</h1>
+    <p>AI data leakage prevention stops sensitive, confidential, or unauthorized information from being exposed through AI applications, LLMs, RAG systems, agents, prompts, responses, logs, memory, and connected tools. The model must never be the sole authority deciding which records a user may access.</p>
+    <h2>1. How AI Data Leakage Happens</h2>
+    <p>Leakage can happen before, during, or after generation: sensitive prompts, unauthorized retrieval, excessive tool results, cross-tenant data, conversation memory, logs, model outputs, or agent exfiltration.</p>
+    <h2>2. Common Leakage Types</h2>
+    <table><thead><tr><th>Type</th><th>Example</th></tr></thead><tbody><tr><td>Prompt leakage</td><td>An API key is sent to an LLM</td></tr><tr><td>Response leakage</td><td>A user receives another person’s phone number</td></tr><tr><td>RAG leakage</td><td>Retrieval exposes a confidential contract</td></tr><tr><td>Cross-tenant leakage</td><td>Tenant A reads Tenant B records</td></tr><tr><td>Tool leakage</td><td>A database tool returns full profiles</td></tr><tr><td>Log leakage</td><td>Tokens appear in CloudWatch</td></tr><tr><td>Memory leakage</td><td>Previous user context appears later</td></tr><tr><td>Agent exfiltration</td><td>An agent sends records to an external service</td></tr></tbody></table>
+    <h2>3. Data Leakage vs Prompt Injection</h2>
+    <p>Prompt injection redirects AI behavior; data leakage discloses confidential information. Prompt injection can cause leakage, but leakage can also happen without injection. Both require independent controls: trust boundaries and tool authorization for injection, plus data minimization and access control for disclosure.</p>
+    <h2>4. Production AI Data Protection Architecture</h2>
+    <p>Use authentication, RBAC/ABAC and tenant isolation, data classification, minimization, an authorized Node.js orchestrator, an LLM provider, document-level RAG filters, output policy checks, secret management, redacted logs, encryption, and restricted network egress. AWS IAM protects infrastructure access, while application authorization controls which customer data the AI may retrieve.</p>
+    <h2>5. Data Classification</h2>
+    <table><thead><tr><th>Classification</th><th>Examples</th><th>AI handling</th></tr></thead><tbody><tr><td>Public</td><td>Published titles and dates</td><td>Usually allowed</td></tr><tr><td>Internal</td><td>Unpublished plans</td><td>Authorized users only</td></tr><tr><td>Confidential</td><td>Contracts and financial reports</td><td>Strict access controls</td></tr><tr><td>Restricted</td><td>Passwords, API keys, private identity data</td><td>Exclude unless specifically necessary and authorized</td></tr></tbody></table>
+    <p>Enforce classification through application policies, not merely through a system prompt.</p>
+    <h2>6. AI Data Access Simulator</h2>
+    <p>A policy simulator can evaluate user role, data classification, tenant membership, and business purpose. An administrator role does not automatically justify access to every sensitive record.</p>
+    <h2>7. Preventing Sensitive Data in Prompts</h2>
+    <p>Send only fields required for the task. Do not pass entire database records, credentials, password hashes, access tokens, private keys, or unrelated personal data to an LLM. Redact or tokenize sensitive values before model calls.</p>
+    <pre><code>const profile = await User.findById(userId)
+  .select("favoriteGenres displayName")
+  .lean();
+
+// Send only the minimum required fields to the model.</code></pre>
+    <h2>8. RAG Authorization</h2>
+    <p>Apply authorization before retrieval and enforce tenant and document-level filters in the database or vector store. Do not retrieve broadly and ask the model to hide unauthorized documents. Verify access for each result and isolate indexes, collections, databases, or accounts when the threat model requires stronger boundaries.</p>
+    <h2>9. Multi-Tenant AI Security</h2>
+    <p>Include the authenticated tenant in every document query and vector-search filter. Review caches, embeddings, conversation histories, background jobs, and shared indexes for tenant isolation. Return only documents whose tenant and authorization metadata match the request.</p>
+    <h2>10. Preventing Leakage Through AI Tools</h2>
+    <pre><code>async function readCustomer(customerId: string, context: AuthContext) {
+  if (!context.permissions.includes("customer:read")) {
+    throw new Error("Forbidden");
+  }
+  return Customer.findOne({ _id: customerId, tenantId: context.tenantId })
+    .select("name status")
+    .lean();
+}</code></pre>
+    <p>Use separate scopes for reading, exporting, sending, editing, and deleting. Require explicit approval for high-risk exports or external transmission.</p>
+    <h2>11. Output Filtering and Secret Detection</h2>
+    <p>Inspect outputs for API credentials, private keys, access tokens, financial identifiers, personal contact details, and restricted document content. Output filtering is secondary defense; the strongest control is preventing unauthorized data from entering model context.</p>
+    <h2>12. AI Logging Security</h2>
+    <pre><code>// Do not log complete prompts, responses, or tokens.
+logger.info({
+  event: "ai_request_completed",
+  requestId,
+  userId,
+  model: modelName,
+  inputTokens,
+  outputTokens,
+  durationMs
+});</code></pre>
+    <p>Minimize prompt and response logs, restrict access, set retention limits, and treat metadata such as user IDs as potentially personal data.</p>
+    <h2>13. AI Provider Data Handling</h2>
+    <p>Review provider retention, training use, processing region, logging, subprocessors, encryption, deletion controls, and compliance support. Verify the specific service, account settings, and contract rather than assuming all AI services handle data identically.</p>
+    <h2>14. AWS AI Data Leakage Prevention</h2>
+    <p>A secure AWS flow can use a Node.js service on ECS Fargate, Cognito or application authentication, ABAC and tenant filters, MongoDB or a vector store, Bedrock or another model provider, KMS and Secrets Manager, CloudWatch redacted logs, and restricted IAM/network egress. Infrastructure controls do not replace data-level authorization.</p>
+    <h2>15. Data Minimization</h2>
+    <p>For every AI task, select only the required fields. Display names and favorite genres may be enough for a movie-preference summary; email addresses, phone numbers, password hashes, and refresh tokens are unnecessary and should be excluded.</p>
+    <h2>16. AI Data Leakage Prevention Checklist</h2>
+    <ul><li>Data classification and minimization policies are defined.</li><li>Sensitive fields and secrets are excluded from prompts.</li><li>RAG retrieval enforces tenant and document-level authorization.</li><li>Vector filters, caches, memory, embeddings, and background jobs are isolated.</li><li>Tool calls enforce independent permission checks.</li><li>External exports require approval where appropriate.</li><li>Prompt, response, and tool logging is minimized and access-controlled.</li><li>Provider data policies, retention, region, and encryption are reviewed.</li><li>Output inspection, egress controls, and leakage regression tests are implemented.</li></ul>
+    <h2>17. Learning Roadmap</h2>
+    <p>Study AI leakage fundamentals, classification, minimization, PII detection and redaction, prompt and response protection, RAG authorization, vector isolation, multi-tenant security, agent tools, MCP, exfiltration prevention, secure logging, memory isolation, provider controls, and production AI architecture.</p>
+    <h2>Key Takeaway</h2>
+    <p>Prevent AI data leakage by enforcing authorization before retrieval, minimizing model context, protecting tools and tenants, redacting logs, reviewing provider handling, and testing disclosures continuously.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

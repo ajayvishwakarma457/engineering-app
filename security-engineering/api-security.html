@@ -14,8 +14,39 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>API Security</h1>
+  <main class="main prose os-guide">
+    <h1>API Security — Complete Developer Guide</h1>
+    <p>API security protects endpoints, identities, data, business actions, and integrations from unauthorized access, abuse, injection, leakage, and operational failure.</p>
+    <h2>1. Production API Security Architecture</h2>
+    <p>Client → HTTPS and edge controls → load balancer or gateway → authenticated Node.js API → authorization and validation → database or service. Add rate limiting, audit logging, monitoring, secrets management, and safe error handling at the appropriate layers.</p>
+    <h2>2. API Security Fundamentals</h2>
+    <ul><li>Authentication establishes who is calling.</li><li>Authorization establishes what that caller may do.</li><li>Validation controls the shape, type, size, and meaning of input.</li><li>Confidentiality and integrity protect data in transit and at rest.</li><li>Availability controls abuse, overload, and dependency failure.</li></ul>
+    <h2>3. Identity and Access Control</h2>
+    <p>Use short-lived tokens or secure sessions, validate issuer, audience, signature, expiry, and scopes, and authorize every resource and action on the server. A valid JWT identifies a caller but does not automatically authorize every resource.</p>
+    <h2>4. Object-Level Authorization</h2>
+    <p>Check ownership or permitted relationships for every path, query, and body identifier. Never trust a client-provided user ID, role, tenant ID, or order ID. Prevent IDOR by resolving access from the authenticated principal and server-side policy.</p>
+    <h2>5. Input Validation and Injection Prevention</h2>
+    <ul><li>Use schemas for path, query, header, and body data.</li><li>Apply length, range, type, and allow-list constraints.</li><li>Use parameterized database queries and safe driver APIs.</li><li>Encode output for its context and validate uploaded files.</li><li>Reject unexpected fields and dangerous combinations.</li></ul>
+    <h2>6. API Security Controls</h2>
+    <table><thead><tr><th>Control</th><th>Purpose</th></tr></thead><tbody><tr><td>HTTPS/TLS</td><td>Protects confidentiality and integrity in transit</td></tr><tr><td>Rate limiting</td><td>Controls abuse and resource exhaustion</td></tr><tr><td>Timeouts and limits</td><td>Bounds work, payloads, and dependency waits</td></tr><tr><td>Idempotency</td><td>Prevents duplicate side effects on retries</td></tr><tr><td>Audit logs</td><td>Records sensitive actions and investigations</td></tr><tr><td>Secrets management</td><td>Protects credentials and keys</td></tr></tbody></table>
+    <h2>7. API Threats</h2>
+    <p>Consider broken object and function authorization, broken authentication, unrestricted resource consumption, server-side request forgery, security misconfiguration, unsafe consumption of APIs, injection, excessive data exposure, and business-logic abuse.</p>
+    <h2>8. Secure API Errors</h2>
+    <p>Return consistent status codes and safe public messages. Do not expose stack traces, SQL, tokens, internal hostnames, secrets, or personal data. Log the detailed error server-side with a correlation ID and enough context for investigation.</p>
+    <h2>9. Rate Limiting and Abuse Prevention</h2>
+    <p>Limit by identity, IP, tenant, route, and operation cost using a shared store when multiple API servers are deployed. Combine quotas, burst limits, concurrency limits, CAPTCHA or step-up checks, and graceful 429 responses where appropriate.</p>
+    <h2>10. CORS Security</h2>
+    <p>CORS controls browser cross-origin access; it is not authentication or authorization. Use an explicit origin allow-list, restrict methods and headers, handle credentials carefully, and do not use a permissive wildcard with authenticated cookies.</p>
+    <h2>11. API Security with AWS</h2>
+    <p>Use HTTPS at CloudFront or an ALB, WAF rules and throttling at the edge, private networking where appropriate, IAM and Secrets Manager for credentials, CloudTrail and CloudWatch for audit and monitoring, and least-privilege security groups and roles.</p>
+    <h2>12. OWASP API Security Top 10</h2>
+    <table><thead><tr><th>Risk</th><th>Control focus</th></tr></thead><tbody><tr><td>Broken Object Level Authorization</td><td>Authorize every object access</td></tr><tr><td>Broken Authentication</td><td>Protect identity and sessions</td></tr><tr><td>Broken Object Property Level Authorization</td><td>Allow-list readable and writable fields</td></tr><tr><td>Unrestricted Resource Consumption</td><td>Rate, size, cost, and concurrency limits</td></tr><tr><td>Broken Function Level Authorization</td><td>Protect administrative actions</td></tr><tr><td>Unrestricted Access to Sensitive Business Flows</td><td>Detect automation and abuse</td></tr><tr><td>Server-Side Request Forgery</td><td>Restrict outbound destinations</td></tr><tr><td>Security Misconfiguration</td><td>Harden defaults and environments</td></tr><tr><td>Improper Inventory Management</td><td>Track versions, endpoints, and owners</td></tr><tr><td>Unsafe Consumption of APIs</td><td>Validate and constrain upstream data</td></tr></tbody></table>
+    <h2>13. API Security Testing Checklist</h2>
+    <ul><li>Test authentication, token expiry, scopes, roles, and session revocation.</li><li>Test object and function authorization across users and tenants.</li><li>Test schema validation, injection, mass assignment, and oversized payloads.</li><li>Test rate limits, replay, idempotency, timeouts, and dependency failures.</li><li>Scan dependencies, secrets, containers, and infrastructure.</li><li>Verify CORS, TLS, safe errors, audit logs, alerts, and incident runbooks.</li></ul>
+    <h2>14. Learning Roadmap</h2>
+    <p>Learn HTTP, TLS, sessions, JWT and OAuth, authorization policies, validation, injection prevention, rate limiting, CORS, API gateways, OWASP API risks, testing, AWS controls, observability, and incident response.</p>
+    <h2>Key Takeaway</h2>
+    <p>Secure APIs assume that clients and inputs are untrusted. Authenticate callers, authorize every action and object, validate data, constrain abuse, protect secrets, log safely, and test the failure paths.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

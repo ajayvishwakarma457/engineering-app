@@ -14,8 +14,85 @@
   </header>
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>SQL / NoSQL Injection</h1>
+  <main class="main prose os-guide">
+    <h1>SQL / NoSQL Injection — Complete Developer Guide</h1>
+    <p>SQL and NoSQL injection occur when attacker-controlled input changes how a database query is interpreted. SQL injection targets relational databases such as PostgreSQL and MySQL; NoSQL injection targets systems such as MongoDB by manipulating query operators, structures, or expressions.</p>
+    <h2>1. How Injection Attacks Work</h2>
+    <p>User input must be treated as data, never as executable query logic. Vulnerable query construction lets an attacker alter filters, access unauthorized data, bypass authentication, or modify records.</p>
+    <h2>2. SQL Injection vs NoSQL Injection</h2>
+    <table><thead><tr><th>Feature</th><th>SQL Injection</th><th>NoSQL Injection</th></tr></thead><tbody><tr><td>Databases</td><td>PostgreSQL, MySQL</td><td>MongoDB</td></tr><tr><td>Attack surface</td><td>SQL query text</td><td>Query objects, operators, expressions</td></tr><tr><td>Primary defense</td><td>Parameterized queries</td><td>Strict schemas and explicit query construction</td></tr><tr><td>Additional defense</td><td>Least-privilege accounts</td><td>Operator filtering and least privilege</td></tr><tr><td>Severity</td><td colspan="2">Potentially critical</td></tr></tbody></table>
+    <h2>3. SQL Injection — Vulnerable and Secure Code</h2>
+    <pre><code>// Vulnerable: input is inserted into SQL text
+const email = req.body.email;
+const result = await pool.query(`SELECT id, email FROM users WHERE email = '${email}'`);
+
+// Secure: the value is bound as a parameter
+const result = await pool.query(
+  "SELECT id, email FROM users WHERE email = $1",
+  [email]
+);</code></pre>
+    <p>Use parameterized queries for every untrusted value. Placeholders protect values, not arbitrary table names or column identifiers; dynamic identifiers require an allowlist or safe library support.</p>
+    <h2>4. SQL Injection Simulation</h2>
+    <p>A query-construction demonstration can show the difference between unsafe string interpolation and a parameterized query, but it should never execute attacker input against a real database.</p>
+    <h2>5. NoSQL Injection — MongoDB</h2>
+    <p>MongoDB queries use JavaScript objects, so a client can submit an unexpected operator object when a string is expected, for example an email value containing <code>$ne</code>. Depending on the driver and schema, this may cause unintended matches.</p>
+    <pre><code>// Avoid querying a password supplied by the client
+const user = await User.findOne({
+  email: req.body.email,
+  password: req.body.password
+});</code></pre>
+    <p>This pattern accepts unvalidated query values and appears to compare a password directly. Both are unsafe.</p>
+    <h2>6. Secure MongoDB Authentication</h2>
+    <pre><code>const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1)
+}).strict();
+
+const parsed = loginSchema.safeParse(req.body);
+if (!parsed.success) return res.status(400).json({ error: "Invalid request" });
+
+const { email, password } = parsed.data;
+const user = await User.findOne({ email }).select("+passwordHash");
+if (!user || !(await argon2.verify(user.passwordHash, password))) {
+  return res.status(401).json({ error: "Invalid credentials" });
+}</code></pre>
+    <p>Use strict input types, Argon2id password verification, rate limiting, account protections, consistent failures, and secure session issuance.</p>
+    <h2>7. NoSQL Injection Validation</h2>
+    <p>Reject objects and operators when a field is expected to be a string. Generic sanitizers are not a replacement for strict schemas and explicit query construction.</p>
+    <h2>8. Injection Through Dynamic Sorting</h2>
+    <pre><code>const allowedSortFields = {
+  newest: "createdAt",
+  title: "title",
+  rating: "rating"
+} as const;
+
+function getSortField(value: unknown) {
+  if (typeof value !== "string" || !(value in allowedSortFields)) {
+    return allowedSortFields.newest;
+  }
+  return allowedSortFields[value as keyof typeof allowedSortFields];
+}</code></pre>
+    <p>Allowlist sort fields, filters, table names, and column identifiers. Do not interpolate arbitrary identifiers into SQL or spread untrusted objects into MongoDB queries.</p>
+    <h2>9. MongoDB Query Security Best Practices</h2>
+    <ul><li>Use strict request schemas and reject unexpected objects.</li><li>Construct filters explicitly and restrict update fields.</li><li>Use password hashing and least-privilege database users.</li><li>Include tenant constraints in every tenant-scoped query.</li><li>Avoid untrusted <code>$where</code> expressions.</li><li>Review aggregation pipelines and monitor database activity.</li><li>Add automated negative tests for malicious and malformed inputs.</li></ul>
+    <h2>10. SQL Injection Prevention with ORMs</h2>
+    <p>Prisma, TypeORM, Sequelize, Drizzle, and Knex can reduce risk when used correctly. Raw query APIs remain dangerous when they interpolate untrusted input, so use parameter binding and review every raw-query call.</p>
+    <h2>11. Production Injection Defense</h2>
+    <p>Use defense in depth: React Native client, AWS WAF where appropriate, an ALB, Node.js/TypeScript API, Zod validation, authentication and authorization, safe query builders, PostgreSQL or MongoDB Atlas, least-privilege accounts, tenant isolation, and structured security logs. WAF rules are additional protection, not a replacement for safe queries.</p>
+    <h2>12. Automated Security Tests</h2>
+    <pre><code>it("rejects object values for email", async () =&gt; {
+  const response = await request(app)
+    .post("/login")
+    .send({ email: { $ne: null }, password: "example-password" });
+  expect(response.status).toBe(400);
+});</code></pre>
+    <ul><li>Verify SQL special characters remain data.</li><li>Reject MongoDB operator objects.</li><li>Prevent protected-field mass assignment.</li><li>Prevent cross-tenant data access.</li><li>Return safe errors without database details.</li></ul>
+    <h2>13. SQL / NoSQL Injection Security Checklist</h2>
+    <ul><li>SQL queries use parameter binding.</li><li>MongoDB requests use strict schemas.</li><li>Untrusted objects are never spread into queries.</li><li>Dynamic identifiers and sort fields are allowlisted.</li><li>Raw SQL, update fields, and aggregation pipelines are reviewed.</li><li>Password hashes, tenant isolation, and least-privilege database accounts are enforced.</li><li>Regression tests, safe error handling, and database security monitoring exist.</li></ul>
+    <h2>14. Learning Roadmap</h2>
+    <p>Study injection fundamentals, parameterized SQL, PostgreSQL, ORM raw queries, dynamic identifiers, MongoDB operators, strict validation, password security, sanitization limits, mass assignment, aggregation security, tenant isolation, least privilege, testing, WAF, monitoring, and secure database architecture.</p>
+    <h2>Key Takeaway</h2>
+    <p>Prevent SQL injection with parameterized queries and prevent NoSQL injection with strict schemas, explicit query construction, and trusted operators. Combine these controls with authorization, least-privilege database accounts, tenant isolation, and automated tests.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
