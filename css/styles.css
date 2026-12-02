@@ -50,13 +50,7 @@ body > header {
   padding: 0 0 0 8px;
 }
 
-.page-outline li > ul {
-  margin: 0 0 4px 9px;
-  font-size: 13px;
-}
-
-.page-outline li > a,
-.page-outline li > span {
+.page-outline li > a {
   display: block;
   padding: 6px 9px;
   border-radius: 5px;
@@ -65,24 +59,14 @@ body > header {
 .page-outline a {
   color: #c5cfe2;
   text-decoration: none;
-  font-weight: 700;
-  font-size: 12px;
+  font-weight: 400;
+  font-size: 10px;
 }
 
 .page-outline a:hover,
 .page-outline a:focus-visible {
   background: #182642;
   color: #fff;
-}
-
-.page-outline li > span {
-  color: #8292ad;
-}
-
-.page-outline li > ul li > span {
-      color: #8292ad;
-    font-weight: 400;
-    font-size: 11px;
 }
 
 .page-with-outline :target {
