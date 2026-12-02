@@ -6,6 +6,10 @@
   <title>Git and GitHub | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +19,222 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Git and GitHub</h1>
+    <article class="prose">
+      <h1>13. Git and GitHub</h1>
+
+      <p><strong>What are Git and GitHub?</strong></p>
+
+      <ul>
+        <li>Git: A distributed version control system that tracks code changes, manages branches, and allows developers to revert changes.</li>
+        <li>GitHub: A cloud-based platform for hosting Git repositories, collaborating through pull requests, reviewing code, and automating CI/CD workflows.</li>
+      </ul>
+
+      <p>Difference: Git manages source code history; GitHub helps teams collaborate, secure repositories, and automate development workflows.</p>
+
+      <h2>1. Important Git and GitHub concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world use</th></tr></thead>
+          <tbody>
+            <tr><td>Repository</td><td>Stores project code and history</td></tr>
+            <tr><td>Commit</td><td>Records a snapshot of changes</td></tr>
+            <tr><td>Branch</td><td>Develop features independently</td></tr>
+            <tr><td>Merge</td><td>Combine changes from branches</td></tr>
+            <tr><td>Rebase</td><td>Reapply commits onto another branch</td></tr>
+            <tr><td>Pull Request (PR)</td><td>Review code before merging</td></tr>
+            <tr><td>Merge Conflict</td><td>Resolve incompatible changes</td></tr>
+            <tr><td>Git Stash</td><td>Temporarily save uncommitted changes</td></tr>
+            <tr><td>Git Tag</td><td>Mark application releases</td></tr>
+            <tr><td>Git Revert</td><td>Safely reverse committed changes</td></tr>
+            <tr><td>Git Reset</td><td>Move branch history or unstage changes</td></tr>
+            <tr><td>Cherry-pick</td><td>Apply selected commits to another branch</td></tr>
+            <tr><td>GitHub Actions</td><td>Automate testing and deployment</td></tr>
+            <tr><td>Branch Protection</td><td>Prevent unsafe changes to important branches</td></tr>
+            <tr><td>GitHub Secrets</td><td>Manage CI/CD credentials and configuration</td></tr>
+            <tr><td>CODEOWNERS</td><td>Require reviews from responsible teams</td></tr>
+            <tr><td>GitHub Releases</td><td>Publish versioned software releases</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. Development → Staging → Production</h2>
+
+      <h3>Development Environment</h3>
+
+      <ul>
+        <li>Clone the repository and create a feature branch.</li>
+        <li>Develop features and commit changes.</li>
+        <li>Push code to GitHub.</li>
+        <li>Create pull requests for code review.</li>
+        <li>Run automated tests before merging.</li>
+      </ul>
+
+      <h3>Staging Environment</h3>
+
+      <ul>
+        <li>Merge reviewed code into the integration branch.</li>
+        <li>Trigger GitHub Actions workflows.</li>
+        <li>Build Docker images and deploy to staging.</li>
+        <li>Execute integration, E2E, and regression tests.</li>
+        <li>Approve a release candidate.</li>
+      </ul>
+
+      <h3>Production Environment</h3>
+
+      <ul>
+        <li>Deploy an approved, versioned release.</li>
+        <li>Use GitHub Actions with AWS OIDC authentication.</li>
+        <li>Deploy immutable Docker images to AWS ECS.</li>
+        <li>Monitor deployment health and application errors.</li>
+        <li>Roll back to a previously tested release if needed.</li>
+      </ul>
+
+      <h2>3. Real-world Git branching strategy</h2>
+
+      <p>For a Node.js or React Native application, a simple environment-based workflow could look like this:</p>
+
+      <p>This is one possible branching strategy, not a Git requirement. Teams practicing trunk-based development may deploy the same tested main-branch commit to staging and production.</p>
+
+      <h2>4. Real-world example — Moviu application</h2>
+
+      <p>Suppose you want to develop a new movie recommendation feature.</p>
+
+      <p>Step 1 — Create a feature branch</p>
+
+      <pre><code>git switch develop
+git pull --ff-only origin develop
+git switch -c feature/movie-recommendations
+</code></pre>
+
+      <p>Step 2 — Develop and commit</p>
+
+      <pre><code>git add .
+git commit -m &quot;feat: add movie recommendations&quot;
+</code></pre>
+
+      <p>Step 3 — Push to GitHub</p>
+
+      <pre><code>git push -u origin feature/movie-recommendations
+</code></pre>
+
+      <p>Step 4 — Create a pull request</p>
+
+      <ul>
+        <li>Open GitHub.</li>
+        <li>Create PR: <code>feature/movie-recommendations</code> → <code>develop</code>.</li>
+        <li>Run CI checks and request code review.</li>
+        <li>Merge after approval.</li>
+      </ul>
+
+      <p>Step 5 — Deploy to staging</p>
+
+      <p>GitHub Actions builds and deploys the approved changes to the staging environment.</p>
+
+      <p>Step 6 — Deploy to production</p>
+
+      <p>After staging validation, promote the same tested artifact to production through an approved release process.</p>
+
+      <h2>5. Production CI/CD architecture</h2>
+
+      <p>Developer Pushes Code</p>
+
+      <p>Git feature branch</p>
+
+      <p>GitHub Pull Request</p>
+
+      <p>Code review + branch protection</p>
+
+      <p>GitHub Actions CI</p>
+
+      <p>Lint + tests + security checks</p>
+
+      <p>Build Docker Image</p>
+
+      <p>Tag using commit SHA</p>
+
+      <p>Deploy to AWS ECS Staging</p>
+
+      <p>Integration + smoke tests</p>
+
+      <p>Production Approval</p>
+
+      <p>Release gate</p>
+
+      <p>Deploy to AWS ECS Production</p>
+
+      <p>Same tested image digest</p>
+
+      <p>CloudWatch Monitoring</p>
+
+      <p>Health checks + rollback</p>
+
+      <h2>6. Important Git commands</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Command</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>git status</code></td><td>Check working tree status</td></tr>
+            <tr><td><code>git add .</code></td><td>Stage changes</td></tr>
+            <tr><td><code>git commit -m &quot;message&quot;</code></td><td>Create commit</td></tr>
+            <tr><td><code>git push</code></td><td>Upload commits</td></tr>
+            <tr><td><code>git pull</code></td><td>Fetch and integrate changes</td></tr>
+            <tr><td><code>git fetch</code></td><td>Download remote history</td></tr>
+            <tr><td><code>git branch</code></td><td>List local branches</td></tr>
+            <tr><td><code>git switch -c name</code></td><td>Create and switch branch</td></tr>
+            <tr><td><code>git merge branch</code></td><td>Merge another branch</td></tr>
+            <tr><td><code>git rebase branch</code></td><td>Rebase commits</td></tr>
+            <tr><td><code>git stash</code></td><td>Temporarily save changes</td></tr>
+            <tr><td><code>git log --oneline</code></td><td>View commit history</td></tr>
+            <tr><td><code>git diff</code></td><td>Compare changes</td></tr>
+            <tr><td><code>git revert SHA</code></td><td>Reverse a commit safely</td></tr>
+            <tr><td><code>git tag v1.0.0</code></td><td>Create release tag</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>7. Production best practices</h2>
+
+      <ul>
+        <li>Protect <code>main</code> and release branches using branch rules.</li>
+        <li>Require pull requests and successful CI checks.</li>
+        <li>Never commit <code>.env</code> files, API keys, or credentials.</li>
+        <li>Use GitHub Actions with AWS OIDC instead of long-lived AWS access keys.</li>
+        <li>Use least-privilege IAM roles for deployments.</li>
+        <li>Enable secret scanning and dependency vulnerability scanning.</li>
+        <li>Pin third-party GitHub Actions to trusted commit SHAs for stronger supply-chain security.</li>
+        <li>Tag releases and retain deployment history.</li>
+        <li>Deploy immutable artifacts instead of rebuilding different images for each environment.</li>
+        <li>Use deployment approvals for critical production systems.</li>
+        <li>Never force-push shared production branches without an explicitly coordinated recovery procedure.</li>
+        <li>Test rollback procedures before an actual incident.</li>
+      </ul>
+
+      <h2>8. GitHub tools every engineer should know</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Tool</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>GitHub Actions</td><td>CI/CD automation</td></tr>
+            <tr><td>GitHub Issues</td><td>Bug and task tracking</td></tr>
+            <tr><td>GitHub Projects</td><td>Sprint and project management</td></tr>
+            <tr><td>GitHub Pull Requests</td><td>Code review</td></tr>
+            <tr><td>GitHub Code Owners</td><td>Ownership-based reviews</td></tr>
+            <tr><td>GitHub Dependabot</td><td>Dependency updates</td></tr>
+            <tr><td>GitHub CodeQL</td><td>Static security analysis</td></tr>
+            <tr><td>GitHub Environments</td><td>Deployment protection and approvals</td></tr>
+            <tr><td>GitHub Releases</td><td>Versioned release management</td></tr>
+            <tr><td>GitHub Packages</td><td>Package and container registry</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Priority: P0 — Essential for every software engineer.</p>
+
+      <p>Key takeaway: Git and GitHub are not just tools for storing code. In production engineering, they form a foundation for team collaboration, code quality, automated testing, secure deployments, release management, and rollback.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

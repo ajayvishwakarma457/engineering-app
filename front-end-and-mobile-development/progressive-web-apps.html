@@ -6,6 +6,12 @@
   <title>Progressive Web Apps (PWA) | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,260 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Progressive Web Apps (PWA)</h1>
+    <article class="prose">
+      <h1>15. Progressive Web Apps (PWA)</h1>
+
+      <h2>What is a Progressive Web App (PWA)?</h2>
+
+      <p>A PWA is a web application built using HTML, CSS, and JavaScript that provides an app-like experience, including installation, offline support, caching, and notifications where supported.</p>
+
+      <p>Example: A user can open Moviu in Chrome, install the website on their home screen, and access previously cached content even when the internet connection is unavailable.</p>
+
+      <h2>1. Important PWA concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world use</th></tr></thead>
+          <tbody>
+            <tr><td>Web App Manifest</td><td>Defines app name, icons, colors, and display mode</td></tr>
+            <tr><td>Service Worker</td><td>Handles caching, offline behavior, and background events</td></tr>
+            <tr><td>Offline Support</td><td>Allows selected features to work without internet</td></tr>
+            <tr><td>Cache Storage API</td><td>Stores responses and assets for offline access</td></tr>
+            <tr><td>Cache First</td><td>Loads cached resources before trying the network</td></tr>
+            <tr><td>Network First</td><td>Prioritizes fresh data, with a cached fallback</td></tr>
+            <tr><td>Stale While Revalidate</td><td>Returns cached content while updating it</td></tr>
+            <tr><td>Installability</td><td>Allows users to install the website as an app</td></tr>
+            <tr><td>Push Notifications</td><td>Delivers notifications where browser support and permissions allow</td></tr>
+            <tr><td>Background Sync</td><td>Retries deferred work where supported</td></tr>
+            <tr><td>HTTPS</td><td>Secures the application and enables service workers</td></tr>
+            <tr><td>IndexedDB</td><td>Stores structured data locally</td></tr>
+            <tr><td>Responsive Design</td><td>Supports mobile, tablet, and desktop screens</td></tr>
+            <tr><td>Lighthouse</td><td>Audits performance and PWA-related quality</td></tr>
+            <tr><td>Workbox</td><td>Simplifies service worker caching and routing</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. How PWA works</h2>
+
+      <p>User Opens PWA</p>
+
+      <p>Chrome / Safari / Edge</p>
+
+      <p>Service Worker</p>
+
+      <p>Intercepts supported requests and applies caching rules</p>
+
+      <p>Online</p>
+
+      <p>Fetch fresh content from API</p>
+
+      <p>Offline</p>
+
+      <p>Load previously cached content</p>
+
+      <p>App-Like User Experience</p>
+
+      <p>Installed app, offline pages, fast navigation</p>
+
+      <h2>3. Development → Staging → Production</h2>
+
+      <p>Development Environment</p>
+
+      <ul>
+        <li>Build the web application using React or Next.js.</li>
+        <li>Configure the Web App Manifest.</li>
+        <li>Register a service worker.</li>
+        <li>Implement caching and an offline fallback page.</li>
+        <li>Test installation and offline behavior locally.</li>
+      </ul>
+
+      <p>Staging Environment</p>
+
+      <ul>
+        <li>Deploy using HTTPS.</li>
+        <li>Test service worker updates and cache invalidation.</li>
+        <li>Simulate slow networks and offline conditions.</li>
+        <li>Verify browser compatibility.</li>
+        <li>Run Lighthouse audits and E2E tests.</li>
+      </ul>
+
+      <p>Production Environment</p>
+
+      <ul>
+        <li>Host static assets using AWS S3 and CloudFront, or another suitable web hosting platform.</li>
+        <li>Serve APIs from Node.js on ECS or another backend service.</li>
+        <li>Configure HTTPS and appropriate cache headers.</li>
+        <li>Monitor errors, performance, and offline failures.</li>
+        <li>Roll out service worker updates safely.</li>
+      </ul>
+
+      <h2>4. Real-world example — Moviu PWA</h2>
+
+      <p>Suppose Moviu has a website where users can discover movies, view details, and maintain watchlists.</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col">Online</th><th scope="col">Offline</th></tr></thead>
+          <tbody>
+            <tr><td>Browse movie lists</td><td>Fresh API data</td><td>Previously cached lists</td></tr>
+            <tr><td>Movie details</td><td>Latest information</td><td>Cached details</td></tr>
+            <tr><td>Movie posters</td><td>Download from CDN</td><td>Previously cached images</td></tr>
+            <tr><td>Watchlist</td><td>Sync with backend</td><td>Locally stored data, if implemented</td></tr>
+            <tr><td>Search movies</td><td>Server-side search</td><td>Limited local search, if implemented</td></tr>
+            <tr><td>Notifications</td><td>Supported browsers</td><td>Delivery depends on browser and connectivity</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>A PWA does not automatically make these features available offline. You must implement the necessary caching, storage, and synchronization logic.</p>
+
+      <h2>5. React + TypeScript PWA implementation</h2>
+
+      <h3>Step 1 — Create a manifest</h3>
+
+      <p><code>public/manifest.webmanifest</code></p>
+
+      <pre><code>{
+  &quot;name&quot;: &quot;Moviu&quot;,
+  &quot;short_name&quot;: &quot;Moviu&quot;,
+  &quot;start_url&quot;: &quot;/&quot;,
+  &quot;display&quot;: &quot;standalone&quot;,
+  &quot;background_color&quot;: &quot;#111111&quot;,
+  &quot;theme_color&quot;: &quot;#FFB800&quot;,
+  &quot;icons&quot;: [
+    {
+      &quot;src&quot;: &quot;/icons/icon-192.png&quot;,
+      &quot;sizes&quot;: &quot;192x192&quot;,
+      &quot;type&quot;: &quot;image/png&quot;
+    },
+    {
+      &quot;src&quot;: &quot;/icons/icon-512.png&quot;,
+      &quot;sizes&quot;: &quot;512x512&quot;,
+      &quot;type&quot;: &quot;image/png&quot;
+    }
+  ]
+}
+</code></pre>
+
+      <p>The referenced icon files must exist.</p>
+
+      <h3>Step 2 — Create a service worker</h3>
+
+      <p><code>public/sw.js</code></p>
+
+      <pre><code>const CACHE_NAME = &quot;moviu-static-v1&quot;;
+
+const APP_SHELL = [
+  &quot;/&quot;,
+  &quot;/offline.html&quot;
+];
+
+self.addEventListener(&quot;install&quot;, event =&gt; {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache =&gt; cache.addAll(APP_SHELL))
+  );
+});
+
+self.addEventListener(&quot;fetch&quot;, event =&gt; {
+  if (event.request.mode !== &quot;navigate&quot;) {
+    return;
+  }
+
+  event.respondWith(
+    fetch(event.request).catch(async () =&gt; {
+      return (
+        await caches.match(event.request)
+      ) || (
+        await caches.match(&quot;/offline.html&quot;)
+      );
+    })
+  );
+});
+</code></pre>
+
+      <p>This is a minimal navigation fallback example. It does not implement full API caching, old-cache cleanup, or offline synchronization.</p>
+
+      <h3>Step 3 — Register the service worker</h3>
+
+      <pre><code>if (&quot;serviceWorker&quot; in navigator) {
+  window.addEventListener(&quot;load&quot;, () =&gt; {
+    navigator.serviceWorker
+      .register(&quot;/sw.js&quot;)
+      .catch(console.error);
+  });
+}
+</code></pre>
+
+      <h3>Step 4 — Reference the manifest</h3>
+
+      <p>Add this inside the application&#x27;s HTML <code>&lt;head&gt;</code>:</p>
+
+      <pre><code>&lt;link rel=&quot;manifest&quot; href=&quot;/manifest.webmanifest&quot;&gt;
+</code></pre>
+
+      <p>For Next.js, the implementation can use its metadata and manifest conventions instead.</p>
+
+      <h2>6. PWA vs React Native vs Native Mobile App</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col">PWA</th><th scope="col">React Native</th><th scope="col">Native</th></tr></thead>
+          <tbody>
+            <tr><td>Runs in browser</td><td>Yes</td><td>Not inherently</td><td>No</td></tr>
+            <tr><td>Installable</td><td>Yes, where supported</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>Offline functionality</td><td>Supported</td><td>Supported</td><td>Supported</td></tr>
+            <tr><td>Push notifications</td><td>Platform-dependent</td><td>Supported with native setup</td><td>Supported</td></tr>
+            <tr><td>Hardware access</td><td>Browser-limited</td><td>Via native modules</td><td>Broad access</td></tr>
+            <tr><td>App Store distribution</td><td>Optional/limited by platform</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>Codebase</td><td>Web</td><td>Shared JS/TS with native code</td><td>Platform-specific</td></tr>
+            <tr><td>Background execution</td><td>Browser-restricted</td><td>OS-restricted</td><td>OS-restricted</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>For Moviu: React Native remains appropriate for your existing iOS and Android applications. A PWA could complement them by making the web experience installable and providing limited offline access.</p>
+
+      <h2>7. Production PWA architecture on AWS</h2>
+
+      <p>PWA Client</p>
+
+      <p>Browser + Service Worker + Local Cache</p>
+
+      <p>CloudFront + S3</p>
+
+      <p>Static assets, HTML, icons</p>
+
+      <p>ALB + ECS</p>
+
+      <p>Node.js REST APIs</p>
+
+      <p>MongoDB Atlas + Redis</p>
+
+      <p>Persistent data and backend caching</p>
+
+      <p>Example architecture for a statically built React PWA. A server-rendered Next.js application may require a different hosting arrangement.</p>
+
+      <h2>8. Production best practices</h2>
+
+      <ul>
+        <li>Always serve PWAs over HTTPS (except local development).</li>
+        <li>Cache application assets carefully and version cached resources.</li>
+        <li>Never indiscriminately cache authentication tokens or sensitive API responses.</li>
+        <li>Use appropriate strategies: Cache First for versioned static assets, Network First for selected dynamic content.</li>
+        <li>Provide meaningful offline fallback screens.</li>
+        <li>Design offline writes with synchronization and conflict handling.</li>
+        <li>Test service worker updates to avoid serving outdated applications.</li>
+        <li>Test installation and notification behavior on actual devices.</li>
+        <li>Monitor Core Web Vitals, including LCP, INP, and CLS.</li>
+        <li>Avoid assuming every browser supports the same PWA features.</li>
+      </ul>
+
+      <p>Priority: P1 — Important for modern frontend and full-stack developers. P0 if your product specifically requires an installable, offline-capable web application.</p>
+
+      <p>Key takeaway: A PWA enhances a website with installability, offline support, caching, and app-like functionality. Production-grade PWAs require careful service worker management, secure caching, browser compatibility testing, and reliable data synchronization.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

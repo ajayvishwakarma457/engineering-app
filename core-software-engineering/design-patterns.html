@@ -6,6 +6,10 @@
   <title>Design Patterns | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +19,115 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Design Patterns</h1>
+    <article class="prose">
+      <h1>4. Design Patterns</h1>
+      <p><strong>What are Design Patterns?</strong> Design Patterns are reusable solutions to common software design problems. They help developers build maintainable, flexible, testable, and scalable applications without reinventing solutions.</p>
+
+      <h2>1. Important types of Design Patterns</h2>
+      <p>Design patterns are commonly divided into three categories.</p>
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Category</th><th scope="col">Purpose</th><th scope="col">Common patterns</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Creational</th><td>Control object creation</td><td>Singleton, Factory, Builder, Prototype</td></tr>
+            <tr><th scope="row">Structural</th><td>Organize classes and objects</td><td>Adapter, Decorator, Facade, Proxy</td></tr>
+            <tr><th scope="row">Behavioral</th><td>Manage communication and behavior</td><td>Observer, Strategy, Command, State</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. Important Design Patterns in real-world projects</h2>
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Pattern</th><th scope="col">Real-world use case</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Singleton</th><td>Shared application configuration</td></tr>
+            <tr><th scope="row">Factory</th><td>Create different notification providers</td></tr>
+            <tr><th scope="row">Builder</th><td>Construct complex configuration objects</td></tr>
+            <tr><th scope="row">Adapter</th><td>Integrate third-party APIs</td></tr>
+            <tr><th scope="row">Decorator</th><td>Add logging or caching to services</td></tr>
+            <tr><th scope="row">Facade</th><td>Simplify multiple backend services</td></tr>
+            <tr><th scope="row">Proxy</th><td>Control access or cache responses</td></tr>
+            <tr><th scope="row">Observer</th><td>Event-driven notifications</td></tr>
+            <tr><th scope="row">Strategy</th><td>Switch between payment algorithms</td></tr>
+            <tr><th scope="row">Command</th><td>Encapsulate background job operations</td></tr>
+            <tr><th scope="row">Repository</th><td>Separate database access from business logic</td></tr>
+            <tr><th scope="row">Dependency Injection</th><td>Replace dependencies without changing service logic</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>3. Development → Staging → Production</h2>
+      <h3>Development</h3>
+      <ul>
+        <li>Select a pattern based on the actual problem.</li>
+        <li>Implement it using Node.js and TypeScript.</li>
+        <li>Write unit tests for each implementation.</li>
+      </ul>
+      <h3>Staging</h3>
+      <ul>
+        <li>Run integration and regression tests.</li>
+        <li>Validate database and third-party integrations.</li>
+        <li>Test failure scenarios and performance.</li>
+      </ul>
+      <h3>Production</h3>
+      <ul>
+        <li>Deploy using CI/CD pipelines.</li>
+        <li>Monitor logs, latency, and error rates.</li>
+        <li>Extend functionality without breaking existing behavior.</li>
+      </ul>
+
+      <h2>4. Real-world example — Moviu notification system</h2>
+      <p>Suppose Moviu supports multiple notification channels: Email, Push, and SMS.</p>
+      <p>Use the Strategy Pattern to switch notification implementations.</p>
+      <pre><code>interface NotificationStrategy {
+  send(message: string): Promise&lt;void&gt;;
+}
+
+class EmailNotification implements NotificationStrategy {
+  async send(message: string) {
+    console.log("Email:", message);
+  }
+}
+
+class PushNotification implements NotificationStrategy {
+  async send(message: string) {
+    console.log("Push:", message);
+  }
+}
+
+class NotificationService {
+  constructor(
+    private strategy: NotificationStrategy
+  ) {}
+
+  async notify(message: string) {
+    await this.strategy.send(message);
+  }
+}
+
+const service = new NotificationService(
+  new PushNotification()
+);
+
+await service.notify("New movie released!");</code></pre>
+      <p>This demonstrates switching notification behavior without modifying the notification service. Actual production delivery requires provider integrations.</p>
+
+      <h2>5. Production best practices</h2>
+      <ul>
+        <li>Choose patterns based on problems, not because they are popular.</li>
+        <li>Prefer dependency injection over unnecessary global singletons.</li>
+        <li>Use Factory or Strategy when supporting multiple providers.</li>
+        <li>Use Adapter when integrating external APIs.</li>
+        <li>Use Repository to isolate database operations when useful.</li>
+        <li>Avoid overengineering simple applications.</li>
+        <li>Test failure handling, concurrency, and performance.</li>
+      </ul>
+
+      <p>Priority: P0 — Important for experienced software engineers.</p>
+      <p>Key takeaway: Design Patterns are architectural solutions, not separate services deployed to production. Their value comes from making application code easier to extend, test, and maintain.</p>
+      <p>For your Node.js, React Native, and AWS projects, prioritize Factory, Strategy, Observer, Adapter, Repository, and Dependency Injection first.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

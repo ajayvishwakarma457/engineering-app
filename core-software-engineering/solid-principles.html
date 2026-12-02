@@ -6,6 +6,10 @@
   <title>SOLID Principles | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +19,102 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>SOLID Principles</h1>
+    <article class="prose">
+      <h1>3. SOLID Principles</h1>
+      <p><strong>What are SOLID Principles?</strong> SOLID is a set of five software design principles that help developers write clean, maintainable, testable, and loosely coupled code, especially in Object-Oriented Programming.</p>
+
+      <h2>1. Five SOLID Principles</h2>
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead>
+            <tr><th scope="col">Principle</th><th scope="col">Explanation</th><th scope="col">Real-world example</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">S — Single Responsibility (SRP)</th><td>One class should have one reason to change.</td><td>Separate user authentication from email notifications.</td></tr>
+            <tr><th scope="row">O — Open/Closed (OCP)</th><td>Extend functionality without modifying stable existing code.</td><td>Add a new payment provider using an interface.</td></tr>
+            <tr><th scope="row">L — Liskov Substitution (LSP)</th><td>Subtypes must work correctly wherever their parent type is expected.</td><td>Different storage implementations follow the same contract.</td></tr>
+            <tr><th scope="row">I — Interface Segregation (ISP)</th><td>Prefer small, focused interfaces.</td><td>Separate <code>Readable</code> and <code>Writable</code> interfaces.</td></tr>
+            <tr><th scope="row">D — Dependency Inversion (DIP)</th><td>High-level modules depend on abstractions, not concrete implementations.</td><td>A service depends on a repository interface instead of MongoDB directly.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. How SOLID works in real-world environments</h2>
+      <h3>Development</h3>
+      <ul>
+        <li>Design controllers, services, and repositories with clear responsibilities.</li>
+        <li>Use TypeScript interfaces and dependency injection.</li>
+        <li>Write unit tests using Jest.</li>
+      </ul>
+      <h3>Staging</h3>
+      <ul>
+        <li>Run integration tests across services and databases.</li>
+        <li>Verify new implementations don't break existing contracts.</li>
+        <li>Validate error handling and business logic.</li>
+      </ul>
+      <h3>Production</h3>
+      <ul>
+        <li>Deploy tested changes using CI/CD.</li>
+        <li>Monitor errors and regressions.</li>
+        <li>Extend functionality with minimal impact on existing modules.</li>
+      </ul>
+
+      <h2>3. Real-world example — Node.js + TypeScript</h2>
+      <p>Suppose Moviu needs to send notifications through email and push notifications.</p>
+      <p>Instead of tightly coupling the notification service to a specific provider, use an interface.</p>
+      <pre><code>interface NotificationSender {
+  send(message: string): Promise&lt;void&gt;;
+}
+
+class EmailSender implements NotificationSender {
+  async send(message: string): Promise&lt;void&gt; {
+    console.log("Email:", message);
+  }
+}
+
+class PushSender implements NotificationSender {
+  async send(message: string): Promise&lt;void&gt; {
+    console.log("Push:", message);
+  }
+}
+
+class NotificationService {
+  constructor(private sender: NotificationSender) {}
+
+  async notify(message: string): Promise&lt;void&gt; {
+    await this.sender.send(message);
+  }
+}
+
+const service = new NotificationService(
+  new PushSender()
+);
+
+await service.notify("New movie released!");</code></pre>
+
+      <h3>What this demonstrates</h3>
+      <ul>
+        <li><strong>SRP:</strong> Each class has a focused responsibility.</li>
+        <li><strong>OCP:</strong> Add an SMS sender without changing <code>NotificationService</code>.</li>
+        <li><strong>LSP:</strong> Email and push implementations can substitute for one another while respecting the contract.</li>
+        <li><strong>ISP:</strong> The interface contains only the required <code>send()</code> method.</li>
+        <li><strong>DIP:</strong> <code>NotificationService</code> depends on an interface, not a concrete sender.</li>
+      </ul>
+      <p>This is an architectural example; the senders only log messages. Production implementations would integrate actual notification providers.</p>
+
+      <h2>4. Production best practices</h2>
+      <ul>
+        <li>Keep controllers thin and business logic inside services.</li>
+        <li>Use dependency injection for external integrations.</li>
+        <li>Avoid large classes containing unrelated functionality.</li>
+        <li>Write contract tests when multiple implementations share an interface.</li>
+        <li>Avoid unnecessary abstractions for simple functionality.</li>
+        <li>Apply SOLID where it reduces complexity, not mechanically to every function.</li>
+      </ul>
+
+      <p>Priority: P0 — Essential for maintainable software architecture.</p>
+      <p>Key takeaway: SOLID is not a technology you install or deploy. It is a set of design principles applied while writing software. Good SOLID design makes production applications easier to modify, test, and maintain, but it does not automatically guarantee performance or scalability.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -6,6 +6,10 @@
   <title>Error Handling | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +19,228 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Error Handling</h1>
+    <article class="prose">
+      <h1>10. Error Handling</h1>
+
+      <p><strong>What is Error Handling?</strong></p>
+
+      <p>Error Handling is the process of detecting, managing, logging, and recovering from errors so an application can continue operating safely or fail gracefully without exposing sensitive information.</p>
+
+      <p>In production, good error handling prevents a single failure from unnecessarily affecting the entire system.</p>
+
+      <h2>1. Important Error Handling concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world use</th></tr></thead>
+          <tbody>
+            <tr><td>Try/Catch</td><td>Handle synchronous errors and awaited Promise rejections</td></tr>
+            <tr><td>Custom Error Classes</td><td>Define application-specific errors</td></tr>
+            <tr><td>Global Error Handler</td><td>Centralize HTTP error responses</td></tr>
+            <tr><td>Error Boundaries</td><td>Handle React rendering failures</td></tr>
+            <tr><td>HTTP Status Codes</td><td>Communicate API failures</td></tr>
+            <tr><td>Promise Rejection</td><td>Handle asynchronous failures</td></tr>
+            <tr><td>Validation Errors</td><td>Reject invalid request data</td></tr>
+            <tr><td>Database Errors</td><td>Handle query and connection failures</td></tr>
+            <tr><td>Timeout Handling</td><td>Prevent operations from waiting indefinitely</td></tr>
+            <tr><td>Retry &amp; Backoff</td><td>Recover from temporary failures</td></tr>
+            <tr><td>Circuit Breaker</td><td>Stop repeated calls to failing services</td></tr>
+            <tr><td>Fallback Mechanism</td><td>Provide alternative functionality</td></tr>
+            <tr><td>Structured Logging</td><td>Record errors for investigation</td></tr>
+            <tr><td>Error Monitoring</td><td>Track production failures using Sentry or CloudWatch</td></tr>
+            <tr><td>Graceful Shutdown</td><td>Safely terminate unhealthy application processes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. Development → Staging → Production</h2>
+
+      <h3>Development Environment</h3>
+
+      <ul>
+        <li>Implement <code>try/catch</code> and custom error classes.</li>
+        <li>Create centralized Express error middleware.</li>
+        <li>Validate API inputs using Zod or Joi.</li>
+        <li>Write unit tests for success and failure scenarios.</li>
+      </ul>
+
+      <h3>Staging Environment</h3>
+
+      <ul>
+        <li>Simulate MongoDB, Redis, and external API failures.</li>
+        <li>Test timeouts, retries, and circuit breakers.</li>
+        <li>Verify HTTP status codes and fallback responses.</li>
+        <li>Validate structured logs and monitoring alerts.</li>
+      </ul>
+
+      <h3>Production Environment</h3>
+
+      <ul>
+        <li>Deploy through CI/CD with rollback capability.</li>
+        <li>Monitor errors using Sentry and AWS CloudWatch.</li>
+        <li>Configure alerts for elevated error rates.</li>
+        <li>Use safe fallback responses and graceful shutdown.</li>
+        <li>Investigate recurring failures and their root causes.</li>
+      </ul>
+
+      <h2>3. Real-world example — Node.js + TypeScript</h2>
+
+      <p>Suppose Moviu has an API to retrieve movie details from MongoDB.</p>
+
+      <p>Step 1: Create a custom error class</p>
+
+      <pre><code>class AppError extends Error {
+  constructor(
+    public statusCode: number,
+    message: string
+  ) {
+    super(message);
+    this.name = &quot;AppError&quot;;
+  }
+}
+</code></pre>
+
+      <p>Step 2: Handle errors in the controller</p>
+
+      <pre><code>import { Request, Response, NextFunction } from &quot;express&quot;;
+
+const getMovie = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) =&gt; {
+  try {
+    const movie = await Movie.findById(req.params.id);
+
+    if (!movie) {
+      throw new AppError(404, &quot;Movie not found&quot;);
+    }
+
+    res.status(200).json({
+      status: &quot;success&quot;,
+      data: movie
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+</code></pre>
+
+      <p>Step 3: Create global error middleware</p>
+
+      <pre><code>import { ErrorRequestHandler } from &quot;express&quot;;
+
+const errorHandler: ErrorRequestHandler = (
+  err,
+  req,
+  res,
+  next
+) =&gt; {
+  const isOperational = err instanceof AppError;
+  const statusCode = isOperational ? err.statusCode : 500;
+
+  console.error({
+    message: err.message,
+    path: req.path,
+    stack: err.stack
+  });
+
+  res.status(statusCode).json({
+    status: &quot;error&quot;,
+    message: isOperational
+      ? err.message
+      : &quot;Internal server error&quot;
+  });
+};
+
+app.use(errorHandler);
+</code></pre>
+
+      <p>In production, use structured logging with sensitive-data redaction instead of relying only on <code>console.error()</code>. Register the error middleware after your routes.</p>
+
+      <h2>4. Error Handling architecture in production</h2>
+
+      <p>React Native Application</p>
+
+      <p>User requests movie details</p>
+
+      <p>Node.js API</p>
+
+      <p>Controller → Service → MongoDB</p>
+
+      <p>Error Detection</p>
+
+      <p>Success</p>
+
+      <p>200 Response</p>
+
+      <p>Failure</p>
+
+      <p>4xx / 5xx Response</p>
+
+      <p>Centralized Logging &amp; Monitoring</p>
+
+      <p>Sentry / AWS CloudWatch</p>
+
+      <p>Alert → Investigation → Fix / Rollback</p>
+
+      <p>Only failures need incident handling. Expected 4xx responses should generally be tracked separately from unexpected server failures.</p>
+
+      <h2>5. Important HTTP error status codes</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><td>400</td><td>Bad Request</td><td>Invalid request data</td></tr>
+            <tr><td>401</td><td>Unauthorized</td><td>Missing or invalid authentication</td></tr>
+            <tr><td>403</td><td>Forbidden</td><td>User lacks permission</td></tr>
+            <tr><td>404</td><td>Not Found</td><td>Movie doesn&#x27;t exist</td></tr>
+            <tr><td>409</td><td>Conflict</td><td>Duplicate resource</td></tr>
+            <tr><td>422</td><td>Unprocessable Content</td><td>Semantically invalid input</td></tr>
+            <tr><td>429</td><td>Too Many Requests</td><td>Rate limit exceeded</td></tr>
+            <tr><td>500</td><td>Internal Server Error</td><td>Unexpected server failure</td></tr>
+            <tr><td>502</td><td>Bad Gateway</td><td>Invalid upstream response</td></tr>
+            <tr><td>503</td><td>Service Unavailable</td><td>Service temporarily unavailable</td></tr>
+            <tr><td>504</td><td>Gateway Timeout</td><td>Upstream response timeout</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>6. React Native Error Handling</h2>
+
+      <p>For Moviu, error handling is also important on the mobile side.</p>
+
+      <ul>
+        <li>Error Boundary: Show a fallback screen for React rendering errors.</li>
+        <li>API Error Handling: Handle failed requests through Axios interceptors or React Query.</li>
+        <li>Network Failure: Display offline messages and retry options.</li>
+        <li>Global Error Reporting: Send captured errors to Sentry.</li>
+        <li>Native Crashes: Monitor native crashes separately from JavaScript errors.</li>
+        <li>Recovery: Allow users to retry failed operations without losing important data.</li>
+      </ul>
+
+      <p>Remember: React Error Boundaries do not automatically catch asynchronous errors, event-handler exceptions, or native crashes.</p>
+
+      <h2>7. Production best practices</h2>
+
+      <ul>
+        <li>Never expose stack traces or database credentials to users.</li>
+        <li>Centralize error handling rather than duplicating it across controllers.</li>
+        <li>Distinguish expected business errors from unexpected system failures.</li>
+        <li>Retry only transient failures, with bounded attempts and backoff.</li>
+        <li>Use idempotency to prevent duplicate operations during retries.</li>
+        <li>Add correlation/request IDs for tracing failures across services.</li>
+        <li>Monitor error rates, latency, and service availability.</li>
+        <li>Avoid silently swallowing errors.</li>
+        <li>Configure graceful shutdown for unrecoverable process failures.</li>
+        <li>Test failure scenarios before deploying to production.</li>
+      </ul>
+
+      <p>Priority: P0 — Critical for every software engineer.</p>
+
+      <p>Key takeaway: Production-grade Error Handling means more than using <code>try/catch</code>. A reliable application must detect errors, respond safely, log useful information, recover when possible, and alert engineers when intervention is required.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

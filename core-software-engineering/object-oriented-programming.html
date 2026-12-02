@@ -6,6 +6,10 @@
   <title>Object-Oriented Programming (OOP) | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +19,101 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Object-Oriented Programming (OOP)</h1>
+    <article class="prose">
+      <h1>2. Object-Oriented Programming (OOP)</h1>
+      <p><strong>What is OOP?</strong> Object-Oriented Programming is a programming approach that organizes code into classes and objects, making applications easier to maintain, reuse, test, and extend.</p>
+
+      <h2>1. Important OOP concepts</h2>
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead>
+            <tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Class</td><td>Blueprint for creating objects</td></tr>
+            <tr><td>Object</td><td>Instance of a class</td></tr>
+            <tr><td>Encapsulation</td><td>Protect internal data and control access</td></tr>
+            <tr><td>Abstraction</td><td>Hide implementation details</td></tr>
+            <tr><td>Inheritance</td><td>Reuse or extend behavior from another class</td></tr>
+            <tr><td>Polymorphism</td><td>Different objects implement the same interface differently</td></tr>
+            <tr><td>Constructor</td><td>Initialize an object</td></tr>
+            <tr><td>Interface</td><td>Define a contract for classes</td></tr>
+            <tr><td>Composition</td><td>Build functionality by combining objects</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. Real-world execution</h2>
+      <h3>Development Environment</h3>
+      <ul>
+        <li>Create classes, interfaces, and services using TypeScript.</li>
+        <li>Apply encapsulation, abstraction, and composition.</li>
+        <li>Write unit tests using Jest or Vitest.</li>
+      </ul>
+      <h3>Staging Environment</h3>
+      <ul>
+        <li>Run integration and API tests.</li>
+        <li>Validate interactions between services, databases, and external APIs.</li>
+        <li>Test error handling and dependency injection.</li>
+      </ul>
+      <h3>Production Environment</h3>
+      <ul>
+        <li>Deploy the application using CI/CD pipelines.</li>
+        <li>Monitor application errors, performance, and memory usage.</li>
+        <li>Maintain and extend functionality without breaking existing behavior.</li>
+      </ul>
+
+      <h2>3. Real-world example — Moviu application</h2>
+      <p>Suppose you want to manage movie information using Node.js and TypeScript.</p>
+      <pre><code>interface Movie {
+  id: string;
+  title: string;
+}
+
+class MovieService {
+  private movies: Movie[] = [];
+
+  addMovie(movie: Movie): void {
+    this.movies.push(movie);
+  }
+
+  getMovies(): Movie[] {
+    return [...this.movies];
+  }
+}
+
+const movieService = new MovieService();
+
+movieService.addMovie({
+  id: "1",
+  title: "Inception"
+});
+
+console.log(movieService.getMovies());</code></pre>
+
+      <h3>How it works</h3>
+      <ul>
+        <li><code>Movie</code> defines the data contract.</li>
+        <li><code>MovieService</code> is a class.</li>
+        <li><code>movieService</code> is an object.</li>
+        <li><code>private movies</code> demonstrates encapsulation.</li>
+        <li><code>addMovie()</code> and <code>getMovies()</code> expose controlled operations.</li>
+      </ul>
+      <p>This example stores data in memory. In production, use a database repository such as MongoDB rather than relying on an in-memory array.</p>
+
+      <h2>4. Production best practices</h2>
+      <ul>
+        <li><strong>SOLID Principles:</strong> Design maintainable, loosely coupled classes.</li>
+        <li><strong>Composition over Inheritance:</strong> Prefer combining services instead of creating deep inheritance chains.</li>
+        <li><strong>Dependency Injection:</strong> Make dependencies replaceable and testable.</li>
+        <li><strong>Separation of Concerns:</strong> Keep controllers, business logic, and database access separate.</li>
+        <li><strong>Unit Testing:</strong> Test class behavior independently.</li>
+        <li><strong>Avoid Overengineering:</strong> Don't create classes when simple functions are sufficient.</li>
+      </ul>
+
+      <p>Priority: P0 — Essential software engineering knowledge.</p>
+      <p>Key takeaway: OOP helps structure complex applications, but using classes everywhere does not automatically make software scalable. Production quality also depends on architecture, database design, testing, and infrastructure.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

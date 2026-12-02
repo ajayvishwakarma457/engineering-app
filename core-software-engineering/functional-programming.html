@@ -6,6 +6,10 @@
   <title>Functional Programming | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +19,154 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Functional Programming</h1>
+    <article class="prose">
+      <h1>6. Functional Programming (FP)</h1>
+
+      <p><strong>What is Functional Programming?</strong></p>
+
+      <p>Functional Programming is a programming approach where applications are built using reusable functions, immutable data, and predictable outputs, while minimizing side effects.</p>
+
+      <p>It is widely used in JavaScript, TypeScript, React, Redux, and backend development.</p>
+
+      <h2>1. Important Functional Programming concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+          <tbody>
+            <tr><td>Pure Functions</td><td>Same input always produces the same output, without side effects</td></tr>
+            <tr><td>Immutability</td><td>Avoid modifying existing data directly</td></tr>
+            <tr><td>First-Class Functions</td><td>Functions can be stored in variables and passed as arguments</td></tr>
+            <tr><td>Higher-Order Functions</td><td>Functions that accept or return other functions</td></tr>
+            <tr><td>Map</td><td>Transform each element in an array</td></tr>
+            <tr><td>Filter</td><td>Select elements matching a condition</td></tr>
+            <tr><td>Reduce</td><td>Combine multiple values into one result</td></tr>
+            <tr><td>Function Composition</td><td>Combine smaller functions to perform complex operations</td></tr>
+            <tr><td>Recursion</td><td>A function calls itself</td></tr>
+            <tr><td>Closures</td><td>Functions retain access to their surrounding scope</td></tr>
+            <tr><td>Referential Transparency</td><td>An expression can be replaced by its result without changing behavior</td></tr>
+            <tr><td>Side Effects</td><td>Operations such as API calls, logging, and database updates</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. Development → Staging → Production</h2>
+
+      <h3>Development Environment</h3>
+
+      <ul>
+        <li>Write reusable pure functions using TypeScript.</li>
+        <li>Use <code>map()</code>, <code>filter()</code>, and <code>reduce()</code> for data transformations.</li>
+        <li>Avoid directly mutating application state.</li>
+        <li>Write unit tests using Jest or Vitest.</li>
+      </ul>
+
+      <h3>Staging Environment</h3>
+
+      <ul>
+        <li>Validate functions using realistic application data.</li>
+        <li>Run unit and integration tests.</li>
+        <li>Test edge cases such as empty arrays, null values, and large datasets.</li>
+        <li>Benchmark CPU and memory usage.</li>
+      </ul>
+
+      <h3>Production Environment</h3>
+
+      <ul>
+        <li>Deploy application code through CI/CD.</li>
+        <li>Use pure functions for predictable business logic.</li>
+        <li>Keep database operations and API calls separate from pure transformations.</li>
+        <li>Monitor application errors, memory consumption, and performance.</li>
+      </ul>
+
+      <h2>3. Real-world example — Moviu application</h2>
+
+      <p>Suppose Moviu needs to display movies with ratings of 8 or higher, sorted by rating.</p>
+
+      <p>Functional Programming using TypeScript:</p>
+
+      <pre><code>interface Movie {
+  id: number;
+  title: string;
+  rating: number;
+}
+
+const movies: Movie[] = [
+  { id: 1, title: &quot;Inception&quot;, rating: 8.8 },
+  { id: 2, title: &quot;Avatar&quot;, rating: 7.9 },
+  { id: 3, title: &quot;Interstellar&quot;, rating: 8.7 }
+];
+
+const getTopMovies = (movies: Movie[]): Movie[] =&gt; {
+  return movies
+    .filter(movie =&gt; movie.rating &gt;= 8)
+    .sort((a, b) =&gt; b.rating - a.rating);
+};
+
+console.log(getTopMovies(movies));
+</code></pre>
+
+      <p>Output:</p>
+
+      <pre><code>[
+  { &quot;id&quot;: 1, &quot;title&quot;: &quot;Inception&quot;, &quot;rating&quot;: 8.8 },
+  { &quot;id&quot;: 3, &quot;title&quot;: &quot;Interstellar&quot;, &quot;rating&quot;: 8.7 }
+]
+</code></pre>
+
+      <p>Here, <code>filter()</code> creates a new array, and <code>sort()</code> sorts that new array. The original <code>movies</code> array remains unchanged.</p>
+
+      <h2>4. Functional Programming in production applications</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Technology</th><th scope="col">Practical use</th></tr></thead>
+          <tbody>
+            <tr><td>React.js</td><td>Functional components and hooks</td></tr>
+            <tr><td>React Native</td><td>UI rendering and state transformations</td></tr>
+            <tr><td>Redux Toolkit</td><td>Reducers with immutable state updates via Immer</td></tr>
+            <tr><td>Node.js</td><td>Business logic and data processing</td></tr>
+            <tr><td>MongoDB</td><td>Transform query results</td></tr>
+            <tr><td>Kafka</td><td>Transform and validate incoming events</td></tr>
+            <tr><td>Jest</td><td>Test pure functions independently</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>5. Production best practices</h2>
+
+      <ul>
+        <li>Prefer pure functions for business logic.</li>
+        <li>Avoid directly mutating shared state.</li>
+        <li>Keep functions small and focused.</li>
+        <li>Separate side effects from data transformations.</li>
+        <li>Avoid excessive array copying on large datasets.</li>
+        <li>Use TypeScript for predictable function inputs and outputs.</li>
+        <li>Use memoization only when profiling shows a benefit.</li>
+        <li>Handle asynchronous operations and errors explicitly.</li>
+      </ul>
+
+      <h2>6. Functional Programming vs OOP</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Functional Programming</th><th scope="col">Object-Oriented Programming</th></tr></thead>
+          <tbody>
+            <tr><td>Focuses on functions</td><td>Focuses on objects and classes</td></tr>
+            <tr><td>Prefers immutable data</td><td>Often uses encapsulated mutable state</td></tr>
+            <tr><td>Uses function composition</td><td>Uses composition and inheritance</td></tr>
+            <tr><td>Pure functions simplify testing</td><td>Dependency injection simplifies testing</td></tr>
+            <tr><td>Useful for data transformations</td><td>Useful for modeling stateful services</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Both approaches can coexist in the same production application.</p>
+
+      <p>Priority: P0 — Essential for JavaScript, TypeScript, React, and React Native developers.</p>
+
+      <p>Key takeaway: Functional Programming helps make application logic predictable and easier to test. In real production systems, combine functional programming for business logic and data transformations with appropriate service architecture for databases, APIs, and other side effects.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

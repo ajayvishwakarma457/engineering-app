@@ -6,6 +6,10 @@
   <title>Concurrency and Parallelism | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +19,159 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Concurrency and Parallelism</h1>
+    <article class="prose">
+      <h1>8. Concurrency and Parallelism</h1>
+
+      <p><strong>What are Concurrency and Parallelism?</strong></p>
+
+      <ul>
+        <li>Concurrency: Handling multiple tasks during overlapping time periods by switching between them or waiting asynchronously.</li>
+        <li>Parallelism: Executing multiple tasks simultaneously using multiple CPU cores, threads, or workers.</li>
+      </ul>
+
+      <p>Both are important for building high-performance and scalable applications.</p>
+
+      <h2>1. Concurrency vs Parallelism</h2>
+
+      <p>Visual explanation</p>
+
+      <p>Conceptual illustration: concurrency can overlap tasks without executing their CPU instructions simultaneously.</p>
+
+      <h2>2. Important concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world use</th></tr></thead>
+          <tbody>
+            <tr><td>Event Loop</td><td>Handle concurrent I/O in Node.js</td></tr>
+            <tr><td>Worker Threads</td><td>Execute CPU-intensive JavaScript in parallel</td></tr>
+            <tr><td>Child Processes</td><td>Run independent processes</td></tr>
+            <tr><td>Cluster / Multiple Processes</td><td>Utilize multiple CPU cores</td></tr>
+            <tr><td>Thread Pool</td><td>Execute supported operations using worker threads</td></tr>
+            <tr><td>Race Conditions</td><td>Prevent unpredictable shared-state updates</td></tr>
+            <tr><td>Mutex / Locks</td><td>Coordinate access to shared resources</td></tr>
+            <tr><td>Semaphore</td><td>Limit simultaneous operations</td></tr>
+            <tr><td>Deadlocks</td><td>Avoid tasks waiting indefinitely on each other</td></tr>
+            <tr><td>Thread Safety</td><td>Protect shared data from unsafe concurrent access</td></tr>
+            <tr><td>Load Balancing</td><td>Distribute requests across servers</td></tr>
+            <tr><td>Message Queues</td><td>Distribute background jobs</td></tr>
+            <tr><td>Backpressure</td><td>Prevent overloaded consumers</td></tr>
+            <tr><td>Horizontal Scaling</td><td>Increase processing capacity using additional instances</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>3. Development → Staging → Production</h2>
+
+      <h3>Development Environment</h3>
+
+      <ul>
+        <li>Use <code>Promise.all()</code> for concurrent I/O.</li>
+        <li>Implement Worker Threads for CPU-heavy operations.</li>
+        <li>Configure concurrency limits.</li>
+        <li>Test race conditions and shared-state access.</li>
+      </ul>
+
+      <h3>Staging Environment</h3>
+
+      <ul>
+        <li>Run load tests using k6 or Artillery.</li>
+        <li>Simulate 1,000–10,000 concurrent users.</li>
+        <li>Test queue overload, timeouts, and worker failures.</li>
+        <li>Monitor CPU, memory, latency, and throughput.</li>
+      </ul>
+
+      <h3>Production Environment</h3>
+
+      <ul>
+        <li>Deploy multiple Node.js instances on AWS ECS.</li>
+        <li>Distribute incoming requests using an Application Load Balancer.</li>
+        <li>Use SQS, Kafka, or BullMQ for asynchronous workloads.</li>
+        <li>Autoscale based on CPU, request load, or queue depth.</li>
+        <li>Monitor event-loop lag, queue latency, and resource utilization.</li>
+      </ul>
+
+      <h2>4. Real-world example — Moviu application</h2>
+
+      <p>Suppose Moviu receives 10,000 concurrent requests while also processing movie posters and videos.</p>
+
+      <p>10,000 Concurrent Connections</p>
+
+      <p>AWS Application Load Balancer</p>
+
+      <p>Distributes incoming HTTP requests</p>
+
+      <p>Node.js API 1</p>
+
+      <p>Concurrent I/O</p>
+
+      <p>Node.js API 2</p>
+
+      <p>Concurrent I/O</p>
+
+      <p>Job Queue — SQS / BullMQ</p>
+
+      <p>Buffers background processing tasks</p>
+
+      <p>Worker 1</p>
+
+      <p>Poster processing</p>
+
+      <p>Worker 2</p>
+
+      <p>Video processing</p>
+
+      <p>Illustrative architecture, not a guarantee that two API instances can support 10,000 active users. Capacity must be established through load testing.</p>
+
+      <h2>5. Node.js + TypeScript example</h2>
+
+      <p>Concurrency — Multiple API requests</p>
+
+      <pre><code>const [movies, users, reviews] = await Promise.all([
+  fetchMovies(),
+  fetchUsers(),
+  fetchReviews()
+]);
+</code></pre>
+
+      <p>The three I/O operations can progress concurrently.</p>
+
+      <p>Parallelism — CPU-intensive operations</p>
+
+      <pre><code>import { Worker } from &quot;node:worker_threads&quot;;
+
+const worker = new Worker(&quot;./process-video.js&quot;, {
+  workerData: { videoId: &quot;123&quot; }
+});
+
+worker.on(&quot;message&quot;, result =&gt; {
+  console.log(&quot;Processing completed:&quot;, result);
+});
+
+worker.on(&quot;error&quot;, error =&gt; {
+  console.error(&quot;Worker failed:&quot;, error);
+});
+</code></pre>
+
+      <p>The worker executes JavaScript on a separate thread. In a production media pipeline, you would typically use dedicated workers and media-processing tools such as FFmpeg rather than processing videos inside API request handlers.</p>
+
+      <h2>6. Production best practices</h2>
+
+      <ul>
+        <li>Never assume concurrency equals parallelism.</li>
+        <li>Avoid CPU-heavy synchronous operations on the Node.js event loop.</li>
+        <li>Use bounded worker pools instead of creating unlimited threads.</li>
+        <li>Apply concurrency limits to database and external API operations.</li>
+        <li>Prevent race conditions using transactions, atomic updates, or locks where appropriate.</li>
+        <li>Implement retries, idempotency, and dead-letter queues for background jobs.</li>
+        <li>Monitor CPU, memory, event-loop lag, and queue depth.</li>
+        <li>Load-test before deciding how many AWS ECS tasks are required.</li>
+      </ul>
+
+      <p>Priority: P0 — Critical for backend development, system design, and scalable applications.</p>
+
+      <p>Key takeaway: Use concurrency to handle many I/O operations efficiently and parallelism to execute CPU-intensive work simultaneously. Production systems often combine both, but performance depends on workload, hardware, resource limits, and architecture.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

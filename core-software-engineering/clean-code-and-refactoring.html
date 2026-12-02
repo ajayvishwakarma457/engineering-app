@@ -6,6 +6,10 @@
   <title>Clean Code and Refactoring | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +19,111 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Clean Code and Refactoring</h1>
+    <article class="prose">
+      <h1>5. Clean Code and Refactoring</h1>
+      <p><strong>What is Clean Code and Refactoring?</strong></p>
+      <ul>
+        <li><strong>Clean Code:</strong> Writing readable, simple, maintainable, and well-structured code that other developers can easily understand.</li>
+        <li><strong>Refactoring:</strong> Improving existing code structure, performance where appropriate, and maintainability without changing its intended external behavior.</li>
+      </ul>
+
+      <h2>1. Important concepts</h2>
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world benefit</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Meaningful Naming</th><td>Makes code easier to understand</td></tr>
+            <tr><th scope="row">DRY (Don't Repeat Yourself)</th><td>Reduces duplicated logic</td></tr>
+            <tr><th scope="row">KISS (Keep It Simple)</th><td>Avoids unnecessary complexity</td></tr>
+            <tr><th scope="row">YAGNI</th><td>Avoids building unnecessary features</td></tr>
+            <tr><th scope="row">Single Responsibility</th><td>Keeps functions focused</td></tr>
+            <tr><th scope="row">Small Functions</th><td>Improves readability and testing</td></tr>
+            <tr><th scope="row">Error Handling</th><td>Makes failures predictable</td></tr>
+            <tr><th scope="row">Code Reusability</th><td>Reduces maintenance effort</td></tr>
+            <tr><th scope="row">Separation of Concerns</th><td>Separates controllers, services, and database logic</td></tr>
+            <tr><th scope="row">Code Reviews</th><td>Identifies defects and design problems</td></tr>
+            <tr><th scope="row">Static Analysis</th><td>Detects potential issues automatically</td></tr>
+            <tr><th scope="row">Automated Testing</th><td>Prevents regressions during refactoring</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. Development → Staging → Production</h2>
+      <h3>Development Environment</h3>
+      <ul>
+        <li>Refactor code using TypeScript and clean architecture.</li>
+        <li>Use ESLint, Prettier, and SonarQube.</li>
+        <li>Write unit tests using Jest.</li>
+        <li>Review changes through GitHub pull requests.</li>
+      </ul>
+      <h3>Staging Environment</h3>
+      <ul>
+        <li>Execute unit, integration, and regression tests.</li>
+        <li>Verify existing functionality remains unchanged.</li>
+        <li>Test API responses and database operations.</li>
+        <li>Compare performance before and after refactoring.</li>
+      </ul>
+      <h3>Production Environment</h3>
+      <ul>
+        <li>Deploy through CI/CD with rollback capability.</li>
+        <li>Monitor errors, latency, CPU, and memory usage.</li>
+        <li>Use gradual rollouts for higher-risk changes.</li>
+        <li>Roll back if significant regressions appear.</li>
+      </ul>
+
+      <h2>3. Real-world example — Node.js + TypeScript</h2>
+      <h3>Before refactoring (poor readability)</h3>
+      <pre><code>function getUser(u: any) {
+  if (u &amp;&amp; u.age &gt;= 18 &amp;&amp; u.active === true) {
+    return true;
+  }
+  return false;
+}</code></pre>
+
+      <h3>After refactoring (clean code)</h3>
+      <pre><code>interface User {
+  age: number;
+  active: boolean;
+}
+
+function isEligibleUser(user: User | null): boolean {
+  if (!user) return false;
+
+  return user.age &gt;= 18 &amp;&amp; user.active;
+}</code></pre>
+
+      <h3>Improvements</h3>
+      <ul>
+        <li>Meaningful function and variable names.</li>
+        <li>TypeScript type safety instead of <code>any</code>.</li>
+        <li>Simplified conditional logic.</li>
+        <li>Clear return type.</li>
+        <li>Same intended behavior for valid user objects.</li>
+      </ul>
+
+      <h2>4. Production best practices</h2>
+      <ul>
+        <li>Never refactor critical code without appropriate automated tests.</li>
+        <li>Keep refactoring changes separate from new features whenever practical.</li>
+        <li>Avoid changing API contracts or database schemas unintentionally.</li>
+        <li>Use ESLint, Prettier, and TypeScript checks in CI/CD.</li>
+        <li>Review AI-generated code before merging.</li>
+        <li>Measure performance rather than assuming cleaner code is faster.</li>
+        <li>Keep changes small enough to review and roll back safely.</li>
+      </ul>
+
+      <h2>5. Real-world development workflow</h2>
+      <ol>
+        <li>Developer creates feature / refactors code</li>
+        <li>ESLint + TypeScript + Automated Tests</li>
+        <li>GitHub Pull Request + Code Review</li>
+        <li>Staging + Regression Testing</li>
+        <li>Production Deployment + Monitoring</li>
+      </ol>
+
+      <p>Priority: P0 — Essential for every software engineer.</p>
+      <p>Key takeaway: Clean Code makes software easier to understand and maintain. Refactoring improves its internal structure while preserving behavior. In production engineering, correctness, test coverage, maintainability, and safe deployment matter more than making code look beautiful.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

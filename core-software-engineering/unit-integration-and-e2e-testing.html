@@ -6,6 +6,10 @@
   <title>Unit, Integration, and E2E Testing | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +19,195 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Unit, Integration, and E2E Testing</h1>
+    <article class="prose">
+      <h1>12. Unit, Integration, and E2E Testing</h1>
+
+      <p><strong>What are Unit, Integration, and E2E Testing?</strong></p>
+
+      <p>Software testing verifies that an application works correctly before reaching production.</p>
+
+      <ul>
+        <li>Unit Testing: Tests individual functions or components independently.</li>
+        <li>Integration Testing: Tests whether multiple modules, APIs, or databases work together.</li>
+        <li>E2E (End-to-End) Testing: Tests complete user journeys from start to finish.</li>
+      </ul>
+
+      <h2>1. Important testing concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world use</th></tr></thead>
+          <tbody>
+            <tr><td>Unit Testing</td><td>Validate individual functions</td></tr>
+            <tr><td>Integration Testing</td><td>Verify API and database interactions</td></tr>
+            <tr><td>E2E Testing</td><td>Test complete user workflows</td></tr>
+            <tr><td>Regression Testing</td><td>Ensure new changes don&#x27;t break existing features</td></tr>
+            <tr><td>Smoke Testing</td><td>Verify critical functionality after deployment</td></tr>
+            <tr><td>Mocking</td><td>Replace external dependencies during tests</td></tr>
+            <tr><td>Test Coverage</td><td>Measure which code is exercised by tests</td></tr>
+            <tr><td>Assertions</td><td>Verify expected results</td></tr>
+            <tr><td>Test Fixtures</td><td>Provide predefined test data</td></tr>
+            <tr><td>Contract Testing</td><td>Verify compatibility between services</td></tr>
+            <tr><td>Performance Testing</td><td>Measure application performance under load</td></tr>
+            <tr><td>Load Testing</td><td>Verify behavior under expected traffic</td></tr>
+            <tr><td>Stress Testing</td><td>Identify system limits</td></tr>
+            <tr><td>Security Testing</td><td>Detect vulnerabilities</td></tr>
+            <tr><td>CI/CD Testing</td><td>Automatically execute tests during deployments</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. Testing pyramid</h2>
+
+      <p>Typically, unit tests are numerous and fast, integration tests verify interactions, and E2E tests cover fewer critical user journeys.</p>
+
+      <h2>3. Development → Staging → Production</h2>
+
+      <h3>Development Environment</h3>
+
+      <ul>
+        <li>Write unit tests using Jest or Vitest.</li>
+        <li>Test Node.js APIs using Supertest.</li>
+        <li>Test React Native components using React Native Testing Library.</li>
+        <li>Run tests locally before committing code.</li>
+      </ul>
+
+      <h3>Staging Environment</h3>
+
+      <ul>
+        <li>Execute integration and E2E tests.</li>
+        <li>Test authentication, MongoDB, Redis, and external integrations.</li>
+        <li>Validate complete workflows using realistic test data.</li>
+        <li>Run smoke, regression, and performance tests.</li>
+      </ul>
+
+      <h3>Production Environment</h3>
+
+      <ul>
+        <li>Deploy only after required tests pass.</li>
+        <li>Run safe, non-destructive smoke checks.</li>
+        <li>Monitor errors using Sentry and CloudWatch.</li>
+        <li>Roll back deployments if critical regressions occur.</li>
+      </ul>
+
+      <h2>4. Real-world example — Moviu application</h2>
+
+      <p>Suppose Moviu has a feature where users can add movies to their watchlist.</p>
+
+      <p>Unit Test</p>
+
+      <p>Verify that a function correctly identifies whether a movie is already in a watchlist.</p>
+
+      <p>Integration Test</p>
+
+      <p>Verify that the Node.js API saves the movie to MongoDB and returns the correct response.</p>
+
+      <p>E2E Test</p>
+
+      <p>Open Moviu → Login → Search Movie → Add to Watchlist → Verify movie appears in the watchlist.</p>
+
+      <h2>5. Node.js + TypeScript testing examples</h2>
+
+      <p>Unit Testing — Jest</p>
+
+      <pre><code>function add(a: number, b: number): number {
+  return a + b;
+}
+
+test(&quot;adds two numbers correctly&quot;, () =&gt; {
+  expect(add(10, 20)).toBe(30);
+});
+</code></pre>
+
+      <p>Integration Testing — Supertest</p>
+
+      <pre><code>import request from &quot;supertest&quot;;
+import app from &quot;../app&quot;;
+
+describe(&quot;Movies API&quot;, () =&gt; {
+  it(&quot;returns movie list&quot;, async () =&gt; {
+    const response = await request(app)
+      .get(&quot;/api/movies&quot;);
+
+    expect(response.status).toBe(200);
+    expect(Array.isArray(response.body.data)).toBe(true);
+  });
+});
+</code></pre>
+
+      <p>For a true database integration test, connect the API to an isolated test database rather than mocking the database.</p>
+
+      <p>E2E Testing — Playwright (Web)</p>
+
+      <pre><code>import { test, expect } from &quot;@playwright/test&quot;;
+
+test(&quot;user can open movies page&quot;, async ({ page }) =&gt; {
+  await page.goto(&quot;http://localhost:3000/movies&quot;);
+
+  await expect(
+    page.getByRole(&quot;heading&quot;, { name: &quot;Movies&quot; })
+  ).toBeVisible();
+});
+</code></pre>
+
+      <p>For React Native mobile E2E testing, use tools such as Maestro or Detox instead of browser-based Playwright tests.</p>
+
+      <h2>6. Production CI/CD testing workflow</h2>
+
+      <p>Developer pushes code to GitHub</p>
+
+      <p>GitHub Actions runs lint, type checks, and unit tests</p>
+
+      <p>Integration tests run against test services</p>
+
+      <p>Deploy to staging + run E2E tests</p>
+
+      <p>Approval / automated release gate</p>
+
+      <p>Deploy to AWS ECS production</p>
+
+      <p>Smoke checks + monitoring + rollback if needed</p>
+
+      <h2>7. Important testing tools</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Technology</th><th scope="col">Recommended tools</th></tr></thead>
+          <tbody>
+            <tr><td>Node.js / TypeScript</td><td>Jest, Vitest</td></tr>
+            <tr><td>REST APIs</td><td>Supertest</td></tr>
+            <tr><td>React.js</td><td>React Testing Library</td></tr>
+            <tr><td>React Native</td><td>React Native Testing Library</td></tr>
+            <tr><td>React Native E2E</td><td>Maestro, Detox</td></tr>
+            <tr><td>Web E2E</td><td>Playwright, Cypress</td></tr>
+            <tr><td>API Performance</td><td>k6, Artillery</td></tr>
+            <tr><td>Database Integration</td><td>Testcontainers</td></tr>
+            <tr><td>CI/CD</td><td>GitHub Actions</td></tr>
+            <tr><td>Code Quality</td><td>ESLint, SonarQube</td></tr>
+            <tr><td>Security Testing</td><td>OWASP ZAP, dependency scanners</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>8. Production best practices</h2>
+
+      <ul>
+        <li>Test business-critical functionality first, not just simple utility functions.</li>
+        <li>Run unit and integration tests automatically on pull requests.</li>
+        <li>Keep test databases separate from production.</li>
+        <li>Use mocks for unit tests but real dependencies where integration behavior matters.</li>
+        <li>Avoid flaky tests caused by arbitrary time delays.</li>
+        <li>Test both success and failure scenarios.</li>
+        <li>Run E2E tests for authentication, payments, and other critical user journeys.</li>
+        <li>Never rely only on code coverage percentages to measure test quality.</li>
+        <li>Test rollback and recovery procedures.</li>
+        <li>Monitor production after deployment, even when all tests pass.</li>
+      </ul>
+
+      <p>Priority: P0 — Critical for every software engineer.</p>
+
+      <p>Key takeaway: Unit tests verify individual logic, integration tests verify component interactions, and E2E tests verify complete workflows. A production-grade application needs all three testing levels integrated into its development and CI/CD process.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

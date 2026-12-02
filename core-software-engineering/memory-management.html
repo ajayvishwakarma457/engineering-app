@@ -6,6 +6,10 @@
   <title>Memory Management | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +19,188 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Memory Management</h1>
+    <article class="prose">
+      <h1>9. Memory Management</h1>
+
+      <p><strong>What is Memory Management?</strong></p>
+
+      <p>Memory Management is the process of allocating, using, monitoring, and releasing application memory efficiently. It helps prevent memory leaks, application crashes, slow performance, and unnecessary infrastructure costs.</p>
+
+      <h2>1. Important Memory Management concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world use</th></tr></thead>
+          <tbody>
+            <tr><td>Stack Memory</td><td>Stores function execution frames and local references</td></tr>
+            <tr><td>Heap Memory</td><td>Stores objects, arrays, and dynamically allocated data</td></tr>
+            <tr><td>Garbage Collection (GC)</td><td>Automatically reclaims unreachable objects</td></tr>
+            <tr><td>Memory Leak</td><td>Memory remains referenced even when no longer needed</td></tr>
+            <tr><td>Memory Allocation</td><td>Reserves memory for application operations</td></tr>
+            <tr><td>Memory Profiling</td><td>Identifies excessive memory usage</td></tr>
+            <tr><td>Heap Snapshot</td><td>Analyzes objects retained in memory</td></tr>
+            <tr><td>WeakMap / WeakSet</td><td>Hold weak references to object keys</td></tr>
+            <tr><td>Buffer Management</td><td>Handles binary data efficiently</td></tr>
+            <tr><td>Streaming</td><td>Processes large files without loading everything into memory</td></tr>
+            <tr><td>Memory Caching</td><td>Keeps frequently accessed data in RAM</td></tr>
+            <tr><td>Out of Memory (OOM)</td><td>Occurs when memory allocation cannot be satisfied</td></tr>
+            <tr><td>Memory Fragmentation</td><td>Free memory becomes divided into smaller regions</td></tr>
+            <tr><td>Memory Limits</td><td>Restricts how much memory an application can use</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. How memory works in Node.js</h2>
+
+      <p>Simplified Node.js process memory</p>
+
+      <p>Node.js Application (V8 Engine)</p>
+
+      <p>Call Stack</p>
+
+      <p>Function execution frames and local references</p>
+
+      <p>V8 Heap</p>
+
+      <p>JavaScript objects, arrays, and closures</p>
+
+      <p>Garbage Collector</p>
+
+      <p>Reclaims unreachable objects from the managed heap</p>
+
+      <p>External / Native Memory</p>
+
+      <p>Buffers, native allocations, runtime overhead</p>
+
+      <p>JavaScript heap usage is only part of total process memory consumption.</p>
+
+      <h2>3. Development → Staging → Production</h2>
+
+      <h3>Development Environment</h3>
+
+      <ul>
+        <li>Monitor memory using <code>process.memoryUsage()</code>.</li>
+        <li>Analyze heap snapshots using Chrome DevTools.</li>
+        <li>Detect memory leaks caused by timers, event listeners, and caches.</li>
+        <li>Use streaming for large files.</li>
+      </ul>
+
+      <h3>Staging Environment</h3>
+
+      <ul>
+        <li>Run load and endurance tests using k6 or Artillery.</li>
+        <li>Monitor heap usage, RSS, and garbage collection.</li>
+        <li>Test application behavior near container memory limits.</li>
+        <li>Investigate memory growth after repeated requests.</li>
+      </ul>
+
+      <h3>Production Environment</h3>
+
+      <ul>
+        <li>Configure memory limits for AWS ECS containers.</li>
+        <li>Monitor memory metrics using CloudWatch.</li>
+        <li>Configure alerts for sustained memory growth.</li>
+        <li>Investigate OOM crashes and restart events.</li>
+        <li>Scale application instances when justified by workload.</li>
+      </ul>
+
+      <h2>4. Real-world example — Node.js + TypeScript</h2>
+
+      <p>Suppose Moviu needs to monitor backend memory usage.</p>
+
+      <pre><code>function checkMemoryUsage() {
+  const memory = process.memoryUsage();
+
+  console.log({
+    rss: `${(memory.rss / 1024 / 1024).toFixed(2)} MB`,
+    heapUsed: `${(memory.heapUsed / 1024 / 1024).toFixed(2)} MB`,
+    heapTotal: `${(memory.heapTotal / 1024 / 1024).toFixed(2)} MB`,
+    external: `${(memory.external / 1024 / 1024).toFixed(2)} MB`
+  });
+}
+
+checkMemoryUsage();
+</code></pre>
+
+      <p>Important metrics:</p>
+
+      <ul>
+        <li><code>rss</code> — Total resident physical memory used by the process.</li>
+        <li><code>heapUsed</code> — JavaScript heap memory currently in use.</li>
+        <li><code>heapTotal</code> — Memory currently allocated for the V8 heap.</li>
+        <li><code>external</code> — Memory used by native objects associated with JavaScript.</li>
+      </ul>
+
+      <h2>5. Common memory leak example</h2>
+
+      <p>Problem: Unbounded in-memory cache</p>
+
+      <pre><code>const cache = new Map&lt;string, unknown&gt;();
+
+function saveUser(id: string, data: unknown) {
+  cache.set(id, data);
+}
+</code></pre>
+
+      <p>If new user entries are continuously added without eviction, memory usage can keep growing.</p>
+
+      <p>Improvement: Bounded cache</p>
+
+      <pre><code>import { LRUCache } from &quot;lru-cache&quot;;
+
+const cache = new LRUCache&lt;string, unknown&gt;({
+  max: 1000,
+  ttl: 1000 * 60 * 5
+});
+
+function saveUser(id: string, data: unknown) {
+  cache.set(id, data);
+}
+</code></pre>
+
+      <p>The improved version limits the cache to 1,000 entries and sets a five-minute TTL.</p>
+
+      <p>For distributed production applications, Redis is often preferable when cache entries need to be shared across multiple API instances.</p>
+
+      <h2>6. React Native memory management</h2>
+
+      <p>Since your Moviu application uses React Native with Hermes, also understand these areas:</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Area</th><th scope="col">Production consideration</th></tr></thead>
+          <tbody>
+            <tr><td>Hermes Heap</td><td>Monitor JavaScript memory usage</td></tr>
+            <tr><td>Image Caching</td><td>Avoid retaining unnecessary large images</td></tr>
+            <tr><td>FlatList</td><td>Virtualize large movie lists</td></tr>
+            <tr><td>Event Listeners</td><td>Remove listeners during cleanup</td></tr>
+            <tr><td>Timers</td><td>Clear unused intervals and timeouts</td></tr>
+            <tr><td>React Hooks</td><td>Prevent unnecessary retained references</td></tr>
+            <tr><td>Native Modules</td><td>Monitor native memory allocations</td></tr>
+            <tr><td>Navigation</td><td>Avoid retaining unused screens and large objects</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>7. Production best practices</h2>
+
+      <ul>
+        <li>Never assume garbage collection prevents all memory leaks.</li>
+        <li>Avoid loading massive database results into memory.</li>
+        <li>Use pagination and streaming.</li>
+        <li>Apply limits and eviction policies to in-memory caches.</li>
+        <li>Clean up event listeners, subscriptions, and timers.</li>
+        <li>Investigate sustained memory growth rather than isolated spikes.</li>
+        <li>Configure container memory limits with sufficient headroom.</li>
+        <li>Use heap snapshots and profiling to identify root causes.</li>
+        <li>Avoid increasing Node.js heap limits as the first solution to an OOM problem.</li>
+        <li>Remember that horizontal scaling does not fix a memory leak.</li>
+      </ul>
+
+      <p>Priority: P0 — Critical for Node.js, React Native, and production backend systems.</p>
+
+      <p>Key takeaway: Memory Management is not simply about reducing RAM usage. It is about preventing leaks, controlling allocation, understanding garbage collection, and keeping applications stable under sustained production workloads.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

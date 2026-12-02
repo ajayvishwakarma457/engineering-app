@@ -6,6 +6,10 @@
   <title>Debugging and Profiling | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +19,202 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Debugging and Profiling</h1>
+    <article class="prose">
+      <h1>11. Debugging and Profiling</h1>
+
+      <p><strong>What is Debugging and Profiling?</strong></p>
+
+      <ul>
+        <li>Debugging: Finding, investigating, and fixing errors or unexpected behavior in an application.</li>
+        <li>Profiling: Measuring CPU, memory, execution time, and application performance to identify bottlenecks.</li>
+      </ul>
+
+      <p>Difference: Debugging answers &quot;Why is it failing?&quot; while profiling answers &quot;Why is it slow or consuming too many resources?&quot;</p>
+
+      <h2>1. Important concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world use</th></tr></thead>
+          <tbody>
+            <tr><td>Breakpoints</td><td>Pause code execution at specific lines</td></tr>
+            <tr><td>Step Into / Over / Out</td><td>Inspect function execution</td></tr>
+            <tr><td>Call Stack</td><td>Identify which functions led to an error</td></tr>
+            <tr><td>Variable Inspection</td><td>Examine runtime values</td></tr>
+            <tr><td>Source Maps</td><td>Debug original TypeScript code</td></tr>
+            <tr><td>Logging</td><td>Record application behavior</td></tr>
+            <tr><td>CPU Profiling</td><td>Identify CPU-intensive functions</td></tr>
+            <tr><td>Memory Profiling</td><td>Detect excessive memory consumption</td></tr>
+            <tr><td>Heap Snapshots</td><td>Identify retained objects and memory leaks</td></tr>
+            <tr><td>Flame Graphs</td><td>Visualize where execution time is spent</td></tr>
+            <tr><td>Network Profiling</td><td>Measure API latency and network requests</td></tr>
+            <tr><td>Database Profiling</td><td>Find slow queries</td></tr>
+            <tr><td>Performance Tracing</td><td>Follow requests across services</td></tr>
+            <tr><td>React Profiler</td><td>Detect unnecessary component rendering</td></tr>
+            <tr><td>Hermes Profiling</td><td>Investigate React Native JavaScript performance</td></tr>
+            <tr><td>Distributed Tracing</td><td>Diagnose latency across microservices</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. Development → Staging → Production</h2>
+
+      <h3>Development Environment</h3>
+
+      <ul>
+        <li>Debug Node.js and TypeScript using VS Code breakpoints.</li>
+        <li>Use Chrome DevTools for frontend performance.</li>
+        <li>Profile React Native using React Native DevTools and Hermes.</li>
+        <li>Inspect MongoDB queries using <code>explain()</code>.</li>
+        <li>Write regression tests after fixing bugs.</li>
+      </ul>
+
+      <h3>Staging Environment</h3>
+
+      <ul>
+        <li>Run performance and load tests using k6 or Artillery.</li>
+        <li>Profile CPU and memory under realistic workloads.</li>
+        <li>Identify slow API endpoints and database queries.</li>
+        <li>Compare performance before and after optimization.</li>
+        <li>Validate fixes using production-like configurations.</li>
+      </ul>
+
+      <h3>Production Environment</h3>
+
+      <ul>
+        <li>Monitor errors through Sentry.</li>
+        <li>Monitor infrastructure using AWS CloudWatch.</li>
+        <li>Use OpenTelemetry for distributed tracing.</li>
+        <li>Track API latency, CPU, memory, and error rates.</li>
+        <li>Use low-overhead profiling where supported.</li>
+        <li>Deploy fixes gradually and monitor regressions.</li>
+      </ul>
+
+      <h2>3. Real-world debugging workflow</h2>
+
+      <p>1. Identify the Problem</p>
+
+      <p>API slow, application crash, or UI freeze</p>
+
+      <p>2. Collect Evidence</p>
+
+      <p>Logs, traces, metrics, and error reports</p>
+
+      <p>3. Reproduce and Profile</p>
+
+      <p>Identify the failing operation or bottleneck</p>
+
+      <p>4. Fix and Test</p>
+
+      <p>Implement fix and run regression tests</p>
+
+      <p>5. Deploy and Monitor</p>
+
+      <p>Verify improvement and watch for regressions</p>
+
+      <h2>4. Real-world example — Node.js API profiling</h2>
+
+      <p>Suppose Moviu&#x27;s <code>/api/movies</code> endpoint is responding slowly.</p>
+
+      <p>Use <code>performance.now()</code> to measure the execution time of a database query.</p>
+
+      <pre><code>import { performance } from &quot;node:perf_hooks&quot;;
+
+app.get(&quot;/api/movies&quot;, async (req, res, next) =&gt; {
+  const start = performance.now();
+
+  try {
+    const movies = await Movie.find({})
+      .limit(20)
+      .lean();
+
+    const duration = performance.now() - start;
+
+    console.log({
+      endpoint: &quot;/api/movies&quot;,
+      durationMs: duration.toFixed(2)
+    });
+
+    res.json({ movies });
+  } catch (error) {
+    next(error);
+  }
+});
+</code></pre>
+
+      <p>What happens?</p>
+
+      <ol>
+        <li>Record the start time.</li>
+        <li>Execute the MongoDB query.</li>
+        <li>Measure query execution time.</li>
+        <li>Investigate whether database indexing or query optimization is needed.</li>
+      </ol>
+
+      <p>This measures the query and result-processing duration, not complete HTTP response latency.</p>
+
+      <h2>5. Important debugging and profiling tools</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Technology</th><th scope="col">Recommended tools</th></tr></thead>
+          <tbody>
+            <tr><td>Node.js</td><td>VS Code Debugger, Node Inspector</td></tr>
+            <tr><td>TypeScript</td><td>Source Maps, VS Code</td></tr>
+            <tr><td>React.js</td><td>React DevTools, Chrome DevTools</td></tr>
+            <tr><td>React Native</td><td>React Native DevTools, Hermes Profiler</td></tr>
+            <tr><td>MongoDB</td><td>Atlas Query Profiler, <code>explain()</code></td></tr>
+            <tr><td>PostgreSQL</td><td><code>EXPLAIN ANALYZE</code>, pg_stat_statements</td></tr>
+            <tr><td>Redis</td><td><code>SLOWLOG</code>, Redis Insight</td></tr>
+            <tr><td>AWS ECS / EC2</td><td>CloudWatch, X-Ray</td></tr>
+            <tr><td>Microservices</td><td>OpenTelemetry, Jaeger</td></tr>
+            <tr><td>Production Errors</td><td>Sentry</td></tr>
+            <tr><td>Load Testing</td><td>k6, Artillery</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>6. React Native — Moviu performance profiling</h2>
+
+      <p>Since Moviu uses Hermes, focus on these metrics:</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Metric</th><th scope="col">What to investigate</th></tr></thead>
+          <tbody>
+            <tr><td>JS FPS</td><td>JavaScript thread responsiveness</td></tr>
+            <tr><td>UI FPS</td><td>Animation and rendering smoothness</td></tr>
+            <tr><td>JS Heap</td><td>JavaScript memory consumption</td></tr>
+            <tr><td>Native Memory</td><td>Images, native modules, and platform allocations</td></tr>
+            <tr><td>Render Duration</td><td>Slow React components</td></tr>
+            <tr><td>Startup Time</td><td>Time required to launch the application</td></tr>
+            <tr><td>Network Latency</td><td>Slow API responses</td></tr>
+            <tr><td>Frame Drops</td><td>Stuttering animations and scrolling</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Important: Profile release or production-like builds when measuring real performance. Development mode introduces overhead and can produce misleading results.</p>
+
+      <h2>7. Production best practices</h2>
+
+      <ul>
+        <li>Measure before optimizing. Never guess the bottleneck.</li>
+        <li>Use structured logs with request IDs.</li>
+        <li>Monitor p50, p95, and p99 API latency.</li>
+        <li>Never expose production secrets through debug logs.</li>
+        <li>Avoid enabling heavy debugging or heap snapshots indiscriminately in production.</li>
+        <li>Use realistic datasets when profiling.</li>
+        <li>Fix slow database queries before blindly increasing server capacity.</li>
+        <li>Compare CPU, memory, and latency before and after changes.</li>
+        <li>Create regression tests for every significant bug fix.</li>
+        <li>Use alerts to detect recurring production problems.</li>
+      </ul>
+
+      <p>Priority: P0 — Critical for every software engineer.</p>
+
+      <p>Key takeaway: Debugging fixes incorrect behavior, while profiling identifies performance bottlenecks. A production engineer must be able to identify problems using evidence, isolate root causes, implement fixes, and verify improvements through measurable results.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
