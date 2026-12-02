@@ -50,9 +50,16 @@ body > header {
   padding: 0 0 0 8px;
 }
 
-.page-outline li > a {
+.page-outline li > ul {
+  margin: 0 0 4px 9px;
+  font-size: 13px;
+  font-family: 'DM Mono', monospace;
+}
+
+.page-outline li > a,
+.page-outline li > span {
   display: block;
-  padding: 6px 9px;
+  padding: 10px 9px;
   border-radius: 5px;
 }
 
