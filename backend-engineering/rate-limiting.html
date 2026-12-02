@@ -6,6 +6,13 @@
   <title>Rate Limiting | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+    #rate-quiz input[type="radio"] { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,8 +22,370 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Rate Limiting</h1>
+    <article class="prose">
+      <h1>22. Rate Limiting</h1>
+
+      <h2>What is Rate Limiting?</h2>
+
+      <p>Rate Limiting is a technique used to control how many requests a user, IP address, or API client can make within a specific period.</p>
+
+      <p>It protects backend services from excessive traffic, API abuse, brute-force attacks, and unnecessary infrastructure costs.</p>
+
+      <p>Example: In Moviu, you might allow a user to search for movies 60 times per minute. If they exceed the limit, the API returns <code>429 Too Many Requests</code>.</p>
+
+      <h2>1. Important Rate Limiting concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world use</th></tr></thead>
+          <tbody>
+            <tr><td>Request Limit</td><td>Maximum requests allowed</td></tr>
+            <tr><td>Time Window</td><td>Period over which requests are counted</td></tr>
+            <tr><td>Fixed Window</td><td>Limits requests within fixed intervals</td></tr>
+            <tr><td>Sliding Window</td><td>Tracks requests across a moving time window</td></tr>
+            <tr><td>Token Bucket</td><td>Allows controlled bursts of traffic</td></tr>
+            <tr><td>Leaky Bucket</td><td>Smooths traffic at a controlled rate</td></tr>
+            <tr><td>Rate Limit Key</td><td>Identifies users, IPs, or API clients</td></tr>
+            <tr><td>Redis Counter</td><td>Tracks requests across multiple servers</td></tr>
+            <tr><td>Distributed Rate Limiting</td><td>Enforces limits across server instances</td></tr>
+            <tr><td>Throttling</td><td>Slows or restricts excessive requests</td></tr>
+            <tr><td><code>429</code> Status</td><td>Indicates too many requests</td></tr>
+            <tr><td><code>Retry-After</code></td><td>Tells clients when to retry</td></tr>
+            <tr><td>Quota</td><td>Maximum usage over a longer period</td></tr>
+            <tr><td>Concurrency Limit</td><td>Limits simultaneous operations</td></tr>
+            <tr><td>Backpressure</td><td>Prevents overload when processing cannot keep up</td></tr>
+            <tr><td>AWS WAF</td><td>Applies edge-level rate-based protection</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. How Rate Limiting works</h2>
+
+      <p>Moviu App</p>
+
+      <p>Sends API request</p>
+
+      <p>Rate Limiting Middleware</p>
+
+      <p>Identify user and check request count</p>
+
+      <p>Redis</p>
+
+      <p>Shared rate-limit state</p>
+
+      <p>Within Limit</p>
+
+      <p>Forward request to API</p>
+
+      <p>200 OK</p>
+
+      <p>Limit Exceeded</p>
+
+      <p>Reject request</p>
+
+      <p>429</p>
+
+      <h2>3. Types of Rate Limiting algorithms</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Algorithm</th><th scope="col">How it works</th><th scope="col">Benefit</th></tr></thead>
+          <tbody>
+            <tr><td>Fixed Window</td><td>Counts requests per fixed time interval</td><td>Simple and fast</td></tr>
+            <tr><td>Sliding Window Log</td><td>Tracks timestamps of requests</td><td>Precise enforcement</td></tr>
+            <tr><td>Sliding Window Counter</td><td>Estimates usage across overlapping windows</td><td>Good balance of cost and accuracy</td></tr>
+            <tr><td>Token Bucket</td><td>Tokens replenish at a fixed rate</td><td>Supports controlled bursts</td></tr>
+            <tr><td>Leaky Bucket</td><td>Requests leave a queue at a steady rate</td><td>Smooth traffic</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Interactive example — Fixed Window Rate Limiter</h3>
+
+      <p>Suppose a user can make 5 requests per 60 seconds.</p>
+
+      <div id="rate-demo">
+        <p>Requests used <output>0 / 5</output></p>
+        <p role="status">Requests within the configured limit are allowed.</p>
+        <button type="button" data-send>Send API Request</button>
+        <button type="button" data-reset>Reset</button>
+      </div>
+
+      <p>This simulation represents one fixed window. Reset starts a new simulated window.</p>
+
+      <p>Important: Fixed Window limiting can allow bursts near the boundary between two windows. Token Bucket or Sliding Window algorithms may provide better control.</p>
+
+      <h2>4. Development → Staging → Production</h2>
+
+      <p>Development</p>
+
+      <ul>
+        <li>Add rate-limiting middleware to Express APIs.</li>
+        <li>Configure limits for login, search, reviews, and AI endpoints.</li>
+        <li>Return <code>429</code> when limits are exceeded.</li>
+        <li>Test limits using curl or Postman.</li>
+      </ul>
+
+      <p>Staging</p>
+
+      <ul>
+        <li>Use Redis for shared counters.</li>
+        <li>Test multiple Node.js server instances.</li>
+        <li>Simulate bursts and concurrent requests.</li>
+        <li>Test Redis outages and recovery behavior.</li>
+        <li>Validate legitimate users are not unnecessarily blocked.</li>
+      </ul>
+
+      <p>Production</p>
+
+      <ul>
+        <li>Deploy distributed rate limiting across ECS tasks.</li>
+        <li>Apply AWS WAF protection at the edge.</li>
+        <li>Monitor <code>429</code> responses and blocked traffic.</li>
+        <li>Configure per-user and per-endpoint policies.</li>
+        <li>Add alerts for suspicious traffic patterns.</li>
+      </ul>
+
+      <h2>5. Practical example — Node.js + TypeScript</h2>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install express express-rate-limit
+npm install -D @types/express typescript
+</code></pre>
+
+      <h3>Step 2 — Implement rate limiting</h3>
+
+      <pre><code>import express from &quot;express&quot;;
+import { rateLimit } from &quot;express-rate-limit&quot;;
+
+const app = express();
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: &quot;draft-8&quot;,
+  legacyHeaders: false,
+  message: {
+    status: &quot;error&quot;,
+    message: &quot;Too many requests. Try again later.&quot;
+  }
+});
+
+app.use(&quot;/api&quot;, apiLimiter);
+
+app.get(&quot;/api/movies&quot;, (req, res) =&gt; {
+  res.json({
+    status: &quot;success&quot;,
+    movies: [&quot;Inception&quot;, &quot;Interstellar&quot;]
+  });
+});
+
+app.listen(3000);
+</code></pre>
+
+      <p>What happens?</p>
+
+      <ul>
+        <li>A client can make up to 60 requests per minute per limiter key.</li>
+        <li>Request 61 within the same window is blocked.</li>
+        <li>The server returns HTTP <code>429</code>.</li>
+        <li>Requests can resume when the limit resets.</li>
+      </ul>
+
+      <p>The default limiter uses an in-memory store, which is suitable for basic development but not a reliable global limit across multiple ECS tasks. The default key is generally based on the client&#x27;s IP address.</p>
+
+      <h2>6. Distributed Rate Limiting using Redis</h2>
+
+      <p>For production, your two Node.js API servers should share rate-limit state.</p>
+
+      <p>Install:</p>
+
+      <pre><code>npm install redis rate-limit-redis
+</code></pre>
+
+      <pre><code>import { createClient } from &quot;redis&quot;;
+import { RedisStore } from &quot;rate-limit-redis&quot;;
+import { rateLimit } from &quot;express-rate-limit&quot;;
+
+const redis = createClient({
+  url: process.env.REDIS_URL
+});
+
+redis.on(&quot;error&quot;, (err) =&gt; {
+  console.error(&quot;Redis error:&quot;, err);
+});
+
+await redis.connect();
+
+const distributedLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: &quot;draft-8&quot;,
+  legacyHeaders: false,
+  store: new RedisStore({
+    sendCommand: (...args: string[]) =&gt;
+      redis.sendCommand(args)
+  })
+});
+
+app.use(&quot;/api&quot;, distributedLimiter);
+</code></pre>
+
+      <p>Why Redis?</p>
+
+      <p>Without a shared store, each API server maintains its own counters, potentially allowing a client to exceed the intended global limit.</p>
+
+      <p>With Redis, all ECS tasks use the same shared rate-limit data.</p>
+
+      <p>For production, configure Redis authentication, TLS where applicable, availability, connection handling, and a deliberate policy for Redis outages. Also configure Express <code>trust proxy</code> for your actual trusted proxy topology so clients are identified correctly.</p>
+
+      <h2>7. Real-world example — Moviu endpoint limits</h2>
+
+      <p>These are illustrative starting points, not production-tested limits.</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Endpoint</th><th scope="col">Example limit</th><th scope="col">Reason</th></tr></thead>
+          <tbody>
+            <tr><td>Login</td><td>5 attempts / 15 min</td><td>Reduce brute-force attempts</td></tr>
+            <tr><td>Movie Search</td><td>60 requests / min</td><td>Prevent excessive searching</td></tr>
+            <tr><td>Add Review</td><td>10 requests / min</td><td>Reduce spam</td></tr>
+            <tr><td>Create Collection</td><td>10 requests / min</td><td>Prevent abuse</td></tr>
+            <tr><td>AI Recommendations</td><td>10 requests / min</td><td>Control AI costs</td></tr>
+            <tr><td>Profile API</td><td>120 requests / min</td><td>Support normal navigation</td></tr>
+            <tr><td>Password Reset</td><td>3 requests / hour</td><td>Prevent abuse</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>For authentication endpoints, combine IP-based controls with account-based limits and other protections. IP-only limits can affect users sharing a network.</p>
+
+      <h2>8. Production architecture — AWS</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>HTTPS API requests</p>
+
+      <p>AWS WAF</p>
+
+      <p>Edge-level abuse and rate-based protection</p>
+
+      <p>AWS Application Load Balancer</p>
+
+      <p>Distributes incoming traffic</p>
+
+      <p>ECS Task 1</p>
+
+      <p>Node.js + Limiter</p>
+
+      <p>ECS Task 2</p>
+
+      <p>Node.js + Limiter</p>
+
+      <p>Redis / ElastiCache</p>
+
+      <p>Shared counters across all ECS tasks</p>
+
+      <p>MongoDB Atlas / AI Services</p>
+
+      <p>Process requests that pass rate limiting</p>
+
+      <p>AWS WAF rate-based rules and application-level Redis limits complement each other. WAF limits are not an exact substitute for per-user API quotas.</p>
+
+      <h2>9. Rate Limiting vs Throttling vs Quotas</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Technique</th><th scope="col">Purpose</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><td>Rate Limiting</td><td>Restrict request frequency</td><td>60 requests/min</td></tr>
+            <tr><td>Throttling</td><td>Slow or restrict excess traffic</td><td>Delay or reject bursts</td></tr>
+            <tr><td>Quotas</td><td>Restrict total usage</td><td>10,000 requests/day</td></tr>
+            <tr><td>Concurrency Limiting</td><td>Restrict simultaneous work</td><td>5 active AI requests/user</td></tr>
+            <tr><td>Circuit Breaker</td><td>Stop calls to failing dependencies</td><td>Temporarily stop calling an unavailable service</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>For expensive AI endpoints, combining rate limits, quotas, and concurrency limits is often more effective than using request counts alone.</p>
+
+      <h2>10. Production best practices</h2>
+
+      <ul>
+        <li>Use Redis-backed distributed limiting across multiple servers.</li>
+        <li>Apply different limits to different API endpoints.</li>
+        <li>Prefer authenticated user IDs or API client IDs when available.</li>
+        <li>Apply IP-based limits to unauthenticated endpoints.</li>
+        <li>Protect login and password-reset routes more strictly.</li>
+        <li>Return <code>429 Too Many Requests</code> with useful retry information.</li>
+        <li>Use Token Bucket when controlled bursts are required.</li>
+        <li>Add concurrency limits to expensive AI or database operations.</li>
+        <li>Monitor <code>429</code> rates, Redis latency, and false-positive blocks.</li>
+        <li>Define a clear fail-open or fail-closed policy for limiter outages.</li>
+        <li>Test the system under high concurrency.</li>
+        <li>Avoid treating rate limiting as a replacement for authentication, authorization, or DDoS protection.</li>
+      </ul>
+
+      <h2>11. Quick knowledge check</h2>
+
+      <form id="rate-quiz">
+        <fieldset><legend>1. Why should two ECS API servers share Redis for rate limiting?</legend>
+        <p><label><input type="radio" name="q1" value="0" required> To share the same counters</label></p>
+        <p><label><input type="radio" name="q1" value="1" required> To store movie posters</label></p>
+        <p><label><input type="radio" name="q1" value="2" required> To replace authentication</label></p>
+        </fieldset>
+        <fieldset><legend>2. Which HTTP status code indicates too many requests?</legend>
+        <p><label><input type="radio" name="q2" value="0" required> 401</label></p>
+        <p><label><input type="radio" name="q2" value="1" required> 429</label></p>
+        <p><label><input type="radio" name="q2" value="2" required> 500</label></p>
+        </fieldset>
+        <fieldset><legend>3. Which algorithm allows controlled bursts?</legend>
+        <p><label><input type="radio" name="q3" value="0" required> Token Bucket</label></p>
+        <p><label><input type="radio" name="q3" value="1" required> Round Robin</label></p>
+        <p><label><input type="radio" name="q3" value="2" required> Binary Search</label></p>
+        </fieldset>
+        <button type="reset">Reset</button> <button type="submit">Check Answers</button><p><output aria-live="polite"></output></p></form>
+
+      <p>Priority: P0 — Critical for production backend systems, API security, and infrastructure cost control.</p>
+
+      <p>Key takeaway: Rate Limiting protects APIs by controlling request frequency. For Moviu&#x27;s AWS infrastructure, a strong approach is AWS WAF + Node.js rate-limiting middleware + Redis shared counters + endpoint-specific limits + CloudWatch monitoring.</p>
+    </article>
   </main>
+  <script>
+    (() => {
+      const demo = document.querySelector('#rate-demo');
+      const usage = demo.querySelector('output');
+      const status = demo.querySelector('[role="status"]');
+      const limit = 5;
+      let requests = 0;
+
+      demo.querySelector('[data-send]').onclick = () => {
+        requests += 1;
+        usage.value = Math.min(requests, limit) + ' / ' + limit;
+        const response = requests <= limit ? '200 OK' : '429 Too Many Requests';
+        status.textContent = 'Request ' + requests + ': ' + response;
+      };
+      demo.querySelector('[data-reset]').onclick = () => {
+        requests = 0;
+        usage.value = '0 / ' + limit;
+        status.textContent = 'Requests within the configured limit are allowed.';
+      };
+
+      const quiz = document.querySelector('#rate-quiz');
+      const result = quiz.querySelector('output');
+      const correctAnswers = ['0', '1', '0'];
+
+      quiz.addEventListener('submit', event => {
+        event.preventDefault();
+        const answers = new FormData(quiz);
+        const score = correctAnswers.filter((answer, index) => answers.get('q' + (index + 1)) === answer).length;
+        result.value = score + ' of ' + correctAnswers.length + ' correct';
+      });
+
+      quiz.addEventListener('reset', () => { result.value = ''; });
+    })();
+  </script>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
 </body>

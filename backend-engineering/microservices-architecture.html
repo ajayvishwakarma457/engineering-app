@@ -6,6 +6,12 @@
   <title>Microservices Architecture | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,8 +21,486 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Microservices Architecture</h1>
+    <article class="prose">
+      <h1>27. Microservices Architecture</h1>
+
+      <h2>What is Microservices Architecture?</h2>
+
+      <p>Microservices Architecture is a software design approach where a large application is divided into small, independent services, each responsible for a specific business capability.</p>
+
+      <p>Each service can be developed, deployed, scaled, and maintained independently.</p>
+
+      <p>Example in Moviu: Instead of running Movie, User, Chat, Notification, and AI Recommendation features inside one Node.js application, you can create separate services for each.</p>
+
+      <h2>1. Monolithic vs Microservices Architecture</h2>
+
+      <p>Monolithic</p>
+
+      <p>Moviu App</p>
+
+      <p>One Node.js Application</p>
+
+      <p>Users</p>
+
+      <p>Movies</p>
+
+      <p>Chat</p>
+
+      <p>Reviews</p>
+
+      <p>AI</p>
+
+      <p>Shared Database</p>
+
+      <p>One deployable application</p>
+
+      <p>Microservices</p>
+
+      <p>Moviu App</p>
+
+      <p>API Gateway / ALB</p>
+
+      <p>User Service</p>
+
+      <p>Movie Service</p>
+
+      <p>Chat Service</p>
+
+      <p>AI Service</p>
+
+      <p>Service-Owned Data</p>
+
+      <p>Independent deployments</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col">Monolithic</th><th scope="col">Microservices</th></tr></thead>
+          <tbody>
+            <tr><td>Codebase</td><td>Often one application</td><td>Multiple service boundaries</td></tr>
+            <tr><td>Deployment</td><td>Together</td><td>Independently</td></tr>
+            <tr><td>Scaling</td><td>Scale whole application</td><td>Scale individual services</td></tr>
+            <tr><td>Database</td><td>Often shared</td><td>Prefer service-owned data</td></tr>
+            <tr><td>Communication</td><td>Function calls</td><td>HTTP, gRPC, events</td></tr>
+            <tr><td>Debugging</td><td>Generally simpler</td><td>Distributed tracing required</td></tr>
+            <tr><td>Infrastructure</td><td>Simpler</td><td>More complex</td></tr>
+            <tr><td>Cost</td><td>Often lower initially</td><td>Often higher initially</td></tr>
+            <tr><td>Best suited for</td><td>Small to medium systems</td><td>Complex systems needing independent scaling or delivery</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Important: Microservices are not automatically faster or better. They introduce network communication, distributed failures, and operational complexity.</p>
+
+      <h2>2. Important Microservices concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+          <tbody>
+            <tr><td>Service Boundary</td><td>Defines responsibility of each service</td></tr>
+            <tr><td>Single Responsibility</td><td>Service focuses on a business capability</td></tr>
+            <tr><td>API Gateway</td><td>Entry point for client requests</td></tr>
+            <tr><td>Service Discovery</td><td>Finds available service instances</td></tr>
+            <tr><td>Synchronous Communication</td><td>REST or gRPC calls</td></tr>
+            <tr><td>Asynchronous Communication</td><td>Kafka, SQS, RabbitMQ events</td></tr>
+            <tr><td>Database per Service</td><td>Each service owns its data</td></tr>
+            <tr><td>Event-Driven Architecture</td><td>Services react to published events</td></tr>
+            <tr><td>Eventual Consistency</td><td>Data becomes consistent over time</td></tr>
+            <tr><td>Saga Pattern</td><td>Coordinates multi-service business operations</td></tr>
+            <tr><td>Circuit Breaker</td><td>Prevents repeated calls to failing services</td></tr>
+            <tr><td>Retry + Backoff</td><td>Handles temporary failures</td></tr>
+            <tr><td>Idempotency</td><td>Prevents duplicate business effects</td></tr>
+            <tr><td>Distributed Tracing</td><td>Tracks requests across services</td></tr>
+            <tr><td>Observability</td><td>Logs, metrics, and traces</td></tr>
+            <tr><td>Containerization</td><td>Packages services with Docker</td></tr>
+            <tr><td>Orchestration</td><td>Deploys and manages services using ECS or Kubernetes</td></tr>
+            <tr><td>Independent Deployment</td><td>Releases one service without redeploying others</td></tr>
+            <tr><td>Horizontal Scaling</td><td>Adds service instances to handle load</td></tr>
+            <tr><td>Contract Testing</td><td>Checks compatibility between services</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>3. Production Microservices Architecture — Moviu</h2>
+
+      <p>React Native / Web</p>
+
+      <p>Moviu clients</p>
+
+      <p>AWS ALB / API Gateway</p>
+
+      <p>HTTPS, routing, authentication integration</p>
+
+      <p>User Service</p>
+
+      <p>Profiles, follows</p>
+
+      <p>Movie Service</p>
+
+      <p>Movies, shows</p>
+
+      <p>Chat Service</p>
+
+      <p>Messages</p>
+
+      <p>Review Service</p>
+
+      <p>Reviews, ratings</p>
+
+      <p>AI Service</p>
+
+      <p>Recommendations</p>
+
+      <p>Notification Service</p>
+
+      <p>Push, email</p>
+
+      <p>Event Bus / Message Queue</p>
+
+      <p>Amazon SQS / EventBridge / Kafka</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Service-owned collections or databases</p>
+
+      <p>Redis</p>
+
+      <p>Caching, session data</p>
+
+      <p>CloudWatch + OpenTelemetry</p>
+
+      <p>Logs, metrics, distributed traces</p>
+
+      <p>The diagram is conceptual. Services should not all directly share and modify the same database collections. Each service should own its data and expose contracts for other services.</p>
+
+      <h2>4. Communication between Microservices</h2>
+
+      <p>There are two main approaches.</p>
+
+      <h3>Synchronous communication</h3>
+
+      <p>Service A sends a request and waits for Service B.</p>
+
+      <pre><code>Movie Service
+     |
+     | HTTP / gRPC
+     v
+Review Service
+     |
+     v
+Response
+</code></pre>
+
+      <p>Example: Movie Service requests the current rating of a movie.</p>
+
+      <p>Advantages: simple request-response behavior and immediate results.</p>
+
+      <p>Disadvantages: network latency and dependency failures can affect the caller.</p>
+
+      <h3>Asynchronous communication</h3>
+
+      <p>Service A publishes an event. Other services process it independently.</p>
+
+      <pre><code>Review Service
+      |
+      | review.created
+      v
+Event Bus
+      |
+      +----&gt; Notification Service
+      |
+      +----&gt; Analytics Service
+      |
+      +----&gt; Recommendation Service
+</code></pre>
+
+      <p>Example: When a user posts a review, multiple services react without the Review Service waiting for all of them.</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Situation</th><th scope="col">Recommended communication</th></tr></thead>
+          <tbody>
+            <tr><td>Retrieve user profile</td><td>REST / gRPC</td></tr>
+            <tr><td>Fetch movie details</td><td>REST / gRPC</td></tr>
+            <tr><td>Notify followers of a review</td><td>Event</td></tr>
+            <tr><td>Update analytics</td><td>Event</td></tr>
+            <tr><td>Trigger AI recommendations</td><td>Queue / Event</td></tr>
+            <tr><td>Process payment confirmation</td><td>Webhook → Queue / Event</td></tr>
+            <tr><td>Live chat</td><td>WebSocket plus messaging infrastructure</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>5. Practical Node.js + TypeScript example</h2>
+
+      <p>Let&#x27;s create two services: Movie Service and Review Service.</p>
+
+      <h3>Project structure</h3>
+
+      <pre><code>moviu-backend/
+├── services/
+│   ├── movie-service/
+│   │   └── src/
+│   │       └── server.ts
+│   └── review-service/
+│       └── src/
+│           └── server.ts
+└── docker-compose.yml
+</code></pre>
+
+      <h3>Movie Service — Port 4001</h3>
+
+      <pre><code>import express from &quot;express&quot;;
+
+const app = express();
+
+app.get(&quot;/movies/:id&quot;, async (req, res) =&gt; {
+  res.json({
+    id: req.params.id,
+    title: &quot;Interstellar&quot;,
+    genre: &quot;Science Fiction&quot;
+  });
+});
+
+app.listen(4001, () =&gt; {
+  console.log(&quot;Movie Service running on 4001&quot;);
+});
+</code></pre>
+
+      <h3>Review Service — Port 4002</h3>
+
+      <pre><code>import express from &quot;express&quot;;
+
+const app = express();
+
+app.get(&quot;/reviews/:movieId&quot;, async (req, res) =&gt; {
+  res.json({
+    movieId: req.params.movieId,
+    reviews: [
+      {
+        userId: &quot;user_123&quot;,
+        rating: 5,
+        comment: &quot;Excellent movie!&quot;
+      }
+    ]
+  });
+});
+
+app.listen(4002, () =&gt; {
+  console.log(&quot;Review Service running on 4002&quot;);
+});
+</code></pre>
+
+      <p>Both services can be deployed and scaled independently.</p>
+
+      <p>In production, each service needs appropriate authentication, authorization, input validation, health checks, logging, and persistent storage.</p>
+
+      <h2>6. Database per Service Pattern</h2>
+
+      <p>A fundamental principle of microservices is data ownership.</p>
+
+      <p>User Service</p>
+
+      <p>Users DB</p>
+
+      <p>Movie Service</p>
+
+      <p>Movies DB</p>
+
+      <p>Review Service</p>
+
+      <p>Reviews DB</p>
+
+      <p>Chat Service</p>
+
+      <p>Messages DB</p>
+
+      <p>Separate databases are one implementation. Separate collections or schemas with strict ownership can also be used, provided services do not bypass each other&#x27;s boundaries.</p>
+
+      <p>Why? If Movie Service changes its database structure, Review Service should not break because it directly queries Movie Service&#x27;s internal collections.</p>
+
+      <p>Instead, services exchange information through APIs or events.</p>
+
+      <h2>7. Saga Pattern — Distributed transactions</h2>
+
+      <p>In a monolith, one database transaction may handle an entire business operation.</p>
+
+      <p>In microservices, operations can span multiple databases, so a single database transaction often cannot cover the entire workflow.</p>
+
+      <p>Consider a subscription purchase:</p>
+
+      <p>1. Subscription Service — Create Pending Subscription</p>
+
+      <p>2. Payment Service — Confirm Payment</p>
+
+      <p>3. Subscription Service — Activate Access</p>
+
+      <p>4. Notification Service — Send Confirmation</p>
+
+      <p>If a step fails, the system may retry or execute a compensating action.</p>
+
+      <p>For example, if a payment is confirmed but activation fails, the system should retain the paid state and retry activation rather than silently losing the purchase.</p>
+
+      <p>A Saga can be implemented using orchestration (central coordinator) or choreography (services reacting to events).</p>
+
+      <h2>8. Resilience Patterns</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Pattern</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>Timeout</td><td>Prevent waiting indefinitely</td></tr>
+            <tr><td>Retry</td><td>Recover from temporary errors</td></tr>
+            <tr><td>Exponential Backoff</td><td>Reduce repeated pressure</td></tr>
+            <tr><td>Circuit Breaker</td><td>Stop calls to failing services</td></tr>
+            <tr><td>Bulkhead</td><td>Isolate resource failures</td></tr>
+            <tr><td>Idempotency</td><td>Safely handle repeated operations</td></tr>
+            <tr><td>Dead-Letter Queue</td><td>Retain failed messages</td></tr>
+            <tr><td>Health Check</td><td>Detect unhealthy services</td></tr>
+            <tr><td>Graceful Degradation</td><td>Keep nonessential features from breaking core flows</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Example: If Moviu&#x27;s AI Recommendation Service is unavailable, users should still be able to browse movies and write reviews.</p>
+
+      <p>That is graceful degradation.</p>
+
+      <h2>9. Development → Staging → Production</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Environment</th><th scope="col">What to implement</th></tr></thead>
+          <tbody>
+            <tr><td>Development</td><td>Separate services, API contracts, Docker Compose</td></tr>
+            <tr><td>Staging</td><td>Service communication, failure testing, integration tests</td></tr>
+            <tr><td>Production</td><td>ECS deployment, autoscaling, monitoring, secrets, resilient queues</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>For local development, Docker Compose can start Movie Service, Review Service, MongoDB, and Redis together.</p>
+
+      <p>For production, ECS can manage independently deployed services.</p>
+
+      <h2>10. AWS ECS Microservices Architecture</h2>
+
+      <p>A possible AWS implementation:</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">AWS Service</th><th scope="col">Responsibility</th></tr></thead>
+          <tbody>
+            <tr><td>Amazon ECR</td><td>Stores Docker images</td></tr>
+            <tr><td>Amazon ECS Fargate</td><td>Runs service containers</td></tr>
+            <tr><td>Application Load Balancer</td><td>Routes incoming requests</td></tr>
+            <tr><td>ECS Service Connect</td><td>Helps services communicate and discover each other</td></tr>
+            <tr><td>Amazon SQS</td><td>Asynchronous job processing</td></tr>
+            <tr><td>Amazon EventBridge</td><td>Event routing</td></tr>
+            <tr><td>Amazon ElastiCache</td><td>Redis caching</td></tr>
+            <tr><td>AWS Secrets Manager</td><td>Protects credentials</td></tr>
+            <tr><td>Amazon CloudWatch</td><td>Logs and metrics</td></tr>
+            <tr><td>AWS X-Ray / OpenTelemetry</td><td>Distributed tracing</td></tr>
+            <tr><td>AWS IAM</td><td>Service permissions</td></tr>
+            <tr><td>Terraform</td><td>Infrastructure as Code</td></tr>
+            <tr><td>GitHub Actions</td><td>CI/CD deployment</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>For example, the Movie Service may run two ECS tasks while the AI Service runs four tasks during periods of high demand.</p>
+
+      <p>This allows independent scaling based on each service&#x27;s workload.</p>
+
+      <h2>11. Microservices deployment strategies</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Strategy</th><th scope="col">Explanation</th></tr></thead>
+          <tbody>
+            <tr><td>Rolling Deployment</td><td>Gradually replaces old service tasks</td></tr>
+            <tr><td>Blue-Green Deployment</td><td>Switches traffic between two environments</td></tr>
+            <tr><td>Canary Deployment</td><td>Sends a small percentage of traffic to a new version</td></tr>
+            <tr><td>Feature Flags</td><td>Enables or disables functionality independently</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Each service should maintain backward-compatible APIs or use a controlled migration strategy so deployments do not break dependent services.</p>
+
+      <h2>12. Common Microservices mistakes</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Mistake</th><th scope="col">Better approach</th></tr></thead>
+          <tbody>
+            <tr><td>Creating too many tiny services</td><td>Split by business capabilities</td></tr>
+            <tr><td>Sharing database tables/collections freely</td><td>Enforce service data ownership</td></tr>
+            <tr><td>Too many synchronous service calls</td><td>Use asynchronous events when appropriate</td></tr>
+            <tr><td>No distributed tracing</td><td>Add correlation IDs and OpenTelemetry</td></tr>
+            <tr><td>No timeouts</td><td>Configure explicit deadlines</td></tr>
+            <tr><td>Blind retries</td><td>Retry only safe operations</td></tr>
+            <tr><td>No idempotency</td><td>Design duplicate-safe handlers</td></tr>
+            <tr><td>Distributed monolith</td><td>Maintain independent deployment boundaries</td></tr>
+            <tr><td>No API contract testing</td><td>Use consumer/provider contract tests</td></tr>
+            <tr><td>Migrating everything at once</td><td>Extract services incrementally</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>13. Should Moviu use Microservices now?</h2>
+
+      <p>Given your Node.js, MongoDB, Redis, Docker, and AWS ECS setup, I would evaluate the architecture based on actual scaling and deployment needs.</p>
+
+      <div id="microservices-choice">
+        <label for="backend-situation">Choose your current backend situation</label>
+        <select id="backend-situation">
+          <option value="one-backend">One Node.js backend with multiple modules</option>
+          <option value="independent-scaling">Some modules need independent scaling</option>
+          <option value="independent-teams">Multiple teams deploy independently</option>
+        </select>
+        <div role="status">
+          <h3>Recommended: Modular Monolith</h3>
+          <p>Keep one deployable Node.js backend, but organize code into clear modules such as Users, Movies, Reviews, Chat, and Notifications.</p>
+          <p>This avoids unnecessary infrastructure complexity while making future service extraction easier.</p>
+        </div>
+      </div>
+
+      <p>Priority: P1 — Important for scalable distributed systems. P0 when your application actually uses microservices.</p>
+
+      <p>Key takeaway: Microservices Architecture divides an application into independently deployable business services. For Moviu, the best starting point may be a modular monolith with selectively extracted services, rather than immediately creating separate services for every feature.</p>
+
+      <p>The most important concepts to master are service boundaries, database ownership, REST/gRPC, event-driven communication, eventual consistency, Saga, idempotency, resilience, distributed tracing, and ECS orchestration.</p>
+    </article>
   </main>
+  <script>
+    (() => {
+      const choice = document.querySelector('#microservices-choice');
+      const select = choice.querySelector('select');
+      const title = choice.querySelector('h3');
+      const [guidance, rationale] = choice.querySelectorAll('p');
+      const recommendations = {
+        'one-backend': [title.textContent, guidance.textContent, rationale.textContent],
+        'independent-scaling': [
+          'Recommended: Extract a service selectively',
+          'Start with a module that has a measurable need for independent scaling.',
+          'Keep the other modules together while you evaluate the operational cost of the new service.'
+        ],
+        'independent-teams': [
+          'Recommended: Evaluate microservices',
+          'Define service boundaries around business capabilities and team ownership.',
+          'Use clear API contracts and observability so teams can deploy independently.'
+        ]
+      };
+
+      function updateRecommendation() {
+        [title.textContent, guidance.textContent, rationale.textContent] = recommendations[select.value];
+      }
+
+      select.addEventListener('change', updateRecommendation);
+      updateRecommendation();
+    })();
+  </script>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
 </body>

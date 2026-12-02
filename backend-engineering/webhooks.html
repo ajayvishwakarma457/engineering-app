@@ -6,6 +6,12 @@
   <title>Webhooks | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,8 +21,448 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Webhooks</h1>
+    <article class="prose">
+      <h1>26. Webhooks</h1>
+
+      <h2>What are Webhooks?</h2>
+
+      <p>A Webhook is an event-driven HTTP callback that allows one application to automatically notify another application when something happens.</p>
+
+      <p>Instead of repeatedly checking an API for updates, your application receives an HTTP request when an event occurs.</p>
+
+      <p>Example in Moviu: When a user completes a payment through a payment gateway, the payment provider sends a webhook to your Node.js backend. Moviu verifies the event and updates the user&#x27;s subscription.</p>
+
+      <h2>1. Important Webhook concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+          <tbody>
+            <tr><td>Webhook</td><td>HTTP callback triggered by an event</td></tr>
+            <tr><td>Event</td><td>Something that happened, such as payment success</td></tr>
+            <tr><td>Webhook Provider</td><td>Service sending the event</td></tr>
+            <tr><td>Webhook Consumer</td><td>Backend receiving the event</td></tr>
+            <tr><td>Endpoint URL</td><td>Public HTTPS address receiving webhooks</td></tr>
+            <tr><td>Payload</td><td>Event information sent in the request body</td></tr>
+            <tr><td>HTTP POST</td><td>Common method used to deliver webhook events</td></tr>
+            <tr><td>Event ID</td><td>Unique identifier used for deduplication</td></tr>
+            <tr><td>Signature</td><td>Cryptographic proof that the payload came from a trusted sender</td></tr>
+            <tr><td>HMAC</td><td>Common technique for signing webhook payloads</td></tr>
+            <tr><td>Retry</td><td>Redelivery when an attempt fails</td></tr>
+            <tr><td>Idempotency</td><td>Prevents duplicate processing</td></tr>
+            <tr><td>Acknowledgment</td><td>HTTP response confirming receipt</td></tr>
+            <tr><td>Dead-Letter Queue</td><td>Holds events that could not be processed</td></tr>
+            <tr><td>Event Ordering</td><td>Sequence in which events are received</td></tr>
+            <tr><td>Replay Attack</td><td>Reuse of an old, previously valid webhook</td></tr>
+            <tr><td>Webhook Secret</td><td>Secret used to verify webhook signatures</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. How Webhooks work</h2>
+
+      <p>Moviu App</p>
+
+      <p>User purchases subscription</p>
+
+      <p>Payment Provider</p>
+
+      <p>Payment confirmed</p>
+
+      <p>Webhook Event</p>
+
+      <p>POST /api/webhooks/payments</p>
+
+      <p>Node.js Backend</p>
+
+      <p>Verify signature and event ID</p>
+
+      <p>Save Event and Queue Job</p>
+
+      <p>Durably accept event → HTTP 200</p>
+
+      <p>Background Worker</p>
+
+      <p>Update subscription and notify user</p>
+
+      <p>Important: Webhook delivery is often at least once, so the same event may arrive multiple times. Some providers also deliver events out of order.</p>
+
+      <h2>3. Webhooks vs Polling vs WebSockets</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col">Webhook</th><th scope="col">Polling</th><th scope="col">WebSocket</th></tr></thead>
+          <tbody>
+            <tr><td>Communication</td><td>Server → Server</td><td>Client → Server</td><td>Bidirectional</td></tr>
+            <tr><td>Trigger</td><td>Event occurs</td><td>Fixed interval</td><td>Continuous connection</td></tr>
+            <tr><td>Connection</td><td>Individual HTTP requests</td><td>Repeated HTTP requests</td><td>Persistent connection</td></tr>
+            <tr><td>Best use</td><td>Payment, GitHub, external integrations</td><td>Checking job status</td><td>Chat, live updates</td></tr>
+            <tr><td>Near real-time</td><td>Usually</td><td>Depends on interval</td><td>Yes</td></tr>
+            <tr><td>Retries</td><td>Provider-dependent</td><td>Client-controlled</td><td>Application-controlled</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Example:</p>
+
+      <ul>
+        <li>Polling: Moviu checks the payment API every 10 seconds.</li>
+        <li>Webhook: Payment provider sends Moviu a notification when payment status changes.</li>
+        <li>WebSocket: Moviu pushes the updated subscription status to the currently connected app.</li>
+      </ul>
+
+      <h2>4. Real-world Webhook use cases</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Service</th><th scope="col">Event</th><th scope="col">Backend action</th></tr></thead>
+          <tbody>
+            <tr><td>Payment gateway</td><td>Payment completed</td><td>Activate subscription</td></tr>
+            <tr><td>GitHub</td><td>Code pushed</td><td>Trigger CI/CD</td></tr>
+            <tr><td>Stripe</td><td>Subscription canceled</td><td>Update subscription status</td></tr>
+            <tr><td>Shopify</td><td>Order created</td><td>Start order processing</td></tr>
+            <tr><td>Twilio</td><td>Message received</td><td>Process inbound message</td></tr>
+            <tr><td>Email provider</td><td>Email delivered</td><td>Update delivery status</td></tr>
+            <tr><td>MongoDB Atlas</td><td>Alert triggered</td><td>Start incident workflow</td></tr>
+            <tr><td>AI provider</td><td>Async task completed</td><td>Retrieve result</td></tr>
+            <tr><td>Video processing service</td><td>Video transcoded</td><td>Mark video ready</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>5. Webhook request example</h2>
+
+      <p>A payment provider might send a request like:</p>
+
+      <pre><code>POST /api/webhooks/payments HTTP/1.1
+Content-Type: application/json
+X-Webhook-Signature: example-signature
+</code></pre>
+
+      <p>Example JSON payload:</p>
+
+      <pre><code>{
+  &quot;id&quot;: &quot;evt_12345&quot;,
+  &quot;type&quot;: &quot;payment.completed&quot;,
+  &quot;createdAt&quot;: &quot;2026-10-21T07:00:00Z&quot;,
+  &quot;data&quot;: {
+    &quot;paymentId&quot;: &quot;pay_98765&quot;,
+    &quot;userId&quot;: &quot;user_123&quot;,
+    &quot;amount&quot;: 499,
+    &quot;currency&quot;: &quot;INR&quot;
+  }
+}
+</code></pre>
+
+      <p>This is an illustrative payload. Real webhook headers, event schemas, and signature formats differ by provider.</p>
+
+      <h2>6. Node.js + TypeScript implementation</h2>
+
+      <p>We&#x27;ll build a basic webhook receiver with HMAC signature verification.</p>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install express
+npm install -D typescript tsx @types/express
+</code></pre>
+
+      <h3>Step 2 — Create a webhook endpoint</h3>
+
+      <p><code>server.ts</code></p>
+
+      <pre><code>import express from &quot;express&quot;;
+import crypto from &quot;node:crypto&quot;;
+
+const app = express();
+
+const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET;
+
+if (!WEBHOOK_SECRET) {
+  throw new Error(&quot;WEBHOOK_SECRET is required&quot;);
+}
+
+app.post(
+  &quot;/api/webhooks/payments&quot;,
+  express.raw({ type: &quot;application/json&quot; }),
+  async (req, res) =&gt; {
+    const signature = req.header(&quot;x-webhook-signature&quot;);
+
+    if (!signature || !Buffer.isBuffer(req.body)) {
+      res.sendStatus(400);
+      return;
+    }
+
+    const expectedSignature = crypto
+      .createHmac(&quot;sha256&quot;, WEBHOOK_SECRET)
+      .update(req.body)
+      .digest(&quot;hex&quot;);
+
+    const received = Buffer.from(signature, &quot;hex&quot;);
+    const expected = Buffer.from(expectedSignature, &quot;hex&quot;);
+
+    if (
+      received.length !== expected.length ||
+      !crypto.timingSafeEqual(received, expected)
+    ) {
+      res.sendStatus(401);
+      return;
+    }
+
+    let event: {
+      id: string;
+      type: string;
+      data: unknown;
+    };
+
+    try {
+      event = JSON.parse(req.body.toString(&quot;utf8&quot;));
+    } catch {
+      res.sendStatus(400);
+      return;
+    }
+
+    if (
+      typeof event.id !== &quot;string&quot; ||
+      typeof event.type !== &quot;string&quot;
+    ) {
+      res.sendStatus(400);
+      return;
+    }
+
+    // Production:
+    // 1. Validate event schema.
+    // 2. Atomically save event ID with a unique constraint.
+    // 3. Durably enqueue work for background processing.
+    // 4. Respond successfully only after durable acceptance.
+
+    console.log(&quot;Verified webhook:&quot;, event.id, event.type);
+
+    res.sendStatus(200);
+  }
+);
+
+app.listen(3000, () =&gt; {
+  console.log(&quot;Webhook receiver running on port 3000&quot;);
+});
+</code></pre>
+
+      <p>This example demonstrates a custom HMAC-SHA256 scheme, not a universal webhook verification implementation. For Stripe, Razorpay, GitHub, or other providers, follow their exact signature specification and use their official SDK where available.</p>
+
+      <p>In this demo, the handler acknowledges after verification and logging only. It does not yet implement durable event acceptance.</p>
+
+      <h3>Step 3 — Run the server</h3>
+
+      <pre><code>WEBHOOK_SECRET=local-test-secret npx tsx server.ts
+</code></pre>
+
+      <p>In production, provide the secret through a secrets manager rather than embedding it in source code.</p>
+
+      <h2>7. Webhook security</h2>
+
+      <p>Secure webhook processing</p>
+
+      <p>1. Verify the signature</p>
+
+      <p>Confirm the payload was signed using the provider&#x27;s expected mechanism.</p>
+
+      <p>2. Validate freshness</p>
+
+      <p>Check signed timestamps or equivalent replay protections where supported.</p>
+
+      <p>3. Deduplicate events</p>
+
+      <p>Store provider + event ID with a unique database constraint.</p>
+
+      <p>4. Queue processing</p>
+
+      <p>Save the event durably and process expensive work asynchronously.</p>
+
+      <p>5. Validate business state</p>
+
+      <p>Confirm the payment or subscription transition is legitimate before updating user access.</p>
+
+      <p>Never trust a webhook merely because it contains a payment status such as <code>completed</code>.</p>
+
+      <h2>8. Handling duplicate webhook events</h2>
+
+      <p>Suppose a payment provider delivers the same event three times.</p>
+
+      <div id="webhook-demo">
+        <div role="status">
+          <p>Webhook deliveries <output data-deliveries>0</output></p>
+          <p>Business actions <output data-actions>0</output></p>
+          <p data-message>Waiting for webhook. No event received yet.</p>
+        </div>
+        <button type="button" data-deliver>Deliver Webhook</button>
+        <button type="button" data-reset>Reset</button>
+      </div>
+
+      <p>Illustrative idempotent processing; real implementations require durable, atomic deduplication.</p>
+
+      <p>For production, a unique database index on <code>(provider, eventId)</code> can prevent duplicate event records. The downstream business operation must also be idempotent.</p>
+
+      <h2>9. Webhook + Background Jobs</h2>
+
+      <p>Webhooks should usually respond quickly rather than performing expensive processing during the HTTP request.</p>
+
+      <p>Recommended pattern:</p>
+
+      <p>Webhook Provider</p>
+
+      <p>Node.js Webhook Receiver</p>
+
+      <p>Verify signature + validate event</p>
+
+      <p>Durable Event Storage / Queue</p>
+
+      <p>MongoDB outbox or SQS-based workflow</p>
+
+      <p>Background Worker</p>
+
+      <p>Process event, retry failures</p>
+
+      <p>MongoDB Update + Notification</p>
+
+      <p>Idempotent business operation</p>
+
+      <p>If saving the event and enqueueing work are separate operations, handle the possibility that one succeeds and the other fails. A transactional outbox or equivalent reliable handoff can address this.</p>
+
+      <h2>10. Production architecture — AWS ECS</h2>
+
+      <p>External Webhook Provider</p>
+
+      <p>Payment / GitHub / Email service</p>
+
+      <p>AWS ALB</p>
+
+      <p>HTTPS webhook endpoint</p>
+
+      <p>ECS — Node.js Webhook Service</p>
+
+      <p>Signature verification + deduplication</p>
+
+      <p>Amazon SQS</p>
+
+      <p>Durable asynchronous processing</p>
+
+      <p>ECS Worker 1</p>
+
+      <p>ECS Worker 2</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Events, subscriptions, processing state</p>
+
+      <p>CloudWatch + SQS DLQ</p>
+
+      <p>Logs, retries, failed-event recovery</p>
+
+      <p>This is a useful production pattern for payment or subscription integrations where reliability matters.</p>
+
+      <h2>11. Webhook delivery lifecycle</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Stage</th><th scope="col">Expected behavior</th></tr></thead>
+          <tbody>
+            <tr><td>Event generated</td><td>Provider creates event</td></tr>
+            <tr><td>HTTP delivery</td><td>Provider sends POST request</td></tr>
+            <tr><td>Signature verification</td><td>Backend validates authenticity</td></tr>
+            <tr><td>Deduplication</td><td>Backend checks event ID</td></tr>
+            <tr><td>Durable acceptance</td><td>Event is safely stored or queued</td></tr>
+            <tr><td>Acknowledgment</td><td>Backend returns successful HTTP status</td></tr>
+            <tr><td>Processing</td><td>Worker performs business action</td></tr>
+            <tr><td>Failure handling</td><td>Retry or dead-letter processing</td></tr>
+            <tr><td>Monitoring</td><td>Track delivery and processing outcomes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>A successful HTTP acknowledgment does not necessarily mean downstream business processing has completed.</p>
+
+      <h2>12. Common production mistakes</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Mistake</th><th scope="col">Better approach</th></tr></thead>
+          <tbody>
+            <tr><td>Trusting incoming JSON without verification</td><td>Verify provider signature</td></tr>
+            <tr><td>Parsing JSON before signature verification</td><td>Preserve raw request body</td></tr>
+            <tr><td>Processing payments directly in webhook handler</td><td>Queue processing</td></tr>
+            <tr><td>No event deduplication</td><td>Unique event IDs and idempotency</td></tr>
+            <tr><td>Assuming events arrive in order</td><td>Handle out-of-order delivery</td></tr>
+            <tr><td>Returning success before durable acceptance</td><td>Persist or queue first</td></tr>
+            <tr><td>No retries or DLQ</td><td>Implement recovery</td></tr>
+            <tr><td>Logging secrets or complete sensitive payloads</td><td>Log safe metadata</td></tr>
+            <tr><td>Using a single webhook secret forever</td><td>Support secret rotation</td></tr>
+            <tr><td>Assuming delivery equals business success</td><td>Track processing state separately</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>13. Quick knowledge check</h2>
+
+      <p>1. What is the main difference between a webhook and polling?</p>
+
+      <p>Webhook is event-driven; polling repeatedly checks</p>
+
+      <p>Webhook always uses WebSocket</p>
+
+      <p>Polling cannot use HTTP</p>
+
+      <p>2. Why should webhook events be idempotent?</p>
+
+      <p>To make requests faster</p>
+
+      <p>Because the same event may be delivered multiple times</p>
+
+      <p>To avoid HTTPS</p>
+
+      <p>3. What should happen before acknowledging an important payment webhook?</p>
+
+      <p>Update the UI immediately</p>
+
+      <p>Verify and durably accept the event</p>
+
+      <p>Ignore the signature</p>
+
+      <details>
+        <summary>Check Answers</summary>
+        <ol>
+          <li>Webhook is event-driven; polling repeatedly checks</li>
+          <li>Because the same event may be delivered multiple times</li>
+          <li>Verify and durably accept the event</li>
+        </ol>
+      </details>
+
+      <p>Priority: P0 — Critical for payment integrations, third-party APIs, event-driven systems, and production automation.</p>
+
+      <p>Key takeaway: Webhooks allow external systems to notify your backend automatically. For Moviu, use HTTPS Webhook Receiver → Signature Verification → Durable Queue → Background Worker → Idempotent Database Update, with retries, monitoring, and replay protection.</p>
+    </article>
   </main>
+  <script>
+    (() => {
+      const demo = document.querySelector('#webhook-demo');
+      const deliveries = demo.querySelector('[data-deliveries]');
+      const actions = demo.querySelector('[data-actions]');
+      const message = demo.querySelector('[data-message]');
+      let count = 0;
+
+      demo.querySelector('[data-deliver]').addEventListener('click', () => {
+        count += 1;
+        deliveries.value = count;
+        actions.value = 1;
+        message.textContent = count === 1 ? 'Webhook processed.' : 'Duplicate webhook ignored.';
+      });
+
+      demo.querySelector('[data-reset]').addEventListener('click', () => {
+        count = 0;
+        deliveries.value = 0;
+        actions.value = 0;
+        message.textContent = 'Waiting for webhook. No event received yet.';
+      });
+    })();
+  </script>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
 </body>

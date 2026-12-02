@@ -6,6 +6,56 @@
   <title>Express.js / NestJS | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .express-checklist {
+      &{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--text:#e5edf8;--muted:#9aabc2;--border:#29384d;--accent:#fbbf24;--green:#22c55e}
+      &.light{color-scheme:light;--bg:#f3f6fa;--panel:#fff;--text:#172338;--muted:#53647b;--border:#d6deea;--accent:#a16207;--green:#15803d}
+      *{box-sizing:border-box}
+      &{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif}
+      &{max-width:1100px;margin:auto;padding:28px 18px}
+      .checklist-intro,section,.stats>div,.toolbar{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+      h1{font-size:clamp(28px,5vw,42px);margin:6px 0}
+      h2{font-size:19px;margin:0 0 12px}
+      p{color:var(--muted)}
+      .eyebrow{color:var(--accent);font-weight:700;letter-spacing:2px;font-size:12px}
+      .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+      .stats strong{display:block;font-size:28px}
+      .stats span,small{color:var(--muted)}
+      .bar{height:8px;background:var(--border);border-radius:10px;overflow:hidden;margin:12px 0}
+      .bar i{display:block;height:100%;background:var(--green);transition:width .2s}
+      .toolbar{display:flex;flex-wrap:wrap;gap:8px}
+      button,input,select{width:auto;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px}
+      button{cursor:pointer}
+      button:hover{border-color:var(--accent)}
+      #express-checklist-search{flex:1;min-width:160px}
+      .item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+      .item:last-child{border:0}
+      .item label{flex:1;cursor:pointer}
+      .item input{flex:none;accent-color:var(--green);width:18px;height:18px}
+      .done label{text-decoration:line-through;color:var(--muted)}
+      .head{display:flex;justify-content:space-between;gap:10px}
+      .tag{color:var(--accent);font-size:12px}
+      .diagram{text-align:center;display:grid;gap:10px;max-width:650px;margin:auto}
+      .node{border:1px solid var(--border);padding:12px;border-radius:8px}
+      .arrow{color:var(--accent)}
+      table{width:100%;border-collapse:collapse}
+      td,th{text-align:left;padding:9px;border-bottom:1px solid var(--border)}
+      @media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}
+      &{padding:12px}
+      .item{align-items:flex-start}
+      }
+      @media print{&{--bg:white;--panel:white;--text:black;--muted:#555;--border:#ccc;--accent:#555}
+      .toolbar,button{display:none}
+      section{break-inside:avoid}
+      &{max-width:none;padding:0}
+      }
+    }
+    @media print {
+      body > header, #nav, #backdrop, .page-outline { display: none !important; }
+      .page-with-outline { display: block; margin: 0; }
+      .page-with-outline > .main { margin: 0; padding: 0; max-width: none; }
+    }
+  </style>
 </head>
 <body>
   <header>
@@ -15,8 +65,43 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Express.js / NestJS</h1>
+    <div class="express-checklist">
+      <div class="checklist-intro"><div class="eyebrow">BACKEND ENGINEERING / PRODUCTION READINESS</div><h1>Express.js Production Checklist</h1><p>Secure, scalable and reliable REST APIs · Node.js · TypeScript · AWS ECS / Fargate</p><div class="bar"><i id="express-checklist-overall"></i></div><small id="express-checklist-summary"></small></div>
+      <div class="stats" id="express-checklist-stats"></div>
+      <div class="toolbar"><input id="express-checklist-search" placeholder="Search checklist…" aria-label="Search checklist"><select id="express-checklist-filter" aria-label="Filter status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="done">Completed</option><option value="na">Not applicable</option></select><button id="express-checklist-theme">Light / Dark</button><button id="express-checklist-copy">Copy</button><button onclick="window.print()">Print / PDF</button><button id="express-checklist-reset">Reset</button></div>
+      <div id="express-checklist-sections"></div>
+      <section><h2>21. Recommended production architecture</h2><div class="diagram"><div class="node">Mobile / Web Client</div><div class="arrow">↓</div><div class="node">AWS WAF → Application Load Balancer</div><div class="arrow">↓</div><div class="node">AWS ECS / Fargate<br>Express.js Task 1 &nbsp; | &nbsp; Express.js Task 2</div><div class="arrow">↓</div><div class="node">MongoDB Atlas · Redis · AWS Secrets Manager</div><div class="node">CloudWatch · Grafana · OpenTelemetry</div></div></section>
+      <section><h2>22. Recommended tools</h2><table id="express-checklist-tools"></table></section>
+      <section><h2>23. Critical release gates</h2><table id="express-checklist-gates"></table><p>HTTP 200 alone does not make an API production-ready. Verify security, reliability, observability and recovery under failure.</p><small>Scope: proposed defaults for Moviu-style REST APIs; not an audit of an existing deployment.</small></section>
+    </div>
   </main>
+  <script>
+(() => {
+const checklist = document.querySelector('.express-checklist');
+const raw=`Project Architecture|Use a supported Node.js LTS version;Use a maintained Express.js version;Use TypeScript with strict mode;Separate routes, controllers, services and repositories;Implement centralized configuration management;Separate application initialization from server startup;Maintain modular and reusable middleware
+Environment & Configuration|Set NODE_ENV=production;Validate environment variables at startup;Separate development, staging and production environments;Store secrets in AWS Secrets Manager or equivalent;Never commit .env files or credentials;Implement configuration validation using Zod or Joi
+Security|Enable Helmet security middleware;Disable X-Powered-By header;Configure CORS with an explicit origin allowlist;Enforce HTTPS through the load balancer or reverse proxy;Configure trust proxy according to infrastructure topology;Prevent NoSQL and SQL injection;Prevent HTTP parameter pollution;Protect against prototype pollution;Implement CSRF protection for cookie-based authentication where applicable;Limit request body and upload sizes;Scan dependencies for security vulnerabilities;Never expose internal stack traces
+Authentication & Authorization|Implement JWT or OAuth 2.0 authentication;Validate token signature, issuer, audience and expiration;Implement refresh token rotation where applicable;Implement role-based access control (RBAC);Enforce resource-level authorization;Implement secure cookie configuration where applicable;Implement token revocation or session invalidation;Protect authentication endpoints against brute-force attacks
+Request Validation|Validate request body;Validate query parameters;Validate route parameters;Validate required headers;Reject unexpected or unauthorized fields;Validate uploaded file types and sizes;Use Zod, Joi or equivalent schema validation;Return consistent validation errors
+Middleware Management|Configure middleware execution order correctly;Implement request ID and correlation ID middleware;Implement authentication middleware;Implement authorization middleware;Implement request validation middleware;Implement rate-limiting middleware;Implement centralized error-handling middleware;Implement a final 404 handler;Avoid unnecessary global middleware
+Error Handling|Implement centralized error handling;Handle asynchronous route errors correctly for the Express version;Create custom application error classes;Use appropriate HTTP status codes;Standardize API error responses;Separate operational and programming errors;Handle uncaught exceptions and unhandled rejections safely;Log internal errors without exposing sensitive details;Terminate and restart the process after unrecoverable failures
+REST API Design|Follow REST API conventions;Use appropriate HTTP methods;Implement API versioning;Standardize response structure;Implement pagination, filtering and sorting;Limit maximum pagination size;Implement idempotency for critical write operations;Maintain backward compatibility;Generate OpenAPI / Swagger documentation;Define API deprecation policies
+Rate Limiting & Abuse Protection|Implement global rate limiting;Implement endpoint-specific rate limiting;Implement user-based and IP-based limits;Use Redis for distributed rate limiting;Protect login, registration and OTP endpoints;Return HTTP 429 for exceeded limits;Configure Retry-After headers where applicable;Monitor rate-limit violations;Define behavior when the rate-limit store is unavailable
+Performance Optimization|Avoid blocking the Node.js event loop;Avoid synchronous file and CPU-intensive operations in request handlers;Enable compression where appropriate;Implement response caching;Use Redis for frequently accessed data;Optimize database queries;Implement database connection pooling;Use pagination for large datasets;Offload heavy operations to background workers;Configure HTTP keep-alive and request timeouts;Implement outbound connection reuse;Monitor event-loop lag
+Database Integration|Initialize database connections before accepting traffic;Reuse database connection pools;Configure connection and query timeouts;Implement database indexes;Use transactions for critical operations;Prevent unbounded database queries;Handle database connection failures;Implement safe retry strategies;Close database connections during graceful shutdown
+External API Integration|Configure outbound request timeouts;Implement bounded retries with exponential backoff and jitter;Retry only safe or idempotent operations;Implement circuit breakers;Validate external API responses;Handle third-party API failures;Protect against SSRF;Store external API credentials securely;Monitor external API latency and errors
+Logging|Use structured logging with Pino or Winston;Implement appropriate log levels;Include request IDs and correlation IDs;Log request method, route, status and duration;Log application errors;Redact passwords, tokens and personal information;Send logs to centralized logging infrastructure;Configure log retention policies;Avoid excessive production logging
+Monitoring & Observability|Monitor request throughput;Monitor response latency (p50, p95, p99);Monitor HTTP 4xx and 5xx error rates;Monitor CPU and memory utilization;Monitor event-loop lag and heap usage;Monitor active connections;Monitor database and Redis performance;Implement distributed tracing with OpenTelemetry;Configure CloudWatch or Prometheus metrics;Create Grafana dashboards;Configure actionable production alerts
+Health Checks|Implement a liveness endpoint;Implement a readiness endpoint;Check critical dependency availability in readiness checks;Configure health-check timeouts;Integrate health checks with the load balancer;Integrate health checks with ECS or Kubernetes;Avoid exposing sensitive infrastructure details
+Graceful Shutdown|Handle SIGTERM and SIGINT signals;Mark the application as not ready before shutdown;Stop accepting new HTTP connections;Allow in-flight requests to complete;Close database and Redis connections;Stop background workers safely;Configure a maximum shutdown timeout;Align shutdown timeout with container termination settings;Test graceful shutdown during deployment
+Scalability & High Availability|Keep application instances stateless;Store shared sessions in Redis where applicable;Run multiple application instances;Deploy behind a load balancer;Configure horizontal auto-scaling;Distribute instances across availability zones;Avoid relying on local filesystem persistence;Implement distributed coordination where required;Perform load and stress testing
+Testing|Implement unit testing;Implement integration testing;Implement API testing using Supertest;Implement end-to-end testing;Test authentication and authorization;Test validation and error scenarios;Test rate limiting;Test database and external API failures;Implement load testing using k6 or Artillery;Run automated security tests;Test graceful shutdown and recovery
+Docker & Deployment|Use a supported minimal Docker base image;Implement multi-stage Docker builds;Run containers as a non-root user;Use npm ci with a committed lockfile;Exclude unnecessary files using .dockerignore;Scan Docker images for vulnerabilities;Configure CPU and memory limits;Use exec-form container startup commands;Deploy through AWS ECS, Fargate or Kubernetes;Implement rolling deployments;Implement automated rollback
+CI/CD & Maintenance|Automate linting and TypeScript checks;Automate unit and integration tests;Automate dependency and secret scanning;Build immutable versioned Docker images;Maintain separate staging and production pipelines;Require production deployment approvals where appropriate;Manage backward-compatible database migrations;Maintain deployment and rollback runbooks;Regularly update Express.js and dependencies;Define SLOs and incident response procedures`;
+const groups=raw.split('\n').map((r,i)=>{const [name,items]=r.split('|');return {name,items:items.split(';').map((text,j)=>({text,id:i+'-'+j}))}}),all=groups.flatMap(g=>g.items),key='express-production-v1';let state={};try{state=JSON.parse(localStorage.getItem(key)||'{}')||{};checklist.classList.toggle('light',localStorage.getItem(key+'theme')==='light')}catch{}const $=id=>document.getElementById('express-checklist-' + id),status=i=>state[i.id]||'pending',count=(a,s)=>a.filter(i=>status(i)===s).length,pct=a=>{const n=a.length-count(a,'na');return n?Math.round(count(a,'done')/n*100):0};function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{ $('summary').title='Browser storage unavailable; progress may not persist.' }}function render(){const done=count(all,'done'),na=count(all,'na'),pending=count(all,'pending');$('stats').innerHTML=[['Total checks',all.length],['Completed',done],['Pending',pending],['Not applicable',na]].map(([l,n])=>`<div><span>${l}</span><strong>${n}</strong></div>`).join('');$('overall').style.width=pct(all)+'%';$('summary').textContent=pct(all)+'% complete (excluding N/A)';const q=$('search').value.toLowerCase(),f=$('filter').value;$('sections').innerHTML=groups.map((g,i)=>{const visible=g.items.filter(t=>(g.name+' '+t.text).toLowerCase().includes(q)&&(f==='all'||status(t)===f));if(!visible.length)return '';return `<section><div class="head"><h2>${i+1}. ${g.name}</h2><small>${count(g.items,'done')}/${g.items.length} done · ${pct(g.items)}%</small></div><div class="bar"><i style="width:${pct(g.items)}%"></i></div>${visible.map(t=>`<div class="item ${status(t)}"><input type="checkbox" id="express-checklist-control-${t.id}" data-id="${t.id}" ${status(t)==='done'?'checked':''} ${status(t)==='na'?'disabled':''}><label for="express-checklist-control-${t.id}">${t.text}</label><button data-na="${t.id}" aria-label="Toggle not applicable: ${t.text}">${status(t)==='na'?'Undo N/A':'N/A'}</button></div>`).join('')}</section>`}).join('')||'<section>No matching checks.</section>'} $('sections').addEventListener('change',e=>{if(e.target.dataset.id){state[e.target.dataset.id]=e.target.checked?'done':'pending';save();render()}});$('sections').addEventListener('click',e=>{if(e.target.dataset.na){const id=e.target.dataset.na;state[id]=state[id]==='na'?'pending':'na';save();render()}});$('search').oninput=render;$('filter').onchange=render;$('theme').onclick=()=>{checklist.classList.toggle('light');try{localStorage.setItem(key+'theme',checklist.classList.contains('light')?'light':'dark')}catch{}};$('reset').onclick=()=>{if(confirm('Reset all checklist progress?')){state={};save();render()}};$('copy').onclick=async()=>{const text=groups.map(g=>g.name+'\n'+g.items.map(i=>`[${status(i)==='done'?'x':status(i)==='na'?'N/A':' '}] ${i.text}`).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(text);$('copy').textContent='Copied'}catch{const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();if(document.execCommand('copy'))$('copy').textContent='Copied';else alert('Copy unavailable in this browser.');t.remove()}};
+const tools='Backend framework|Express.js;Programming language|TypeScript;Security|Helmet;CORS|cors;Request validation|Zod;Authentication|jose / Passport.js;Rate limiting|express-rate-limit + Redis;Logging|Pino;Database|MongoDB Atlas + Mongoose;Caching|Redis;Background jobs|BullMQ;Scheduled jobs|EventBridge Scheduler;API documentation|OpenAPI / Swagger;Unit testing|Jest / Vitest;Integration testing|Supertest;Load testing|k6;Distributed tracing|OpenTelemetry;Monitoring|AWS CloudWatch;Dashboards|Grafana;Secret management|AWS Secrets Manager;Containerization|Docker;Deployment|AWS ECS / Fargate;CI/CD|GitHub Actions;Infrastructure as Code|Terraform';$('tools').innerHTML='<tr><th>Requirement</th><th>Tool</th></tr>'+tools.split(';').map(x=>'<tr>'+x.split('|').map(y=>`<td>${y}</td>`).join('')+'</tr>').join('');$('gates').innerHTML='<tr><th>Requirement</th><th>Priority</th></tr>'+('Authentication and authorization;Request validation;HTTPS and security middleware;Centralized error handling;Secret management;Rate limiting;Database connection management;Health checks;Graceful shutdown;Logging and monitoring;Automated testing;Deployment rollback;Distributed tracing;Performance optimization;Auto-scaling;Load testing').split(';').map((x,i)=>`<tr><td>${x}</td><td class="tag">${i<12?'P0 – Critical':'P1 – High'}</td></tr>`).join('');render();
+})();
+  </script>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
 </body>

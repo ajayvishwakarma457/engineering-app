@@ -6,6 +6,12 @@
   <title>gRPC | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,366 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>gRPC</h1>
+    <article class="prose">
+      <h1>17. gRPC (Google Remote Procedure Call)</h1>
+
+      <h2>What is gRPC?</h2>
+
+      <p>gRPC is a high-performance, open-source Remote Procedure Call (RPC) framework that allows applications and microservices to communicate efficiently, typically using HTTP/2 and Protocol Buffers (Protobuf).</p>
+
+      <p>Example: In Moviu, a Node.js Movie Service can communicate with a Recommendation Service using gRPC instead of REST.</p>
+
+      <h2>1. Important gRPC concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world use</th></tr></thead>
+          <tbody>
+            <tr><td>RPC</td><td>Call a function on another server</td></tr>
+            <tr><td>Protocol Buffers</td><td>Define and serialize structured messages</td></tr>
+            <tr><td><code>.proto</code> File</td><td>Define services, methods, and message types</td></tr>
+            <tr><td>HTTP/2</td><td>Transport with multiplexing and streaming</td></tr>
+            <tr><td>Unary RPC</td><td>One request and one response</td></tr>
+            <tr><td>Server Streaming</td><td>Server sends multiple responses</td></tr>
+            <tr><td>Client Streaming</td><td>Client sends multiple messages</td></tr>
+            <tr><td>Bidirectional Streaming</td><td>Client and server exchange streams</td></tr>
+            <tr><td>Stub / Client</td><td>Calls remote methods</td></tr>
+            <tr><td>gRPC Server</td><td>Implements remote methods</td></tr>
+            <tr><td>Metadata</td><td>Passes authentication and request information</td></tr>
+            <tr><td>Deadlines</td><td>Limits how long an RPC can run</td></tr>
+            <tr><td>Cancellation</td><td>Stops unnecessary RPC operations</td></tr>
+            <tr><td>Status Codes</td><td>Communicates success and failure</td></tr>
+            <tr><td>Interceptors</td><td>Implements logging, authentication, and monitoring</td></tr>
+            <tr><td>Load Balancing</td><td>Distributes requests across service instances</td></tr>
+            <tr><td>mTLS</td><td>Encrypts and authenticates service-to-service traffic</td></tr>
+            <tr><td>Health Checking</td><td>Verifies service availability</td></tr>
+            <tr><td>Reflection</td><td>Enables supported tools to discover services</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. REST vs gRPC</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col">REST</th><th scope="col">gRPC</th></tr></thead>
+          <tbody>
+            <tr><td>Communication</td><td>HTTP APIs</td><td>Remote procedure calls</td></tr>
+            <tr><td>Data format</td><td>Commonly JSON</td><td>Commonly Protobuf</td></tr>
+            <tr><td>Transport</td><td>HTTP/1.1, HTTP/2, HTTP/3</td><td>Primarily HTTP/2</td></tr>
+            <tr><td>Payload</td><td>Usually text-based</td><td>Usually compact binary</td></tr>
+            <tr><td>Streaming</td><td>Requires additional mechanisms</td><td>Built-in streaming</td></tr>
+            <tr><td>API contract</td><td>Optional OpenAPI specification</td><td><code>.proto</code> definition</td></tr>
+            <tr><td>Browser support</td><td>Native HTTP support</td><td>Usually requires gRPC-Web or a gateway</td></tr>
+            <tr><td>Debugging</td><td>Easy with curl/Postman</td><td>Tools such as grpcurl</td></tr>
+            <tr><td>Best suited for</td><td>Public APIs and web clients</td><td>Internal microservices</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Important: gRPC is not automatically faster than REST in every application. Performance depends on payload size, network conditions, implementation, and workload.</p>
+
+      <h2>3. Four types of gRPC communication</h2>
+
+      <p>Unary RPC</p>
+
+      <p>One request → One response</p>
+
+      <p>Server Streaming</p>
+
+      <p>One request → Many responses</p>
+
+      <p>Client Streaming</p>
+
+      <p>Many requests → One response</p>
+
+      <p>Bidirectional Streaming</p>
+
+      <p>Both sides stream messages</p>
+
+      <h2>4. Development → Staging → Production</h2>
+
+      <p>Development Environment</p>
+
+      <ul>
+        <li>Define gRPC services using <code>.proto</code> files.</li>
+        <li>Implement gRPC servers and clients using Node.js and TypeScript.</li>
+        <li>Test unary and streaming RPC methods.</li>
+        <li>Configure deadlines, error handling, and metadata.</li>
+        <li>Test APIs using grpcurl or Postman.</li>
+      </ul>
+
+      <p>Staging Environment</p>
+
+      <ul>
+        <li>Deploy multiple microservices using Docker.</li>
+        <li>Test service-to-service communication.</li>
+        <li>Simulate network failures and timeouts.</li>
+        <li>Validate Protobuf schema compatibility.</li>
+        <li>Load-test concurrency, latency, and streaming behavior.</li>
+      </ul>
+
+      <p>Production Environment</p>
+
+      <ul>
+        <li>Deploy gRPC services on AWS ECS or EKS.</li>
+        <li>Use service discovery and compatible load balancing.</li>
+        <li>Secure traffic using TLS or mTLS.</li>
+        <li>Monitor requests using OpenTelemetry and CloudWatch.</li>
+        <li>Configure retries, deadlines, and graceful shutdown.</li>
+      </ul>
+
+      <h2>5. Real-world example — Moviu microservices</h2>
+
+      <p>Suppose Moviu has two backend services:</p>
+
+      <ul>
+        <li>Movie Service: Handles movie details and API requests.</li>
+        <li>Recommendation Service: Generates movie recommendations.</li>
+      </ul>
+
+      <p>The Movie Service calls the Recommendation Service using gRPC.</p>
+
+      <p>Moviu React Native</p>
+
+      <p>GET /api/recommendations</p>
+
+      <p>Node.js Movie API</p>
+
+      <p>Receives HTTP request</p>
+
+      <p>gRPC / HTTP/2 / Protobuf</p>
+
+      <p>GetRecommendations(userId)</p>
+
+      <p>Recommendation Service</p>
+
+      <p>Node.js / Python / AI service</p>
+
+      <p>MongoDB / Redis / Recommendation Engine</p>
+
+      <p>Fetch data and generate results</p>
+
+      <p>The recommendation results return through gRPC to the Movie API, which sends an HTTP response to the mobile client.</p>
+
+      <h2>6. Implement gRPC using Node.js + TypeScript</h2>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install @grpc/grpc-js @grpc/proto-loader
+npm install -D typescript tsx @types/node
+</code></pre>
+
+      <h3>Step 2 — Create a Protobuf file</h3>
+
+      <p><code>proto/recommendation.proto</code></p>
+
+      <pre><code>syntax = &quot;proto3&quot;;
+
+package recommendation;
+
+service RecommendationService {
+  rpc GetRecommendations (UserRequest)
+      returns (MovieResponse);
+}
+
+message UserRequest {
+  string userId = 1;
+}
+
+message MovieResponse {
+  repeated string movies = 1;
+}
+</code></pre>
+
+      <p>Here, <code>1</code> identifies the <code>userId</code> field in the Protobuf wire format. Field numbers must be managed carefully as schemas evolve.</p>
+
+      <h3>Step 3 — Create the gRPC server</h3>
+
+      <p><code>server.ts</code></p>
+
+      <pre><code>import * as grpc from &quot;@grpc/grpc-js&quot;;
+import * as protoLoader from &quot;@grpc/proto-loader&quot;;
+
+const packageDefinition = protoLoader.loadSync(
+  &quot;proto/recommendation.proto&quot;
+);
+
+const proto = grpc.loadPackageDefinition(
+  packageDefinition
+) as any;
+
+const server = new grpc.Server();
+
+server.addService(
+  proto.recommendation.RecommendationService.service,
+  {
+    GetRecommendations: (
+      call: any,
+      callback: any
+    ) =&gt; {
+      const userId = call.request.userId;
+
+      console.log(&quot;User:&quot;, userId);
+
+      callback(null, {
+        movies: [&quot;Inception&quot;, &quot;Interstellar&quot;]
+      });
+    }
+  }
+);
+
+server.bindAsync(
+  &quot;0.0.0.0:50051&quot;,
+  grpc.ServerCredentials.createInsecure(),
+  (error, port) =&gt; {
+    if (error) throw error;
+
+    console.log(`gRPC running on ${port}`);
+  }
+);
+</code></pre>
+
+      <h3>Step 4 — Create the gRPC client</h3>
+
+      <p><code>client.ts</code></p>
+
+      <pre><code>import * as grpc from &quot;@grpc/grpc-js&quot;;
+import * as protoLoader from &quot;@grpc/proto-loader&quot;;
+
+const packageDefinition = protoLoader.loadSync(
+  &quot;proto/recommendation.proto&quot;
+);
+
+const proto = grpc.loadPackageDefinition(
+  packageDefinition
+) as any;
+
+const client = new proto.recommendation
+  .RecommendationService(
+    &quot;localhost:50051&quot;,
+    grpc.credentials.createInsecure()
+  );
+
+client.GetRecommendations(
+  { userId: &quot;user_123&quot; },
+  (error: Error | null, response: unknown) =&gt; {
+    if (error) {
+      console.error(error);
+      return;
+    }
+
+    console.log(response);
+  }
+);
+</code></pre>
+
+      <p>Run locally:</p>
+
+      <pre><code>npx tsx server.ts
+</code></pre>
+
+      <p>In another terminal:</p>
+
+      <pre><code>npx tsx client.ts
+</code></pre>
+
+      <p>Expected response:</p>
+
+      <pre><code>{
+  &quot;movies&quot;: [&quot;Inception&quot;, &quot;Interstellar&quot;]
+}
+</code></pre>
+
+      <p>This example uses insecure local connections and simplified typing. For production, use TLS, generated TypeScript types, authentication, and deadlines.</p>
+
+      <h2>7. gRPC production architecture on AWS</h2>
+
+      <p>React Native Application</p>
+
+      <p>HTTPS / REST</p>
+
+      <p>AWS Application Load Balancer</p>
+
+      <p>Public API entry point</p>
+
+      <p>ECS — Movie API</p>
+
+      <p>Node.js / TypeScript</p>
+
+      <p>Internal gRPC Communication</p>
+
+      <p>Service discovery + HTTP/2 + TLS</p>
+
+      <p>ECS Task 1</p>
+
+      <p>Recommendation Service</p>
+
+      <p>ECS Task 2</p>
+
+      <p>Recommendation Service</p>
+
+      <p>MongoDB Atlas / Redis</p>
+
+      <p>Data and caching</p>
+
+      <h2>8. gRPC status codes</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>OK</code></td><td>Request completed successfully</td></tr>
+            <tr><td><code>INVALID_ARGUMENT</code></td><td>Invalid request parameters</td></tr>
+            <tr><td><code>UNAUTHENTICATED</code></td><td>Missing or invalid authentication</td></tr>
+            <tr><td><code>PERMISSION_DENIED</code></td><td>Caller lacks permission</td></tr>
+            <tr><td><code>NOT_FOUND</code></td><td>Requested resource doesn&#x27;t exist</td></tr>
+            <tr><td><code>DEADLINE_EXCEEDED</code></td><td>Request exceeded its deadline</td></tr>
+            <tr><td><code>UNAVAILABLE</code></td><td>Service temporarily unavailable</td></tr>
+            <tr><td><code>RESOURCE_EXHAUSTED</code></td><td>Rate or resource limit reached</td></tr>
+            <tr><td><code>INTERNAL</code></td><td>Unexpected internal error</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>9. Production best practices</h2>
+
+      <ul>
+        <li>Use Protobuf contracts as the source of truth between services.</li>
+        <li>Generate TypeScript types rather than relying on <code>any</code>.</li>
+        <li>Configure deadlines on every important RPC.</li>
+        <li>Use TLS or mTLS for secure communication.</li>
+        <li>Authenticate callers and authorize operations.</li>
+        <li>Implement retries only for appropriate transient failures.</li>
+        <li>Use idempotency for retried mutations.</li>
+        <li>Apply request-size and concurrency limits.</li>
+        <li>Monitor latency, error rates, and streaming connections.</li>
+        <li>Use health checks and graceful shutdown.</li>
+        <li>Maintain backward-compatible Protobuf schemas.</li>
+        <li>Avoid using gRPC for simple applications without a clear need for inter-service RPC.</li>
+      </ul>
+
+      <h2>10. When should you use gRPC?</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Scenario</th><th scope="col">Recommendation</th></tr></thead>
+          <tbody>
+            <tr><td>Node.js service → Python AI service</td><td>gRPC is a strong option</td></tr>
+            <tr><td>Microservices communicating frequently</td><td>gRPC is useful</td></tr>
+            <tr><td>Real-time bidirectional streaming</td><td>gRPC streaming can help</td></tr>
+            <tr><td>Public web APIs</td><td>REST or GraphQL is often simpler</td></tr>
+            <tr><td>Browser applications</td><td>REST or gRPC-Web</td></tr>
+            <tr><td>Kafka-based event processing</td><td>Kafka for asynchronous events; gRPC for synchronous calls</td></tr>
+            <tr><td>Simple monolithic CRUD application</td><td>REST is generally sufficient</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Priority: P1 — Important for backend, distributed systems, and microservices engineers. P0 when gRPC is central to your production architecture.</p>
+
+      <p>Key takeaway: gRPC enables efficient, strongly defined communication between services. Production-grade gRPC requires Protobuf contracts, deadlines, secure transport, service discovery, observability, and careful retry handling.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -6,6 +6,12 @@
   <title>Background Jobs | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,8 +21,513 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Background Jobs</h1>
+    <article class="prose">
+      <h1>24. Background Jobs</h1>
+
+      <h2>What are Background Jobs?</h2>
+
+      <p>Background Jobs are tasks that run asynchronously, outside the main API request-response cycle, so users don&#x27;t have to wait for long-running operations to finish.</p>
+
+      <p>Example in Moviu: When a user uploads a video, the API can immediately return a response while a background worker processes the video, generates thumbnails, and sends notifications.</p>
+
+      <h2>1. Important Background Job concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world use</th></tr></thead>
+          <tbody>
+            <tr><td>Job</td><td>A task to execute asynchronously</td></tr>
+            <tr><td>Job Queue</td><td>Stores tasks waiting to be processed</td></tr>
+            <tr><td>Producer</td><td>Adds jobs to the queue</td></tr>
+            <tr><td>Worker / Consumer</td><td>Processes queued jobs</td></tr>
+            <tr><td>Job Payload</td><td>Data required to execute the task</td></tr>
+            <tr><td>Job ID</td><td>Unique identifier for tracking</td></tr>
+            <tr><td>Job Status</td><td>Waiting, active, completed, failed</td></tr>
+            <tr><td>Retry</td><td>Reattempts failed jobs</td></tr>
+            <tr><td>Backoff</td><td>Delays retries to avoid overload</td></tr>
+            <tr><td>Delayed Job</td><td>Executes after a specified delay</td></tr>
+            <tr><td>Repeatable Job</td><td>Runs according to a schedule</td></tr>
+            <tr><td>Priority Queue</td><td>Processes important jobs first</td></tr>
+            <tr><td>Concurrency</td><td>Number of jobs processed simultaneously</td></tr>
+            <tr><td>Dead-Letter Queue (DLQ)</td><td>Stores jobs that repeatedly fail</td></tr>
+            <tr><td>Idempotency</td><td>Prevents duplicate side effects</td></tr>
+            <tr><td>Job Timeout</td><td>Limits execution duration</td></tr>
+            <tr><td>Job Scheduler</td><td>Schedules future tasks</td></tr>
+            <tr><td>Queue Monitoring</td><td>Tracks pending, failed, and completed jobs</td></tr>
+            <tr><td>Horizontal Scaling</td><td>Runs multiple workers</td></tr>
+            <tr><td>Graceful Shutdown</td><td>Allows workers to finish or safely stop work</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. Synchronous vs Background Job Processing</h2>
+
+      <p>Synchronous</p>
+
+      <p>Client Request</p>
+
+      <p>API Server</p>
+
+      <p>Long Processing</p>
+
+      <p>Response</p>
+
+      <p>Client waits for completion</p>
+
+      <p>Background Job</p>
+
+      <p>Client Request</p>
+
+      <p>API Server</p>
+
+      <p>202 Accepted</p>
+
+      <p>Queue → Worker</p>
+
+      <p>Client can continue using the app</p>
+
+      <p>Important: <code>202 Accepted</code> means the task was accepted for processing, not that the task has completed successfully.</p>
+
+      <h2>3. Types of Background Jobs</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Type</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><td>Immediate Job</td><td>Send a welcome email</td></tr>
+            <tr><td>Delayed Job</td><td>Send a reminder after 30 minutes</td></tr>
+            <tr><td>Scheduled Job</td><td>Generate a report every morning</td></tr>
+            <tr><td>Recurring Job</td><td>Clean expired sessions daily</td></tr>
+            <tr><td>Batch Job</td><td>Process 10,000 movie records</td></tr>
+            <tr><td>CPU-Intensive Job</td><td>Generate video thumbnails</td></tr>
+            <tr><td>I/O-Intensive Job</td><td>Upload files or call external APIs</td></tr>
+            <tr><td>Event-Triggered Job</td><td>Process a payment confirmation</td></tr>
+            <tr><td>Priority Job</td><td>Process urgent notifications first</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>4. How Background Jobs work</h2>
+
+      <p>Moviu App</p>
+
+      <p>User uploads a video</p>
+
+      <p>Node.js API — Producer</p>
+
+      <p>Creates processing job</p>
+
+      <p>Redis Job Queue</p>
+
+      <p>Stores pending work</p>
+
+      <p>Worker 1</p>
+
+      <p>Generate thumbnail</p>
+
+      <p>Worker 2</p>
+
+      <p>Process metadata</p>
+
+      <p>Update Job Status</p>
+
+      <p>Completed or failed</p>
+
+      <p>Notify Moviu User</p>
+
+      <p>Video is ready</p>
+
+      <h2>5. Popular Background Job technologies</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Technology</th><th scope="col">Best suited for</th></tr></thead>
+          <tbody>
+            <tr><td>BullMQ</td><td>Node.js + Redis job queues</td></tr>
+            <tr><td>RabbitMQ</td><td>Reliable message brokering</td></tr>
+            <tr><td>Apache Kafka</td><td>Event streaming and asynchronous consumers</td></tr>
+            <tr><td>Amazon SQS</td><td>Managed message queues on AWS</td></tr>
+            <tr><td>AWS Lambda</td><td>Event-driven serverless processing</td></tr>
+            <tr><td>Amazon EventBridge Scheduler</td><td>Scheduled task execution</td></tr>
+            <tr><td>Celery</td><td>Python background tasks</td></tr>
+            <tr><td>Temporal</td><td>Durable multi-step workflows</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>For a Node.js backend already using Redis, BullMQ is a practical starting point.</p>
+
+      <p>For AWS-managed queuing, Amazon SQS is also a strong option.</p>
+
+      <h2>6. Practical implementation — Node.js + TypeScript + BullMQ</h2>
+
+      <p>We&#x27;ll create a background job that sends a notification when a new movie is released.</p>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install bullmq ioredis express
+npm install -D typescript tsx @types/express
+</code></pre>
+
+      <p>Make sure Redis is running.</p>
+
+      <h3>Step 2 — Create a queue</h3>
+
+      <p><code>queues/notification.queue.ts</code></p>
+
+      <pre><code>import { Queue } from &quot;bullmq&quot;;
+import IORedis from &quot;ioredis&quot;;
+
+const connection = new IORedis(
+  process.env.REDIS_URL ?? &quot;redis://localhost:6379&quot;,
+  {
+    maxRetriesPerRequest: null
+  }
+);
+
+export const notificationQueue = new Queue(
+  &quot;notifications&quot;,
+  { connection }
+);
+</code></pre>
+
+      <h3>Step 3 — Add jobs from an API</h3>
+
+      <p><code>server.ts</code></p>
+
+      <pre><code>import express from &quot;express&quot;;
+import { notificationQueue } from &quot;./queues/notification.queue&quot;;
+
+const app = express();
+
+app.use(express.json());
+
+app.post(&quot;/api/notifications&quot;, async (req, res) =&gt; {
+  try {
+    const { userId, movieId } = req.body;
+
+    if (
+      typeof userId !== &quot;string&quot; ||
+      typeof movieId !== &quot;string&quot;
+    ) {
+      res.status(400).json({
+        message: &quot;Invalid request&quot;
+      });
+      return;
+    }
+
+    const job = await notificationQueue.add(
+      &quot;movie-release&quot;,
+      { userId, movieId },
+      {
+        attempts: 3,
+        backoff: {
+          type: &quot;exponential&quot;,
+          delay: 2000
+        },
+        removeOnComplete: 1000
+      }
+    );
+
+    res.status(202).json({
+      message: &quot;Notification queued&quot;,
+      jobId: job.id
+    });
+  } catch {
+    res.status(503).json({
+      message: &quot;Unable to queue notification&quot;
+    });
+  }
+});
+
+app.listen(3000);
+</code></pre>
+
+      <p>This is a simplified example. A real notification API must authenticate callers and authorize the requested action.</p>
+
+      <h3>Step 4 — Create a background worker</h3>
+
+      <p><code>workers/notification.worker.ts</code></p>
+
+      <pre><code>import { Worker } from &quot;bullmq&quot;;
+import IORedis from &quot;ioredis&quot;;
+
+const connection = new IORedis(
+  process.env.REDIS_URL ?? &quot;redis://localhost:6379&quot;,
+  {
+    maxRetriesPerRequest: null
+  }
+);
+
+const worker = new Worker(
+  &quot;notifications&quot;,
+  async (job) =&gt; {
+    const { userId, movieId } = job.data;
+
+    console.log(&quot;Processing notification:&quot;, {
+      userId,
+      movieId
+    });
+
+    // Call your notification provider here.
+    // Make this operation idempotent.
+
+    return { success: true };
+  },
+  {
+    connection,
+    concurrency: 5
+  }
+);
+
+worker.on(&quot;completed&quot;, (job) =&gt; {
+  console.log(`Job ${job.id} completed`);
+});
+
+worker.on(&quot;failed&quot;, (job, error) =&gt; {
+  console.error(`Job ${job?.id} failed`, error);
+});
+</code></pre>
+
+      <h3>Step 5 — Run API and worker separately</h3>
+
+      <p>Terminal 1 — API</p>
+
+      <pre><code>npx tsx server.ts
+</code></pre>
+
+      <p>Terminal 2 — Worker</p>
+
+      <pre><code>npx tsx workers/notification.worker.ts
+</code></pre>
+
+      <h3>Step 6 — Test the API</h3>
+
+      <pre><code>curl -X POST http://localhost:3000/api/notifications \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;userId&quot;:&quot;123&quot;,&quot;movieId&quot;:&quot;456&quot;}&#x27;
+</code></pre>
+
+      <p>Example response:</p>
+
+      <pre><code>{
+  &quot;message&quot;: &quot;Notification queued&quot;,
+  &quot;jobId&quot;: &quot;1&quot;
+}
+</code></pre>
+
+      <p>The worker processes the job independently of the API request.</p>
+
+      <h2>7. Background Job lifecycle</h2>
+
+      <div id="job-simulation">
+        <h3>Job processing simulation</h3>
+        <ol>
+          <li>Waiting</li>
+          <li>Active</li>
+          <li>Completed</li>
+        </ol>
+        <div role="status">
+          <strong>Waiting in queue</strong>
+          <p>The API accepted the job. A worker has not started it yet.</p>
+        </div>
+        <button type="button" data-reset>Reset</button>
+        <button type="button" data-next>Next Stage</button>
+      </div>
+
+      <p>A real job can also be delayed, retried, or marked as failed.</p>
+
+      <h2>8. Retries and exponential backoff</h2>
+
+      <p>Suppose an email provider is temporarily unavailable.</p>
+
+      <p>Instead of retrying immediately, the worker can wait progressively longer.</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Attempt</th><th scope="col">Example delay</th></tr></thead>
+          <tbody>
+            <tr><td>First execution</td><td>Immediately</td></tr>
+            <tr><td>Retry 1</td><td>2 seconds</td></tr>
+            <tr><td>Retry 2</td><td>4 seconds</td></tr>
+            <tr><td>Retry 3</td><td>8 seconds</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>BullMQ&#x27;s exponential backoff helps reduce pressure on failing services.</p>
+
+      <p>Critical: Background queues commonly provide at-least-once processing behavior. A job may run more than once after failures or worker interruptions.</p>
+
+      <p>For payments, notifications, and other side effects, implement idempotency rather than assuming exactly-once execution.</p>
+
+      <h2>9. Background Jobs vs Cron Jobs vs Kafka</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Technology</th><th scope="col">Purpose</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><td>Background Job Queue</td><td>Execute asynchronous tasks</td><td>Generate thumbnail</td></tr>
+            <tr><td>Cron / Scheduler</td><td>Trigger tasks at specified times</td><td>Daily cleanup</td></tr>
+            <tr><td>Kafka</td><td>Publish and consume event streams</td><td>Movie activity events</td></tr>
+            <tr><td>SQS</td><td>Managed asynchronous message delivery</td><td>Send notification jobs</td></tr>
+            <tr><td>Temporal</td><td>Orchestrate durable workflows</td><td>Multi-stage media processing</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>These technologies can work together.</p>
+
+      <p>For example, EventBridge Scheduler can trigger an ECS task, while SQS distributes work to multiple workers.</p>
+
+      <h2>10. Production architecture — AWS ECS + Redis + BullMQ</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>Creates task through HTTPS API</p>
+
+      <p>AWS Application Load Balancer</p>
+
+      <p>ECS API Service</p>
+
+      <p>Node.js — BullMQ Producer</p>
+
+      <p>Redis / ElastiCache</p>
+
+      <p>Shared job queue</p>
+
+      <p>ECS Worker 1</p>
+
+      <p>Process jobs</p>
+
+      <p>ECS Worker 2</p>
+
+      <p>Process jobs</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Job results and metadata</p>
+
+      <p>Amazon S3</p>
+
+      <p>Processed media</p>
+
+      <p>Amazon CloudWatch</p>
+
+      <p>Worker logs, failures, queue metrics, alerts</p>
+
+      <p>Why separate API and Worker ECS services?</p>
+
+      <p>Your API servers handle user requests, while worker services process background jobs. This allows independent scaling.</p>
+
+      <p>For example, if video processing demand increases, you can increase the worker task count without scaling the API service.</p>
+
+      <h2>11. Queue monitoring</h2>
+
+      <p>For BullMQ, you can use tools such as Bull Board to inspect jobs.</p>
+
+      <p>QUEUE_DASHBOARD5</p>
+
+      <p>Active</p>
+
+      <p># 8</p>
+
+      <p>Completed</p>
+
+      <p># 2,450</p>
+
+      <p>Failed</p>
+
+      <p># 12</p>
+
+      <p>Example metrics only; not connected to a live queue.</p>
+
+      <p>In production, monitor queue depth, oldest waiting job age, processing duration, retry count, failure rate, and worker availability.</p>
+
+      <h2>12. Common production problems</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Problem</th><th scope="col">Solution</th></tr></thead>
+          <tbody>
+            <tr><td>Duplicate job execution</td><td>Idempotency keys</td></tr>
+            <tr><td>Worker crashes</td><td>Retries and safe recovery</td></tr>
+            <tr><td>Redis unavailable</td><td>Connection handling and recovery strategy</td></tr>
+            <tr><td>Too many pending jobs</td><td>Scale workers and control producers</td></tr>
+            <tr><td>Job stuck processing</td><td>Timeouts, lock monitoring, and recovery</td></tr>
+            <tr><td>External API fails</td><td>Exponential backoff</td></tr>
+            <tr><td>Failed jobs disappear</td><td>Retain failures and configure DLQ handling</td></tr>
+            <tr><td>Worker consumes too much memory</td><td>Limit concurrency and isolate heavy jobs</td></tr>
+            <tr><td>Jobs execute out of order</td><td>Design for unordered processing or enforce ordering</td></tr>
+            <tr><td>Deployment interrupts jobs</td><td>Graceful worker shutdown</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>13. Production best practices</h2>
+
+      <ul>
+        <li>Separate API and worker processes.</li>
+        <li>Use Redis or a managed message queue for distributed execution.</li>
+        <li>Keep job payloads small; store large files in S3.</li>
+        <li>Make side effects idempotent.</li>
+        <li>Configure retries with exponential backoff.</li>
+        <li>Monitor failed and delayed jobs.</li>
+        <li>Use dead-letter handling for unrecoverable failures.</li>
+        <li>Configure concurrency based on CPU, memory, and downstream capacity.</li>
+        <li>Implement graceful shutdown during deployments.</li>
+        <li>Protect queues and job-management dashboards with authentication.</li>
+        <li>Avoid putting secrets or unnecessary personal data in job payloads.</li>
+        <li>Use durable storage when job loss is unacceptable.</li>
+        <li>Scale workers independently from API services.</li>
+      </ul>
+
+      <h2>14. When should you use Background Jobs?</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Scenario</th><th scope="col">Recommendation</th></tr></thead>
+          <tbody>
+            <tr><td>Sending emails</td><td>Background job</td></tr>
+            <tr><td>Sending push notifications</td><td>Background job</td></tr>
+            <tr><td>Video thumbnail generation</td><td>Background job</td></tr>
+            <tr><td>AI recommendation generation</td><td>Background job when processing is long-running</td></tr>
+            <tr><td>Scheduled cleanup</td><td>Scheduled background job</td></tr>
+            <tr><td>Payment processing</td><td>Durable queue/workflow with idempotency</td></tr>
+            <tr><td>Simple movie details API</td><td>Synchronous request</td></tr>
+            <tr><td>Real-time chat message delivery</td><td>WebSockets, often supported by background jobs</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Priority: P0 — Critical for scalable backend systems, asynchronous processing, and microservices.</p>
+
+      <p>Key takeaway: Background Jobs allow your API to respond quickly while workers execute time-consuming tasks separately. For Moviu, a strong architecture is Node.js API → BullMQ → Redis → ECS Worker Services → MongoDB/S3 → Notifications, with retries, idempotency, monitoring, and independent worker scaling.</p>
+    </article>
   </main>
+  <script>
+    (() => {
+      const simulation = document.querySelector('#job-simulation');
+      const next = simulation.querySelector('[data-next]');
+      const title = simulation.querySelector('[role="status"] strong');
+      const description = simulation.querySelector('[role="status"] p');
+      const stages = [
+        [title.textContent, description.textContent],
+        ['Active', 'A worker has picked up the job and is processing it.'],
+        ['Completed', 'The worker finished processing the job.']
+      ];
+      let stage = 0;
+
+      function showStage(index) {
+        stage = index;
+        [title.textContent, description.textContent] = stages[stage];
+        next.disabled = stage === stages.length - 1;
+      }
+
+      next.addEventListener('click', () => showStage(stage + 1));
+      simulation.querySelector('[data-reset]').addEventListener('click', () => showStage(0));
+    })();
+  </script>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
 </body>

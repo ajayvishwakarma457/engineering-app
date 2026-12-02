@@ -6,6 +6,12 @@
   <title>GraphQL | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,373 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>GraphQL</h1>
+    <article class="prose">
+      <h1>16. GraphQL</h1>
+
+      <h2>What is GraphQL?</h2>
+
+      <p>GraphQL is an API query language and runtime that allows clients to request exactly the data they need from a server.</p>
+
+      <p>Unlike REST, where multiple endpoints often return predefined data structures, GraphQL typically uses a single endpoint and lets clients specify the required fields.</p>
+
+      <h2>1. Important GraphQL concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world use</th></tr></thead>
+          <tbody>
+            <tr><td>Schema</td><td>Defines available data types and operations</td></tr>
+            <tr><td>Type</td><td>Defines the structure of data</td></tr>
+            <tr><td>Query</td><td>Fetches data from the server</td></tr>
+            <tr><td>Mutation</td><td>Creates, updates, or deletes data</td></tr>
+            <tr><td>Subscription</td><td>Receives real-time updates</td></tr>
+            <tr><td>Resolver</td><td>Function responsible for fetching a field&#x27;s data</td></tr>
+            <tr><td>Arguments</td><td>Passes parameters to queries or mutations</td></tr>
+            <tr><td>Variables</td><td>Supplies dynamic values to operations</td></tr>
+            <tr><td>Input Types</td><td>Defines structured mutation inputs</td></tr>
+            <tr><td>Fragments</td><td>Reuses field selections across queries</td></tr>
+            <tr><td>Interfaces</td><td>Defines fields shared by multiple types</td></tr>
+            <tr><td>Unions</td><td>Represents different possible object types</td></tr>
+            <tr><td>Directives</td><td>Modifies query execution or schema behavior</td></tr>
+            <tr><td>Context</td><td>Provides authentication and request-level services</td></tr>
+            <tr><td>DataLoader</td><td>Batches and caches data fetching within a request</td></tr>
+            <tr><td>Pagination</td><td>Retrieves large datasets efficiently</td></tr>
+            <tr><td>N+1 Problem</td><td>Excessive database calls caused by nested resolvers</td></tr>
+            <tr><td>Introspection</td><td>Allows clients to inspect the GraphQL schema</td></tr>
+            <tr><td>Federation</td><td>Combines multiple GraphQL services into one graph</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>1.1. GraphQL Fundamentals</h3>
+
+      <ol>
+        <li>GraphQL vs REST API — Differences, advantages, and use cases.</li>
+        <li>Schema — Defines the structure of your GraphQL API.</li>
+        <li>Types — Scalar, Object, Enum, Interface, Union, Input.</li>
+        <li>Queries — Fetch data from the backend.</li>
+        <li>Mutations — Create, update, or delete data.</li>
+        <li>Subscriptions — Receive real-time updates.</li>
+        <li>Resolvers — Functions that retrieve or modify data.</li>
+        <li>Fields and Arguments — Select data and pass parameters.</li>
+      </ol>
+
+      <h3>1.2. Intermediate Concepts</h3>
+
+      <ol>
+        <li>Variables — Pass dynamic values to queries and mutations.</li>
+        <li>Fragments — Reuse common field selections.</li>
+        <li>Aliases — Rename fields in API responses.</li>
+        <li>Directives — Conditionally include or skip fields.</li>
+        <li>Pagination — Offset-based and cursor-based pagination.</li>
+        <li>Filtering and Sorting — Retrieve specific records.</li>
+        <li>Nested Queries — Fetch related data in one request.</li>
+        <li>Error Handling — Manage GraphQL errors and partial responses.</li>
+      </ol>
+
+      <h3>1.3. Advanced and Production Concepts</h3>
+
+      <ol>
+        <li>N+1 Query Problem — Avoid excessive database queries.</li>
+        <li>DataLoader — Batch and cache database lookups within a request.</li>
+        <li>Authentication and Authorization — Secure GraphQL operations and fields.</li>
+        <li>Query Complexity and Depth Limiting — Prevent expensive or abusive queries.</li>
+        <li>Caching — Improve performance using application and client caches.</li>
+        <li>Schema Federation — Combine GraphQL services into a unified API.</li>
+        <li>GraphQL Code Generator — Generate TypeScript types and client code.</li>
+        <li>GraphQL Testing — Unit, integration, and API contract testing.</li>
+        <li>Monitoring and Observability — Track resolver latency, errors, and performance.</li>
+      </ol>
+
+      <h2>2. REST API vs GraphQL</h2>
+
+      <p>REST API</p>
+
+      <p>Mobile App</p>
+
+      <p>GET /movies/123</p>
+
+      <p>GET /movies/123/reviews</p>
+
+      <p>GET /movies/123/cast</p>
+
+      <p>Multiple endpoints</p>
+
+      <p>GraphQL</p>
+
+      <p>Mobile App</p>
+
+      <p>POST /graphql</p>
+
+      <p>movie</p>
+
+      <p>↳ title</p>
+
+      <p>↳ reviews</p>
+
+      <p>↳ cast</p>
+
+      <p>One composed query</p>
+
+      <p>REST can also aggregate data into one endpoint; GraphQL makes client-selected fields a standard part of the API.</p>
+
+      <h2>3. Development → Staging → Production</h2>
+
+      <p>Development Environment</p>
+
+      <ul>
+        <li>Design GraphQL schemas and resolvers.</li>
+        <li>Build a GraphQL server using Apollo Server or GraphQL Yoga.</li>
+        <li>Connect resolvers to MongoDB.</li>
+        <li>Integrate Apollo Client with React or React Native.</li>
+        <li>Implement authentication, authorization, and error handling.</li>
+      </ul>
+
+      <p>Staging Environment</p>
+
+      <ul>
+        <li>Test queries, mutations, and subscriptions.</li>
+        <li>Validate nested resolver performance and N+1 prevention.</li>
+        <li>Load-test complex queries and pagination.</li>
+        <li>Test schema compatibility and permissions.</li>
+        <li>Validate caching and observability.</li>
+      </ul>
+
+      <p>Production Environment</p>
+
+      <ul>
+        <li>Deploy the GraphQL API on AWS ECS or another hosting platform.</li>
+        <li>Configure TLS and load balancing.</li>
+        <li>Enforce query depth and complexity limits.</li>
+        <li>Monitor resolver latency and database queries.</li>
+        <li>Use Redis and client caching where appropriate.</li>
+        <li>Roll out schema changes without breaking existing clients.</li>
+      </ul>
+
+      <h2>4. Real-world example — Moviu movie details</h2>
+
+      <p>Suppose the Moviu movie details screen needs a movie&#x27;s title, poster, rating, cast, and reviews.</p>
+
+      <p>GraphQL query</p>
+
+      <pre><code>query GetMovie($id: ID!) {
+  movie(id: $id) {
+    id
+    title
+    poster
+    rating
+    cast {
+      name
+    }
+    reviews {
+      comment
+      rating
+    }
+  }
+}
+</code></pre>
+
+      <p>Example response</p>
+
+      <pre><code>{
+  &quot;data&quot;: {
+    &quot;movie&quot;: {
+      &quot;id&quot;: &quot;123&quot;,
+      &quot;title&quot;: &quot;Inception&quot;,
+      &quot;poster&quot;: &quot;https://example.com/inception.jpg&quot;,
+      &quot;rating&quot;: 8.8,
+      &quot;cast&quot;: [
+        { &quot;name&quot;: &quot;Leonardo DiCaprio&quot; }
+      ],
+      &quot;reviews&quot;: [
+        {
+          &quot;comment&quot;: &quot;Great movie&quot;,
+          &quot;rating&quot;: 5
+        }
+      ]
+    }
+  }
+}
+</code></pre>
+
+      <p>The client receives the requested fields. The backend still needs efficient resolvers and database queries to fetch them.</p>
+
+      <h2>5. Node.js + TypeScript implementation</h2>
+
+      <p>Step 1 — Install dependencies</p>
+
+      <pre><code>npm install @apollo/server graphql
+</code></pre>
+
+      <p>Step 2 — Create GraphQL schema and resolvers</p>
+
+      <pre><code>import { ApolloServer } from &quot;@apollo/server&quot;;
+import { startStandaloneServer } from &quot;@apollo/server/standalone&quot;;
+
+const typeDefs = `#graphql
+  type Movie {
+    id: ID!
+    title: String!
+    rating: Float!
+  }
+
+  type Query {
+    movie(id: ID!): Movie
+  }
+`;
+
+const movies = [
+  { id: &quot;1&quot;, title: &quot;Inception&quot;, rating: 8.8 }
+];
+
+const resolvers = {
+  Query: {
+    movie: (_parent: unknown, args: { id: string }) =&gt;
+      movies.find(movie =&gt; movie.id === args.id) ?? null
+  }
+};
+
+async function main() {
+  const server = new ApolloServer({
+    typeDefs,
+    resolvers
+  });
+
+  const { url } = await startStandaloneServer(server, {
+    listen: { port: 4000 }
+  });
+
+  console.log(`GraphQL server: ${url}`);
+}
+
+main().catch(console.error);
+</code></pre>
+
+      <p>This example uses an in-memory array for simplicity. In Moviu, the resolver would retrieve movie data from MongoDB, with authorization and query validation where needed.</p>
+
+      <h2>6. GraphQL operation types</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Operation</th><th scope="col">Purpose</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><td>Query</td><td>Read data</td><td>Get movie details</td></tr>
+            <tr><td>Mutation</td><td>Modify data</td><td>Add movie review</td></tr>
+            <tr><td>Subscription</td><td>Receive updates</td><td>New chat message</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Mutation example</p>
+
+      <pre><code>mutation AddReview {
+  addReview(
+    movieId: &quot;123&quot;
+    rating: 5
+    comment: &quot;Excellent movie&quot;
+  ) {
+    id
+    comment
+  }
+}
+</code></pre>
+
+      <p>Subscription example</p>
+
+      <pre><code>subscription {
+  messageReceived(chatId: &quot;chat_123&quot;) {
+    id
+    text
+    senderId
+  }
+}
+</code></pre>
+
+      <p>Subscriptions require additional server-side implementation and an appropriate transport, often WebSockets.</p>
+
+      <h2>7. Production GraphQL architecture — AWS</h2>
+
+      <p>React Native / React Web</p>
+
+      <p>Apollo Client</p>
+
+      <p>AWS Application Load Balancer</p>
+
+      <p>HTTPS requests</p>
+
+      <p>ECS Task 1</p>
+
+      <p>GraphQL API</p>
+
+      <p>ECS Task 2</p>
+
+      <p>GraphQL API</p>
+
+      <p>GraphQL Resolvers + DataLoader</p>
+
+      <p>Authentication, business logic, data fetching</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Persistent data</p>
+
+      <p>Redis</p>
+
+      <p>Shared caching</p>
+
+      <h2>8. Important GraphQL performance problems</h2>
+
+      <p>N+1 Query Problem</p>
+
+      <p>Suppose a GraphQL query retrieves 100 movies and each movie&#x27;s director. A naive implementation may execute:</p>
+
+      <ul>
+        <li>1 database query to fetch movies.</li>
+        <li>100 additional database queries to fetch directors.</li>
+        <li>Total: 101 database queries.</li>
+      </ul>
+
+      <p>Solution: Use DataLoader to batch director lookups, potentially reducing them to two queries when implemented correctly.</p>
+
+      <p>Other common problems include unbounded nested queries, expensive fields, excessive response sizes, and poorly designed pagination.</p>
+
+      <h2>9. Production best practices</h2>
+
+      <ul>
+        <li>Implement authentication and field-level authorization.</li>
+        <li>Prevent N+1 database queries using DataLoader or efficient joins/lookups.</li>
+        <li>Enforce query depth, complexity, and request-size limits.</li>
+        <li>Use cursor-based pagination for large collections.</li>
+        <li>Apply rate limits and execution timeouts.</li>
+        <li>Use persisted operations or allowlisted queries where appropriate.</li>
+        <li>Monitor slow resolvers and database performance.</li>
+        <li>Avoid exposing sensitive fields through the schema.</li>
+        <li>Deprecate fields before removing them.</li>
+        <li>Remember that GraphQL can return HTTP 200 with errors in its response body; clients must inspect the <code>errors</code> field.</li>
+        <li>Avoid introducing GraphQL when straightforward REST endpoints already meet the application&#x27;s needs.</li>
+      </ul>
+
+      <h2>10. When should you use GraphQL?</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Scenario</th><th scope="col">Recommendation</th></tr></thead>
+          <tbody>
+            <tr><td>Mobile screens require different subsets of data</td><td>GraphQL is useful</td></tr>
+            <tr><td>Multiple clients need flexible data selection</td><td>GraphQL is useful</td></tr>
+            <tr><td>Complex relationships between entities</td><td>GraphQL is useful</td></tr>
+            <tr><td>Simple CRUD backend with a few endpoints</td><td>REST is often simpler</td></tr>
+            <tr><td>File uploads</td><td>REST or dedicated upload endpoints are often simpler</td></tr>
+            <tr><td>Real-time chat</td><td>GraphQL subscriptions or Socket.IO, depending on requirements</td></tr>
+            <tr><td>Internal service-to-service communication</td><td>REST or gRPC may be preferable</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Priority: P1 — Important for modern backend and full-stack engineers. P0 when your application uses GraphQL extensively.</p>
+
+      <p>Key takeaway: GraphQL gives clients flexible access to data, but production-grade GraphQL requires efficient resolvers, batching, authorization, query limits, caching, schema management, and monitoring. It is an alternative to REST, not automatically a replacement for it.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

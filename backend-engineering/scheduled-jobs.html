@@ -6,6 +6,13 @@
   <title>Scheduled Jobs | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+    #cron-quiz input[type="radio"] { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,8 +22,379 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Scheduled Jobs</h1>
+    <article class="prose">
+      <h1>25. Scheduled Jobs (Cron Jobs)</h1>
+
+      <h2>What are Scheduled Jobs?</h2>
+
+      <p>Scheduled Jobs are tasks that execute automatically at a predefined time or interval, such as every hour, every day, or every Monday.</p>
+
+      <p>Example in Moviu: Every day at 6:00 AM, your backend checks for upcoming movie releases and creates notifications for interested users.</p>
+
+      <h2>1. Important Scheduled Job concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Explanation</th></tr></thead>
+          <tbody>
+            <tr><td>Cron Job</td><td>Task executed according to a schedule</td></tr>
+            <tr><td>Cron Expression</td><td>Defines when a job runs</td></tr>
+            <tr><td>Scheduler</td><td>Triggers jobs at the configured time</td></tr>
+            <tr><td>Recurring Job</td><td>Executes repeatedly</td></tr>
+            <tr><td>One-Time Job</td><td>Runs once at a specific time</td></tr>
+            <tr><td>Time Zone</td><td>Determines which local clock the schedule follows</td></tr>
+            <tr><td>Job Queue</td><td>Stores work triggered by the scheduler</td></tr>
+            <tr><td>Worker</td><td>Processes the scheduled task</td></tr>
+            <tr><td>Retry</td><td>Reattempts failed executions</td></tr>
+            <tr><td>Idempotency</td><td>Prevents duplicate side effects</td></tr>
+            <tr><td>Distributed Lock</td><td>Prevents simultaneous execution when required</td></tr>
+            <tr><td>Job Timeout</td><td>Limits execution time</td></tr>
+            <tr><td>Misfire</td><td>Scheduled execution that was missed</td></tr>
+            <tr><td>Overlapping Jobs</td><td>A new run starts before the previous run finishes</td></tr>
+            <tr><td>Job Monitoring</td><td>Tracks execution status, duration, and failures</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. How Scheduled Jobs work</h2>
+
+      <p>Scheduler</p>
+
+      <p>Every day at 6:00 AM</p>
+
+      <p>Trigger Job</p>
+
+      <p>Check upcoming movie releases</p>
+
+      <p>Job Queue</p>
+
+      <p>Redis / SQS</p>
+
+      <p>Background Worker</p>
+
+      <p>Query MongoDB and prepare notifications</p>
+
+      <p>Job Completed</p>
+
+      <p>Store results and record execution status</p>
+
+      <p>A scheduler decides when work should start. A queue and worker can handle how the work is executed.</p>
+
+      <h2>3. Cron expressions explained</h2>
+
+      <p>A standard five-field cron expression looks like this:</p>
+
+      <dl>
+        <dt>Minute</dt><dd><code>0</code></dd>
+        <dt>Hour</dt><dd><code>6</code></dd>
+        <dt>Day of month</dt><dd><code>*</code></dd>
+        <dt>Month</dt><dd><code>*</code></dd>
+        <dt>Day of week</dt><dd><code>*</code></dd>
+      </dl>
+
+      <p><code>0 6 * * *</code></p>
+
+      <p>Runs every day at 6:00 AM in the scheduler&#x27;s configured time zone.</p>
+
+      <h3>Common cron expressions</h3>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Cron expression</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>* * * * *</code></td><td>Every minute</td></tr>
+            <tr><td><code>*/5 * * * *</code></td><td>Every 5 minutes</td></tr>
+            <tr><td><code>0 * * * *</code></td><td>Every hour</td></tr>
+            <tr><td><code>0 6 * * *</code></td><td>Every day at 6 AM</td></tr>
+            <tr><td><code>0 0 * * *</code></td><td>Every day at midnight</td></tr>
+            <tr><td><code>0 9 * * 1</code></td><td>Every Monday at 9 AM</td></tr>
+            <tr><td><code>0 0 1 * *</code></td><td>First day of every month</td></tr>
+            <tr><td><code>0 0 * * 0</code></td><td>Every Sunday at midnight</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Cron syntax varies between systems. For example, AWS EventBridge uses a different expression format from standard five-field cron.</p>
+
+      <h2>4. Interactive Cron Expression Builder</h2>
+
+      <form id="cron-builder">
+        <h3>Configure a schedule</h3>
+        <p><label>Minute <select name="minute"><option value="0" selected>00</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option></select></label></p>
+        <p><label>Hour <select name="hour"><option value="0">00</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6" selected>06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select></label></p>
+        <p><label>Day of month <select name="day"><option value="*" selected>Every day</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option></select></label></p>
+        <p><label>Day of week <select name="weekday"><option value="*" selected>Every day</option><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></label></p>
+        <p>Generated cron expression <code><output>0 6 * * *</output></code></p>
+        <p data-description>Runs at 06:00 every day.</p>
+        <button type="button">Copy</button>
+        <p role="status"></p>
+      </form>
+
+      <p>Uses standard five-field cron syntax. Time zone must be configured separately.</p>
+
+      <h2>5. Scheduled Jobs vs Background Jobs</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col">Scheduled Jobs</th><th scope="col">Background Jobs</th></tr></thead>
+          <tbody>
+            <tr><td>Trigger</td><td>Time or interval</td><td>Event or application request</td></tr>
+            <tr><td>Execution</td><td>Scheduled</td><td>Asynchronous</td></tr>
+            <tr><td>Example</td><td>Daily cleanup at midnight</td><td>Process uploaded video</td></tr>
+            <tr><td>Scheduler required</td><td>Yes</td><td>Not necessarily</td></tr>
+            <tr><td>Queue required</td><td>Optional</td><td>Common</td></tr>
+            <tr><td>Can work together</td><td>Yes</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Example: A scheduler runs every morning and places 10,000 notification tasks into a queue. Background workers process those tasks independently.</p>
+
+      <h2>6. Node.js + TypeScript — Using node-cron</h2>
+
+      <h3>Step 1 — Install</h3>
+
+      <pre><code>npm install node-cron
+npm install -D typescript tsx
+</code></pre>
+
+      <h3>Step 2 — Create a scheduled job</h3>
+
+      <p><code>jobs/movie-release.job.ts</code></p>
+
+      <pre><code>import cron from &quot;node-cron&quot;;
+
+cron.schedule(
+  &quot;0 6 * * *&quot;,
+  async () =&gt; {
+    console.log(&quot;Checking movie releases...&quot;);
+
+    try {
+      // Query upcoming movies from MongoDB
+      // Find interested users
+      // Queue notifications
+
+      console.log(&quot;Scheduled job completed&quot;);
+    } catch (error) {
+      console.error(&quot;Scheduled job failed:&quot;, error);
+    }
+  },
+  {
+    timezone: &quot;Asia/Kolkata&quot;,
+    noOverlap: true
+  }
+);
+</code></pre>
+
+      <h3>Step 3 — Run the scheduler</h3>
+
+      <pre><code>npx tsx jobs/movie-release.job.ts
+</code></pre>
+
+      <p>The job executes every day at 6:00 AM India time while this Node.js process is running.</p>
+
+      <p><code>noOverlap</code> prevents overlapping executions within this scheduler process. It is not a distributed lock across multiple servers.</p>
+
+      <h2>7. Important production problem — Multiple ECS tasks</h2>
+
+      <p>Suppose you run two ECS tasks, and both start the same cron scheduler.</p>
+
+      <p>ECS Task 1</p>
+
+      <p>6:00 AM → Run job</p>
+
+      <p>ECS Task 2</p>
+
+      <p>6:00 AM → Run job</p>
+
+      <p>Duplicate Execution</p>
+
+      <p>Same job may run twice</p>
+
+      <p>This can cause duplicate notifications, emails, reports, or database updates.</p>
+
+      <p>Better approach: Run a separate scheduler or use a managed scheduling service such as Amazon EventBridge Scheduler. Also design the job to be idempotent, since managed scheduling and queue delivery can still result in retries or duplicate execution.</p>
+
+      <h2>8. Production architecture — AWS EventBridge Scheduler + ECS</h2>
+
+      <p>Amazon EventBridge Scheduler</p>
+
+      <p>Daily at 6:00 AM Asia/Kolkata</p>
+
+      <p>Amazon SQS</p>
+
+      <p>Durable task queue</p>
+
+      <p>ECS Worker 1</p>
+
+      <p>Process jobs</p>
+
+      <p>ECS Worker 2</p>
+
+      <p>Process jobs</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Read movie releases and update job state</p>
+
+      <p>CloudWatch + Dead-Letter Queue</p>
+
+      <p>Monitoring, failures, and recovery</p>
+
+      <p>Alternatively, EventBridge Scheduler can directly start an ECS task for scheduled batch processing. You do not need SQS for every scheduled job.</p>
+
+      <h2>9. Scheduled Job examples for Moviu</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Scheduled job</th><th scope="col">Frequency</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>Upcoming movie releases</td><td>Daily</td><td>Find new releases</td></tr>
+            <tr><td>Birthday notifications</td><td>Daily</td><td>Notify eligible users</td></tr>
+            <tr><td>Trending movies calculation</td><td>Hourly</td><td>Update rankings</td></tr>
+            <tr><td>Expired session cleanup</td><td>Daily</td><td>Remove expired records</td></tr>
+            <tr><td>Analytics aggregation</td><td>Hourly</td><td>Calculate engagement metrics</td></tr>
+            <tr><td>Weekly recommendations</td><td>Weekly</td><td>Generate personalized suggestions</td></tr>
+            <tr><td>Old temporary file cleanup</td><td>Daily</td><td>Delete unused uploads</td></tr>
+            <tr><td>Monthly reporting</td><td>Monthly</td><td>Generate business reports</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>These are example schedules. Actual frequency should depend on freshness requirements and processing cost.</p>
+
+      <h2>10. Scheduled Jobs using BullMQ</h2>
+
+      <p>Since we covered BullMQ in the previous lesson, you can also use its scheduling capabilities.</p>
+
+      <p>Modern BullMQ supports Job Schedulers for recurring jobs.</p>
+
+      <pre><code>import { Queue } from &quot;bullmq&quot;;
+import IORedis from &quot;ioredis&quot;;
+
+const connection = new IORedis(
+  process.env.REDIS_URL!,
+  { maxRetriesPerRequest: null }
+);
+
+const queue = new Queue(&quot;movie-jobs&quot;, {
+  connection
+});
+
+await queue.upsertJobScheduler(
+  &quot;daily-movie-release-check&quot;,
+  {
+    pattern: &quot;0 6 * * *&quot;,
+    tz: &quot;Asia/Kolkata&quot;
+  },
+  {
+    name: &quot;check-movie-releases&quot;,
+    data: {},
+    opts: {
+      attempts: 3,
+      backoff: {
+        type: &quot;exponential&quot;,
+        delay: 2000
+      }
+    }
+  }
+);
+</code></pre>
+
+      <p>You must also run a BullMQ worker for the <code>movie-jobs</code> queue.</p>
+
+      <p>The schedule registration should use a stable scheduler ID, as shown above, to avoid creating duplicate recurring definitions.</p>
+
+      <h2>11. Production best practices</h2>
+
+      <ul>
+        <li>Keep schedulers separate from your main API server when appropriate.</li>
+        <li>Use managed schedulers for important production tasks.</li>
+        <li>Make scheduled operations idempotent.</li>
+        <li>Prevent overlapping executions when unsafe.</li>
+        <li>Define explicit time zones.</li>
+        <li>Account for daylight-saving changes where relevant.</li>
+        <li>Configure retries and dead-letter handling.</li>
+        <li>Monitor missed executions and failures.</li>
+        <li>Track job start time, completion time, and duration.</li>
+        <li>Use distributed locks only when necessary, with safe ownership and expiry handling.</li>
+        <li>Avoid long-running work directly inside scheduler callbacks.</li>
+        <li>Use queues and independently scalable workers for heavy processing.</li>
+        <li>Configure a recovery policy for missed schedules.</li>
+      </ul>
+
+      <h2>12. Quick knowledge check</h2>
+
+      <form id="cron-quiz">
+        <fieldset>
+          <legend>1. What does the cron expression 0 6 * * * mean?</legend>
+          <p><label><input type="radio" name="q1" value="0" required> Every 6 minutes</label></p>
+          <p><label><input type="radio" name="q1" value="1" required> Every day at 6 AM</label></p>
+          <p><label><input type="radio" name="q1" value="2" required> Every Monday at 6 PM</label></p>
+        </fieldset>
+        <fieldset>
+          <legend>2. What can happen when two ECS tasks each run the same cron scheduler?</legend>
+          <p><label><input type="radio" name="q2" value="0" required> The job may execute twice</label></p>
+          <p><label><input type="radio" name="q2" value="1" required> The job automatically runs only once</label></p>
+          <p><label><input type="radio" name="q2" value="2" required> Redis automatically prevents duplication</label></p>
+        </fieldset>
+        <fieldset>
+          <legend>3. Which AWS service is designed to trigger tasks on a schedule?</legend>
+          <p><label><input type="radio" name="q3" value="0" required> Amazon S3</label></p>
+          <p><label><input type="radio" name="q3" value="1" required> Amazon EventBridge Scheduler</label></p>
+          <p><label><input type="radio" name="q3" value="2" required> Amazon Route 53</label></p>
+        </fieldset>
+        <button type="reset">Reset</button>
+        <button type="submit">Check Answers</button>
+        <p><output aria-live="polite"></output></p>
+      </form>
+
+      <p>Priority: P1 — Important for backend automation, maintenance, analytics, and reliable production operations.</p>
+
+      <p>Key takeaway: Scheduled Jobs determine when tasks run; Background Jobs handle how tasks execute asynchronously. For Moviu on AWS, EventBridge Scheduler → SQS → ECS Workers is a strong managed architecture for recurring processing, while <code>node-cron</code> is convenient for learning and simpler single-process applications.</p>
+    </article>
   </main>
+  <script>
+    (() => {
+      const builder = document.querySelector('#cron-builder');
+      const [minute, hour, day, weekday] = builder.querySelectorAll('select');
+      const expression = builder.querySelector('output');
+      const description = builder.querySelector('[data-description]');
+      const status = builder.querySelector('[role="status"]');
+
+      builder.addEventListener('change', () => {
+        expression.value = [minute.value, hour.value, day.value, '*', weekday.value].join(' ');
+        const time = hour.value.padStart(2, '0') + ':' + minute.value.padStart(2, '0');
+        const days = [];
+        if (day.value !== '*') days.push('on day ' + day.value + ' of the month');
+        if (weekday.value !== '*') days.push('on ' + weekday.selectedOptions[0].textContent);
+        description.textContent = 'Runs at ' + time + ' ' + (days.join(' or ') || 'every day') + '.';
+        status.textContent = '';
+      });
+
+      builder.querySelector('button').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(expression.value);
+          status.textContent = 'Copied.';
+        } catch {
+          status.textContent = 'Select and copy the expression manually.';
+        }
+      });
+
+      const quiz = document.querySelector('#cron-quiz');
+      const result = quiz.querySelector('output');
+      const correctAnswers = ['1', '0', '1'];
+
+      quiz.addEventListener('submit', event => {
+        event.preventDefault();
+        const answers = new FormData(quiz);
+        const score = correctAnswers.filter((answer, index) => answers.get('q' + (index + 1)) === answer).length;
+        result.value = score + ' of ' + correctAnswers.length + ' correct';
+      });
+
+      quiz.addEventListener('reset', () => { result.value = ''; });
+    })();
+  </script>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
 </body>

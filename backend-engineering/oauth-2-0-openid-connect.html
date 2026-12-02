@@ -6,6 +6,12 @@
   <title>OAuth 2.0 / OpenID Connect | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,314 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>OAuth 2.0 / OpenID Connect</h1>
+    <article class="prose">
+      <h1>20. OAuth 2.0 / OpenID Connect (OIDC)</h1>
+
+      <h2>What are OAuth 2.0 and OpenID Connect?</h2>
+
+      <ul>
+        <li>OAuth 2.0: An authorization framework that allows applications to access protected resources using access tokens without sharing the user&#x27;s password.</li>
+        <li>OpenID Connect (OIDC): An identity layer built on OAuth 2.0 that allows applications to authenticate users and obtain information about their identity.</li>
+      </ul>
+
+      <p>Example: When a user signs in to Moviu using their Google account, OIDC verifies their identity. OAuth 2.0 can separately authorize Moviu to access permitted Google resources.</p>
+
+      <h2>1. OAuth 2.0 vs OpenID Connect</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col">OAuth 2.0</th><th scope="col">OpenID Connect</th></tr></thead>
+          <tbody>
+            <tr><td>Primary purpose</td><td>Authorization</td><td>Authentication</td></tr>
+            <tr><td>Main question</td><td>What can this app access?</td><td>Who is this user?</td></tr>
+            <tr><td>Main token</td><td>Access Token</td><td>ID Token</td></tr>
+            <tr><td>Identity information</td><td>Not standardized</td><td>Standardized user claims</td></tr>
+            <tr><td>Example</td><td>Allow access to Google Calendar</td><td>Sign in with Google</td></tr>
+            <tr><td>Built on</td><td>OAuth 2.0 framework</td><td>OAuth 2.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Important: OAuth 2.0 alone is not a login protocol. Use OIDC when you need standardized user authentication.</p>
+
+      <h2>2. Important OAuth 2.0 / OIDC concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world use</th></tr></thead>
+          <tbody>
+            <tr><td>Authorization Server</td><td>Authenticates users and issues tokens</td></tr>
+            <tr><td>Resource Server</td><td>API that validates access tokens</td></tr>
+            <tr><td>Client</td><td>Application requesting access</td></tr>
+            <tr><td>Resource Owner</td><td>User who controls protected resources</td></tr>
+            <tr><td>Access Token</td><td>Authorizes API requests</td></tr>
+            <tr><td>Refresh Token</td><td>Obtains new access tokens</td></tr>
+            <tr><td>ID Token</td><td>Contains authenticated identity claims</td></tr>
+            <tr><td>Authorization Code</td><td>Temporary code exchanged for tokens</td></tr>
+            <tr><td>PKCE</td><td>Protects authorization code exchanges</td></tr>
+            <tr><td>Scope</td><td>Defines requested permissions</td></tr>
+            <tr><td>Consent</td><td>Allows users to approve requested access</td></tr>
+            <tr><td>Redirect URI</td><td>Destination after authorization</td></tr>
+            <tr><td>Client ID</td><td>Identifies the application</td></tr>
+            <tr><td>Client Secret</td><td>Authenticates confidential clients</td></tr>
+            <tr><td>JWT</td><td>Common format for signed ID tokens and some access tokens</td></tr>
+            <tr><td>JWKS</td><td>Publishes keys used to verify signed tokens</td></tr>
+            <tr><td>Discovery Document</td><td>Advertises provider configuration and endpoints</td></tr>
+            <tr><td>Token Revocation</td><td>Invalidates supported tokens</td></tr>
+            <tr><td>Token Introspection</td><td>Checks token state with an authorization server</td></tr>
+            <tr><td><code>state</code></td><td>Helps prevent authorization response attacks</td></tr>
+            <tr><td><code>nonce</code></td><td>Helps bind an OIDC authentication response to its request</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>3. OAuth 2.0 + OIDC login flow</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>User taps &quot;Continue with Google&quot;</p>
+
+      <p>Google Authorization Server</p>
+
+      <p>User signs in and grants consent if required</p>
+
+      <p>Authorization Code + PKCE</p>
+
+      <p>App receives code through registered redirect URI</p>
+
+      <p>Token Endpoint</p>
+
+      <p>Code + PKCE verifier exchanged for tokens</p>
+
+      <p>ID Token</p>
+
+      <p>Identity claims</p>
+
+      <p>Access Token</p>
+
+      <p>Authorized API access</p>
+
+      <p>Moviu Backend</p>
+
+      <p>Validate identity and establish Moviu session</p>
+
+      <p>Illustrative Authorization Code Flow with PKCE. Token exchange and session establishment depend on the chosen identity architecture.</p>
+
+      <h2>4. Development → Staging → Production</h2>
+
+      <p>Development Environment</p>
+
+      <ul>
+        <li>Configure an OAuth/OIDC identity provider.</li>
+        <li>Register the application and redirect URI.</li>
+        <li>Implement Authorization Code Flow with PKCE.</li>
+        <li>Validate ID tokens and handle login failures.</li>
+        <li>Implement secure token storage and logout.</li>
+      </ul>
+
+      <p>Staging Environment</p>
+
+      <ul>
+        <li>Test expired and invalid tokens.</li>
+        <li>Verify redirect URI and <code>state</code> validation.</li>
+        <li>Test refresh-token rotation and revocation.</li>
+        <li>Test account linking and session expiration.</li>
+        <li>Validate Android and iOS redirect handling.</li>
+      </ul>
+
+      <p>Production Environment</p>
+
+      <ul>
+        <li>Enforce HTTPS and secure redirect configurations.</li>
+        <li>Use trusted identity providers and validated token libraries.</li>
+        <li>Monitor failed login attempts and suspicious activity.</li>
+        <li>Configure signing-key rotation.</li>
+        <li>Protect refresh tokens and session data.</li>
+        <li>Maintain separate development, staging, and production configurations.</li>
+      </ul>
+
+      <h2>5. Real-world example — Moviu Google Login</h2>
+
+      <p>Suppose a user wants to sign in to Moviu using Google.</p>
+
+      <p>The application requests these OIDC scopes:</p>
+
+      <pre><code>openid profile email
+</code></pre>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Scope</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>openid</code></td><td>Enables OpenID Connect authentication</td></tr>
+            <tr><td><code>profile</code></td><td>Requests basic profile claims</td></tr>
+            <tr><td><code>email</code></td><td>Requests email-related claims</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>After successful authentication, Google may return an ID token containing claims similar to:</p>
+
+      <pre><code>{
+  &quot;iss&quot;: &quot;https://accounts.google.com&quot;,
+  &quot;sub&quot;: &quot;google-user-123&quot;,
+  &quot;aud&quot;: &quot;your-google-client-id&quot;,
+  &quot;email&quot;: &quot;user@example.com&quot;,
+  &quot;email_verified&quot;: true,
+  &quot;name&quot;: &quot;Example User&quot;,
+  &quot;exp&quot;: 1792563600
+}
+</code></pre>
+
+      <p>This is an illustrative decoded payload, not a real token.</p>
+
+      <p>The backend should verify the token&#x27;s signature, issuer, audience, expiration, and applicable nonce before trusting it. Use the stable <code>sub</code> claim together with the issuer to identify the external account rather than relying solely on email.</p>
+
+      <h2>6. Authorization Code Flow with PKCE</h2>
+
+      <p>PKCE stands for Proof Key for Code Exchange.</p>
+
+      <p>It protects authorization code exchanges, especially for public clients such as mobile applications that cannot securely store a client secret.</p>
+
+      <p>Step 1 — Generate code verifier</p>
+
+      <p>Create a cryptographically random string on the client.</p>
+
+      <p>Step 2 — Generate code challenge</p>
+
+      <p>Hash the verifier using SHA-256 and encode it with base64url.</p>
+
+      <p>\\(challenge = BASE64URL(SHA256(verifier))\\)</p>
+
+      <p>Step 3 — Request authorization</p>
+
+      <p>Send the code challenge, client ID, scopes, redirect URI, and security parameters.</p>
+
+      <p>Step 4 — Exchange authorization code</p>
+
+      <p>Send the original code verifier to the token endpoint.</p>
+
+      <p>Step 5 — Verification succeeds</p>
+
+      <p>The authorization server verifies the code challenge and issues tokens.</p>
+
+      <h2>7. Node.js + TypeScript — Validate a Google ID Token</h2>
+
+      <p>Install Google&#x27;s supported authentication library:</p>
+
+      <pre><code>npm install google-auth-library
+</code></pre>
+
+      <pre><code>import { OAuth2Client } from &quot;google-auth-library&quot;;
+
+const client = new OAuth2Client();
+
+async function verifyGoogleIdToken(idToken: string) {
+  const ticket = await client.verifyIdToken({
+    idToken,
+    audience: process.env.GOOGLE_CLIENT_ID!
+  });
+
+  const payload = ticket.getPayload();
+
+  if (!payload?.sub) {
+    throw new Error(&quot;Invalid Google identity&quot;);
+  }
+
+  return {
+    provider: &quot;google&quot;,
+    providerUserId: payload.sub,
+    email: payload.email,
+    name: payload.name
+  };
+}
+</code></pre>
+
+      <p>This verifies a Google-issued ID token for the configured client ID. Your backend must also establish an application session securely, and the overall login flow must preserve the appropriate PKCE, state, and nonce protections.</p>
+
+      <h2>8. OAuth 2.0 grant types</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Grant / Flow</th><th scope="col">Typical use</th></tr></thead>
+          <tbody>
+            <tr><td>Authorization Code + PKCE</td><td>Web and mobile user sign-in / authorization</td></tr>
+            <tr><td>Client Credentials</td><td>Machine-to-machine communication</td></tr>
+            <tr><td>Device Authorization</td><td>TVs and devices with limited input</td></tr>
+            <tr><td>Refresh Token</td><td>Renew access without repeating interactive login</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Avoid the legacy Implicit Flow and Resource Owner Password Credentials grant for new applications.</p>
+
+      <h2>9. Production architecture — Moviu + AWS</h2>
+
+      <p>Moviu React Native / Web</p>
+
+      <p>Login through system browser</p>
+
+      <p>Identity Provider</p>
+
+      <p>Google / AWS Cognito / Other OIDC Provider</p>
+
+      <p>Authentication Result</p>
+
+      <p>Validated identity and token exchange</p>
+
+      <p>AWS ECS — Node.js Authentication API</p>
+
+      <p>User mapping, session creation, authorization</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>User accounts and identities</p>
+
+      <p>Redis</p>
+
+      <p>Optional session storage</p>
+
+      <h2>10. Production security best practices</h2>
+
+      <ul>
+        <li>Use Authorization Code Flow with PKCE for native mobile applications.</li>
+        <li>Use the system browser rather than an embedded WebView for OAuth sign-in.</li>
+        <li>Validate <code>state</code> and use OIDC <code>nonce</code> where applicable.</li>
+        <li>Register exact, trusted redirect URIs.</li>
+        <li>Validate ID token signatures, issuer, audience, and expiration.</li>
+        <li>Do not use ID tokens as substitutes for API access tokens.</li>
+        <li>Store mobile credentials in iOS Keychain or Android Keystore-backed storage.</li>
+        <li>Never embed a confidential client secret in a mobile application.</li>
+        <li>Request only necessary scopes.</li>
+        <li>Use refresh-token rotation and revocation where supported.</li>
+        <li>Use secure browser sessions and CSRF protections for web applications.</li>
+        <li>Monitor token failures, suspicious authentication attempts, and account linking.</li>
+        <li>Keep identity-provider credentials and signing configuration separate across environments.</li>
+      </ul>
+
+      <h2>11. When should you use OAuth 2.0 / OIDC?</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Scenario</th><th scope="col">Recommendation</th></tr></thead>
+          <tbody>
+            <tr><td>Sign in with Google</td><td>OIDC</td></tr>
+            <tr><td>Sign in with Microsoft</td><td>OIDC</td></tr>
+            <tr><td>Access Google Calendar with permission</td><td>OAuth 2.0</td></tr>
+            <tr><td>Enterprise Single Sign-On (SSO)</td><td>OIDC commonly used</td></tr>
+            <tr><td>Machine-to-machine API access</td><td>OAuth 2.0 Client Credentials</td></tr>
+            <tr><td>Internal application with managed identities</td><td>OIDC</td></tr>
+            <tr><td>Simple API key integration</td><td>OAuth may be unnecessary</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Priority: P0 — Critical for backend, mobile, full-stack, and security-conscious engineers.</p>
+
+      <p>Key takeaway: OAuth 2.0 handles delegated authorization, while OpenID Connect provides standardized authentication. For production, understand Authorization Code Flow with PKCE, access tokens, ID tokens, scopes, token validation, secure storage, and session management.</p>
+
+      <p>For Moviu, mastering OIDC will help you implement secure Google login and other social sign-in providers without building an entire identity system yourself.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

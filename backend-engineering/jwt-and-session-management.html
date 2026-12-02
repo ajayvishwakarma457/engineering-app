@@ -6,6 +6,13 @@
   <title>JWT and Session Management | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+    #jwt-quiz input[type="radio"] { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,8 +22,489 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>JWT and Session Management</h1>
+    <article class="prose">
+      <h1>21. JWT and Session Management</h1>
+
+      <h2>What are JWT and Session Management?</h2>
+
+      <ul>
+        <li>JWT (JSON Web Token): A compact token format that carries claims about a user or system. Signed JWTs allow servers to verify the token&#x27;s integrity and issuer without querying a session database for every request.</li>
+        <li>Session Management: The process of creating, maintaining, refreshing, expiring, and terminating a user&#x27;s authenticated session.</li>
+      </ul>
+
+      <p>Example in Moviu: A user logs in once and can browse movies, write reviews, and create collections without entering their password for every API request.</p>
+
+      <h2>1. Important concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world use</th></tr></thead>
+          <tbody>
+            <tr><td>JWT</td><td>Carries signed authentication or authorization claims</td></tr>
+            <tr><td>Access Token</td><td>Grants access to protected APIs</td></tr>
+            <tr><td>Refresh Token</td><td>Obtains a new access token</td></tr>
+            <tr><td>Session ID</td><td>Identifies a server-managed session</td></tr>
+            <tr><td>Token Expiration (<code>exp</code>)</td><td>Defines when a JWT expires</td></tr>
+            <tr><td>Issued At (<code>iat</code>)</td><td>Records when the token was issued</td></tr>
+            <tr><td>Subject (<code>sub</code>)</td><td>Identifies the user</td></tr>
+            <tr><td>Issuer (<code>iss</code>)</td><td>Identifies the token issuer</td></tr>
+            <tr><td>Audience (<code>aud</code>)</td><td>Identifies intended recipients</td></tr>
+            <tr><td>JWT Signature</td><td>Protects token integrity</td></tr>
+            <tr><td>Token Rotation</td><td>Replaces refresh tokens after use</td></tr>
+            <tr><td>Token Revocation</td><td>Invalidates credentials before expiration</td></tr>
+            <tr><td>Session Store</td><td>Stores active session data, often in Redis</td></tr>
+            <tr><td>Secure Cookies</td><td>Protect browser session credentials</td></tr>
+            <tr><td>Device Sessions</td><td>Tracks logins across multiple devices</td></tr>
+            <tr><td>Logout</td><td>Ends the user&#x27;s authenticated session</td></tr>
+            <tr><td>Idle Timeout</td><td>Expires sessions after inactivity</td></tr>
+            <tr><td>Absolute Timeout</td><td>Limits the maximum session lifetime</td></tr>
+            <tr><td>RBAC</td><td>Controls permissions using roles</td></tr>
+            <tr><td>JWKS</td><td>Publishes public keys for JWT verification</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. JWT vs Server-Side Sessions</h2>
+
+      <p>JWT Authentication</p>
+
+      <p>Client</p>
+
+      <p>API Server</p>
+
+      <p>Verifies token signature and claims</p>
+
+      <p>Session lookup not always required</p>
+
+      <p>Server-Side Session</p>
+
+      <p>Client</p>
+
+      <p>API Server</p>
+
+      <p>Reads session ID</p>
+
+      <p>Redis Session Store</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col">JWT</th><th scope="col">Server-Side Session</th></tr></thead>
+          <tbody>
+            <tr><td>Client stores</td><td>Token</td><td>Session identifier</td></tr>
+            <tr><td>Server stores</td><td>Optional token/session state</td><td>Session data</td></tr>
+            <tr><td>Verification</td><td>Signature + claims</td><td>Session store lookup</td></tr>
+            <tr><td>Horizontal scaling</td><td>Easy for stateless verification</td><td>Requires shared session storage</td></tr>
+            <tr><td>Immediate revocation</td><td>Needs additional mechanism</td><td>Usually straightforward</td></tr>
+            <tr><td>Payload visibility</td><td>Readable unless encrypted</td><td>Session data stays server-side</td></tr>
+            <tr><td>Common use</td><td>Mobile APIs, distributed services</td><td>Browser applications</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Important: JWT and sessions are not opposites. A JWT can be part of a broader session-management system.</p>
+
+      <h2>3. JWT structure</h2>
+
+      <p>A typical signed JWT contains three Base64URL-encoded sections separated by dots:</p>
+
+      <p>Header</p>
+
+      <p>Algorithm and type</p>
+
+      <p>Payload</p>
+
+      <p>Claims and metadata</p>
+
+      <p>Signature</p>
+
+      <p>Integrity verification</p>
+
+      <p>Header.Payload.Signature</p>
+
+      <p>Example decoded payload:</p>
+
+      <pre><code>{
+  &quot;sub&quot;: &quot;user_123&quot;,
+  &quot;role&quot;: &quot;user&quot;,
+  &quot;iss&quot;: &quot;moviu-auth&quot;,
+  &quot;aud&quot;: &quot;moviu-api&quot;,
+  &quot;iat&quot;: 1792560000,
+  &quot;exp&quot;: 1792560900
+}
+</code></pre>
+
+      <p>JWT payloads are encoded, not encrypted by default. Never put passwords, OTPs, API secrets, or other sensitive data inside ordinary JWT payloads.</p>
+
+      <h2>4. Complete login and refresh-token flow</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>User logs in</p>
+
+      <p>Node.js Authentication API</p>
+
+      <p>Verify credentials and create session</p>
+
+      <p>Access Token</p>
+
+      <p>Example: 15 minutes</p>
+
+      <p>Refresh Token</p>
+
+      <p>Example: 30 days</p>
+
+      <p>Protected API Requests</p>
+
+      <p>Authorization: Bearer access_token</p>
+
+      <p>Access Token Expires</p>
+
+      <p>Client securely exchanges refresh token</p>
+
+      <p>New Access Token + Rotated Refresh Token</p>
+
+      <p>User stays logged in</p>
+
+      <p>The lifetimes above are illustrative, not mandatory defaults. Choose them based on your application&#x27;s security requirements.</p>
+
+      <h2>5. Node.js + TypeScript implementation</h2>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install express jsonwebtoken
+npm install -D @types/express @types/jsonwebtoken
+</code></pre>
+
+      <h3>Step 2 — Generate an access token</h3>
+
+      <p>This example assumes a separately configured RS256 private key.</p>
+
+      <pre><code>import jwt from &quot;jsonwebtoken&quot;;
+
+function generateAccessToken(userId: string) {
+  return jwt.sign(
+    {},
+    process.env.JWT_PRIVATE_KEY!,
+    {
+      algorithm: &quot;RS256&quot;,
+      subject: userId,
+      issuer: &quot;moviu-auth&quot;,
+      audience: &quot;moviu-api&quot;,
+      expiresIn: &quot;15m&quot;
+    }
+  );
+}
+</code></pre>
+
+      <p>The private key must remain on the trusted authentication server. API services can verify signatures using the corresponding public key.</p>
+
+      <h3>Step 3 — Verify access tokens</h3>
+
+      <pre><code>import jwt from &quot;jsonwebtoken&quot;;
+import type { RequestHandler } from &quot;express&quot;;
+
+export const authenticate: RequestHandler = (
+  req,
+  res,
+  next
+) =&gt; {
+  const header = req.headers.authorization;
+
+  if (!header?.startsWith(&quot;Bearer &quot;)) {
+    res.status(401).json({
+      message: &quot;Authentication required&quot;
+    });
+    return;
+  }
+
+  const token = header.slice(7);
+
+  try {
+    const payload = jwt.verify(
+      token,
+      process.env.JWT_PUBLIC_KEY!,
+      {
+        algorithms: [&quot;RS256&quot;],
+        issuer: &quot;moviu-auth&quot;,
+        audience: &quot;moviu-api&quot;
+      }
+    );
+
+    if (typeof payload === &quot;string&quot; || !payload.sub) {
+      res.status(401).json({
+        message: &quot;Invalid token&quot;
+      });
+      return;
+    }
+
+    res.locals.userId = payload.sub;
+    next();
+  } catch {
+    res.status(401).json({
+      message: &quot;Invalid or expired token&quot;
+    });
+  }
+};
+</code></pre>
+
+      <h3>Step 4 — Protect an endpoint</h3>
+
+      <pre><code>app.get(
+  &quot;/api/profile&quot;,
+  authenticate,
+  async (req, res) =&gt; {
+    const userId = res.locals.userId;
+
+    const user = await User.findById(userId)
+      .select(&quot;name email&quot;);
+
+    if (!user) {
+      res.status(404).json({
+        message: &quot;User not found&quot;
+      });
+      return;
+    }
+
+    res.json({ user });
+  }
+);
+</code></pre>
+
+      <p>This is the access-token portion of the implementation. A complete production login system also requires secure credential verification, refresh-token issuance and rotation, revocation, and session persistence.</p>
+
+      <h2>6. Refresh token rotation</h2>
+
+      <p>Refresh-token rotation means replacing a refresh token every time it is successfully used.</p>
+
+      <p>1. Login</p>
+
+      <p>Server issues access token A1 and refresh token R1.</p>
+
+      <p>2. Access token expires</p>
+
+      <p>Client sends R1 to the refresh endpoint.</p>
+
+      <p>3. Rotate credentials</p>
+
+      <p>Server atomically invalidates R1 and issues A2 + R2.</p>
+
+      <p>4. Detect reuse</p>
+
+      <p>If R1 is reused, investigate possible theft and revoke the affected token family according to policy.</p>
+
+      <p>For production, store only a cryptographic hash of each opaque refresh token, along with its session ID, expiry, rotation state, and revocation status. Use atomic database operations to prevent two concurrent refresh requests from reusing the same token.</p>
+
+      <h2>7. Session Management using Redis</h2>
+
+      <p>Redis is useful when your backend runs multiple API servers and needs a shared session store.</p>
+
+      <p>Example session data:</p>
+
+      <pre><code>{
+  &quot;sessionId&quot;: &quot;sess_123&quot;,
+  &quot;userId&quot;: &quot;user_123&quot;,
+  &quot;device&quot;: &quot;iPhone&quot;,
+  &quot;createdAt&quot;: &quot;2026-10-21T07:00:00Z&quot;,
+  &quot;expiresAt&quot;: &quot;2026-11-20T07:00:00Z&quot;,
+  &quot;revoked&quot;: false
+}
+</code></pre>
+
+      <p>An opaque session ID or refresh token should be generated using a cryptographically secure random generator. Do not use predictable identifiers as authentication credentials.</p>
+
+      <h3>Common session operations</h3>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Operation</th><th scope="col">Backend behavior</th></tr></thead>
+          <tbody>
+            <tr><td>Login</td><td>Create session</td></tr>
+            <tr><td>API request</td><td>Validate token or session</td></tr>
+            <tr><td>Refresh</td><td>Rotate refresh token</td></tr>
+            <tr><td>Logout</td><td>Revoke current session</td></tr>
+            <tr><td>Logout from all devices</td><td>Revoke all user sessions</td></tr>
+            <tr><td>Password changed</td><td>Revoke affected sessions</td></tr>
+            <tr><td>Account disabled</td><td>Deny access and revoke sessions</td></tr>
+            <tr><td>Session expired</td><td>Require reauthentication</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Important: Revoking a refresh token prevents future refreshes, but already-issued stateless access JWTs may remain valid until expiration. For immediate revocation, add a session-status check or another revocation mechanism.</p>
+
+      <h2>8. Development → Staging → Production</h2>
+
+      <p>Development</p>
+
+      <ul>
+        <li>Implement login, logout, access-token verification, and refresh.</li>
+        <li>Test JWT signature, issuer, audience, and expiration.</li>
+        <li>Implement secure refresh-token storage.</li>
+        <li>Build session and device management endpoints.</li>
+      </ul>
+
+      <p>Staging</p>
+
+      <ul>
+        <li>Test expired, forged, and revoked tokens.</li>
+        <li>Simulate simultaneous refresh requests.</li>
+        <li>Test multiple-device login and logout.</li>
+        <li>Verify session consistency across multiple ECS tasks.</li>
+        <li>Test Redis failures and key rotation.</li>
+      </ul>
+
+      <p>Production</p>
+
+      <ul>
+        <li>Use TLS, managed secrets, and signing-key rotation.</li>
+        <li>Monitor failed authentication and token reuse.</li>
+        <li>Enforce session expiration and revocation.</li>
+        <li>Use secure mobile storage or protected browser cookies.</li>
+        <li>Maintain audit logs without exposing tokens.</li>
+      </ul>
+
+      <h2>9. Production architecture — Moviu on AWS</h2>
+
+      <p>Moviu React Native</p>
+
+      <p>Access token + secure refresh credential</p>
+
+      <p>AWS Application Load Balancer</p>
+
+      <p>HTTPS routing</p>
+
+      <p>ECS Task 1</p>
+
+      <p>Node.js API</p>
+
+      <p>ECS Task 2</p>
+
+      <p>Node.js API</p>
+
+      <p>Authentication + Authorization</p>
+
+      <p>Verify JWT, session status, and permissions</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Users and persistent session records</p>
+
+      <p>Redis</p>
+
+      <p>Fast session lookups and revocation</p>
+
+      <p>AWS Secrets Manager + CloudWatch</p>
+
+      <p>Signing-key protection, logging, and monitoring</p>
+
+      <p>Both ECS tasks can validate access tokens and use the same shared session infrastructure. This avoids depending on a particular API server for a user&#x27;s session.</p>
+
+      <h2>10. React Native token storage</h2>
+
+      <p>For your React Native Bare CLI app:</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Data</th><th scope="col">Recommended storage</th></tr></thead>
+          <tbody>
+            <tr><td>Access Token</td><td>In memory when practical</td></tr>
+            <tr><td>Refresh Token</td><td>Keychain / Keystore-backed secure storage</td></tr>
+            <tr><td>User profile</td><td>React Query cache / Redux as appropriate</td></tr>
+            <tr><td>Session metadata</td><td>Secure storage if sensitive</td></tr>
+            <tr><td>Password</td><td>Do not persist locally</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Avoid storing refresh tokens in plain AsyncStorage, logging credentials, or embedding JWT signing secrets in the app.</p>
+
+      <p>For browser applications, an <code>HttpOnly</code>, <code>Secure</code>, appropriately configured <code>SameSite</code> cookie is often preferable to exposing long-lived tokens to JavaScript.</p>
+
+      <h2>11. Common security vulnerabilities</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Vulnerability</th><th scope="col">Prevention</th></tr></thead>
+          <tbody>
+            <tr><td>Stolen access token</td><td>Short token lifetime, TLS, secure storage</td></tr>
+            <tr><td>Refresh token theft</td><td>Rotation and reuse detection</td></tr>
+            <tr><td>JWT algorithm confusion</td><td>Explicitly allow trusted algorithms</td></tr>
+            <tr><td>Forged JWT</td><td>Verify signatures and trusted keys</td></tr>
+            <tr><td>Missing audience validation</td><td>Verify <code>aud</code> and <code>iss</code></td></tr>
+            <tr><td>Session fixation</td><td>Regenerate session identifiers after login</td></tr>
+            <tr><td>Session hijacking</td><td>Secure cookies, TLS, reauthentication</td></tr>
+            <tr><td>Privilege escalation</td><td>Server-side authorization</td></tr>
+            <tr><td>Replay attacks</td><td>Rotation, revocation, and replay detection</td></tr>
+            <tr><td>Logout not taking effect</td><td>Session revocation checks</td></tr>
+            <tr><td>Excessive session lifetime</td><td>Idle and absolute timeouts</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>12. Production best practices</h2>
+
+      <ul>
+        <li>Use short-lived access tokens.</li>
+        <li>Prefer opaque, securely generated refresh tokens with rotation.</li>
+        <li>Validate JWT signatures, expiration, issuer, and audience.</li>
+        <li>Never trust JWT payloads without cryptographic verification.</li>
+        <li>Implement logout from one device and all devices.</li>
+        <li>Use server-side authorization for every protected operation.</li>
+        <li>Store signing keys in a secure secret-management system.</li>
+        <li>Rotate keys using a planned key-identifier strategy.</li>
+        <li>Avoid logging access tokens, refresh tokens, or session IDs.</li>
+        <li>Use HTTPS for all authentication traffic.</li>
+        <li>Test token reuse, concurrent refresh, expired sessions, and compromised devices.</li>
+        <li>Use managed identity providers when appropriate.</li>
+      </ul>
+
+      <h2>13. Test your understanding</h2>
+
+      <form id="jwt-quiz">
+        <fieldset>
+          <legend>1. A user has a valid JWT but is trying to delete another user&#x27;s review. What should the server do?</legend>
+          <p><label><input type="radio" name="q1" value="0" required> Allow because JWT is valid</label></p>
+          <p><label><input type="radio" name="q1" value="1" required> Check authorization and deny if not permitted</label></p>
+          <p><label><input type="radio" name="q1" value="2" required> Generate another JWT</label></p>
+        </fieldset>
+        <fieldset>
+          <legend>2. What happens when a refresh token is successfully rotated?</legend>
+          <p><label><input type="radio" name="q2" value="0" required> Old refresh token remains valid</label></p>
+          <p><label><input type="radio" name="q2" value="1" required> Both tokens become permanent</label></p>
+          <p><label><input type="radio" name="q2" value="2" required> Old refresh token is invalidated and a new one is issued</label></p>
+        </fieldset>
+        <fieldset>
+          <legend>3. Where should a React Native app store a long-lived refresh token?</legend>
+          <p><label><input type="radio" name="q3" value="0" required> Plain AsyncStorage</label></p>
+          <p><label><input type="radio" name="q3" value="1" required> Keychain / Keystore-backed secure storage</label></p>
+          <p><label><input type="radio" name="q3" value="2" required> Inside the app source code</label></p>
+        </fieldset>
+        <button type="reset">Reset</button>
+        <button type="submit">Check Answers</button>
+        <p><output aria-live="polite"></output></p>
+      </form>
+
+      <p>Priority: P0 — Critical for backend, mobile, and full-stack development.</p>
+
+      <p>Key takeaway: JWT handles signed claims, while session management controls the user&#x27;s complete login lifecycle. For a production application like Moviu, a strong architecture is short-lived access JWTs + rotating refresh tokens + secure storage + shared session management + server-side authorization.</p>
+    </article>
   </main>
+  <script>
+    (() => {
+      const quiz = document.querySelector('#jwt-quiz');
+      const result = quiz.querySelector('output');
+      const correctAnswers = ['1', '2', '1'];
+
+      quiz.addEventListener('submit', event => {
+        event.preventDefault();
+        const answers = new FormData(quiz);
+        const score = correctAnswers.filter((answer, index) => answers.get('q' + (index + 1)) === answer).length;
+        result.value = score + ' of ' + correctAnswers.length + ' correct';
+      });
+
+      quiz.addEventListener('reset', () => { result.value = ''; });
+    })();
+  </script>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
 </body>

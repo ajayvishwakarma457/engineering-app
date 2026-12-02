@@ -6,6 +6,12 @@
   <title>API Gateway | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,7 +21,385 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>API Gateway</h1>
+    <article class="prose">
+      <h1>23. API Gateway</h1>
+
+      <h2>What is an API Gateway?</h2>
+
+      <p>An API Gateway is a single entry point that receives client API requests, applies policies such as authentication and rate limiting, and routes requests to the appropriate backend services.</p>
+
+      <p>Example: In Moviu, instead of the React Native app calling separate Movie, User, Chat, and Recommendation services directly, it can communicate through an API Gateway.</p>
+
+      <h2>1. Important API Gateway concepts</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concept</th><th scope="col">Real-world use</th></tr></thead>
+          <tbody>
+            <tr><td>API Routing</td><td>Forward requests to the correct service</td></tr>
+            <tr><td>Authentication</td><td>Validate identity credentials</td></tr>
+            <tr><td>Authorization</td><td>Enforce access policies</td></tr>
+            <tr><td>Rate Limiting</td><td>Control excessive API requests</td></tr>
+            <tr><td>Throttling</td><td>Protect backend services from traffic spikes</td></tr>
+            <tr><td>Request Validation</td><td>Reject invalid API requests</td></tr>
+            <tr><td>Request Transformation</td><td>Modify headers, paths, or payloads</td></tr>
+            <tr><td>Response Transformation</td><td>Standardize responses</td></tr>
+            <tr><td>Load Balancing</td><td>Distribute traffic across healthy backends</td></tr>
+            <tr><td>API Versioning</td><td>Support <code>/v1</code> and <code>/v2</code> APIs</td></tr>
+            <tr><td>Caching</td><td>Reduce repeated backend requests</td></tr>
+            <tr><td>CORS</td><td>Control cross-origin browser requests</td></tr>
+            <tr><td>TLS Termination</td><td>Handle secure HTTPS connections</td></tr>
+            <tr><td>API Keys</td><td>Identify and meter API consumers</td></tr>
+            <tr><td>Logging</td><td>Record request and error information</td></tr>
+            <tr><td>Monitoring</td><td>Track latency, requests, and failures</td></tr>
+            <tr><td>Service Discovery</td><td>Find available backend services</td></tr>
+            <tr><td>Circuit Breaker</td><td>Reduce calls to unhealthy dependencies</td></tr>
+            <tr><td>WebSocket Support</td><td>Route persistent WebSocket connections</td></tr>
+            <tr><td>Canary Deployment</td><td>Gradually release new API versions</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Some features depend on the API Gateway product and configuration. For example, AWS API Gateway, Kong, and NGINX do not provide identical functionality.</p>
+
+      <h2>2. How API Gateway works</h2>
+
+      <p>Moviu React Native / Web</p>
+
+      <p>HTTPS API requests</p>
+
+      <p>API Gateway</p>
+
+      <p>Authentication</p>
+
+      <p>Rate Limiting</p>
+
+      <p>Routing</p>
+
+      <p>Logging</p>
+
+      <p>Movie Service</p>
+
+      <p>/movies</p>
+
+      <p>User Service</p>
+
+      <p>/users</p>
+
+      <p>Chat Service</p>
+
+      <p>/chat</p>
+
+      <p>AI Service</p>
+
+      <p>/recommendations</p>
+
+      <p>MongoDB / Redis / Other Data Stores</p>
+
+      <p>The API Gateway manages the external entry point. Each backend service remains responsible for its business logic and resource-level authorization.</p>
+
+      <h2>3. API Gateway vs Load Balancer vs Reverse Proxy</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col">API Gateway</th><th scope="col">Load Balancer</th><th scope="col">Reverse Proxy</th></tr></thead>
+          <tbody>
+            <tr><td>Main purpose</td><td>API management</td><td>Traffic distribution</td><td>Forward requests</td></tr>
+            <tr><td>Path routing</td><td>Yes</td><td>Often</td><td>Yes</td></tr>
+            <tr><td>Authentication</td><td>Often built-in/integrated</td><td>Limited or integrated</td><td>Configuration-dependent</td></tr>
+            <tr><td>Rate limiting</td><td>Often</td><td>Product-dependent</td><td>Configuration-dependent</td></tr>
+            <tr><td>Request validation</td><td>Often</td><td>Limited</td><td>Configuration-dependent</td></tr>
+            <tr><td>API usage plans</td><td>Some products</td><td>Usually no</td><td>Usually no</td></tr>
+            <tr><td>Backend health checks</td><td>Product-dependent</td><td>Common</td><td>Common</td></tr>
+            <tr><td>Best use</td><td>Managed API entry point</td><td>Scaling backend instances</td><td>Traffic forwarding and proxy policies</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Example on AWS:</p>
+
+      <ul>
+        <li>Amazon API Gateway: API authorization, throttling, routing, and API management.</li>
+        <li>Application Load Balancer (ALB): HTTP routing and load balancing across ECS tasks.</li>
+        <li>NGINX: Reverse proxy that can also provide gateway-like functionality.</li>
+      </ul>
+
+      <p>An API Gateway and ALB can work together, but you do not always need both.</p>
+
+      <h2>4. Types of API Gateway</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Type</th><th scope="col">Purpose</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><td>HTTP API Gateway</td><td>Routes HTTP APIs</td><td>AWS HTTP API</td></tr>
+            <tr><td>REST API Gateway</td><td>Advanced API management features</td><td>AWS REST API</td></tr>
+            <tr><td>WebSocket API Gateway</td><td>Handles bidirectional connections</td><td>AWS WebSocket API</td></tr>
+            <tr><td>Kubernetes Gateway</td><td>Manages traffic to Kubernetes services</td><td>Gateway API controllers</td></tr>
+            <tr><td>Microservices Gateway</td><td>Central entry point for microservices</td><td>Kong / NGINX</td></tr>
+            <tr><td>Backend for Frontend (BFF)</td><td>Provides client-specific APIs</td><td>Mobile BFF / Web BFF</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Popular API Gateway solutions</h3>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Technology</th><th scope="col">Common use</th></tr></thead>
+          <tbody>
+            <tr><td>Amazon API Gateway</td><td>Managed APIs on AWS</td></tr>
+            <tr><td>Kong Gateway</td><td>API management and microservices</td></tr>
+            <tr><td>NGINX</td><td>Reverse proxy and API routing</td></tr>
+            <tr><td>Traefik</td><td>Dynamic routing and containers</td></tr>
+            <tr><td>Apache APISIX</td><td>Plugin-based API gateway</td></tr>
+            <tr><td>Envoy Proxy</td><td>Advanced traffic management</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>5. Development → Staging → Production</h2>
+
+      <p>Development Environment</p>
+
+      <ul>
+        <li>Create API routes for backend services.</li>
+        <li>Configure authentication and authorization integration.</li>
+        <li>Add request validation and rate limiting.</li>
+        <li>Test routing using Postman or curl.</li>
+        <li>Define API contracts and error responses.</li>
+      </ul>
+
+      <p>Staging Environment</p>
+
+      <ul>
+        <li>Deploy the gateway with multiple backend services.</li>
+        <li>Test JWT authorization and request throttling.</li>
+        <li>Validate backend health and failure scenarios.</li>
+        <li>Load-test API latency and concurrency.</li>
+        <li>Test versioned routes and deployments.</li>
+      </ul>
+
+      <p>Production Environment</p>
+
+      <ul>
+        <li>Configure HTTPS and trusted authorization.</li>
+        <li>Deploy private backend integrations where needed.</li>
+        <li>Enable access logs, metrics, and alerts.</li>
+        <li>Apply throttling and WAF protection.</li>
+        <li>Monitor gateway latency, backend latency, and error rates.</li>
+      </ul>
+
+      <h2>6. Practical example — Moviu API routing</h2>
+
+      <p>Suppose your backend contains these endpoints:</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Client request</th><th scope="col">Backend service</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET /api/movies</code></td><td>Movie Service</td></tr>
+            <tr><td><code>GET /api/users/profile</code></td><td>User Service</td></tr>
+            <tr><td><code>GET /api/collections</code></td><td>Collection Service</td></tr>
+            <tr><td><code>POST /api/recommendations</code></td><td>AI Service</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Your React Native app only needs one public API base URL:</p>
+
+      <pre><code>const API_BASE_URL = &quot;https://api.moviu.example&quot;;
+</code></pre>
+
+      <p>Then requests use that base URL:</p>
+
+      <pre><code>const response = await fetch(
+  `${API_BASE_URL}/api/movies`
+);
+
+const movies = await response.json();
+</code></pre>
+
+      <p>The gateway routes the request to the correct backend.</p>
+
+      <p>The hostname above is illustrative.</p>
+
+      <h2>7. Build a simple API Gateway using Node.js</h2>
+
+      <p>You can create a basic gateway with Express and <code>http-proxy-middleware</code>.</p>
+
+      <h3>Step 1 — Install dependencies</h3>
+
+      <pre><code>npm install express http-proxy-middleware
+npm install -D typescript tsx @types/express
+</code></pre>
+
+      <h3>Step 2 — Create <code>gateway.ts</code></h3>
+
+      <pre><code>import express from &quot;express&quot;;
+import { createProxyMiddleware } from &quot;http-proxy-middleware&quot;;
+
+const app = express();
+
+app.use(
+  &quot;/api/movies&quot;,
+  createProxyMiddleware({
+    target: &quot;http://localhost:4001&quot;,
+    changeOrigin: true
+  })
+);
+
+app.use(
+  &quot;/api/users&quot;,
+  createProxyMiddleware({
+    target: &quot;http://localhost:4002&quot;,
+    changeOrigin: true
+  })
+);
+
+app.use(
+  &quot;/api/recommendations&quot;,
+  createProxyMiddleware({
+    target: &quot;http://localhost:4003&quot;,
+    changeOrigin: true
+  })
+);
+
+app.listen(3000, () =&gt; {
+  console.log(&quot;API Gateway running on port 3000&quot;);
+});
+</code></pre>
+
+      <h3>Step 3 — Run</h3>
+
+      <pre><code>npx tsx gateway.ts
+</code></pre>
+
+      <p>Now:</p>
+
+      <pre><code>GET http://localhost:3000/api/movies
+</code></pre>
+
+      <p>is forwarded to:</p>
+
+      <pre><code>GET http://localhost:4001/api/movies
+</code></pre>
+
+      <p>This is a basic reverse-proxy gateway, not a complete production API management platform. For production, add trusted authentication, request limits, error handling, timeouts, monitoring, and secure network configuration.</p>
+
+      <h2>8. Production architecture — AWS API Gateway + ECS</h2>
+
+      <p>Moviu React Native App</p>
+
+      <p>HTTPS requests</p>
+
+      <p>Amazon API Gateway — HTTP API</p>
+
+      <p>Routes, JWT authorizer, throttling</p>
+
+      <p>VPC Link</p>
+
+      <p>Private integration</p>
+
+      <p>Internal Application Load Balancer</p>
+
+      <p>Distributes requests to ECS tasks</p>
+
+      <p>ECS Task 1</p>
+
+      <p>Node.js API</p>
+
+      <p>ECS Task 2</p>
+
+      <p>Node.js API</p>
+
+      <p>MongoDB Atlas</p>
+
+      <p>Redis</p>
+
+      <p>CloudWatch</p>
+
+      <p>Logs, latency, error rates, alarms</p>
+
+      <p>This architecture is appropriate when you need managed API Gateway capabilities in front of private ECS services.</p>
+
+      <p>For HTTP API private integrations, AWS supports VPC Link integrations with compatible ALB, NLB, and Cloud Map resources.</p>
+
+      <h2>9. AWS API Gateway: HTTP API vs REST API vs WebSocket API</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col">HTTP API</th><th scope="col">REST API</th><th scope="col">WebSocket API</th></tr></thead>
+          <tbody>
+            <tr><td>Typical purpose</td><td>HTTP services</td><td>Advanced REST API management</td><td>Bidirectional messaging</td></tr>
+            <tr><td>Pricing</td><td>Generally lower</td><td>Generally higher</td><td>Connection/message based</td></tr>
+            <tr><td>JWT authorizer</td><td>Native</td><td>Different authorizer mechanisms</td><td>Different authorizer mechanisms</td></tr>
+            <tr><td>Usage plans/API keys</td><td>Not supported like REST API</td><td>Supported</td><td>Not equivalent</td></tr>
+            <tr><td>API caching</td><td>No managed response cache</td><td>Supported</td><td>Not applicable</td></tr>
+            <tr><td>Private integration</td><td>Supported</td><td>Supported</td><td>Architecture-dependent</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>For a typical Node.js ECS API, HTTP API is a reasonable starting point if you actually need Amazon API Gateway.</p>
+
+      <p>Choose REST API when you require specific advanced features unavailable in HTTP API.</p>
+
+      <h2>10. API Gateway vs AWS ALB — Which should Moviu use?</h2>
+
+      <p>Select your backend architecture</p>
+
+      <p>Single Node.js API running on ECS</p>
+
+      <p>Multiple microservices with centralized API policies</p>
+
+      <p>Lambda-based backend</p>
+
+      <p>Suggested starting point</p>
+
+      <p>Application Load Balancer + ECS</p>
+
+      <p>An ALB can provide HTTPS termination, routing, health checks, and load balancing. You may not need API Gateway initially.</p>
+
+      <p>Add WAF and application-level authentication/rate limiting as needed.</p>
+
+      <h2>11. Common production mistakes</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Mistake</th><th scope="col">Better approach</th></tr></thead>
+          <tbody>
+            <tr><td>Adding API Gateway unnecessarily</td><td>Evaluate ALB-only architecture first</td></tr>
+            <tr><td>Trusting API keys as user authentication</td><td>Use proper authentication and authorization</td></tr>
+            <tr><td>No request throttling</td><td>Define endpoint-specific limits</td></tr>
+            <tr><td>Publicly exposing internal services</td><td>Use private networking and security groups</td></tr>
+            <tr><td>No backend timeout configuration</td><td>Configure timeouts across all layers</td></tr>
+            <tr><td>No monitoring</td><td>Track latency, errors, and throttling</td></tr>
+            <tr><td>Duplicating complex business logic in gateway</td><td>Keep business logic in backend services</td></tr>
+            <tr><td>Assuming gateway authorization is sufficient</td><td>Enforce resource-level authorization in services</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>12. Production best practices</h2>
+
+      <ul>
+        <li>Use HTTPS for all public API traffic.</li>
+        <li>Apply authentication and authorization appropriately.</li>
+        <li>Keep backend services private when possible.</li>
+        <li>Configure rate limiting and abuse protection.</li>
+        <li>Monitor gateway and backend latency separately.</li>
+        <li>Standardize API error responses.</li>
+        <li>Define clear API versioning and deprecation policies.</li>
+        <li>Avoid logging credentials and sensitive payloads.</li>
+        <li>Use Terraform to manage API Gateway configuration.</li>
+        <li>Evaluate cost and complexity before introducing additional infrastructure.</li>
+      </ul>
+
+      <p>Priority: P1 — Important for scalable backend systems and microservices. P0 when API Gateway is a core part of your architecture.</p>
+
+      <p>Key takeaway: An API Gateway centralizes API traffic management, routing, authentication integration, throttling, and observability. For Moviu, AWS ALB + ECS may already be sufficient if you have one Node.js backend. Introduce Amazon API Gateway when you need its additional API-management capabilities rather than adding it by default.</p>
+    </article>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

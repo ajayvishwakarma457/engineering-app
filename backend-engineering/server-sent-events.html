@@ -6,6 +6,13 @@
   <title>Server-Sent Events (SSE) | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .guide-table { overflow-x: auto; }
+    .guide-table .learning-table { width: 100%; }
+    .prose a { color: #aab6ff; }
+    .prose summary { cursor: pointer; }
+    .sse-guide input:is([type="radio"], [type="checkbox"]) { width: auto; }
+  </style>
 </head>
 <body>
   <header>
@@ -15,8 +22,545 @@
   <aside id="nav" data-navigation="../includes/navigation.html"></aside>
   <div class="back hide" id="backdrop"></div>
   <main class="main">
-    <h1>Server-Sent Events (SSE)</h1>
+    <article class="prose sse-guide">
+      <h1>279. Server-Sent Events (SSE) — Complete Developer Guide</h1>
+
+      <h2>What is Server-Sent Events (SSE)?</h2>
+
+      <p>Server-Sent Events (SSE) is a web technology that allows a server to continuously push real-time updates to a client over a single HTTP connection, without the client repeatedly requesting new data.</p>
+
+      <p>Example: In your Moviu app, users could receive live movie-release announcements, breaking entertainment news, or AI-generated text as it becomes available.</p>
+
+      <p>Priority: P0 — Important for Node.js developers, real-time applications, AI streaming, and system design.</p>
+
+      <h2>1. How SSE Works</h2>
+
+      <p>Client opens an HTTP GET connection → Node.js responds with text/event-stream → server sends events 1, 2, and 3 → connection stays open for more events.</p>
+
+      <p>Unlike a normal REST API, the server does not close the response after sending one result. It keeps the connection open and sends new events whenever they become available.</p>
+
+      <h2>2. REST API vs SSE vs WebSocket</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col">REST API</th><th scope="col">SSE</th><th scope="col">WebSocket</th></tr></thead>
+          <tbody>
+            <tr><td>Communication</td><td>Request → Response</td><td>Server → Client</td><td>Two-way</td></tr>
+            <tr><td>Connection</td><td>Usually one response per request</td><td>Long-lived HTTP</td><td>Long-lived WebSocket</td></tr>
+            <tr><td>Real-time updates</td><td>Requires polling</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>Browser API</td><td>Fetch</td><td>EventSource</td><td>WebSocket</td></tr>
+            <tr><td>Automatic reconnection</td><td>Application-dependent</td><td>Built into EventSource</td><td>Implement yourself</td></tr>
+            <tr><td>Complexity</td><td>Low</td><td>Low–Medium</td><td>Medium</td></tr>
+            <tr><td>Best for</td><td>CRUD operations</td><td>Live updates, AI streaming</td><td>Chat, multiplayer games</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Important: SSE is one-way over its event stream. The client can still send ordinary HTTP requests to the server.</p>
+
+      <h2>3. SSE Architecture</h2>
+
+      <p>React Native / Web client → GET /events → Node.js SSE server → event stream to client. The background worker, MongoDB, and Redis Pub/Sub support event processing and distribution.</p>
+
+      <p>For a single server, events can be generated directly.</p>
+
+      <p>For multiple API servers, Redis Pub/Sub or another messaging mechanism can distribute events to connected clients.</p>
+
+      <h2>4. SSE Message Format</h2>
+
+      <p>SSE uses the MIME type:</p>
+
+      <pre><code>Content-Type: text/event-stream
+</code></pre>
+
+      <p>A typical event looks like this:</p>
+
+      <pre><code>id: 101
+event: movie-release
+data: {&quot;title&quot;:&quot;New movie announced&quot;}
+</code></pre>
+
+      <p>The blank line at the end marks the event boundary.</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Field</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>data:</code></td><td>Event payload</td></tr>
+            <tr><td><code>event:</code></td><td>Custom event name</td></tr>
+            <tr><td><code>id:</code></td><td>Event identifier for reconnection</td></tr>
+            <tr><td><code>retry:</code></td><td>Suggested reconnection delay in milliseconds</td></tr>
+            <tr><td><code>:</code></td><td>Comment, commonly used for heartbeats</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Multiple <code>data:</code> lines within one event are joined with newline characters.</p>
+
+      <h2>5. Node.js + Express SSE Example</h2>
+
+      <p>Install Express if needed:</p>
+
+      <pre><code>npm install express
+</code></pre>
+
+      <h3>Server implementation</h3>
+
+      <pre><code>import express from &quot;express&quot;;
+
+const app = express();
+
+app.get(&quot;/events&quot;, (req, res) =&gt; {
+  res.setHeader(&quot;Content-Type&quot;, &quot;text/event-stream&quot;);
+  res.setHeader(&quot;Cache-Control&quot;, &quot;no-cache&quot;);
+  res.setHeader(&quot;Connection&quot;, &quot;keep-alive&quot;);
+
+  res.flushHeaders();
+
+  let count = 0;
+
+  const interval = setInterval(() =&gt; {
+    count++;
+
+    res.write(
+      `event: update\ndata: ${JSON.stringify({
+        message: `Update ${count}`,
+        timestamp: new Date().toISOString()
+      })}\n\n`
+    );
+  }, 2000);
+
+  req.on(&quot;close&quot;, () =&gt; {
+    clearInterval(interval);
+  });
+});
+
+app.listen(3000, () =&gt; {
+  console.log(&quot;SSE server running on port 3000&quot;);
+});
+</code></pre>
+
+      <p>This sends a new event every two seconds.</p>
+
+      <p>Production note: Heartbeats, authentication, connection limits, backpressure, and proxy timeouts need additional handling.</p>
+
+      <h2>6. Browser Client — EventSource</h2>
+
+      <pre><code>const source = new EventSource(
+  &quot;http://localhost:3000/events&quot;
+);
+
+source.addEventListener(&quot;update&quot;, event =&gt; {
+  const data = JSON.parse(event.data);
+
+  console.log(&quot;New update:&quot;, data);
+});
+
+source.onerror = error =&gt; {
+  console.error(&quot;SSE connection error:&quot;, error);
+};
+
+// Close when no longer needed.
+source.close();
+</code></pre>
+
+      <p><code>EventSource</code> automatically attempts reconnection after a connection failure unless explicitly closed.</p>
+
+      <h2>7. SSE in React Native Bare CLI</h2>
+
+      <p>React Native does not universally provide the same built-in <code>EventSource</code> support as web browsers. A compatible SSE client library or a suitable streaming implementation is typically required.</p>
+
+      <p>For example, using a compatible EventSource implementation:</p>
+
+      <pre><code>import { useEffect } from &quot;react&quot;;
+// Example API: verify against the installed library version.
+import EventSource from &quot;react-native-sse&quot;;
+
+export function useMovieEvents() {
+  useEffect(() =&gt; {
+    const source = new EventSource(
+      &quot;https://api.example.com/events&quot;
+    );
+
+    const onUpdate = (event: any) =&gt; {
+      if (event.data) {
+        const movie = JSON.parse(event.data);
+        console.log(&quot;Movie update:&quot;, movie);
+      }
+    };
+
+    source.addEventListener(&quot;update&quot;, onUpdate);
+
+    return () =&gt; {
+      source.removeEventListener(&quot;update&quot;, onUpdate);
+      source.close();
+    };
+  }, []);
+}
+</code></pre>
+
+      <p>The exact event types and options depend on the library version. Verify support for authentication, reconnect behavior, and your React Native version.</p>
+
+      <p>For Moviu, lifecycle handling matters: an SSE connection may need to be closed or paused when the app enters the background.</p>
+
+      <h2>8. Real-World Use Cases</h2>
+
+      <p><a href="https://images.openai.com/static-rsc-4/MNmx6gwThm_Ss4jyLlAXTGjINQAdgMCkr5CDTSzhilP1QbDBADvLp4q-0gZtxA79Qd14PuXuQpiYL2652ojbbb3LVnzpVsTKYuqFqnmS378DttbaGzffdnbXyS6MsWrDuEy91CfWJF4PAErS-263ZvVFnGSUd1Bs3onLLKC73dw?purpose=inline">Movie Streaming App UI Concept by Md Abdur Rouf ✪ on Dribbble</a></p>
+
+      <p>Breaking Entertainment News</p>
+
+      <p>Push new movie announcements, actor-related news, or event updates to users who are actively viewing the app.</p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/Ga9eD2KzPKCaCHc29v09Q3-Ba2rcFudXvtLQoU8mEAyJl5kO1RP1bblqnr4ozuA0sKHzgTYLhLQMXAyn5YLIypz4adk-fFAaZXRPHxDBvJTeSURqrcAIxJnQkdsvuDWAwb7wBre1La5ywohehkrRqgQ60PKUeWHAD_oqD_Cu_6s?purpose=inline">[配置指南] Telegram向所有机器人开放流式输出 OpenClaw也能打字机般输出内容 - 蓝点网</a></p>
+
+      <p>AI Response Streaming</p>
+
+      <p>Display generated text incrementally instead of waiting for the entire response.</p>
+
+      <p><a href="https://images.openai.com/static-rsc-4/dhgi3lo83FBs4VVyU-dONCvTtsUHIZGOVgXlAIobllOQUmjvM0yuHLJTZ4aD6nS3nZoleqsKYXzNb6ZLiNvkYJlgR-qCwEdX2TJuj-7cjhYOn0U8hU0BOF8RTfKV-69GcgZW2bFBigVdIIrkDLYfSrdHeEUgKvjiob4DziPrvds?purpose=inline">Host (Vector) dashboard template | Better Stack</a></p>
+
+      <p>Live Monitoring Dashboard</p>
+
+      <p>Stream server metrics, background-job progress, or system status updates.</p>
+
+      <p>SSE works well for live updates while the client is connected. It is not a replacement for mobile push notifications when an app is closed or suspended.</p>
+
+      <h2>9. SSE vs Polling — Request Comparison</h2>
+
+      <p>Suppose a client checks for updates every 5 seconds over one minute.</p>
+
+      <ul>
+        <li>Polling: approximately 12 HTTP requests.</li>
+        <li>SSE: typically one initial HTTP request with a persistent response, plus reconnections if needed.</li>
+      </ul>
+
+      <p>036912PollingSSE</p>
+
+      <p>Simplified one-minute example; excludes network retries and SSE reconnections.</p>
+
+      <p>SSE can reduce repeated request overhead, but persistent connections consume server and network resources. Whether it is cheaper depends on the workload.</p>
+
+      <h2>10. Automatic Reconnection and Last-Event-ID</h2>
+
+      <p>When the connection drops, a browser&#x27;s EventSource can reconnect automatically.</p>
+
+      <p>Client receives event 101 → network disconnects → EventSource reconnects with Last-Event-ID: 101 → server checks replay storage and sends missed events if available.</p>
+
+      <p>Important: Automatic reconnection does not automatically guarantee delivery of missed messages.</p>
+
+      <p>To support replay, the server must retain event history and use the client&#x27;s last received event ID.</p>
+
+      <h2>11. Heartbeats</h2>
+
+      <p>Proxies and load balancers may terminate idle connections.</p>
+
+      <p>A heartbeat helps keep the stream active.</p>
+
+      <pre><code>const heartbeat = setInterval(() =&gt; {
+  res.write(&quot;: heartbeat\n\n&quot;);
+}, 15000);
+
+req.on(&quot;close&quot;, () =&gt; {
+  clearInterval(heartbeat);
+});
+</code></pre>
+
+      <p>Heartbeats should be configured according to infrastructure idle timeouts and connection behavior.</p>
+
+      <h2>12. SSE with Redis Pub/Sub</h2>
+
+      <p>In a multi-instance backend, clients may connect to different API servers.</p>
+
+      <p>News publisher → Redis Pub/Sub → Node.js API instances 1 and 2 → their connected users.</p>
+
+      <p>Redis Pub/Sub is suitable for transient broadcasts, but it does not retain messages for offline subscribers.</p>
+
+      <p>For replay and stronger delivery requirements, consider a durable event log or stream such as Redis Streams or Kafka.</p>
+
+      <h2>13. SSE Security</h2>
+
+      <p>A production SSE endpoint needs the same security discipline as other APIs.</p>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Concern</th><th scope="col">Recommended Approach</th></tr></thead>
+          <tbody>
+            <tr><td>Authentication</td><td>Validate sessions or access tokens</td></tr>
+            <tr><td>Authorization</td><td>Restrict events to permitted users</td></tr>
+            <tr><td>Data Exposure</td><td>Avoid sending private data to unrelated clients</td></tr>
+            <tr><td>Connection Abuse</td><td>Apply connection and rate limits</td></tr>
+            <tr><td>CORS</td><td>Restrict permitted origins where applicable</td></tr>
+            <tr><td>Secrets</td><td>Avoid exposing credentials in URLs</td></tr>
+            <tr><td>Infrastructure</td><td>Use HTTPS</td></tr>
+            <tr><td>Resource Exhaustion</td><td>Clean up disconnected connections</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Authentication design depends on the client. Native browser <code>EventSource</code> does not support arbitrary custom request headers.</p>
+
+      <h2>14. SSE Production Challenges</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Challenge</th><th scope="col">Why It Matters</th></tr></thead>
+          <tbody>
+            <tr><td>Long-lived connections</td><td>Consume server resources</td></tr>
+            <tr><td>Reverse proxy buffering</td><td>Can delay event delivery</td></tr>
+            <tr><td>Idle timeouts</td><td>Can disconnect streams</td></tr>
+            <tr><td>Load balancing</td><td>Clients connect to different instances</td></tr>
+            <tr><td>Reconnection</td><td>Can create bursts after outages</td></tr>
+            <tr><td>Event replay</td><td>Requires retained event history</td></tr>
+            <tr><td>Slow clients</td><td>Can cause output buffering</td></tr>
+            <tr><td>Mobile background behavior</td><td>Connections may be suspended</td></tr>
+            <tr><td>HTTP/1.1 browser connection limits</td><td>Can restrict concurrent streams per origin</td></tr>
+            <tr><td>Horizontal scaling</td><td>Requires shared event distribution</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>HTTP/2 can improve connection multiplexing, but actual behavior depends on the complete client-to-server infrastructure.</p>
+
+      <h2>15. Nginx Configuration for SSE</h2>
+
+      <p>A typical reverse proxy configuration might include:</p>
+
+      <pre><code>location /events {
+    proxy_pass http://127.0.0.1:3000;
+
+    proxy_http_version 1.1;
+
+    proxy_set_header Host $host;
+
+    proxy_buffering off;
+    proxy_cache off;
+
+    proxy_read_timeout 3600s;
+}
+</code></pre>
+
+      <p>The timeout should match your application&#x27;s operational requirements. A long timeout alone does not guarantee the connection will remain open through every intermediary.</p>
+
+      <p>Also verify load balancer idle timeouts, response compression behavior, and upstream connection cleanup.</p>
+
+      <h2>16. Interactive SSE Event Stream Simulator</h2>
+
+      <p>This simulation shows how a client receives events over a persistent connection.</p>
+
+      <div id="sse-stream">
+        <p role="status">Disconnected</p>
+        <button type="button">Connect</button>
+        <button type="button" disabled>Send Next Event</button>
+        <button type="button">Reset</button>
+        <h3>Event Stream</h3>
+        <p>Connect to start the simulation.</p>
+        <ol aria-live="polite"></ol>
+      </div>
+
+      <p>This is a local interactive illustration, not a live connection to a backend.</p>
+
+      <h2>17. Debugging SSE Connections</h2>
+
+      <p>Useful commands:</p>
+
+      <pre><code>curl -N -i http://localhost:3000/events
+</code></pre>
+
+      <p><code>-N</code> disables curl&#x27;s output buffering so events appear as they arrive.</p>
+
+      <h3>Common debugging symptoms</h3>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Symptom</th><th scope="col">Possible Cause</th></tr></thead>
+          <tbody>
+            <tr><td>Events arrive all at once</td><td>Proxy or compression buffering</td></tr>
+            <tr><td>Connection closes regularly</td><td>Idle timeout</td></tr>
+            <tr><td>Duplicate events</td><td>Reconnection or replay logic</td></tr>
+            <tr><td>Events missing</td><td>No durable replay mechanism</td></tr>
+            <tr><td>High memory usage</td><td>Too many connections or buffered writes</td></tr>
+            <tr><td>Works locally but not in production</td><td>Proxy, load balancer, or network configuration</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>18. SSE vs WebSocket Decision Simulator</h2>
+
+      <div id="sse-decision"><h3>Choose a Real-Time Technology</h3><p><label>Communication requirement <select><option value="0">Server sends updates to client</option><option value="1">Client and server continuously exchange messages</option></select></label></p><p><label>Application scenario <select><option value="0">Notifications, progress, or AI text streaming</option><option value="1">Interactive chat or multiplayer-style communication</option></select></label></p><h3>Recommendation</h3><p role="status"></p></div>
+
+      <h2>19. SSE Quiz — Score Out of 10</h2>
+
+      <form id="sse-quiz">
+        <fieldset><legend>Question 1: What is the main purpose of SSE?</legend><p><label><input type="radio" name="q1" value="0" required> Server-to-client event streaming</label></p><p><label><input type="radio" name="q1" value="1" required> Database replication</label></p><p><label><input type="radio" name="q1" value="2" required> Bidirectional binary messaging</label></p></fieldset>
+        <fieldset><legend>Question 2: Which MIME type is used for SSE?</legend><p><label><input type="radio" name="q2" value="0" required> application/json</label></p><p><label><input type="radio" name="q2" value="1" required> text/event-stream</label></p><p><label><input type="radio" name="q2" value="2" required> application/octet-stream</label></p></fieldset>
+        <fieldset><legend>Question 3: What does Last-Event-ID help with?</legend><p><label><input type="radio" name="q3" value="0" required> Encrypting events</label></p><p><label><input type="radio" name="q3" value="1" required> Compressing responses</label></p><p><label><input type="radio" name="q3" value="2" required> Identifying the last received event for potential replay</label></p></fieldset>
+        <fieldset><legend>Question 4: Does SSE automatically guarantee missed-event delivery?</legend><p><label><input type="radio" name="q4" value="0" required> No, replay requires server support</label></p><p><label><input type="radio" name="q4" value="1" required> Yes, always</label></p><p><label><input type="radio" name="q4" value="2" required> Only with Nginx</label></p></fieldset>
+        <fieldset><legend>Question 5: When is WebSocket often preferable?</legend><p><label><input type="radio" name="q5" value="0" required> For static images</label></p><p><label><input type="radio" name="q5" value="1" required> For frequent bidirectional messaging</label></p><p><label><input type="radio" name="q5" value="2" required> For ordinary CRUD requests</label></p></fieldset>
+        <button type="submit">Evaluate My Answers</button> <output aria-live="polite"></output>
+      </form>
+
+      <h2>20. SSE Production Readiness Checklist</h2>
+
+      <form id="sse-checklist"><h3>SSE Production Readiness</h3><output aria-live="polite">0/20</output>
+        <p><label><input type="checkbox"> Use text/event-stream</label></p>
+        <p><label><input type="checkbox"> Set appropriate response headers</label></p>
+        <p><label><input type="checkbox"> Format events correctly</label></p>
+        <p><label><input type="checkbox"> Send heartbeats where needed</label></p>
+        <p><label><input type="checkbox"> Clean up disconnected clients</label></p>
+        <p><label><input type="checkbox"> Implement authentication</label></p>
+        <p><label><input type="checkbox"> Enforce event-level authorization</label></p>
+        <p><label><input type="checkbox"> Use HTTPS</label></p>
+        <p><label><input type="checkbox"> Validate event payloads</label></p>
+        <p><label><input type="checkbox"> Handle client reconnection</label></p>
+        <p><label><input type="checkbox"> Define replay requirements</label></p>
+        <p><label><input type="checkbox"> Use durable storage if replay is needed</label></p>
+        <p><label><input type="checkbox"> Disable proxy buffering</label></p>
+        <p><label><input type="checkbox"> Check load balancer idle timeouts</label></p>
+        <p><label><input type="checkbox"> Monitor active connections</label></p>
+        <p><label><input type="checkbox"> Handle slow consumers and backpressure</label></p>
+        <p><label><input type="checkbox"> Test multi-instance broadcasting</label></p>
+        <p><label><input type="checkbox"> Test network interruptions</label></p>
+        <p><label><input type="checkbox"> Handle mobile app lifecycle</label></p>
+        <p><label><input type="checkbox"> Load-test concurrent connections</label></p>
+        <button type="reset">Reset Checklist</button>
+      </form>
+
+      <h2>21. Codex Prompt — Implement SSE in an Existing Project</h2>
+
+      <p>Act as a Senior Node.js Engineer, React Native Bare CLI Engineer, and Distributed Systems Architect.</p>
+
+      <p>Help me design and implement production-ready Server-Sent Events (SSE) in my existing project.</p>
+
+      <p>Technology context:</p>
+
+      <ul>
+        <li>React Native Bare CLI</li>
+        <li>Node.js and TypeScript</li>
+        <li>MongoDB Atlas</li>
+        <li>Redis</li>
+        <li>Kafka or BullMQ where relevant</li>
+        <li>Docker and AWS infrastructure</li>
+        <li>Nginx or AWS load balancer</li>
+      </ul>
+
+      <p>Requirements:</p>
+
+      <ol>
+        <li>Inspect the existing project architecture.</li>
+        <li>Identify the best use cases for SSE.</li>
+        <li>Compare SSE against polling and WebSocket.</li>
+        <li>Design secure SSE endpoints.</li>
+        <li>Implement proper event formatting.</li>
+        <li>Add authentication and authorization.</li>
+        <li>Support connection cleanup and heartbeats.</li>
+        <li>Handle network disconnections and reconnection.</li>
+        <li>Evaluate Last-Event-ID and replay requirements.</li>
+        <li>Integrate React Native with appropriate lifecycle handling.</li>
+        <li>Review proxy buffering and timeout configuration.</li>
+        <li>Support multiple API instances if necessary.</li>
+        <li>Add logs, metrics, and error handling.</li>
+        <li>Create unit and integration tests.</li>
+        <li>Recommend load tests and production monitoring.</li>
+      </ol>
+
+      <p>Do not assume that Redis, Kafka, or WebSocket is required unless the use case justifies it.</p>
+
+      <p>Separate confirmed project findings from assumptions.</p>
+
+      <p>Start with a read-only architecture assessment and implementation plan. Do not modify code without approval.</p>
+
+      <h2>22. SSE Learning Roadmap</h2>
+
+      <div class="guide-table">
+        <table class="learning-table">
+          <thead><tr><th scope="col">Lesson</th><th scope="col">Topic</th><th scope="col">Priority</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>SSE Fundamentals</td><td>P0</td></tr>
+            <tr><td>2</td><td>HTTP Streaming</td><td>P0</td></tr>
+            <tr><td>3</td><td>SSE Message Format</td><td>P0</td></tr>
+            <tr><td>4</td><td>EventSource API</td><td>P0</td></tr>
+            <tr><td>5</td><td>Node.js SSE Server</td><td>P0</td></tr>
+            <tr><td>6</td><td>React Native SSE Client</td><td>P0</td></tr>
+            <tr><td>7</td><td>Custom Event Types</td><td>P0</td></tr>
+            <tr><td>8</td><td>Heartbeats</td><td>P0</td></tr>
+            <tr><td>9</td><td>Automatic Reconnection</td><td>P0</td></tr>
+            <tr><td>10</td><td>Last-Event-ID</td><td>P0</td></tr>
+            <tr><td>11</td><td>Event Replay</td><td>P0</td></tr>
+            <tr><td>12</td><td>Authentication and Security</td><td>P0</td></tr>
+            <tr><td>13</td><td>Redis Pub/Sub Integration</td><td>P1</td></tr>
+            <tr><td>14</td><td>Kafka Integration</td><td>P1</td></tr>
+            <tr><td>15</td><td>Nginx and Load Balancers</td><td>P0</td></tr>
+            <tr><td>16</td><td>Horizontal Scaling</td><td>P0</td></tr>
+            <tr><td>17</td><td>Performance and Backpressure</td><td>P0</td></tr>
+            <tr><td>18</td><td>Monitoring and Debugging</td><td>P0</td></tr>
+            <tr><td>19</td><td>SSE vs WebSocket Architecture</td><td>P0</td></tr>
+            <tr><td>20</td><td>Production SSE Simulation</td><td>P0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Key takeaway: SSE is an efficient way to stream one-way, real-time updates from server to client using standard HTTP. It is especially useful for AI-generated text streaming, live notifications, progress updates, and dashboards.</p>
+
+      <p>For Moviu, SSE could power real-time Discover updates or AI response streaming while the app is active. For notifications when the app is closed, mobile push notifications are generally the better choice.</p>
+
+      <p>Next recommended topic: 280. WebSockets — Full-Duplex Communication, Socket.IO, Scaling with Redis, Authentication, Reconnection, and Production Architecture. </p>
+    </article>
   </main>
+  <script>
+    (() => {
+      const stream = document.querySelector('#sse-stream');
+      const [connect, send, reset] = stream.querySelectorAll('button');
+      const status = stream.querySelector('[role="status"]');
+      const hint = stream.querySelector('h3 + p');
+      const events = stream.querySelector('ol');
+
+      connect.onclick = () => {
+        status.textContent = 'Connected';
+        connect.disabled = true;
+        send.disabled = false;
+        hint.hidden = true;
+      };
+      send.onclick = () => {
+        const item = document.createElement('li');
+        item.textContent = 'Received event ' + (events.children.length + 1);
+        events.append(item);
+      };
+      reset.onclick = () => {
+        status.textContent = 'Disconnected';
+        connect.disabled = false;
+        send.disabled = true;
+        hint.hidden = false;
+        events.replaceChildren();
+      };
+
+      const decision = document.querySelector('#sse-decision');
+      const [requirement, scenario] = decision.querySelectorAll('select');
+      const recommend = () => {
+        decision.querySelector('[role="status"]').textContent =
+          requirement.value === '1' || scenario.value === '1'
+            ? 'Consider WebSocket for frequent bidirectional communication.'
+            : 'SSE is a strong candidate for server-to-client event delivery. Compare it with polling and WebSocket based on traffic and infrastructure.';
+      };
+      decision.onchange = recommend;
+      recommend();
+
+      const quiz = document.querySelector('#sse-quiz');
+      quiz.onsubmit = event => {
+        event.preventDefault();
+        const answers = new FormData(quiz);
+        const correct = ['0', '1', '2', '0', '1'];
+        const score = correct.filter((answer, index) => answers.get('q' + (index + 1)) === answer).length * 2;
+        quiz.querySelector('output').value = score + '/10';
+      };
+
+      const checklist = document.querySelector('#sse-checklist');
+      const progress = checklist.querySelector('output');
+      checklist.onchange = () => {
+        progress.value = checklist.querySelectorAll('input:checked').length + '/20';
+      };
+      checklist.onreset = () => { progress.value = '0/20'; };
+    })();
+  </script>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
 </body>
