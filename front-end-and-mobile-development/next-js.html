@@ -3,19 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Next.js | Engineering-App</title>
+  <title>Next.js Production Readiness Checklist | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>Next.js</h1>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide">
+    <h1>Next.js Production Readiness Checklist</h1>
+    <p>A practical checklist for deploying a Next.js application to production, covering performance, security, SEO, testing, infrastructure, and maintenance. It assumes the modern App Router with TypeScript; most items also apply to the Pages Router.</p>
+    <h2>1. Build and Code Quality</h2>
+    <ul><li>Production build passes with <code>next build</code>.</li><li>Production server is tested with <code>next start</code>.</li><li>TypeScript checks pass with <code>tsc --noEmit</code>.</li><li>ESLint checks pass.</li><li>Remove debug logs and unused code.</li><li>Commit the dependency lockfile.</li><li>Use a supported Node.js LTS version.</li><li>Pin and audit dependencies.</li></ul>
+    <h2>2. Performance Optimization</h2>
+    <ul><li>Use <code>next/image</code> for image optimization.</li><li>Use <code>next/font</code> for font optimization.</li><li>Prefer Server Components where appropriate.</li><li>Minimize unnecessary <code>use client</code> directives.</li><li>Lazy-load heavy components.</li><li>Analyze JavaScript bundle size.</li><li>Avoid unnecessary API requests and waterfalls.</li><li>Configure caching and revalidation explicitly.</li><li>Optimize third-party scripts with <code>next/script</code>.</li><li>Test Core Web Vitals.</li></ul>
+    <h2>3. Security</h2>
+    <ul><li>Keep Next.js and React security patches up to date.</li><li>Keep secrets in server-side environment variables.</li><li>Verify that <code>NEXT_PUBLIC_</code> variables contain no secrets.</li><li>Validate and sanitize user inputs.</li><li>Implement server-side authentication and authorization.</li><li>Protect Server Actions and Route Handlers.</li><li>Configure security headers and CSP.</li><li>Use Secure, HttpOnly, and appropriate SameSite cookies.</li><li>Implement rate limiting on sensitive endpoints.</li><li>Configure CSRF protection where applicable.</li><li>Prevent sensitive information from leaking in error responses.</li><li>Enforce HTTPS.</li></ul>
+    <h2>4. SEO and Accessibility</h2>
+    <ul><li>Configure page titles and descriptions.</li><li>Configure Open Graph and social metadata.</li><li>Generate <code>sitemap.xml</code>.</li><li>Configure <code>robots.txt</code>.</li><li>Add canonical URLs.</li><li>Add favicon and application icons.</li><li>Add structured data where relevant.</li><li>Use semantic HTML and accessible forms.</li><li>Verify keyboard navigation and color contrast.</li><li>Test mobile responsiveness.</li></ul>
+    <h2>5. Data and API</h2>
+    <ul><li>Validate API request and response schemas.</li><li>Implement consistent API error handling.</li><li>Configure database connection pooling.</li><li>Add indexes for frequently queried fields.</li><li>Prevent N+1 database queries.</li><li>Configure request timeouts and appropriate retries.</li><li>Test database migrations.</li><li>Configure automated database backups.</li><li>Prevent private data from entering shared caches.</li></ul>
+    <h2>6. User Experience</h2>
+    <ul><li>Add <code>loading.tsx</code> where appropriate.</li><li>Add <code>error.tsx</code> and <code>global-error.tsx</code>.</li><li>Add custom <code>not-found.tsx</code>.</li><li>Handle empty states.</li><li>Handle slow and failed network requests.</li><li>Prevent duplicate form submissions.</li><li>Test authentication and session expiry.</li><li>Check for hydration errors.</li></ul>
+    <h2>7. Testing</h2>
+    <ul><li>Unit tests pass.</li><li>Integration tests pass.</li><li>End-to-end tests pass.</li><li>Test critical user journeys.</li><li>Test Chrome, Firefox, and Safari.</li><li>Test mobile and tablet layouts.</li><li>Run accessibility checks.</li><li>Run load tests for critical endpoints.</li></ul>
+    <h2>8. Deployment and Infrastructure</h2>
+    <ul><li>Configure production environment variables.</li><li>Separate development, staging, and production.</li><li>Configure a CI/CD pipeline.</li><li>Configure domain, DNS, and SSL.</li><li>Configure CDN and static asset caching.</li><li>Configure health checks.</li><li>Verify runtime compatibility for Node.js or Edge.</li><li>Configure scaling and resource limits.</li><li>Prepare a deployment rollback strategy.</li><li>Verify multi-instance cache consistency when self-hosting.</li></ul>
+    <h2>9. Monitoring and Maintenance</h2>
+    <ul><li>Configure error tracking.</li><li>Configure structured application logs.</li><li>Configure uptime monitoring.</li><li>Monitor API latency and error rates.</li><li>Monitor CPU, memory, and database usage.</li><li>Configure production alerts.</li><li>Track real-user performance.</li><li>Verify backup restoration.</li><li>Schedule dependency and security updates.</li></ul>
+    <h2>10. Final Launch Checks</h2>
+    <ul><li>Verify production URLs and redirects.</li><li>Remove test accounts and mock data.</li><li>Test production authentication.</li><li>Test payments and webhooks when applicable.</li><li>Verify analytics and consent settings.</li><li>Check privacy policy and terms where required.</li><li>Run production smoke tests.</li><li>Confirm the rollback procedure works.</li></ul>
+    <h2>Recommended Production Configuration</h2>
+    <h3>Environment Variables</h3>
+    <pre><code># Server-side only
+DATABASE_URL=
+AUTH_SECRET=
+API_SECRET_KEY=
+
+# Publicly accessible in the browser
+NEXT_PUBLIC_APP_URL=https://example.com</code></pre>
+    <p>Never expose sensitive credentials through <code>NEXT_PUBLIC_</code> variables or commit production secrets to Git.</p>
+    <h3>Next.js Configuration</h3>
+    <pre><code>// next.config.ts
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  reactStrictMode: true,
+  async headers() {
+    return [{
+      source: "/:path*",
+      headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" }
+      ]
+    }];
+  }
+};
+export default nextConfig;</code></pre>
+    <p>This is a baseline, not complete security hardening. Configure CSP and HSTS separately and adjust permissions for the application.</p>
+    <h3>Pre-Deployment Commands</h3>
+    <pre><code>npm ci
+npm audit
+npx eslint .
+npx tsc --noEmit
+npm run build
+npm run start</code></pre>
+    <p>Run the automated test suite before building and deploying.</p>
+    <h2>Production Performance Targets</h2>
+    <table><thead><tr><th>Metric</th><th>Suggested target</th></tr></thead><tbody><tr><td>LCP</td><td>≤ 2.5s</td></tr><tr><td>INP</td><td>≤ 200ms</td></tr><tr><td>CLS</td><td>≤ 0.1</td></tr><tr><td>Lighthouse performance</td><td>90+</td></tr><tr><td>Lighthouse accessibility</td><td>95+</td></tr><tr><td>Lighthouse SEO</td><td>95+</td></tr><tr><td>Time to First Byte</td><td>≤ 800ms</td></tr><tr><td>Application uptime</td><td>99.9%+</td></tr><tr><td>Server error rate</td><td>Below 0.1%</td></tr></tbody></table>
+    <p>Core Web Vitals targets apply at the 75th percentile of real-user visits.</p>
+    <h2>Recommended Production Tools</h2>
+    <table><thead><tr><th>Purpose</th><th>Tools</th></tr></thead><tbody><tr><td>Hosting</td><td>Vercel, AWS, Docker</td></tr><tr><td>Error tracking</td><td>Sentry</td></tr><tr><td>Analytics</td><td>PostHog, GA4</td></tr><tr><td>Performance</td><td>Lighthouse, PageSpeed Insights</td></tr><tr><td>Unit testing</td><td>Vitest, Jest</td></tr><tr><td>E2E testing</td><td>Playwright</td></tr><tr><td>Load testing</td><td>k6</td></tr><tr><td>Database</td><td>PostgreSQL</td></tr><tr><td>Caching</td><td>Redis</td></tr><tr><td>CI/CD</td><td>GitHub Actions</td></tr><tr><td>Validation</td><td>Zod</td></tr><tr><td>Authentication</td><td>Auth.js, Clerk</td></tr><tr><td>Logging</td><td>Pino</td></tr><tr><td>Security testing</td><td>OWASP ZAP</td></tr></tbody></table>
+    <h2>Common Production Mistakes</h2>
+    <ul><li>Relying exclusively on client-side authorization.</li><li>Assuming Server Actions are inherently protected.</li><li>Using <code>use client</code> unnecessarily across the application.</li><li>Accidentally caching user-specific data.</li><li>Exposing secrets through public environment variables.</li><li>Ignoring database connection limits in serverless deployments.</li><li>Testing only in development mode.</li><li>Deploying without error monitoring or a rollback plan.</li></ul>
+    <p><strong>Official reference:</strong> <a href="https://nextjs.org/docs/app/guides/production-checklist">Next.js Production Checklist</a></p>
+    <p>The checklist is hosting-provider agnostic. Docker, VPS, Kubernetes, and Vercel deployments have additional platform-specific requirements.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

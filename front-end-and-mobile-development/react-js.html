@@ -3,19 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>React.js | Engineering-App</title>
+  <title>React.js Production Readiness Checklist | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>React.js</h1>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide">
+    <h1>React.js Production Readiness Checklist</h1>
+    <p>A comprehensive guide for React with Vite, TypeScript, REST APIs, and enterprise applications.</p>
+    <h2>1. Code Quality and Architecture</h2>
+    <ul><li>Remove unused imports, variables, and dependencies.</li><li>Remove unnecessary console logs and debugger statements.</li><li>Configure ESLint and Prettier.</li><li>Enable TypeScript strict mode when using TypeScript.</li><li>Organize components, hooks, services, and utilities.</li><li>Extract reusable components and custom hooks.</li><li>Avoid unnecessary prop drilling.</li><li>Use consistent naming conventions.</li><li>Resolve React warnings and lint errors.</li></ul>
+    <h2>2. Performance Optimization</h2>
+    <ul><li>Implement lazy loading and code splitting.</li><li>Optimize unnecessary component re-renders.</li><li>Use <code>React.memo</code>, <code>useMemo</code>, and <code>useCallback</code> where beneficial.</li><li>Analyze production bundle size.</li><li>Remove unnecessary third-party libraries.</li><li>Compress images and use WebP or AVIF.</li><li>Lazy-load below-the-fold images.</li><li>Debounce search inputs.</li><li>Virtualize large lists and tables.</li><li>Configure caching for static assets.</li><li>Avoid unnecessary API calls.</li></ul>
+    <h2>3. Security</h2>
+    <ul><li>Never expose secrets in frontend environment variables.</li><li>Enforce HTTPS.</li><li>Validate and sanitize untrusted input.</li><li>Prevent cross-site scripting (XSS).</li><li>Avoid unsafe <code>dangerouslySetInnerHTML</code> usage.</li><li>Implement secure authentication and session management.</li><li>Enforce authorization on the backend.</li><li>Configure CORS on the backend.</li><li>Configure Content Security Policy (CSP).</li><li>Implement CSRF protection where applicable.</li><li>Audit dependencies for vulnerabilities.</li><li>Avoid storing sensitive information in <code>localStorage</code>.</li><li>Configure appropriate security headers.</li></ul>
+    <h2>4. API Integration</h2>
+    <ul><li>Centralize API configuration.</li><li>Configure the production API base URL.</li><li>Handle loading, success, empty, and error states.</li><li>Configure request timeouts.</li><li>Handle 401, 403, 404, 429, and 500 responses.</li><li>Implement safe retry mechanisms.</li><li>Cancel obsolete API requests.</li><li>Prevent duplicate form submissions.</li><li>Handle expired sessions.</li><li>Validate API response structures.</li></ul>
+    <h2>5. Error Handling</h2>
+    <ul><li>Implement React Error Boundaries.</li><li>Create user-friendly fallback screens.</li><li>Handle asynchronous errors.</li><li>Configure global error monitoring.</li><li>Create custom 404 pages.</li><li>Handle offline and network failures.</li><li>Avoid exposing sensitive error details.</li></ul>
+    <h2>6. UI/UX and Accessibility</h2>
+    <ul><li>Test mobile, tablet, and desktop layouts.</li><li>Verify cross-browser compatibility.</li><li>Add loading indicators and skeleton screens.</li><li>Display meaningful validation messages.</li><li>Use semantic HTML.</li><li>Provide accessible labels and image alt text.</li><li>Ensure keyboard navigation works.</li><li>Manage focus in dialogs and route transitions.</li><li>Check color contrast.</li><li>Test screen reader compatibility.</li></ul>
+    <h2>7. Routing and SEO</h2>
+    <ul><li>Configure production routes.</li><li>Configure SPA fallback for client-side routing.</li><li>Test direct URL access and page refresh.</li><li>Implement protected routes for user experience.</li><li>Handle invalid routes.</li><li>Configure page titles and meta descriptions.</li><li>Add favicon and social sharing metadata.</li><li>Configure <code>robots.txt</code> and sitemap when applicable.</li><li>Use SSR or prerendering if SEO requires it.</li></ul>
+    <h2>8. Testing</h2>
+    <ul><li>Write unit tests for business logic.</li><li>Write component tests.</li><li>Write API integration tests.</li><li>Implement end-to-end tests.</li><li>Test login and logout flows.</li><li>Test user roles and permissions.</li><li>Test edge cases and error scenarios.</li><li>Test the actual production build.</li><li>Run regression tests.</li></ul>
+    <h2>9. Build and Environment Configuration</h2>
+    <ul><li>Separate development, staging, and production environments.</li><li>Validate required environment variables.</li><li>Commit the dependency lockfile.</li><li>Use a supported Node.js version.</li><li>Generate an optimized production build.</li><li>Configure source map handling securely.</li><li>Verify asset paths and the base URL.</li><li>Ensure the production build completes successfully.</li></ul>
+    <h2>10. CI/CD and Deployment</h2>
+    <ul><li>Automate linting, type checking, and testing.</li><li>Automate production builds.</li><li>Configure staging deployment.</li><li>Configure production hosting and domain.</li><li>Install an SSL certificate.</li><li>Enable Brotli or Gzip compression.</li><li>Configure CDN and cache headers.</li><li>Implement a deployment rollback strategy.</li><li>Run post-deployment smoke tests.</li></ul>
+    <h2>11. Monitoring and Maintenance</h2>
+    <ul><li>Configure error tracking such as Sentry.</li><li>Monitor Core Web Vitals.</li><li>Configure uptime monitoring.</li><li>Monitor API failures.</li><li>Configure privacy-compliant analytics.</li><li>Set up production alerts.</li><li>Schedule dependency updates.</li><li>Document deployment and recovery procedures.</li></ul>
+    <h2>12. Recommended Production Performance Targets</h2>
+    <table><thead><tr><th>Metric</th><th>Recommended target</th></tr></thead><tbody><tr><td>Largest Contentful Paint (LCP)</td><td>≤ 2.5 seconds</td></tr><tr><td>Interaction to Next Paint (INP)</td><td>≤ 200 ms</td></tr><tr><td>Cumulative Layout Shift (CLS)</td><td>≤ 0.1</td></tr><tr><td>Lighthouse performance score</td><td>≥ 90</td></tr><tr><td>Lighthouse accessibility score</td><td>≥ 95</td></tr><tr><td>Critical security vulnerabilities</td><td>0</td></tr><tr><td>Unhandled application errors</td><td>0</td></tr><tr><td>Critical test failures</td><td>0</td></tr></tbody></table>
+    <p>Core Web Vitals should meet these thresholds at the 75th percentile of real user visits. Lighthouse scores are suggested project targets.</p>
+    <h2>13. Recommended Tools</h2>
+    <table><thead><tr><th>Purpose</th><th>Tools</th></tr></thead><tbody><tr><td>Build tool</td><td>Vite</td></tr><tr><td>Type safety</td><td>TypeScript</td></tr><tr><td>Code quality</td><td>ESLint, Prettier</td></tr><tr><td>State management</td><td>Redux Toolkit, Zustand</td></tr><tr><td>Server state</td><td>TanStack Query</td></tr><tr><td>Routing</td><td>React Router</td></tr><tr><td>Form management</td><td>React Hook Form</td></tr><tr><td>Schema validation</td><td>Zod</td></tr><tr><td>Unit testing</td><td>Vitest</td></tr><tr><td>Component testing</td><td>React Testing Library</td></tr><tr><td>E2E testing</td><td>Playwright, Cypress</td></tr><tr><td>Error monitoring</td><td>Sentry</td></tr><tr><td>Performance</td><td>Lighthouse, React Profiler</td></tr><tr><td>Bundle analysis</td><td>Rollup Visualizer</td></tr><tr><td>CI/CD</td><td>GitHub Actions, Jenkins</td></tr><tr><td>Hosting</td><td>AWS, Vercel, Nginx, Netlify</td></tr></tbody></table>
+    <h2>14. Pre-Deployment Commands</h2>
+    <pre><code># Install dependencies from lockfile
+npm ci
+
+# Check code quality
+npm run lint
+
+# Check TypeScript
+npx tsc --noEmit
+
+# Run tests
+npx vitest run
+
+# Check dependency vulnerabilities
+npm audit
+
+# Generate production build
+npm run build
+
+# Test production build locally
+npm run preview</code></pre>
+    <h2>15. Production Deployment Workflow</h2>
+    <ol><li>Developer pushes code.</li><li>ESLint and TypeScript checks run.</li><li>Unit and integration tests run.</li><li>Security vulnerability scan runs.</li><li>Optimized production build is generated.</li><li>Staging deployment occurs.</li><li>E2E and smoke testing run.</li><li>Production deployment occurs.</li><li>Monitoring and error tracking continue.</li></ol>
+    <p><strong>Important:</strong> Never deploy a React application using its development server. Generate the production build and serve it through production-grade hosting.</p>
+    <p>This checklist assumes a client-side React application using Vite and npm. Next.js, server-side rendering, micro-frontends, and regulated enterprise applications may require additional checks. This is a general readiness guide, not an audit of the actual codebase.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>

@@ -3,19 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>React Native (Bare CLI) | Engineering-App</title>
+  <title>React Native Production Readiness Checklist | Engineering-App</title>
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
 </head>
 <body>
-  <header>
-    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
-    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
-  </header>
-  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
-  <div class="back hide" id="backdrop"></div>
-  <main class="main">
-    <h1>React Native (Bare CLI)</h1>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide">
+    <p>ENGINEERING / RELEASE CHECKLIST</p>
+    <h1>React Native (Bare CLI) Production Readiness Checklist</h1>
+    <p>A comprehensive checklist for preparing a React Native Bare CLI application for production on Android and iOS, covering architecture, security, performance, testing, deployment, and maintenance.</p>
+    <h2>1. Project Setup and Configuration</h2>
+    <ul><li>Use a stable, supported React Native version.</li><li>Configure TypeScript with strict mode.</li><li>Configure ESLint and Prettier.</li><li>Use a consistent package manager and lockfile.</li><li>Configure development, staging, and production environments.</li><li>Configure Android product flavors and iOS schemes.</li><li>Remove unused dependencies and assets.</li><li>Verify native dependency compatibility.</li><li>Validate New Architecture and Hermes compatibility.</li></ul>
+    <h2>2. Application Architecture</h2>
+    <ul><li>Implement a scalable folder structure.</li><li>Separate UI, business logic, and data layers.</li><li>Create reusable components and hooks.</li><li>Implement centralized state management where needed.</li><li>Configure a centralized API client.</li><li>Implement global error handling and error boundaries.</li><li>Avoid circular dependencies.</li><li>Define consistent naming conventions.</li></ul>
+    <h2>3. Environment and API Configuration</h2>
+    <ul><li>Configure environment-specific API URLs.</li><li>Ensure production builds use production endpoints.</li><li>Implement request timeouts and cancellation.</li><li>Implement bounded retries with exponential backoff where safe.</li><li>Handle token expiration and refresh.</li><li>Handle API errors consistently.</li><li>Implement pagination where necessary.</li><li>Handle offline and poor network conditions.</li><li>Validate API response data.</li></ul>
+    <h2>4. Security</h2>
+    <ul><li>Enforce HTTPS for production traffic.</li><li>Store sensitive tokens using Keychain or Android Keystore-backed storage.</li><li>Never store secrets in AsyncStorage.</li><li>Never bundle private API keys or server credentials.</li><li>Enforce authorization on the backend.</li><li>Remove sensitive information from logs.</li><li>Validate user input on client and server.</li><li>Secure deep links and exported Android components.</li><li>Audit JavaScript and native dependencies.</li><li>Review against OWASP MASVS.</li><li>Configure Android backup and data extraction rules.</li><li>Review WebView security settings.</li><li>Implement session expiration and logout cleanup.</li></ul>
+    <h2>5. Authentication and Authorization</h2>
+    <ul><li>Implement secure login and logout flows.</li><li>Handle expired and revoked sessions.</li><li>Prevent concurrent token refresh requests.</li><li>Implement protected navigation routes.</li><li>Handle biometric authentication securely when applicable.</li><li>Test account switching.</li><li>Clear sensitive cached data on logout.</li><li>Support account deletion where required.</li></ul>
+    <h2>6. Navigation and Deep Linking</h2>
+    <ul><li>Configure the navigation structure.</li><li>Validate Android App Links and iOS Universal Links.</li><li>Handle cold-start and background deep links.</li><li>Validate incoming URL parameters.</li><li>Test the Android hardware back button.</li><li>Prevent unauthorized navigation.</li><li>Handle invalid routes gracefully.</li><li>Test notification-driven navigation.</li></ul>
+    <h2>7. UI/UX and Accessibility</h2>
+    <ul><li>Support different screen sizes and densities.</li><li>Handle safe areas and edge-to-edge layouts.</li><li>Handle keyboard appearance and dismissal.</li><li>Implement loading, empty, error, and success states.</li><li>Prevent duplicate submissions.</li><li>Support accessible labels and roles.</li><li>Test TalkBack and VoiceOver.</li><li>Support dynamic font scaling.</li><li>Ensure sufficient color contrast and touch target sizes.</li><li>Test dark mode when supported.</li><li>Handle orientation changes when applicable.</li><li>Review localization and RTL support when applicable.</li></ul>
+    <h2>8. Performance</h2>
+    <ul><li>Profile actual release builds on physical devices.</li><li>Verify Hermes configuration.</li><li>Optimize FlatList and SectionList rendering.</li><li>Avoid unnecessary component re-renders.</li><li>Optimize image dimensions and caching.</li><li>Avoid blocking the JavaScript thread.</li><li>Clean up subscriptions, timers, and listeners.</li><li>Check memory leaks and excessive memory usage.</li><li>Measure cold and warm startup times.</li><li>Monitor UI responsiveness and dropped frames.</li><li>Review JavaScript bundle and native binary sizes.</li><li>Measure battery and network consumption.</li></ul>
+    <h2>9. Storage and Offline Support</h2>
+    <ul><li>Choose appropriate persistent storage.</li><li>Implement cache expiration and invalidation.</li><li>Handle corrupted or unavailable storage.</li><li>Implement database migrations when applicable.</li><li>Define offline synchronization and conflict handling.</li><li>Handle low-storage conditions.</li><li>Avoid caching sensitive data unnecessarily.</li><li>Test upgrades without losing user data.</li></ul>
+    <h2>10. Permissions and Device Features</h2>
+    <ul><li>Request only necessary permissions.</li><li>Provide clear permission explanations.</li><li>Handle denied and permanently denied permissions.</li><li>Configure AndroidManifest.xml permissions.</li><li>Configure iOS Info.plist usage descriptions.</li><li>Test camera, location, and microphone when applicable.</li><li>Handle unavailable device capabilities.</li><li>Test permission changes from system settings.</li></ul>
+    <h2>11. Push Notifications</h2>
+    <ul><li>Configure FCM and APNs production credentials.</li><li>Handle foreground, background, and terminated states.</li><li>Handle notification permission requests.</li><li>Handle device token refresh.</li><li>Remove user-token associations on logout.</li><li>Configure Android notification channels.</li><li>Test notification taps and deep links.</li><li>Avoid sensitive information in notification payloads.</li></ul>
+    <h2>12. Testing and Quality Assurance</h2>
+    <ul><li>Write unit tests for critical business logic.</li><li>Write component and integration tests.</li><li>Implement end-to-end tests for critical journeys.</li><li>Test production-signed release builds.</li><li>Test physical Android and iOS devices.</li><li>Test minimum and latest supported OS versions.</li><li>Test low-end devices.</li><li>Test slow, unstable, and unavailable networks.</li><li>Test app backgrounding and process termination.</li><li>Test fresh installation and application upgrades.</li><li>Run regression and accessibility testing.</li><li>Resolve all release-blocking defects.</li></ul>
+    <h2>13. Android Production Configuration</h2>
+    <ul><li>Finalize applicationId and namespace.</li><li>Configure versionCode and versionName.</li><li>Meet current Google Play target API requirements.</li><li>Configure release signing and secure keystore storage.</li><li>Enable Play App Signing where applicable.</li><li>Configure R8 and resource shrinking where appropriate.</li><li>Validate R8 keep rules.</li><li>Generate a signed Android App Bundle (AAB).</li><li>Verify 16 KB memory page size compatibility.</li><li>Verify supported CPU architectures.</li><li>Review exported components and manifest permissions.</li><li>Upload obfuscation mappings and native debug symbols.</li><li>Test installation through Play internal testing.</li></ul>
+    <h2>14. iOS Production Configuration</h2>
+    <ul><li>Finalize the bundle identifier.</li><li>Configure marketing version and build number.</li><li>Configure distribution signing and provisioning.</li><li>Configure required capabilities and entitlements.</li><li>Verify the production APNs environment.</li><li>Review privacy manifests and required-reason APIs.</li><li>Verify App Transport Security configuration.</li><li>Use a currently accepted Xcode and iOS SDK version.</li><li>Archive using Release configuration.</li><li>Upload dSYM files and JavaScript source maps.</li><li>Validate the archive in Xcode.</li><li>Test through TestFlight.</li></ul>
+    <h2>15. Monitoring and Analytics</h2>
+    <ul><li>Configure production crash reporting.</li><li>Capture JavaScript and native crashes.</li><li>Upload matching source maps and debug symbols.</li><li>Configure non-fatal error reporting.</li><li>Implement privacy-conscious analytics.</li><li>Monitor startup and API performance.</li><li>Configure crash and ANR alerts.</li><li>Remove or sanitize personally identifiable information.</li><li>Verify monitoring in production release builds.</li></ul>
+    <h2>16. CI/CD and Build Automation</h2>
+    <ul><li>Automate linting and TypeScript checks.</li><li>Automate unit and integration tests.</li><li>Use reproducible dependency installation.</li><li>Pin build toolchain versions.</li><li>Store signing credentials in secure CI secrets.</li><li>Automate Android and iOS release builds.</li><li>Implement versioning and release tagging.</li><li>Archive release artifacts and debug symbols.</li><li>Require approval for production deployment.</li><li>Document emergency release procedures.</li></ul>
+    <h2>17. Privacy and Compliance</h2>
+    <ul><li>Publish an accurate privacy policy.</li><li>Complete Google Play Data Safety declarations.</li><li>Complete Apple App Privacy disclosures.</li><li>Review third-party SDK data collection.</li><li>Implement consent management where required.</li><li>Implement App Tracking Transparency when applicable.</li><li>Provide account and data deletion mechanisms where required.</li><li>Review applicable GDPR, DPDP, and other privacy obligations.</li><li>Review open-source dependency licenses.</li><li>Define data retention policies.</li></ul>
+    <h2>18. App Store and Play Store Submission</h2>
+    <ul><li>Finalize app name, icon, and branding.</li><li>Prepare screenshots and store descriptions.</li><li>Configure age and content ratings.</li><li>Provide support and privacy policy URLs.</li><li>Provide review credentials when required.</li><li>Complete applicable encryption and export declarations.</li><li>Configure pricing and distribution regions.</li><li>Review current platform submission policies.</li><li>Resolve pre-launch report issues.</li><li>Prepare release notes.</li><li>Configure staged or phased rollout.</li></ul>
+    <h2>19. Release and Rollback Strategy</h2>
+    <ul><li>Obtain QA and stakeholder approval.</li><li>Verify production backend readiness.</li><li>Verify backward-compatible API changes.</li><li>Configure feature flags and kill switches where appropriate.</li><li>Define rollout monitoring thresholds.</li><li>Prepare emergency hotfix procedures.</li><li>Document recovery strategy for failed releases.</li><li>Verify compatibility with older installed app versions.</li><li>Validate OTA update compatibility and store policy compliance when used.</li></ul>
+    <h2>20. Post-Production Maintenance</h2>
+    <ul><li>Monitor crash-free users and sessions.</li><li>Monitor Android ANRs and iOS hangs.</li><li>Monitor API error rates and latency.</li><li>Review user feedback and store reviews.</li><li>Track security vulnerabilities.</li><li>Schedule dependency and React Native upgrades.</li><li>Monitor OS and store policy changes.</li><li>Maintain technical and operational documentation.</li><li>Assign incident response ownership.</li></ul>
+    <h2>Essential Validation Commands</h2>
+    <h3>JavaScript and TypeScript</h3>
+    <pre><code>npx react-native doctor
+npx tsc --noEmit
+npm run lint
+npm test
+npm audit</code></pre>
+    <h3>Android Release Build</h3>
+    <pre><code>cd android
+./gradlew clean
+./gradlew lintRelease
+./gradlew assembleRelease
+./gradlew bundleRelease</code></pre>
+    <p>Default release artifacts are under <code>android/app/build/outputs/</code>, including <code>apk/release/app-release.apk</code> and <code>bundle/release/app-release.aab</code>.</p>
+    <h3>iOS Release Build</h3>
+    <pre><code>cd ios
+bundle exec pod install</code></pre>
+    <p>Open the <code>.xcworkspace</code> in Xcode, select the production scheme, configure distribution signing, and use Product → Archive → Distribute App.</p>
+    <h2>Recommended Production Quality Targets</h2>
+    <table><thead><tr><th>Metric</th><th>Suggested target</th></tr></thead><tbody><tr><td>Crash-free users</td><td>≥ 99.9%</td></tr><tr><td>User-perceived ANR rate</td><td>&lt; 0.1%</td></tr><tr><td>Cold startup time</td><td>≤ 2 seconds on reference devices</td></tr><tr><td>UI frame rate</td><td>60 FPS on 60 Hz devices</td></tr><tr><td>Critical security vulnerabilities</td><td>0</td></tr><tr><td>Release-blocking defects</td><td>0</td></tr><tr><td>Critical user journey tests</td><td>100% passing</td></tr><tr><td>TypeScript errors</td><td>0</td></tr><tr><td>ESLint errors</td><td>0</td></tr><tr><td>Critical business logic coverage</td><td>≥ 80%</td></tr></tbody></table>
+    <p>These are suggested engineering targets, not universal platform requirements.</p>
+    <h2>Final GO / NO-GO Release Gates</h2>
+    <ul><li>Production environment verified.</li><li>Android and iOS release builds validated.</li><li>Authentication and critical business flows tested.</li><li>Security and privacy reviews completed.</li><li>No unresolved critical defects.</li><li>Crash reporting and monitoring operational.</li><li>Store compliance verified.</li><li>Backend compatibility confirmed.</li><li>Recovery and hotfix strategy documented.</li><li>QA and release approval received.</li></ul>
+    <p><strong>Release rule:</strong> Do not deploy to production while any applicable release-blocking gate remains incomplete.</p>
+    <h2>Official References</h2>
+    <ul><li><a href="https://reactnative.dev/docs/getting-started">React Native documentation</a></li><li><a href="https://reactnative.dev/docs/performance">React Native performance</a></li><li><a href="https://reactnative.dev/docs/security">React Native security</a></li><li><a href="https://reactnative.dev/docs/signed-apk-android">Android publishing guide</a></li><li><a href="https://reactnative.dev/docs/publishing-to-app-store">iOS publishing guide</a></li><li><a href="https://support.google.com/googleplay/android-developer/">Google Play Console Help</a></li><li><a href="https://developer.apple.com/app-store/review/guidelines/">Apple App Store Review Guidelines</a></li><li><a href="https://mas.owasp.org/">OWASP Mobile Application Security</a></li></ul>
+    <p>This checklist assumes a Bare CLI application targeting Android and iOS. Feature-specific items such as biometrics, push notifications, offline synchronization, and OTA updates are conditional. Verify exact SDK requirements, build commands, and store policies against the project’s React Native version and current platform requirements before release.</p>
   </main>
   <script src="../includes/navigation.generated.js"></script>
   <script src="../js/navigation.js"></script>
