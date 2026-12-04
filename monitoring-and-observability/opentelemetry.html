@@ -35,9 +35,9 @@
 
       <h2>1. OpenTelemetry Architecture</h2>
 
-      <p>React Native App → Node.js API → Movie and Recommendation Services → MongoDB Atlas / Redis. Instrumented services send telemetry to the OpenTelemetry Collector, which forwards traces to Jaeger or X-Ray, metrics to Prometheus or CloudWatch, and logs to CloudWatch or OpenSearch for dashboards.</p>
-
-      <p>Important: OpenTelemetry collects and transports observability data. It is not itself a complete long-term monitoring database or dashboard.</p>
+      <img src="../img/moviu-opentelemetry-architecture.png" width="1672" height="941"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="In Moviu, the React Native app calls the Node.js API, which routes requests to the Movie and Recommendation services backed by MongoDB Atlas and Redis. The OpenTelemetry Collector receives, processes, and exports telemetry from instrumented services. Traces go to Jaeger or AWS X-Ray, metrics to Prometheus or CloudWatch, and logs to CloudWatch Logs or OpenSearch. Storage and dashboards live in the backends.">
 
       <h2>2. The Three Pillars of Observability</h2>
 
