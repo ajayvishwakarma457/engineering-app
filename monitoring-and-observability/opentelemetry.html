@@ -41,25 +41,9 @@
 
       <h2>2. The Three Pillars of Observability</h2>
 
-      <p>Logs</p>
-
-      <p>What happened?</p>
-
-      <p>Database timeout at 10:30 AM</p>
-
-      <p>Metrics</p>
-
-      <p>How much?</p>
-
-      <p>API error rate: 2.5%</p>
-
-      <p>Traces</p>
-
-      <p>Where did time go?</p>
-
-      <p>MongoDB query: 850 ms</p>
-
-      <p>These example values are illustrative.</p>
+      <img src="../img/moviu-opentelemetry-pillars.png" width="1672" height="741"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="The three pillars of observability: Logs explain what happened, with a database timeout example; Metrics show how much, with a 2.5 percent API error rate; and Traces show where time went, with an 850 millisecond MongoDB query. Illustrative values.">
 
       <h2>3. Important OpenTelemetry Components</h2>
 
@@ -97,57 +81,141 @@
 
       <h2>5. How OpenTelemetry Works</h2>
 
-      <p>GET /movies → Start request span → Query movies → Receive results → Record latency and status → Return HTTP 200. Export and forward telemetry through the Collector.</p>
-
-      <p>The SDK can automatically instrument supported libraries, while custom instrumentation records application-specific operations.</p>
+      <img src="../img/moviu-opentelemetry-works.png" width="1752" height="897"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="OpenTelemetry request workflow showing GET /movies, request and child spans, MongoDB query timing, HTTP 200 response, and downstream export through the OTel SDK, OTLP exporter, OpenTelemetry Collector, and trace backend.">
 
       <h2>6. Interactive OpenTelemetry Simulator</h2>
 
-      <p>This example shows the observability signals for a successful request.</p>
+      <section class="otel-lab" aria-label="OpenTelemetry request simulator">
+        <style>
+          .otel-lab {
+            --bg: #0b1220;
+            --panel: #111d30;
+            --border: #314158;
+            --text: #eef3fb;
+            --muted: #b8c4d5;
+            --cyan: #35d5e8;
+            --purple: #b68cff;
+            --red: #ff7878;
+            box-sizing: border-box;
+            max-width: 1100px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: var(--bg);
+            color: var(--text);
+            font: 16px/1.5 system-ui, sans-serif;
+          }
+          .otel-lab *, .otel-lab *::before, .otel-lab *::after { box-sizing: border-box; }
+          .otel-lab h3, .otel-lab h4, .otel-lab p { margin: 0; }
+          .otel-lab h3 { font-size: 1.35rem; }
+          .otel-lab h4 { font-size: 1rem; margin-bottom: 14px; }
+          .otel-lab .intro { color: var(--muted); margin: 6px 0 22px; }
+          .otel-lab .layout { display: grid; grid-template-columns: minmax(230px, 0.85fr) minmax(0, 1.6fr); gap: 18px; }
+          .otel-lab .card { min-width: 0; padding: 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
+          .otel-lab .control { margin-bottom: 24px; }
+          .otel-lab .control:last-child { margin-bottom: 0; }
+          .otel-lab .control-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+          .otel-lab .control output { color: var(--cyan); font-weight: 700; white-space: nowrap; }
+          .otel-lab input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+          .otel-lab .toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+          .otel-lab .toggle input { width: 19px; height: 19px; accent-color: var(--red); }
+          .otel-lab .summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+          .otel-lab .stat { padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #0b1628; }
+          .otel-lab .stat span { display: block; color: var(--muted); font-size: 0.9rem; }
+          .otel-lab .stat strong { display: block; margin-top: 3px; font-size: 1.5rem; }
+          .otel-lab .status-ok { color: #64e2aa; }
+          .otel-lab .status-error { color: var(--red); }
+          .otel-lab .span-list { display: grid; gap: 10px; margin-bottom: 22px; }
+          .otel-lab .span-row { display: grid; grid-template-columns: 145px minmax(0, 1fr) 65px; align-items: center; gap: 10px; font-size: 0.9rem; }
+          .otel-lab .span-row.child { padding-left: 14px; }
+          .otel-lab .span-name, .otel-lab .span-time { white-space: nowrap; }
+          .otel-lab .span-time { text-align: right; }
+          .otel-lab .track { height: 18px; overflow: hidden; border-radius: 6px; background: #253249; }
+          .otel-lab .bar { height: 100%; min-width: 2px; border-radius: inherit; background: var(--purple); transition: width 180ms ease, margin-left 180ms ease; }
+          .otel-lab .bar.redis { background: var(--cyan); }
+          .otel-lab .bar.mongo { background: #e7ab5e; }
+          .otel-lab .bar.error { background: var(--red); }
+          .otel-lab .telemetry { display: grid; gap: 9px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #0b1628; overflow-wrap: anywhere; }
+          .otel-lab code { color: #d8c5ff; font-size: 0.9em; }
+          .otel-lab .note { margin-top: 18px; color: var(--muted); font-size: 0.85rem; }
+          @media (max-width: 750px) { .otel-lab { padding: 16px; } .otel-lab .layout { grid-template-columns: 1fr; } }
+          @media (max-width: 480px) { .otel-lab .span-row { grid-template-columns: 105px minmax(0, 1fr) 55px; gap: 6px; font-size: 0.76rem; } .otel-lab .span-row.child { padding-left: 6px; } }
+        </style>
 
-      <p>OpenTelemetry Request Lab</p>
+        <h3>OpenTelemetry Request Lab</h3>
+        <p class="intro">Adjust dependency latency or simulate a MongoDB failure to see how the request and telemetry change.</p>
 
-      <p>MongoDB latency</p>
+        <div class="layout">
+          <div class="card">
+            <h4>Request controls</h4>
+            <div class="control">
+              <label class="control-heading" for="otel-mongo"><span>MongoDB latency</span><output id="otel-mongo-value" for="otel-mongo">120 ms</output></label>
+              <input id="otel-mongo" type="range" min="10" max="1000" step="5" value="120">
+            </div>
+            <div class="control">
+              <label class="control-heading" for="otel-redis"><span>Redis latency</span><output id="otel-redis-value" for="otel-redis">25 ms</output></label>
+              <input id="otel-redis" type="range" min="5" max="300" step="5" value="25">
+            </div>
+            <div class="control"><label class="toggle" for="otel-failure"><input id="otel-failure" type="checkbox"><span>MongoDB query failure</span></label></div>
+          </div>
 
-      <p>120 ms</p>
+          <div class="card">
+            <div class="summary" aria-live="polite">
+              <div class="stat"><span>Trace duration</span><strong id="otel-duration">190 ms</strong></div>
+              <div class="stat"><span>Request status</span><strong id="otel-status" class="status-ok">200</strong></div>
+            </div>
+            <h4>Trace spans</h4>
+            <div class="span-list" aria-label="Request trace waterfall">
+              <div class="span-row"><span class="span-name">HTTP GET /movies</span><div class="track"><div id="otel-http-bar" class="bar"></div></div><span id="otel-http-time" class="span-time">190 ms</span></div>
+              <div class="span-row child"><span class="span-name">Redis GET</span><div class="track"><div id="otel-redis-bar" class="bar redis"></div></div><span id="otel-redis-time" class="span-time">25 ms</span></div>
+              <div class="span-row child"><span class="span-name">MongoDB find</span><div class="track"><div id="otel-mongo-bar" class="bar mongo"></div></div><span id="otel-mongo-time" class="span-time">120 ms</span></div>
+            </div>
+            <h4>Telemetry emitted</h4>
+            <div class="telemetry" aria-live="polite"><div>Metric: <code id="otel-metric">http.server.request.duration = 190 ms</code></div><div>Trace: <code id="otel-trace">OK</code></div><div>Log: <code id="otel-log">Movie request completed</code></div></div>
+          </div>
+        </div>
 
-      <p>Redis latency</p>
+        <p class="note">Educational model: Redis and MongoDB run sequentially with 45 ms of fixed API overhead. Real instrumentation, metric names, and span status conventions can differ.</p>
 
-      <p>25 ms</p>
-
-      <p>MongoDB query failure: Off</p>
-
-      <p>Trace duration</p>
-
-      <p><strong>190 ms</strong></p>
-
-      <p>Request status</p>
-
-      <p><strong>200</strong></p>
-
-      <p>Trace spans</p>
-
-      <p>HTTP GET /movies</p>
-
-      <p>190 ms</p>
-
-      <p>Redis GET</p>
-
-      <p>25 ms</p>
-
-      <p>MongoDB find</p>
-
-      <p>120 ms</p>
-
-      <p>Telemetry emitted</p>
-
-      <p>Metric: <code>http.server.request.duration = 190 ms</code></p>
-
-      <p>Trace: <code>OK</code></p>
-
-      <p>Log: <code>Movie request completed</code></p>
-
-      <p>Educational model with sequential operations and fixed API overhead. Real SDK instrumentation may use different metric names and span status conventions.</p>
+        <script>
+          (() => {
+            const root = document.currentScript.closest('.otel-lab');
+            const get = (id) => root.querySelector('#' + id);
+            const mongoInput = get('otel-mongo');
+            const redisInput = get('otel-redis');
+            const failureInput = get('otel-failure');
+            const overhead = 45;
+            function update() {
+              const mongo = Number(mongoInput.value);
+              const redis = Number(redisInput.value);
+              const duration = overhead + redis + mongo;
+              const failed = failureInput.checked;
+              get('otel-mongo-value').textContent = mongo + ' ms';
+              get('otel-redis-value').textContent = redis + ' ms';
+              get('otel-duration').textContent = duration + ' ms';
+              const status = get('otel-status');
+              status.textContent = failed ? '500' : '200';
+              status.className = failed ? 'status-error' : 'status-ok';
+              get('otel-http-time').textContent = duration + ' ms';
+              get('otel-redis-time').textContent = redis + ' ms';
+              get('otel-mongo-time').textContent = mongo + ' ms';
+              get('otel-http-bar').style.width = '100%';
+              get('otel-redis-bar').style.width = (redis / duration * 100) + '%';
+              get('otel-mongo-bar').style.marginLeft = (redis / duration * 100) + '%';
+              get('otel-mongo-bar').style.width = (mongo / duration * 100) + '%';
+              get('otel-mongo-bar').classList.toggle('error', failed);
+              get('otel-metric').textContent = 'http.server.request.duration = ' + duration + ' ms';
+              get('otel-trace').textContent = failed ? 'ERROR' : 'OK';
+              get('otel-log').textContent = failed ? 'MongoDB query failed; movie request returned HTTP 500' : 'Movie request completed';
+            }
+            [mongoInput, redisInput].forEach((input) => input.addEventListener('input', update));
+            failureInput.addEventListener('change', update);
+            update();
+          })();
+        </script>
+      </section>
 
       <h2>7. Implement OpenTelemetry in Node.js</h2>
 
@@ -286,23 +354,15 @@ function recordMovieRequest(durationMs: number) {
 
       <h2>11. Context Propagation</h2>
 
-      <p>Context propagation connects spans across services.</p>
-
-      <p>API Service → Movie Service → Recommendation Service → AI Model. The traceparent header propagates context across service calls.</p>
-
-      <p>A standard W3C <code>traceparent</code> header looks like:</p>
-
-      <pre><code>traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01</code></pre>
-
-      <p>OpenTelemetry can automatically propagate this header for supported HTTP libraries.</p>
+      <img src="../img/moviu-opentelemetry-context-propagation.png" width="1752" height="897"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="Context propagation diagram showing a shared trace ID across the API Service, Movie Service, Recommendation Service, and AI Model, with separate span IDs and traceparent headers linking each service call.">
 
       <h2>12. OpenTelemetry Collector</h2>
 
-      <p>The Collector centralizes telemetry handling.</p>
-
-      <p>API, BullMQ Worker, and AI Service → Collector → Processors → Jaeger, a metrics backend, or the CloudWatch / AWS pipeline.</p>
-
-      <p>The Collector supports receivers, processors, connectors, and exporters.</p>
+      <img src="../img/moviu-opentelemetry-collector.png" width="1752" height="897"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="OpenTelemetry Collector diagram showing Node.js API, BullMQ Worker, and AI Service sending OTLP telemetry to receivers, processors, and exporters, which route traces, metrics, and logs to observability backends.">
 
       <h3>Example Collector Configuration</h3>
 
@@ -346,11 +406,9 @@ service:
 
       <h2>14. AWS ECS Fargate Architecture</h2>
 
-      <p>React Native App → AWS Application Load Balancer → Node.js container on ECS Fargate → OpenTelemetry Collector sidecar via OTLP → AWS-compatible exporter → AWS X-Ray, CloudWatch Metrics, and CloudWatch Logs.</p>
-
-      <p>The diagram represents a logical deployment. A real implementation should use a supported AWS Distro for OpenTelemetry (ADOT) configuration and compatible exporter paths for each signal.</p>
-
-      <p>Recommended for your AWS environment: Start with Node.js auto-instrumentation and an ECS Collector sidecar, then add custom business metrics and traces.</p>
+      <img src="../img/moviu-opentelemetry-ecs-fargate.png" width="1752" height="897"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="AWS ECS Fargate architecture showing a React Native app and Application Load Balancer sending requests to an instrumented Node.js API container, which sends OTLP traces, metrics, and logs to an ADOT Collector sidecar and AWS X-Ray, CloudWatch Metrics, and CloudWatch Logs.">
 
       <h2>15. OpenTelemetry vs AWS CloudWatch</h2>
 
@@ -369,23 +427,15 @@ service:
 
       <h2>16. OpenTelemetry for Kafka and BullMQ</h2>
 
-      <p>Asynchronous processing introduces additional trace boundaries.</p>
-
-      <p>Publish job with trace context → Wait in queue → Deliver job → Process job → Return result.</p>
-
-      <p>Track queue waiting time, processing duration, retries, and failures.</p>
-
-      <p>For asynchronous and batched workflows, span links may be more appropriate than forcing every operation into a strict parent-child relationship.</p>
+      <img src="../img/moviu-opentelemetry-kafka-bullmq.png" width="1774" height="887"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="Asynchronous OpenTelemetry workflow showing an API producer injecting trace context into a Kafka message or BullMQ job, queue wait, worker processing, retries and failures, and a producer span linked to a consumer processing span.">
 
       <h2>17. OpenTelemetry for AI Agents</h2>
 
-      <p>OpenTelemetry can help trace an AI agent workflow:</p>
-
-      <p>User request → AI agent span → RAG retrieval, LLM generation, and tool execution spans. Tool execution can query MongoDB before the agent returns the final response.</p>
-
-      <p>Useful attributes include model identifier, token usage, duration, tool name, and authorization result.</p>
-
-      <p>Do not capture confidential prompts, private documents, credentials, or sensitive tool outputs by default.</p>
+      <img src="../img/moviu-opentelemetry-ai-agents.png" width="1838" height="856"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="OpenTelemetry AI agent workflow diagram showing a user request, parent AI agent span, child spans for RAG retrieval, LLM generation, and tool execution, MongoDB dependencies, a final response, waterfall timing, trace metadata, and a warning to exclude confidential data.">
 
       <h2>18. Sampling Strategies</h2>
 
@@ -403,29 +453,62 @@ service:
 
       <h2>19. Interactive Sampling Calculator</h2>
 
-      <p>Telemetry Volume Calculator</p>
+      <section class="otel-sampling-calculator" aria-label="Telemetry volume calculator">
+        <style>
+          .otel-sampling-calculator { box-sizing: border-box; max-width: 1000px; padding: 24px; border: 1px solid #334155; border-radius: 16px; background: #0b1220; color: #eef2ff; font: 16px/1.5 system-ui, sans-serif; }
+          .otel-sampling-calculator *, .otel-sampling-calculator *::before, .otel-sampling-calculator *::after { box-sizing: border-box; }
+          .otel-sampling-calculator h3 { margin: 0 0 20px; font-size: 1.35rem; }
+          .otel-sampling-calculator .grid, .otel-sampling-calculator .results { display: grid; gap: 14px; }
+          .otel-sampling-calculator .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+          .otel-sampling-calculator .results { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; }
+          .otel-sampling-calculator .field, .otel-sampling-calculator .result { min-width: 0; padding: 18px; border: 1px solid #334155; border-radius: 12px; background: #111d30; }
+          .otel-sampling-calculator label, .otel-sampling-calculator .result-label { display: block; margin-bottom: 9px; color: #b8c4d5; }
+          .otel-sampling-calculator input { width: 100%; padding: 10px 12px; border: 1px solid #64748b; border-radius: 8px; outline: none; background: #091425; color: #fff; font: inherit; }
+          .otel-sampling-calculator input:focus { border-color: #42d9e8; box-shadow: 0 0 0 3px #42d9e833; }
+          .otel-sampling-calculator .input-with-unit { position: relative; }
+          .otel-sampling-calculator .input-with-unit input { padding-right: 36px; }
+          .otel-sampling-calculator .unit { position: absolute; top: 50%; right: 13px; transform: translateY(-50%); color: #b8c4d5; pointer-events: none; }
+          .otel-sampling-calculator output { display: block; color: #d6b4ff; font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 750; line-height: 1.2; }
+          .otel-sampling-calculator .formula { margin: 18px 0 0; color: #d0d9e6; overflow-wrap: anywhere; }
+          .otel-sampling-calculator .note { margin: 12px 0 0; color: #aebbd0; font-size: .88rem; }
+          @media (max-width: 680px) { .otel-sampling-calculator { padding: 16px; } .otel-sampling-calculator .grid, .otel-sampling-calculator .results { grid-template-columns: 1fr; } }
+        </style>
 
-      <p>Requests per second</p>
-
-      <p>1,000</p>
-
-      <p>Sampling rate</p>
-
-      <p>10%</p>
-
-      <p>Spans per trace</p>
-
-      <p>8</p>
-
-      <p>Traces per day</p>
-
-      <p><strong>8.64M</strong></p>
-
-      <p>Spans per day</p>
-
-      <p><strong>69.12M</strong></p>
-
-      <p>Illustrative head-sampling estimate; actual ingestion and storage depend on workload behavior and backend configuration.</p>
+        <h3>Telemetry Volume Calculator</h3>
+        <div class="grid">
+          <div class="field"><label for="otel-requests-per-second">Requests per second</label><input id="otel-requests-per-second" data-input="requests" type="number" min="0" step="1" value="1000" inputmode="numeric"></div>
+          <div class="field"><label for="otel-sampling-rate">Sampling rate</label><div class="input-with-unit"><input id="otel-sampling-rate" data-input="sampling" type="number" min="0" max="100" step="0.1" value="10" inputmode="decimal"><span class="unit">%</span></div></div>
+          <div class="field"><label for="otel-spans-per-trace">Spans per trace</label><input id="otel-spans-per-trace" data-input="spans" type="number" min="0" step="1" value="8" inputmode="numeric"></div>
+        </div>
+        <div class="results" aria-live="polite"><div class="result"><span class="result-label">Traces per day</span><output data-output="traces">8.64M</output></div><div class="result"><span class="result-label">Spans per day</span><output data-output="spans">69.12M</output></div></div>
+        <p class="formula" data-output="formula">1,000 × 10% × 86,400 = 8,640,000 traces/day; 8,640,000 × 8 = 69,120,000 spans/day.</p>
+        <p class="note">Illustrative head-sampling estimate. Actual ingestion and storage depend on workload behavior and backend configuration.</p>
+        <script>
+          (() => {
+            const root = document.currentScript.closest('.otel-sampling-calculator');
+            const requestsInput = root.querySelector('[data-input="requests"]');
+            const samplingInput = root.querySelector('[data-input="sampling"]');
+            const spansInput = root.querySelector('[data-input="spans"]');
+            const tracesOutput = root.querySelector('[data-output="traces"]');
+            const spansOutput = root.querySelector('[data-output="spans"]');
+            const formulaOutput = root.querySelector('[data-output="formula"]');
+            const integer = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+            function compact(value) { if (value >= 1e9) return (value / 1e9).toFixed(2).replace(/\.?0+$/, '') + 'B'; if (value >= 1e6) return (value / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M'; if (value >= 1e3) return (value / 1e3).toFixed(2).replace(/\.?0+$/, '') + 'K'; return integer.format(value); }
+            function update() {
+              const requests = Math.max(0, Number(requestsInput.value) || 0);
+              const sampling = Math.min(100, Math.max(0, Number(samplingInput.value) || 0));
+              const spansPerTrace = Math.max(0, Number(spansInput.value) || 0);
+              const tracesPerDay = requests * (sampling / 100) * 86400;
+              const spansPerDay = tracesPerDay * spansPerTrace;
+              tracesOutput.textContent = compact(tracesPerDay);
+              spansOutput.textContent = compact(spansPerDay);
+              formulaOutput.textContent = `${integer.format(requests)} × ${sampling}% × 86,400 = ${integer.format(tracesPerDay)} traces/day; ${integer.format(tracesPerDay)} × ${integer.format(spansPerTrace)} = ${integer.format(spansPerDay)} spans/day.`;
+            }
+            [requestsInput, samplingInput, spansInput].forEach(input => input.addEventListener('input', update));
+            update();
+          })();
+        </script>
+      </section>
 
       <h2>20. Common OpenTelemetry Production Mistakes</h2>
 
@@ -477,55 +560,9 @@ service:
 
       <h2>22. OpenTelemetry Knowledge Check</h2>
 
-      <p><strong>1. What is OpenTelemetry&#x27;s main purpose?</strong></p>
-
-      <p>Store application databases</p>
-
-      <p>Instrument and export observability data</p>
-
-      <p>Replace Docker</p>
-
-      <p><strong>2. What does OTLP stand for?</strong></p>
-
-      <p>OpenTelemetry Protocol</p>
-
-      <p>Operational Trace Logging Platform</p>
-
-      <p>Open Transport Layer Process</p>
-
-      <p><strong>3. What connects spans across services?</strong></p>
-
-      <p>CSS variables</p>
-
-      <p>Database indexes</p>
-
-      <p>Context propagation</p>
-
-      <p><strong>4. Why use the OpenTelemetry Collector?</strong></p>
-
-      <p>Receive, process, and export telemetry</p>
-
-      <p>Replace authentication</p>
-
-      <p>Compile TypeScript</p>
-
-      <p><strong>5. What should you avoid in span attributes?</strong></p>
-
-      <p>Service names</p>
-
-      <p>Passwords and access tokens</p>
-
-      <p>Operation names</p>
-
-      <details><summary>Check Answers</summary>
-<ol>
-<li>Instrument and export observability data</li>
-<li>OpenTelemetry Protocol</li>
-<li>Context propagation</li>
-<li>Receive, process, and export telemetry</li>
-<li>Passwords and access tokens</li>
-</ol>
-</details>
+      <img src="../img/moviu-opentelemetry-knowledge-check.png" width="1672" height="941"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="OpenTelemetry knowledge check infographic with five questions covering its purpose, OTLP, context propagation, the Collector, and sensitive span attributes, with the correct answers highlighted.">
 
       <h2>23. Codex Prompt — Production OpenTelemetry Implementation</h2>
 
