@@ -12,6 +12,370 @@
     .prose summary { cursor: pointer; }
     .metrics-checklist ul { list-style: none; padding-left: 0; }
     .metrics-checklist input { width: auto; }
+
+    .moviu-metrics-simulator {
+      --bg: #101a2b;
+      --panel: #17253b;
+      --border: #34465f;
+      --text: #f2f6fc;
+      --muted: #b8c6d9;
+      --cyan: #38dce8;
+      --green: #48d7a1;
+      --amber: #ffc46b;
+      --red: #ff777f;
+
+      box-sizing: border-box;
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    .moviu-metrics-simulator *,
+    .moviu-metrics-simulator *::before,
+    .moviu-metrics-simulator *::after {
+      box-sizing: border-box;
+    }
+
+    .moviu-metrics-simulator h2,
+    .moviu-metrics-simulator h3,
+    .moviu-metrics-simulator p {
+      margin-top: 0;
+    }
+
+    .moviu-metrics-simulator h2 {
+      margin-bottom: 8px;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+    }
+
+    .moviu-metrics-simulator .mm-intro,
+    .moviu-metrics-simulator .mm-note {
+      color: var(--muted);
+    }
+
+    .moviu-metrics-simulator .mm-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 28px 0 18px;
+    }
+
+    .moviu-metrics-simulator .mm-header h3 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .moviu-metrics-simulator .mm-status {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #133d35;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .moviu-metrics-simulator .mm-status[data-state="warning"] {
+      background: #49371f;
+      color: var(--amber);
+    }
+
+    .moviu-metrics-simulator .mm-status[data-state="overloaded"] {
+      background: #4b2531;
+      color: var(--red);
+    }
+
+    .moviu-metrics-simulator .mm-layout {
+      display: grid;
+      grid-template-columns: minmax(250px, 0.9fr) minmax(0, 1.4fr);
+      gap: 20px;
+    }
+
+    .moviu-metrics-simulator .mm-controls,
+    .moviu-metrics-simulator .mm-results {
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+
+    .moviu-metrics-simulator .mm-control {
+      display: block;
+      margin-bottom: 24px;
+    }
+
+    .moviu-metrics-simulator .mm-control-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+      color: var(--muted);
+    }
+
+    .moviu-metrics-simulator .mm-control-label output {
+      color: var(--cyan);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .moviu-metrics-simulator input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .moviu-metrics-simulator .mm-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .moviu-metrics-simulator .mm-toggle input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .moviu-metrics-simulator .mm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .moviu-metrics-simulator .mm-card {
+      padding: 17px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+
+    .moviu-metrics-simulator .mm-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .moviu-metrics-simulator .mm-card strong {
+      display: block;
+      margin-top: 5px;
+      color: var(--cyan);
+      font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+    }
+
+    .moviu-metrics-simulator .mm-chart {
+      margin-top: 22px;
+    }
+
+    .moviu-metrics-simulator .mm-chart-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .moviu-metrics-simulator .mm-track {
+      height: 18px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #314158;
+    }
+
+    .moviu-metrics-simulator .mm-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--green);
+      transition: width 180ms ease, background 180ms ease;
+    }
+
+    .moviu-metrics-simulator .mm-fill[data-state="warning"] {
+      background: var(--amber);
+    }
+
+    .moviu-metrics-simulator .mm-fill[data-state="overloaded"] {
+      background: var(--red);
+    }
+
+    .moviu-metrics-simulator .mm-explanation {
+      margin: 12px 0 0;
+      color: var(--muted);
+    }
+
+    .moviu-metrics-simulator .mm-note {
+      margin: 22px 0 0;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 720px) {
+      .moviu-metrics-simulator {
+        padding: 18px;
+      }
+
+      .moviu-metrics-simulator .mm-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .moviu-metrics-simulator .mm-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metrics-quiz {
+      --surface: #111c2e;
+      --card: #18273e;
+      --border: #354761;
+      --text: #f1f5fb;
+      --muted: #b8c6d9;
+      --cyan: #47dce8;
+      --correct: #51d6a1;
+      --incorrect: #ff858d;
+
+      max-width: 850px;
+      margin: 24px auto;
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      color: var(--text);
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    .metrics-quiz * {
+      box-sizing: border-box;
+    }
+
+    .metrics-quiz h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+    }
+
+    .metrics-quiz .mq-intro {
+      margin: 0 0 24px;
+      color: var(--muted);
+    }
+
+    .metrics-quiz fieldset {
+      min-width: 0;
+      margin: 0 0 18px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+    }
+
+    .metrics-quiz legend {
+      padding: 0 6px;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .metrics-quiz .mq-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin-top: 10px;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .metrics-quiz .mq-option:hover,
+    .metrics-quiz .mq-option:focus-within {
+      border-color: var(--cyan);
+    }
+
+    .metrics-quiz .mq-option:has(input:checked) {
+      border-color: var(--cyan);
+      background: #17354a;
+    }
+
+    .metrics-quiz .mq-option input {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      accent-color: var(--cyan);
+    }
+
+    .metrics-quiz .mq-option[data-result="correct"] {
+      border-color: var(--correct);
+      background: #173b34;
+    }
+
+    .metrics-quiz .mq-option[data-result="incorrect"] {
+      border-color: var(--incorrect);
+      background: #402630;
+    }
+
+    .metrics-quiz .mq-feedback {
+      margin: 13px 0 0;
+      color: var(--muted);
+    }
+
+    .metrics-quiz .mq-feedback[data-result="correct"] {
+      color: var(--correct);
+    }
+
+    .metrics-quiz .mq-feedback[data-result="incorrect"] {
+      color: var(--incorrect);
+    }
+
+    .metrics-quiz .mq-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .metrics-quiz button {
+      padding: 11px 18px;
+      border: 1px solid var(--cyan);
+      border-radius: 9px;
+      background: var(--cyan);
+      color: #08202b;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .metrics-quiz button[type="reset"] {
+      background: transparent;
+      color: var(--cyan);
+    }
+
+    .metrics-quiz button:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 3px;
+    }
+
+    .metrics-quiz .mq-score {
+      margin: 20px 0 0;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--card);
+      font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      .metrics-quiz {
+        padding: 18px;
+      }
+
+      .metrics-quiz fieldset {
+        padding: 14px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -35,9 +399,9 @@
 
       <h2>1. Production Metrics Architecture</h2>
 
-      <p>React Native App → Node.js API → Movie Service → Redis / MongoDB Atlas</p>
-
-      <p>Metrics instrumentation → OpenTelemetry Collector → Prometheus / CloudWatch → Grafana / CloudWatch dashboards → Alerts → Engineering team</p>
+      <img src="../img/production-metrics-architecture.png" width="1670" height="941"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="The React Native app calls the Node.js API and Movie Service, which uses Redis and MongoDB Atlas. Metrics instrumentation sends data through the OpenTelemetry Collector to Prometheus or CloudWatch. Grafana or CloudWatch dashboards display the metrics, and alerts notify the engineering team.">
 
       <p>Metrics answer questions such as:</p>
 
@@ -103,33 +467,9 @@
 
       <h2>4. The Four Golden Signals</h2>
 
-      <p>Google&#x27;s Site Reliability Engineering approach highlights four important signals.</p>
-
-      <p>Latency</p>
-
-      <p>How long requests take to complete.</p>
-
-      <p><strong>p95: 280 ms</strong></p>
-
-      <p>Traffic</p>
-
-      <p>How much demand the system receives.</p>
-
-      <p><strong>1,200 RPS</strong></p>
-
-      <p>Errors</p>
-
-      <p>How frequently requests fail.</p>
-
-      <p><strong>1.2%</strong></p>
-
-      <p>Saturation</p>
-
-      <p>How close resources are to capacity.</p>
-
-      <p><strong>CPU: 78%</strong></p>
-
-      <p>Values above are illustrative, not live Moviu measurements.</p>
+      <img src="../img/four-golden-signals.png" width="1672" height="941"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="Four golden signals with illustrative Moviu values. Latency measures request duration, with p95 at 280 ms. Traffic measures demand at 1,200 requests per second. Errors measure failed requests at 1.2%. Saturation measures how close resources are to capacity, with CPU at 78%.">
 
       <h2>5. RED and USE Monitoring Methods</h2>
 
@@ -143,51 +483,190 @@
 
       <p>For a Node.js API, start with RED metrics. For ECS containers, databases, and Redis, complement them with USE metrics.</p>
 
-      <h2>6. Interactive Production Metrics Dashboard</h2>
+      <section class="moviu-metrics-simulator" aria-labelledby="moviu-metrics-title">
+        <h2 id="moviu-metrics-title">6. Interactive Production Metrics Dashboard</h2>
+        <p class="mm-intro">
+          Change traffic and capacity to see how the modeled API responds.
+        </p>
 
-      <p>The following simulator demonstrates how application performance changes when traffic and infrastructure capacity change.</p>
+        <div class="mm-header">
+          <h3>Metrics Simulation</h3>
+          <span class="mm-status" data-role="status" data-state="healthy"
+                role="status" aria-live="polite">Healthy</span>
+        </div>
 
-      <p>Metrics Simulation</p>
+        <div class="mm-layout">
+          <div class="mm-controls">
+            <label class="mm-control">
+              <span class="mm-control-label">
+                <span>Incoming traffic</span>
+                <output data-role="traffic-value">500 RPS</output>
+              </span>
+              <input data-role="traffic" type="range"
+                     min="0" max="2000" step="25" value="500">
+            </label>
 
-      <p>Healthy</p>
+            <label class="mm-control">
+              <span class="mm-control-label">
+                <span>API instances</span>
+                <output data-role="instances-value">2</output>
+              </span>
+              <input data-role="instances" type="range"
+                     min="1" max="10" step="1" value="2">
+            </label>
 
-      <p>Incoming traffic</p>
+            <label class="mm-control">
+              <span class="mm-control-label">
+                <span>Estimated capacity per instance</span>
+                <output data-role="capacity-value">350 RPS</output>
+              </span>
+              <input data-role="capacity" type="range"
+                     min="100" max="600" step="25" value="350">
+            </label>
 
-      <p>500 RPS</p>
+            <label class="mm-toggle">
+              <span>Slow MongoDB responses:
+                <strong data-role="mongo-value">Off</strong>
+              </span>
+              <input data-role="mongo" type="checkbox">
+            </label>
+          </div>
 
-      <p>API instances</p>
+          <div class="mm-results">
+            <div class="mm-grid">
+              <div class="mm-card">
+                <span>Estimated latency</span>
+                <strong data-role="latency">199 ms</strong>
+              </div>
+              <div class="mm-card">
+                <span>Estimated error rate</span>
+                <strong data-role="errors">0.2%</strong>
+              </div>
+              <div class="mm-card">
+                <span>Capacity utilization</span>
+                <strong data-role="utilization">71%</strong>
+              </div>
+              <div class="mm-card">
+                <span>Total capacity</span>
+                <strong data-role="total-capacity">700 RPS</strong>
+              </div>
+            </div>
 
-      <p>2</p>
+            <div class="mm-chart">
+              <div class="mm-chart-label">
+                <span>Traffic vs capacity</span>
+                <strong data-role="chart-value">71%</strong>
+              </div>
+              <div class="mm-track" role="progressbar"
+                   aria-label="Capacity utilization"
+                   aria-valuemin="0" aria-valuemax="100"
+                   aria-valuenow="71">
+                <div class="mm-fill" data-role="fill"
+                     data-state="healthy"></div>
+              </div>
+              <p class="mm-explanation" data-role="explanation">
+                The modeled system has capacity headroom.
+              </p>
+            </div>
+          </div>
+        </div>
 
-      <p>Estimated capacity per instance</p>
+        <p class="mm-note">
+          Educational model using assumed capacity and latency formulas.
+          Real throughput, errors, and response times require load testing
+          and production telemetry.
+        </p>
 
-      <p>350 RPS</p>
+        <script>
+          (() => {
+            // Scope all queries to this simulator so it can coexist with your site.
+            const root = document.currentScript.closest(".moviu-metrics-simulator");
+            const get = (role) => root.querySelector(`[data-role="${role}"]`);
+            const trafficInput = get("traffic");
+            const instancesInput = get("instances");
+            const capacityInput = get("capacity");
+            const mongoInput = get("mongo");
 
-      <p>Slow MongoDB responses: Off</p>
+            function update() {
+              const traffic = Number(trafficInput.value);
+              const instances = Number(instancesInput.value);
+              const perInstance = Number(capacityInput.value);
+              const slowMongo = mongoInput.checked;
+              const totalCapacity = instances * perInstance;
+              const utilization = traffic / totalCapacity;
 
-      <p>Estimated latency</p>
+              // Assumed teaching model; these are not production predictions.
+              const latency = Math.round(
+                80 +
+                233 * Math.pow(utilization, 2) +
+                Math.max(0, utilization - 0.8) * 500 +
+                (slowMongo ? 220 : 0)
+              );
 
-      <p><strong>199 ms</strong></p>
+              const errors = Math.min(
+                50,
+                0.2 +
+                Math.max(0, utilization - 0.85) * 8 +
+                Math.max(0, utilization - 1) * 15 +
+                (slowMongo ? 0.8 : 0)
+              );
 
-      <p>Estimated error rate</p>
+              const state =
+                utilization >= 1 ? "overloaded" :
+                utilization >= 0.85 || slowMongo ? "warning" :
+                "healthy";
 
-      <p><strong>0.2%</strong></p>
+              const stateText = {
+                healthy: "Healthy",
+                warning: "Degraded",
+                overloaded: "Overloaded"
+              };
 
-      <p>Capacity utilization</p>
+              get("traffic-value").textContent =
+                `${traffic.toLocaleString()} RPS`;
+              get("instances-value").textContent = String(instances);
+              get("capacity-value").textContent = `${perInstance} RPS`;
+              get("mongo-value").textContent = slowMongo ? "On" : "Off";
 
-      <p><strong>71%</strong></p>
+              get("latency").textContent = `${latency.toLocaleString()} ms`;
+              get("errors").textContent = `${errors.toFixed(1)}%`;
+              get("utilization").textContent =
+                `${Math.round(utilization * 100)}%`;
+              get("total-capacity").textContent =
+                `${totalCapacity.toLocaleString()} RPS`;
+              get("chart-value").textContent =
+                `${Math.round(utilization * 100)}%`;
 
-      <p>Total capacity</p>
+              get("status").textContent = stateText[state];
+              get("status").dataset.state = state;
 
-      <p><strong>700 RPS</strong></p>
+              const fill = get("fill");
+              fill.style.width = `${Math.min(utilization * 100, 100)}%`;
+              fill.dataset.state = state;
 
-      <p>Traffic vs capacity</p>
+              // The bar stops at 100%; the numeric label shows overload above 100%.
+              root.querySelector(".mm-track").setAttribute(
+                "aria-valuenow",
+                String(Math.min(Math.round(utilization * 100), 100))
+              );
 
-      <p>71%</p>
+              get("explanation").textContent =
+                state === "overloaded"
+                  ? "Traffic exceeds modeled capacity. Add capacity or reduce demand."
+                  : slowMongo
+                    ? "Slow MongoDB responses increase modeled latency and errors."
+                    : state === "warning"
+                      ? "The modeled system is approaching its capacity limit."
+                      : "The modeled system has capacity headroom.";
+            }
 
-      <p>The modeled system has capacity headroom.</p>
+            [trafficInput, instancesInput, capacityInput, mongoInput]
+              .forEach((input) => input.addEventListener("input", update));
 
-      <p>Educational model using assumed capacity and latency formulas. Real throughput, errors, and response times require load testing and production telemetry.</p>
+            update();
+          })();
+        </script>
+      </section>
 
       <h2>7. Implement Metrics in Node.js with Prometheus</h2>
 
@@ -340,19 +819,9 @@ clamp_min(sum(rate(http_requests_total[5m])), 1e-9)</code></pre>
 
       <h2>12. MongoDB and Redis Metrics</h2>
 
-      <h3>MongoDB Atlas</h3>
-
-      <p>Monitor query latency, connection usage, CPU, memory, disk I/O, and replication health.</p>
-
-      <h3>Redis</h3>
-
-      <p>Monitor cache hit ratio, memory usage, evictions, connected clients, and command latency.</p>
-
-      <p>Cache hit ratio:</p>
-
-      <p>\\[ \text{Cache Hit Ratio} = \frac{\text{Hits}}{\text{Hits}+\text{Misses}}\times100 \\]</p>
-
-      <p>A falling cache hit ratio can increase database traffic and response latency.</p>
+      <img src="../img/mongodb-and-redis-metrics.png" width="1752" height="897"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="Redis metrics include cache hit ratio, memory usage, evictions, connected clients, and command latency. MongoDB Atlas metrics include query latency, connections, CPU, memory, disk I/O, and replication health. Cache hit ratio is hits divided by total hits and misses, expressed as a percentage. More cache misses can increase database load and API latency.">
 
       <h2>13. Queue Metrics — Kafka and BullMQ</h2>
 
@@ -374,13 +843,9 @@ clamp_min(sum(rate(http_requests_total[5m])), 1e-9)</code></pre>
 
       <h2>14. AWS CloudWatch Metrics</h2>
 
-      <p>For an AWS ECS Fargate deployment, monitor:</p>
-
-      <p>ECS Fargate CPU and memory, load balancer latency and request counts, Node.js application metrics, MongoDB Atlas database metrics, and Redis cache metrics → CloudWatch → Dashboards, alarms, and exports</p>
-
-      <p>CloudWatch automatically provides certain AWS service metrics. Application-specific measurements such as movie search latency or BullMQ job duration require instrumentation and a supported collection pipeline.</p>
-
-      <p>Prometheus and OpenTelemetry are common options for application metrics.</p>
+      <img src="../img/aws-cloudwatch-metrics.png" width="1672" height="941"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="ECS Fargate CPU and memory metrics and load balancer request and latency metrics feed CloudWatch. An OpenTelemetry or Prometheus-compatible pipeline collects and exports Node.js API latency and errors, BullMQ job duration, and Redis and MongoDB Atlas health metrics. CloudWatch provides dashboards, alarms, and exports.">
 
       <h2>15. Metric Cardinality — Critical Production Concept</h2>
 
@@ -463,11 +928,9 @@ clamp_min(sum(rate(http_requests_total[5m])), 1e-9)</code></pre>
 </tbody>
 </table></div>
 
-      <p>For a 99.9% monthly availability objective over a 30-day month, the approximate error budget is:</p>
-
-      <p>\\[ 30 \times 24 \times 60 \times 0.001 = 43.2\text{ minutes} \\]</p>
-
-      <p>This is an illustrative time-based calculation; request-based SLOs use a different error-budget calculation.</p>
+      <img src="../img/monthly-availability-error-budget.png" width="1920" height="819"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="At 99.9% availability, the allowed downtime is 0.1% of the 43,200 minutes in a 30-day month, or 43.2 minutes. This example uses a time-based budget. Request-based SLOs calculate their budgets differently.">
 
       <h2>19. Metrics Best Practices Checklist</h2>
 
@@ -495,49 +958,131 @@ clamp_min(sum(rate(http_requests_total[5m])), 1e-9)</code></pre>
 <button type="reset">Reset Checklist</button>
 </form>
 
-      <h2>20. Metrics Knowledge Check</h2>
+      <section class="metrics-quiz" aria-labelledby="metrics-quiz-title">
+        <h2 id="metrics-quiz-title">20. Metrics Knowledge Check</h2>
+        <p class="mq-intro">Choose one answer for each question, then check your score.</p>
 
-      <p><strong>1. Which metric type is appropriate for total HTTP requests?</strong></p>
+        <form>
+          <fieldset data-answer="a"
+            data-explanation="A counter increases as requests occur, making it suitable for total HTTP requests.">
+            <legend>1. Which metric type is appropriate for total HTTP requests?</legend>
+            <label class="mq-option"><input type="radio" name="mq1" value="a"> Counter</label>
+            <label class="mq-option"><input type="radio" name="mq1" value="b"> Gauge</label>
+            <label class="mq-option"><input type="radio" name="mq1" value="c"> Summary only</label>
+            <p class="mq-feedback" hidden></p>
+          </fieldset>
 
-      <p>Counter</p>
+          <fieldset data-answer="b"
+            data-explanation="p95 is the duration within which 95% of measured requests complete.">
+            <legend>2. What does p95 latency mean?</legend>
+            <label class="mq-option"><input type="radio" name="mq2" value="a"> 95 requests per second</label>
+            <label class="mq-option"><input type="radio" name="mq2" value="b"> 95% of requests complete within that duration</label>
+            <label class="mq-option"><input type="radio" name="mq2" value="c"> 95% CPU utilization</label>
+            <p class="mq-feedback" hidden></p>
+          </fieldset>
 
-      <p>Gauge</p>
+          <fieldset data-answer="c"
+            data-explanation="RED stands for Rate, Errors, and Duration.">
+            <legend>3. What is the RED monitoring method?</legend>
+            <label class="mq-option"><input type="radio" name="mq3" value="a"> RAM, Errors, Disk</label>
+            <label class="mq-option"><input type="radio" name="mq3" value="b"> Retries, Events, Data</label>
+            <label class="mq-option"><input type="radio" name="mq3" value="c"> Rate, Errors, Duration</label>
+            <p class="mq-feedback" hidden></p>
+          </fieldset>
 
-      <p>Summary only</p>
+          <fieldset data-answer="a"
+            data-explanation="A unique user ID for each user can create a huge number of metric time series.">
+            <legend>4. Why avoid user IDs as metric labels?</legend>
+            <label class="mq-option"><input type="radio" name="mq4" value="a"> They create high cardinality</label>
+            <label class="mq-option"><input type="radio" name="mq4" value="b"> They increase CPU speed</label>
+            <label class="mq-option"><input type="radio" name="mq4" value="c"> They disable logging</label>
+            <p class="mq-feedback" hidden></p>
+          </fieldset>
 
-      <p><strong>2. What does p95 latency mean?</strong></p>
+          <fieldset data-answer="b"
+            data-explanation="Distributed traces show the spans and time spent across services in a request.">
+            <legend>5. Which signal best shows where time was spent inside a distributed request?</legend>
+            <label class="mq-option"><input type="radio" name="mq5" value="a"> Metrics only</label>
+            <label class="mq-option"><input type="radio" name="mq5" value="b"> Distributed traces</label>
+            <label class="mq-option"><input type="radio" name="mq5" value="c"> Deployment tags</label>
+            <p class="mq-feedback" hidden></p>
+          </fieldset>
 
-      <p>95 requests per second</p>
+          <div class="mq-actions">
+            <button type="submit">Check answers</button>
+            <button type="reset">Try again</button>
+          </div>
 
-      <p>95% of requests complete within that duration</p>
+          <p class="mq-score" role="status" aria-live="polite" hidden></p>
+        </form>
 
-      <p>95% CPU utilization</p>
+        <script>
+          (() => {
+            const root = document.currentScript.closest(".metrics-quiz");
+            const form = root.querySelector("form");
+            const questions = [...form.querySelectorAll("fieldset")];
+            const score = form.querySelector(".mq-score");
 
-      <p><strong>3. What is the RED monitoring method?</strong></p>
+            form.addEventListener("submit", (event) => {
+              event.preventDefault();
+              let correct = 0;
 
-      <p>RAM, Errors, Disk</p>
+              questions.forEach((question) => {
+                const selected = question.querySelector("input:checked");
+                const answer = question.dataset.answer;
+                const feedback = question.querySelector(".mq-feedback");
+                const correctOption = question.querySelector(
+                  `input[value="${answer}"]`
+                ).closest(".mq-option");
 
-      <p>Retries, Events, Data</p>
+                question.querySelectorAll(".mq-option").forEach((option) => {
+                  delete option.dataset.result;
+                });
 
-      <p>Rate, Errors, Duration</p>
+                correctOption.dataset.result = "correct";
 
-      <p><strong>4. Why avoid user IDs as metric labels?</strong></p>
+                if (selected?.value === answer) {
+                  correct++;
+                  feedback.textContent = `Correct. ${question.dataset.explanation}`;
+                  feedback.dataset.result = "correct";
+                } else {
+                  if (selected) {
+                    selected.closest(".mq-option").dataset.result = "incorrect";
+                  }
 
-      <p>They create high cardinality</p>
+                  const prefix = selected ? "Incorrect." : "No answer selected.";
+                  feedback.textContent = `${prefix} ${question.dataset.explanation}`;
+                  feedback.dataset.result = "incorrect";
+                }
 
-      <p>They increase CPU speed</p>
+                feedback.hidden = false;
+              });
 
-      <p>They disable logging</p>
+              score.textContent = `Your score: ${correct} out of ${questions.length}`;
+              score.hidden = false;
+            });
 
-      <p><strong>5. Which signal best shows where time was spent inside a distributed request?</strong></p>
+            form.addEventListener("reset", () => {
+              // The browser resets inputs after the reset event finishes.
+              setTimeout(() => {
+                questions.forEach((question) => {
+                  question.querySelectorAll(".mq-option").forEach((option) => {
+                    delete option.dataset.result;
+                  });
 
-      <p>Metrics only</p>
+                  const feedback = question.querySelector(".mq-feedback");
+                  feedback.hidden = true;
+                  feedback.textContent = "";
+                  delete feedback.dataset.result;
+                });
 
-      <p>Distributed traces</p>
-
-      <p>Deployment tags</p>
-
-      <details><summary>Check Answers</summary><ol><li>Counter</li><li>95% of requests complete within that duration</li><li>Rate, Errors, Duration</li><li>They create high cardinality</li><li>Distributed traces</li></ol></details>
+                score.hidden = true;
+                score.textContent = "";
+              }, 0);
+            });
+          })();
+        </script>
+      </section>
 
       <h2>21. Codex Prompt — Production Metrics Implementation</h2>
 

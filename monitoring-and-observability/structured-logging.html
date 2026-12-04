@@ -12,6 +12,77 @@
     .prose summary { cursor: pointer; }
     .logging-checklist ul { list-style: none; padding-left: 0; }
     .logging-checklist input { width: auto; }
+
+    .sle {
+      padding: 24px;
+      border: 1px solid #28465c;
+      border-radius: 16px;
+      background: #101d2d;
+      color: #dce8f3;
+      font-family: system-ui, sans-serif;
+    }
+    .sle * { box-sizing: border-box; }
+    .sle h2 { margin: 0 0 10px; color: #f4f8fc; }
+    .sle p { color: #adbed0; }
+    .sle-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .sle-controls label {
+      display: grid;
+      flex: 1 1 160px;
+      gap: 6px;
+    }
+    .sle select, .sle input, .sle button {
+      min-height: 42px;
+      padding: 9px 12px;
+      border: 1px solid #466177;
+      border-radius: 8px;
+      background: #091726;
+      color: #f4f8fc;
+      font: inherit;
+    }
+    .sle button { cursor: pointer; background: #174153; }
+    .sle button:hover { background: #205b70; }
+    .sle :focus-visible { outline: 2px solid #47dce9; outline-offset: 2px; }
+    .sle-count { margin: 0 0 14px; }
+    .sle-results { display: grid; gap: 10px; }
+    .sle-event {
+      padding: 14px;
+      border: 1px solid #2a4a60;
+      border-radius: 10px;
+      background: #0b1727;
+    }
+    .sle-event summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      cursor: pointer;
+    }
+    .sle-event summary::marker { color: #58dce9; }
+    .sle-badge {
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sle-badge.info { color: #9de7e8; background: #164347; }
+    .sle-badge.warn { color: #ffdc9c; background: #4d3c21; }
+    .sle-badge.error { color: #ffb8ba; background: #50252d; }
+    .sle-duration { margin-left: auto; color: #8fe2e8; }
+    .sle-event pre {
+      overflow-x: auto;
+      margin: 14px 0 0;
+      padding: 14px;
+      border-radius: 8px;
+      background: #06111e;
+      color: #dce8f3;
+    }
+    .sle-note { margin-bottom: 0; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -27,17 +98,17 @@
 
       <h2>What is Structured Logging?</h2>
 
-      <p>Structured Logging is a logging technique where application events are recorded in a consistent, machine-readable format, usually JSON, instead of unstructured text.</p>
-
-      <p>For example, instead of logging <code>&quot;Movie API failed&quot;</code>, your Node.js backend records the error type, request ID, service, HTTP status, and execution time as separate fields.</p>
+      <img src="../img/plain-text-vs-structured-json-log.png" width="1672" height="941"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="The plain-text message Movie API failed becomes a structured JSON log with fields for level, service, request ID, status code, duration, error type, and message. Named fields let you filter by status code 503 or find records with request ID req-123.">
 
       <p>Priority: P0 — Essential for production Node.js, TypeScript, AWS ECS, Docker, microservices, and AI applications.</p>
 
       <h2>1. How Structured Logging Works</h2>
 
-      <p>React Native / Web Client → Node.js API → Movie Service → Pino Structured Logger → JSON Log Events → Container stdout → AWS CloudWatch Logs → Logs Insights / Metrics and Alerts → Operational Dashboard</p>
-
-      <p>Each event contains named fields, making logs easier to search, filter, aggregate, and correlate.</p>
+      <img src="../img/structured-logging-workflow.png" width="1672" height="941"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="A React Native or web client calls the Node.js API and Movie Service. Pino writes named fields as JSON to container stdout. CloudWatch Logs feeds Logs Insights, metrics, alerts, and the operational dashboard. The request ID req-123 links related records.">
 
       <h2>2. Traditional Logging vs Structured Logging</h2>
 
@@ -102,71 +173,138 @@ Database connection timeout</code></pre>
 
       <p>For production, <code>info</code> is a sensible starting threshold. Enable <code>debug</code> selectively rather than logging everything continuously.</p>
 
-      <h2>5. Interactive Structured Log Explorer</h2>
+      <section class="sle" id="structured-log-explorer" aria-labelledby="structured-log-explorer-title">
+        <h2 id="structured-log-explorer-title">5. Interactive Structured Log Explorer</h2>
+        <p>Filter the six sample events, then open an event to inspect its structured fields.</p>
 
-      <p>These six sample events show how structured fields make incident investigation easier.</p>
+        <div class="sle-controls">
+          <label>
+            Service
+            <select data-service>
+              <option value="all">All services</option>
+              <option value="movie-api">movie-api</option>
+              <option value="auth-api">auth-api</option>
+            </select>
+          </label>
 
-      <p>Production Log Explorer</p>
+          <label>
+            Log level
+            <select data-level>
+              <option value="all">All levels</option>
+              <option value="info">Info</option>
+              <option value="warn">Warn</option>
+              <option value="error">Error</option>
+            </select>
+          </label>
 
-      <p>Service: All services</p>
+          <label>
+            Duration greater than (ms)
+            <input data-duration type="number" min="0" step="1" placeholder="Any duration">
+          </label>
 
-      <p>Log level: All levels</p>
+          <button data-slow type="button">Show &gt; 500 ms</button>
+          <button data-reset type="button">Reset filters</button>
+        </div>
 
-      <p>Example duration filter: events exceeding 500 ms</p>
+        <p class="sle-count" role="status" aria-live="polite">
+          Matching events: <strong data-count>6 of 6</strong>
+        </p>
 
-      <p>Matching events</p>
+        <div class="sle-results" data-results></div>
 
-      <p>6 of 6</p>
+        <p class="sle-note">Illustrative data. No production logs are connected.</p>
 
-      <p>INFO · movie-api</p>
+        <script>
+          (() => {
+            const root = document.getElementById("structured-log-explorer");
+            const service = root.querySelector("[data-service]");
+            const level = root.querySelector("[data-level]");
+            const duration = root.querySelector("[data-duration]");
+            const results = root.querySelector("[data-results]");
+            const count = root.querySelector("[data-count]");
 
-      <p>82 ms</p>
+            const events = [
+              { level: "info", service: "movie-api", durationMs: 82, message: "Movies retrieved", requestId: "req-101", statusCode: 200 },
+              { level: "error", service: "movie-api", durationMs: 2400, message: "Database timeout", requestId: "req-102", statusCode: 503 },
+              { level: "warn", service: "auth-api", durationMs: 30, message: "Rate limit exceeded", requestId: "req-103", statusCode: 429 },
+              { level: "info", service: "auth-api", durationMs: 110, message: "Login completed", requestId: "req-104", statusCode: 200 },
+              { level: "error", service: "movie-api", durationMs: 310, message: "Unexpected error", requestId: "req-105", statusCode: 500 },
+              { level: "warn", service: "movie-api", durationMs: 850, message: "Cache fallback used", requestId: "req-106", statusCode: 200 }
+            ];
 
-      <p>Movies retrieved</p>
+            function render() {
+              const minimum = duration.value === "" ? null : Number(duration.value);
 
-      <p>req-101 · HTTP 200</p>
+              const matching = events.filter(event =>
+                (service.value === "all" || event.service === service.value) &&
+                (level.value === "all" || event.level === level.value) &&
+                (minimum === null || event.durationMs > minimum)
+              );
 
-      <p>ERROR · movie-api</p>
+              count.textContent = `${matching.length} of ${events.length}`;
+              results.replaceChildren();
 
-      <p>2400 ms</p>
+              if (!matching.length) {
+                const empty = document.createElement("p");
+                empty.textContent = "No events match these filters.";
+                results.append(empty);
+                return;
+              }
 
-      <p>Database timeout</p>
+              matching.forEach(event => {
+                const details = document.createElement("details");
+                details.className = "sle-event";
 
-      <p>req-102 · HTTP 503</p>
+                const summary = document.createElement("summary");
+                const badge = document.createElement("span");
+                badge.className = `sle-badge ${event.level}`;
+                badge.textContent = event.level.toUpperCase();
 
-      <p>WARN · auth-api</p>
+                const name = document.createElement("strong");
+                name.textContent = event.service;
 
-      <p>30 ms</p>
+                const message = document.createElement("span");
+                message.textContent = event.message;
 
-      <p>Rate limit exceeded</p>
+                const request = document.createElement("span");
+                request.textContent = `${event.requestId} · HTTP ${event.statusCode}`;
 
-      <p>req-103 · HTTP 429</p>
+                const time = document.createElement("span");
+                time.className = "sle-duration";
+                time.textContent = `${event.durationMs} ms`;
 
-      <p>INFO · auth-api</p>
+                summary.append(badge, name, message, request, time);
 
-      <p>110 ms</p>
+                const pre = document.createElement("pre");
+                const code = document.createElement("code");
+                code.textContent = JSON.stringify(event, null, 2);
+                pre.append(code);
 
-      <p>Login completed</p>
+                details.append(summary, pre);
+                results.append(details);
+              });
+            }
 
-      <p>req-104 · HTTP 200</p>
+            service.addEventListener("change", render);
+            level.addEventListener("change", render);
+            duration.addEventListener("input", render);
 
-      <p>ERROR · movie-api</p>
+            root.querySelector("[data-slow]").addEventListener("click", () => {
+              duration.value = "500";
+              render();
+            });
 
-      <p>310 ms</p>
+            root.querySelector("[data-reset]").addEventListener("click", () => {
+              service.value = "all";
+              level.value = "all";
+              duration.value = "";
+              render();
+            });
 
-      <p>Unexpected error</p>
-
-      <p>req-105 · HTTP 500</p>
-
-      <p>WARN · movie-api</p>
-
-      <p>850 ms</p>
-
-      <p>Cache fallback used</p>
-
-      <p>req-106 · HTTP 200</p>
-
-      <p>Illustrative data. No production logs are connected.</p>
+            render();
+          })();
+        </script>
+      </section>
 
       <h2>6. Implement Structured Logging in Node.js</h2>
 
@@ -475,55 +613,9 @@ logDevelopmentEvent({
 
       <h2>17. Structured Logging Knowledge Check</h2>
 
-      <p><strong>1. What is the main advantage of structured logging?</strong></p>
-
-      <p>Machine-readable, queryable fields</p>
-
-      <p>Automatic encryption of every field</p>
-
-      <p>Eliminating the need for monitoring</p>
-
-      <p><strong>2. Which format is commonly used for structured logs?</strong></p>
-
-      <p>JPEG</p>
-
-      <p>JSON</p>
-
-      <p>MP4</p>
-
-      <p><strong>3. Which Pino numeric severity represents error?</strong></p>
-
-      <p>20</p>
-
-      <p>30</p>
-
-      <p>50</p>
-
-      <p><strong>4. Why use a request ID?</strong></p>
-
-      <p>Correlate events from the same request</p>
-
-      <p>Replace authentication</p>
-
-      <p>Encrypt API responses</p>
-
-      <p><strong>5. What is the recommended container logging pattern?</strong></p>
-
-      <p>Store logs only in temporary files</p>
-
-      <p>Write structured logs to stdout and collect centrally</p>
-
-      <p>Disable error logs</p>
-
-      <details><summary>Check Answers</summary>
-<ol>
-<li>Machine-readable, queryable fields</li>
-<li>JSON</li>
-<li>50</li>
-<li>Correlate events from the same request</li>
-<li>Write structured logs to stdout and collect centrally</li>
-</ol>
-</details>
+      <img src="../img/structured-logging-knowledge-check.png" width="1672" height="941"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="Structured logging uses queryable fields, commonly in JSON. Pino assigns error level 50. A shared request ID correlates events across services. Containers write structured logs to stdout for centralized collection in CloudWatch Logs.">
 
       <h2>18. Codex Prompt — Production Structured Logging</h2>
 

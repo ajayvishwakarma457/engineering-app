@@ -7,11 +7,217 @@
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
   <style>
+    .logging-architecture { display: block; max-width: 100%; height: auto; }
     .guide-table { overflow-x: auto; }
     .guide-table .learning-table { width: 100%; }
     .prose summary { cursor: pointer; }
     .logging-checklist ul { list-style: none; padding-left: 0; }
     .logging-checklist input { width: auto; }
+
+    .log-lab {
+      --bg: #0b1423;
+      --panel: #111e31;
+      --border: #29415d;
+      --text: #edf4ff;
+      --muted: #a9bad0;
+      box-sizing: border-box;
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    .log-lab * { box-sizing: border-box; }
+    .log-lab h3 { margin: 0 0 6px; font-size: 1.6rem; }
+    .log-lab p { margin: 0; }
+    .log-lab .intro, .log-lab .note { color: var(--muted); }
+    .log-lab .controls { margin: 24px 0; }
+    .log-lab .label { display: block; margin-bottom: 12px; font-weight: 600; }
+    .log-lab .levels { display: flex; flex-wrap: wrap; gap: 9px; }
+
+    .log-lab button {
+      padding: 9px 15px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .log-lab button:hover { border-color: #58c8ff; }
+    .log-lab button:focus-visible {
+      outline: 3px solid #58c8ff;
+      outline-offset: 3px;
+    }
+    .log-lab button[aria-pressed="true"] {
+      border-color: #58c8ff;
+      background: #123a56;
+      color: #9be5ff;
+    }
+
+    .log-lab .results-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .log-lab .count { color: #9be5ff; }
+    .log-lab .events { display: grid; gap: 10px; }
+    .log-lab .event {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+    .log-lab .event-message { flex: 1 1 250px; }
+    .log-lab .service { color: var(--muted); font-size: .9rem; }
+    .log-lab .badge {
+      min-width: 64px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      text-align: center;
+      font-size: .78rem;
+      font-weight: 800;
+    }
+    .log-lab .fatal { background: #70303a; color: #fff; }
+    .log-lab .error { background: #713b31; color: #fff; }
+    .log-lab .warn  { background: #634d19; color: #fff; }
+    .log-lab .info  { background: #194f6a; color: #fff; }
+    .log-lab .debug { background: #33446e; color: #fff; }
+    .log-lab .trace { background: #483966; color: #fff; }
+    .log-lab .note { margin-top: 20px; font-size: .9rem; }
+
+    .incident-lab {
+      --bg: #0b1423;
+      --panel: #122037;
+      --border: #30445f;
+      --text: #edf3fb;
+      --muted: #aebed1;
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    .incident-lab * { box-sizing: border-box; }
+    .incident-lab h3 { margin: 0 0 6px; font-size: 1.5rem; }
+    .incident-lab h4 { margin: 26px 0 12px; font-size: 1rem; }
+    .incident-lab p { margin: 0; }
+    .incident-lab .subtitle,
+    .incident-lab .disclaimer { color: var(--muted); }
+
+    .incident-lab .choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .incident-lab button {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--panel);
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .incident-lab button:hover { border-color: #62caff; }
+    .incident-lab button:focus-visible {
+      outline: 3px solid #62caff;
+      outline-offset: 3px;
+    }
+    .incident-lab button[aria-pressed="true"] {
+      border-color: #62caff;
+      background: #17405c;
+      color: #a5e7ff;
+      font-weight: 700;
+    }
+
+    .incident-lab .timeline {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .incident-lab .log-row {
+      display: grid;
+      grid-template-columns: 125px 80px minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+
+    .incident-lab time {
+      color: var(--muted);
+      font: 0.88rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .incident-lab .level {
+      width: fit-content;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .incident-lab .level-info  { background: #195477; color: white; }
+    .incident-lab .level-warn  { background: #715514; color: white; }
+    .incident-lab .level-error { background: #813d38; color: white; }
+
+    .incident-lab .findings {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #101c30;
+    }
+
+    .incident-lab .findings strong {
+      display: block;
+      margin-bottom: 3px;
+      color: #9fe1ff;
+    }
+
+    .incident-lab .disclaimer {
+      margin-top: 18px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 580px) {
+      .incident-lab { padding: 18px; }
+      .incident-lab .choices { display: grid; }
+      .incident-lab .log-row {
+        grid-template-columns: 1fr auto;
+        gap: 6px 12px;
+      }
+      .incident-lab .message { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body>
@@ -35,11 +241,9 @@
 
       <h2>1. Application Logging Architecture</h2>
 
-      <p>React Native App → Node.js API → Authentication Service or Movie Service → Redis / MongoDB Atlas</p>
-
-      <p>Application services → Structured Logger → JSON Logs / stdout → Container Log Collector → AWS CloudWatch Logs → CloudWatch Logs Insights / CloudWatch Alarms → Monitoring Dashboard</p>
-
-      <p>The recommended pattern for containerized applications is to write structured logs to <code>stdout</code> and <code>stderr</code>, allowing the container platform to collect and forward them.</p>
+      <img class="logging-architecture" src="../img/moviu-application-logging-architecture.png"
+        width="1740" height="904"
+        alt="Moviu request flow: React Native calls the Node.js API, which routes to the Authentication or Movie Service. Both services use Redis and MongoDB Atlas. The API and services use Pino to write structured JSON logs to stdout and stderr. The ECS awslogs driver forwards logs to CloudWatch Logs, where Logs Insights supports investigations and metric filters trigger alarms for monitoring and notifications.">
 
       <h2>2. Types of Application Logs</h2>
 
@@ -79,51 +283,98 @@
 
       <h2>4. Interactive Logging Level Simulator</h2>
 
-      <p>Production Log Level Lab</p>
+      <section class="log-lab" aria-labelledby="log-lab-title">
+        <h3 id="log-lab-title">Production Log Level Lab</h3>
+        <p class="intro">
+          Choose the minimum level. That level and every more severe level will appear.
+        </p>
 
-      <p>Configured minimum log level</p>
+        <div class="controls">
+          <span class="label">Configured minimum log level</span>
+          <div class="levels" role="group" aria-label="Minimum log level">
+            <button type="button" data-level="fatal">FATAL</button>
+            <button type="button" data-level="error">ERROR</button>
+            <button type="button" data-level="warn">WARN</button>
+            <button type="button" data-level="info">INFO</button>
+            <button type="button" data-level="debug">DEBUG</button>
+            <button type="button" data-level="trace">TRACE</button>
+          </div>
+        </div>
 
-      <p>FATAL</p>
+        <div class="results-heading">
+          <span>Visible log events</span>
+          <span class="count" aria-live="polite"></span>
+        </div>
+        <div class="events" aria-live="polite"></div>
 
-      <p>ERROR</p>
+        <p class="note">
+          Illustrative Pino-style severity ordering:
+          FATAL → ERROR → WARN → INFO → DEBUG → TRACE.
+        </p>
 
-      <p>WARN</p>
+        <script>
+          (() => {
+            const lab = document.currentScript.closest(".log-lab");
+            const levels = ["fatal", "error", "warn", "info", "debug", "trace"];
 
-      <p>INFO</p>
+            const events = [
+              { level: "fatal", message: "Application startup failed", service: "api" },
+              { level: "error", message: "MongoDB query timed out", service: "movies" },
+              { level: "warn", message: "Redis connection retry", service: "cache" },
+              { level: "info", message: "GET /movies completed", service: "api" },
+              { level: "debug", message: "Movie cache lookup: miss", service: "cache" },
+              { level: "trace", message: "Entered movie lookup function", service: "movies" }
+            ];
 
-      <p>DEBUG</p>
+            const buttons = lab.querySelectorAll("[data-level]");
+            const eventList = lab.querySelector(".events");
+            const count = lab.querySelector(".count");
 
-      <p>TRACE</p>
+            function render(minimumLevel) {
+              const threshold = levels.indexOf(minimumLevel);
+              const visible = events.filter(
+                event => levels.indexOf(event.level) <= threshold
+              );
 
-      <p>Visible log events</p>
+              buttons.forEach(button => {
+                button.setAttribute(
+                  "aria-pressed",
+                  String(button.dataset.level === minimumLevel)
+                );
+              });
 
-      <p><strong>4/6</strong></p>
+              count.textContent = `${visible.length}/${events.length}`;
+              eventList.replaceChildren();
 
-      <p>FATAL</p>
+              visible.forEach(event => {
+                const row = document.createElement("div");
+                row.className = "event";
 
-      <p>Application startup failed</p>
+                const badge = document.createElement("span");
+                badge.className = `badge ${event.level}`;
+                badge.textContent = event.level.toUpperCase();
 
-      <p>api</p>
+                const message = document.createElement("span");
+                message.className = "event-message";
+                message.textContent = event.message;
 
-      <p>ERROR</p>
+                const service = document.createElement("span");
+                service.className = "service";
+                service.textContent = event.service;
 
-      <p>MongoDB query timed out</p>
+                row.append(badge, message, service);
+                eventList.append(row);
+              });
+            }
 
-      <p>movies</p>
+            buttons.forEach(button => {
+              button.addEventListener("click", () => render(button.dataset.level));
+            });
 
-      <p>WARN</p>
-
-      <p>Redis connection retry</p>
-
-      <p>cache</p>
-
-      <p>INFO</p>
-
-      <p>GET /movies completed</p>
-
-      <p>api</p>
-
-      <p>Illustrative Pino-style severity ordering. The selected threshold includes that level and all more severe levels.</p>
+            render("info");
+          })();
+        </script>
+      </section>
 
       <h2>5. Structured Logging vs Plain Text Logging</h2>
 
@@ -522,77 +773,142 @@ app.get(&quot;/movies&quot;, (_req, res) =&gt; {
 
       <h2>20. Interactive Production Log Analysis Simulator</h2>
 
-      <p>Production Incident Investigation Lab</p>
+      <section class="incident-lab" aria-labelledby="incident-lab-title">
+        <h3 id="incident-lab-title">Production Incident Investigation Lab</h3>
+        <p class="subtitle">
+          Select an incident to inspect its log timeline and investigation hints.
+        </p>
 
-      <p>Incident examples</p>
+        <h4>Incident examples</h4>
+        <div class="choices" role="group" aria-label="Choose an incident">
+          <button type="button" data-incident="movie">
+            Movie API failure
+          </button>
+          <button type="button" data-incident="login">
+            Repeated login failures
+          </button>
+          <button type="button" data-incident="redis">
+            Redis cache outage
+          </button>
+        </div>
 
-      <p>Movie API failure</p>
+        <ol class="timeline" aria-label="Incident log timeline"></ol>
 
-      <p>Repeated login failures</p>
+        <div class="findings" aria-live="polite">
+          <p>
+            <strong>Likely cause</strong>
+            <span class="cause"></span>
+          </p>
+          <p>
+            <strong>Recommended investigation</strong>
+            <span class="investigation"></span>
+          </p>
+        </div>
 
-      <p>Redis cache outage</p>
+        <p class="disclaimer">
+          Illustrative incident data. Confirm the root cause using correlated logs,
+          metrics, traces, and infrastructure evidence.
+        </p>
 
-      <p>10:30:00.100</p>
+        <script>
+          (() => {
+            const lab = document.currentScript.closest(".incident-lab");
 
-      <p>INFO</p>
+            const incidents = {
+              movie: {
+                logs: [
+                  ["10:30:00.100", "INFO",  "GET /movies started"],
+                  ["10:30:02.200", "WARN",  "MongoDB query exceeded 2s"],
+                  ["10:30:05.150", "ERROR", "MongoServerSelectionError"],
+                  ["10:30:05.160", "INFO",  "GET /movies returned 503"]
+                ],
+                cause: "Database connectivity or server selection failure.",
+                investigation:
+                  "Check Atlas availability, network connectivity, connection-pool health, and timeout metrics."
+              },
 
-      <p>GET /movies started</p>
+              login: {
+                logs: [
+                  ["11:05:00.100", "INFO",  "POST /login started"],
+                  ["11:05:00.180", "WARN",  "Login failed: invalid credentials"],
+                  ["11:05:08.120", "WARN",  "Multiple failed logins detected for account"],
+                  ["11:05:08.150", "WARN",  "Login rate limit applied"]
+                ],
+                cause:
+                  "Repeated invalid credentials; determine whether this is user error or automated abuse.",
+                investigation:
+                  "Review the attempt rate and account activity. Check rate-limit behavior and security alerts. Avoid logging passwords or tokens."
+              },
 
-      <p>10:30:02.200</p>
+              redis: {
+                logs: [
+                  ["12:15:00.100", "INFO",  "GET /movies started"],
+                  ["12:15:00.140", "WARN",  "Redis connection retry"],
+                  ["12:15:01.210", "ERROR", "Redis connection timed out"],
+                  ["12:15:01.260", "INFO",  "Request completed using database fallback"]
+                ],
+                cause:
+                  "The application could not reach Redis; the database fallback handled this example request.",
+                investigation:
+                  "Check Redis availability, connection and timeout metrics, network access, and whether fallback traffic increased MongoDB load."
+              }
+            };
 
-      <p>WARN</p>
+            const buttons = lab.querySelectorAll("[data-incident]");
+            const timeline = lab.querySelector(".timeline");
+            const cause = lab.querySelector(".cause");
+            const investigation = lab.querySelector(".investigation");
 
-      <p>MongoDB query exceeded 2s</p>
+            function showIncident(key) {
+              const incident = incidents[key];
+              timeline.replaceChildren();
 
-      <p>10:30:05.150</p>
+              incident.logs.forEach(([timestamp, level, message]) => {
+                const row = document.createElement("li");
+                row.className = "log-row";
 
-      <p>ERROR</p>
+                const time = document.createElement("time");
+                time.textContent = timestamp;
 
-      <p>MongoServerSelectionError</p>
+                const badge = document.createElement("span");
+                badge.className = `level level-${level.toLowerCase()}`;
+                badge.textContent = level;
 
-      <p>10:30:05.160</p>
+                const text = document.createElement("span");
+                text.className = "message";
+                text.textContent = message;
 
-      <p>INFO</p>
+                row.append(time, badge, text);
+                timeline.append(row);
+              });
 
-      <p>GET /movies returned 503</p>
+              cause.textContent = incident.cause;
+              investigation.textContent = incident.investigation;
 
-      <p>Likely cause Database connectivity or server selection failure</p>
+              buttons.forEach(button => {
+                button.setAttribute(
+                  "aria-pressed",
+                  String(button.dataset.incident === key)
+                );
+              });
+            }
 
-      <p>Recommended investigation Check Atlas availability, network connectivity, connection-pool health, and timeout metrics.</p>
+            buttons.forEach(button => {
+              button.addEventListener("click", () => {
+                showIncident(button.dataset.incident);
+              });
+            });
 
-      <p>Illustrative incident data. Actual root-cause analysis requires correlated logs, metrics, traces, and infrastructure evidence.</p>
+            showIncident("movie");
+          })();
+        </script>
+      </section>
 
       <h2>21. Logging Performance and Cost Optimization</h2>
 
-      <p>Application logging can become expensive at scale.</p>
-
-      <p>Suppose your system processes 10,000 requests per minute, generating five log events per request.</p>
-
-      <p>Logging Volume Calculator</p>
-
-      <p>Requests per minute</p>
-
-      <p>10,000</p>
-
-      <p>Log events per request</p>
-
-      <p>5</p>
-
-      <p>Average event size</p>
-
-      <p>500 bytes</p>
-
-      <p>Daily log events</p>
-
-      <p><strong>72.0M</strong></p>
-
-      <p>Daily raw log volume</p>
-
-      <p><strong>36.0 GB</strong></p>
-
-      <p>Estimates raw event volume only. CloudWatch charges depend on current regional pricing, ingestion, storage, querying, and retention settings.</p>
-
-      <p>For cost control, consider log sampling, retention policies, lower debug verbosity, and converting frequent events into metrics where appropriate. Never sample away security-critical audit events without a deliberate policy.</p>
+      <img class="logging-architecture" src="../img/logging-performance-and-cost-optimization.png"
+        width="1672" height="941"
+        alt="At 10,000 requests per minute, five logs per request and 500 bytes per log produce 50,000 events per minute and 72 million events, or 36 GB of raw logs, per day. To control volume, reduce debug logging, sample routine success logs, set retention periods, and use metrics for frequent counts. Keep required security and audit events. CloudWatch costs depend on ingestion, storage, querying, and region.">
 
       <h2>22. Application Logging Best Practices Checklist</h2>
 
@@ -623,57 +939,11 @@ app.get(&quot;/movies&quot;, (_req, res) =&gt; {
 
       <p>Self-assessment only; no production application or AWS logging configuration has been inspected.</p>
 
-      <h2>23. Application Logging Knowledge Check</h2>
+      <h2>23. Moviu Application Logging Flowchart</h2>
 
-      <p><strong>1. Why use structured JSON logs?</strong></p>
-
-      <p>To make logs machine-queryable</p>
-
-      <p>To encrypt all application data</p>
-
-      <p>To eliminate errors</p>
-
-      <p><strong>2. Which log level is suitable for an operation that failed?</strong></p>
-
-      <p>trace</p>
-
-      <p>error</p>
-
-      <p>info</p>
-
-      <p><strong>3. What is the purpose of a correlation ID?</strong></p>
-
-      <p>Increase database speed</p>
-
-      <p>Replace authentication</p>
-
-      <p>Connect related log records</p>
-
-      <p><strong>4. Which information should never be logged in plaintext?</strong></p>
-
-      <p>Access tokens and passwords</p>
-
-      <p>HTTP status codes</p>
-
-      <p>Service names</p>
-
-      <p><strong>5. What is a good logging approach for ECS containers?</strong></p>
-
-      <p>Store all logs only in container files</p>
-
-      <p>Write structured logs to stdout and collect centrally</p>
-
-      <p>Disable production logging</p>
-
-      <details><summary>Check Answers</summary>
-<ol>
-<li>To make logs machine-queryable</li>
-<li>error</li>
-<li>Connect related log records</li>
-<li>Access tokens and passwords</li>
-<li>Write structured logs to stdout and collect centrally</li>
-</ol>
-</details>
+      <img class="logging-architecture" src="../img/moviu-application-logging-flowchart.svg"
+        width="800" height="1600"
+        alt="The Moviu API creates a correlation ID and prepares a structured JSON log. Failed operations take the Yes branch and log at ERROR. Other operations take the No branch and log at an appropriate level. Both paths remove passwords and access tokens and write to stdout or stderr. ECS forwards the logs so related records can be found in CloudWatch by correlation ID.">
 
       <h2>24. Codex Prompt — Production Application Logging Implementation</h2>
 

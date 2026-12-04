@@ -12,6 +12,499 @@
     .prose summary { cursor: pointer; }
     .tracing-checklist ul { list-style: none; padding-left: 0; }
     .tracing-checklist input { width: auto; }
+
+    .trace-lab {
+      --background: #101827;
+      --panel: #182337;
+      --border: #33435d;
+      --text: #eef2ff;
+      --muted: #aebbd0;
+      --redis: #35d6d0;
+      --mongo: #65b8ff;
+      --recommendation: #b58cff;
+      --overhead: #f3b96b;
+
+      max-width: 1000px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--background);
+      color: var(--text);
+      font-family: system-ui, sans-serif;
+      box-sizing: border-box;
+    }
+
+    .trace-lab *,
+    .trace-lab *::before,
+    .trace-lab *::after {
+      box-sizing: border-box;
+    }
+
+    .trace-lab h3 {
+      margin: 0 0 8px;
+      color: var(--text);
+      font-size: 1.5rem;
+    }
+
+    .trace-lab p {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .trace-lab__layout {
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) minmax(0, 1.25fr);
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .trace-lab__controls,
+    .trace-lab__results {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+
+    .trace-lab__control {
+      display: block;
+      margin-bottom: 24px;
+    }
+
+    .trace-lab__control-header,
+    .trace-lab__row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .trace-lab__control-header {
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .trace-lab__control output {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .trace-lab input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--recommendation);
+      cursor: pointer;
+    }
+
+    .trace-lab__total-label {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    .trace-lab__total {
+      display: block;
+      margin: 4px 0 20px;
+      color: var(--text);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .trace-lab__row {
+      margin-top: 15px;
+      font-size: 0.92rem;
+    }
+
+    .trace-lab__row strong {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .trace-lab__track {
+      height: 11px;
+      margin-top: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #0c1423;
+    }
+
+    .trace-lab__fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      transition: width 180ms ease;
+    }
+
+    .trace-lab__fill--overhead { background: var(--overhead); }
+    .trace-lab__fill--redis { background: var(--redis); }
+    .trace-lab__fill--mongo { background: var(--mongo); }
+    .trace-lab__fill--recommendation { background: var(--recommendation); }
+
+    .trace-lab__timeline-title {
+      margin: 26px 0 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .trace-lab__timeline {
+      display: flex;
+      width: 100%;
+      height: 38px;
+      overflow: hidden;
+      border-radius: 9px;
+      background: #0c1423;
+    }
+
+    .trace-lab__segment {
+      min-width: 0;
+      transition: flex-grow 180ms ease;
+    }
+
+    .trace-lab__segment--redis { background: var(--redis); }
+    .trace-lab__segment--mongo { background: var(--mongo); }
+    .trace-lab__segment--recommendation { background: var(--recommendation); }
+    .trace-lab__segment--overhead { background: var(--overhead); }
+
+    .trace-lab__legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .trace-lab__legend span::before {
+      content: "";
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      margin-right: 6px;
+      border-radius: 2px;
+      background: var(--legend-color);
+    }
+
+    .trace-lab__insight {
+      margin: 20px 0 0;
+      padding: 12px;
+      border-left: 3px solid var(--recommendation);
+      border-radius: 5px;
+      background: #20213b;
+      color: var(--text) !important;
+    }
+
+    .trace-lab__reset {
+      padding: 10px 15px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #25334c;
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .trace-lab__reset:hover,
+    .trace-lab__reset:focus-visible {
+      background: #344767;
+    }
+
+    .trace-lab__note {
+      margin: 18px 0 0;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 700px) {
+      .trace-lab {
+        padding: 16px;
+      }
+
+      .trace-lab__layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sampling-lab {
+      --bg: #101827;
+      --panel: #19243a;
+      --border: #35445f;
+      --text: #eef2ff;
+      --muted: #b3bfd2;
+      --accent: #a78bfa;
+
+      max-width: 850px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, sans-serif;
+      box-sizing: border-box;
+    }
+
+    .sampling-lab *,
+    .sampling-lab *::before,
+    .sampling-lab *::after {
+      box-sizing: border-box;
+    }
+
+    .sampling-lab h3 {
+      margin: 0 0 8px;
+      color: var(--text);
+      font-size: 1.5rem;
+    }
+
+    .sampling-lab p {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .sampling-lab__grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .sampling-lab__field {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+
+    .sampling-lab__field span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .sampling-lab__field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #60718e;
+      border-radius: 8px;
+      background: #0c1423;
+      color: var(--text);
+      font: inherit;
+      font-size: 1.1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sampling-lab__field input:focus-visible,
+    .sampling-lab__reset:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sampling-lab__results {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .sampling-lab__result {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+
+    .sampling-lab__result span {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+
+    .sampling-lab__result strong {
+      color: var(--accent);
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sampling-lab__formula {
+      margin: 18px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .sampling-lab__reset {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #293854;
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .sampling-lab__note {
+      margin-bottom: 0;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 650px) {
+      .sampling-lab {
+        padding: 16px;
+      }
+
+      .sampling-lab__grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .sampling-lab__results {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    #dt-quiz {
+      max-width: 850px;
+      padding: 24px;
+      border-radius: 16px;
+      background: #0d1524;
+      color: #edf1fb;
+      font-family: system-ui, sans-serif;
+      box-sizing: border-box;
+    }
+
+    #dt-quiz,
+    #dt-quiz * {
+      box-sizing: border-box;
+    }
+
+    #dt-quiz h2 {
+      margin: 0 0 28px;
+      color: #edf1fb;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+    }
+
+    #dt-quiz .dt-question {
+      min-width: 0;
+      margin: 0 0 22px;
+      padding: 18px;
+      border: 1px solid #34445e;
+      border-radius: 12px;
+      background: #19243a;
+    }
+
+    #dt-quiz .dt-question h3 {
+      margin: 0 0 14px;
+      color: #edf1fb;
+      font-size: 1.05rem;
+      line-height: 1.4;
+    }
+
+    /* Explicitly override website-wide label and input rules. */
+    #dt-quiz label.dt-option {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      height: auto !important;
+      margin: 8px 0 !important;
+      padding: 12px !important;
+      gap: 12px !important;
+      border: 1px solid transparent !important;
+      border-radius: 8px !important;
+      background: #24324b;
+      color: #d0d9e9;
+      text-align: left !important;
+      cursor: pointer;
+    }
+
+    #dt-quiz label.dt-option:hover {
+      background: #30405d;
+    }
+
+    #dt-quiz input.dt-radio[type="radio"] {
+      display: inline-block !important;
+      position: static !important;
+      flex: 0 0 18px !important;
+      width: 18px !important;
+      min-width: 18px !important;
+      max-width: 18px !important;
+      height: 18px !important;
+      min-height: 18px !important;
+      max-height: 18px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      appearance: auto !important;
+      accent-color: #a78bfa;
+    }
+
+    #dt-quiz .dt-option-text {
+      display: block !important;
+      flex: 1 1 auto !important;
+      width: auto !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      color: inherit;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    #dt-quiz label.dt-option.dt-correct {
+      border-color: #47d5a5 !important;
+      background: #17382f;
+      color: #f0fff8;
+    }
+
+    #dt-quiz label.dt-option.dt-incorrect {
+      border-color: #ff8b96 !important;
+      background: #3c242f;
+      color: #fff0f1;
+    }
+
+    #dt-quiz .dt-feedback {
+      min-height: 1.3em;
+      margin: 10px 0 0;
+      color: #d0d9e9;
+      font-size: 0.9rem;
+    }
+
+    #dt-quiz .dt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    #dt-quiz .dt-actions button {
+      width: auto !important;
+      padding: 10px 16px;
+      border: 1px solid #576987;
+      border-radius: 8px;
+      background: #664bc1;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #dt-quiz .dt-actions button[type="reset"] {
+      background: #293853;
+    }
+
+    #dt-quiz .dt-score {
+      margin: 18px 0 0;
+      color: #edf1fb;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      #dt-quiz {
+        padding: 16px;
+      }
+
+      #dt-quiz .dt-question {
+        padding: 14px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -37,9 +530,9 @@
 
       <h2>1. Distributed Tracing Architecture</h2>
 
-      <p>React Native App → AWS Application Load Balancer → Node.js API → Movie and Recommendation Services. Dependencies include Redis, MongoDB Atlas, and the AI Recommendation Service. Instrumented services send trace data to the OpenTelemetry Collector → AWS X-Ray / Jaeger / Tempo → Trace Explorer.</p>
-
-      <p>Every instrumented service contributes spans to the same distributed trace.</p>
+      <img src="../img/distributed-tracing-architecture.png" width="1672" height="941"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="The React Native app requests the Node.js API through an AWS load balancer. The API calls the Movie Service, which uses Redis and MongoDB Atlas, and the Recommendation Service, which calls the AI Recommendation Service. Instrumented services share a trace ID and send spans through the OpenTelemetry Collector to AWS X-Ray, Jaeger, or Tempo for inspection in a trace explorer.">
 
       <h2>2. Important Distributed Tracing Concepts</h2>
 
@@ -78,41 +571,9 @@
 
       <h2>4. Real-World Example — Moviu Discover Screen</h2>
 
-      <p>Suppose a user opens the Discover screen.</p>
-
-      <p>GET /discover → Check cache → Cache miss → Fetch trending movies → Movie data → Fetch recommendations → Recommendations → Discover response.</p>
-
-      <p>Consider this hypothetical trace:</p>
-
-      <p>Trace: GET /discover</p>
-
-      <p>900 ms</p>
-
-      <p>Illustrative span timeline · relative start and duration</p>
-
-      <p>HTTP GET /discover</p>
-
-      <p>900 ms</p>
-
-      <p>↳ Redis GET</p>
-
-      <p>30 ms</p>
-
-      <p>↳ MongoDB find</p>
-
-      <p>180 ms</p>
-
-      <p>↳ Recommendation API</p>
-
-      <p>580 ms</p>
-
-      <p>↳ Response serialization</p>
-
-      <p>40 ms</p>
-
-      <p>The recommendation API is the largest individual operation in this example, making it the first dependency to investigate.</p>
-
-      <p>The longest span is not always the root cause. Look at parallel operations, critical paths, retries, and dependencies before deciding what to optimize.</p>
+      <img src="../img/moviu-discover-trace.png" width="1752" height="897"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="Illustrative sequential trace for the Moviu Discover screen. GET /discover takes 900 ms: a Redis cache miss takes 30 ms, MongoDB find takes 180 ms, the Recommendation API takes 580 ms, response serialization takes 40 ms, and other API overhead takes 70 ms. The Recommendation API is the largest measured operation and the first to investigate.">
 
       <h2>5. Trace ID vs Span ID</h2>
 
@@ -133,45 +594,189 @@ b7ad6b7169203331</code></pre>
 
       <h2>6. Interactive Distributed Tracing Simulator</h2>
 
-      <p>Change the dependency latency and see how the total request time changes.</p>
+      <section class="trace-lab" id="trace-performance-lab">
+        <h3>Trace Performance Lab</h3>
+        <p>Change a dependency’s latency to see how it affects the Discover request.</p>
 
-      <p>Trace Performance Lab</p>
+        <div class="trace-lab__layout">
+          <div class="trace-lab__controls">
+            <label class="trace-lab__control">
+              <span class="trace-lab__control-header">
+                <span>Redis latency</span>
+                <output data-output="redis">30 ms</output>
+              </span>
+              <input data-latency="redis" type="range" min="0" max="500" step="10" value="30">
+            </label>
 
-      <p>Redis latency</p>
+            <label class="trace-lab__control">
+              <span class="trace-lab__control-header">
+                <span>MongoDB latency</span>
+                <output data-output="mongo">180 ms</output>
+              </span>
+              <input data-latency="mongo" type="range" min="0" max="1000" step="10" value="180">
+            </label>
 
-      <p>30 ms</p>
+            <label class="trace-lab__control">
+              <span class="trace-lab__control-header">
+                <span>Recommendation service latency</span>
+                <output data-output="recommendation">580 ms</output>
+              </span>
+              <input data-latency="recommendation" type="range" min="0" max="2000" step="10" value="580">
+            </label>
 
-      <p>MongoDB latency</p>
+            <button class="trace-lab__reset" type="button" data-reset>
+              Reset simulation
+            </button>
+          </div>
 
-      <p>180 ms</p>
+          <div class="trace-lab__results" aria-live="polite">
+            <p class="trace-lab__total-label">Estimated end-to-end duration</p>
+            <strong class="trace-lab__total" data-total>900 ms</strong>
 
-      <p>Recommendation service latency</p>
+            <div class="trace-lab__row">
+              <span>API overhead · 110 ms</span>
+              <strong data-percent="overhead">12.2%</strong>
+            </div>
+            <div class="trace-lab__track">
+              <div class="trace-lab__fill trace-lab__fill--overhead" data-bar="overhead"></div>
+            </div>
 
-      <p>580 ms</p>
+            <div class="trace-lab__row">
+              <span>Redis</span>
+              <strong data-percent="redis">3.3%</strong>
+            </div>
+            <div class="trace-lab__track">
+              <div class="trace-lab__fill trace-lab__fill--redis" data-bar="redis"></div>
+            </div>
 
-      <p>Estimated end-to-end duration</p>
+            <div class="trace-lab__row">
+              <span>MongoDB</span>
+              <strong data-percent="mongo">20.0%</strong>
+            </div>
+            <div class="trace-lab__track">
+              <div class="trace-lab__fill trace-lab__fill--mongo" data-bar="mongo"></div>
+            </div>
 
-      <p><strong>900 ms</strong></p>
+            <div class="trace-lab__row">
+              <span>Recommendation</span>
+              <strong data-percent="recommendation">64.4%</strong>
+            </div>
+            <div class="trace-lab__track">
+              <div class="trace-lab__fill trace-lab__fill--recommendation"
+                   data-bar="recommendation"></div>
+            </div>
 
-      <p>API overhead</p>
+            <div class="trace-lab__timeline-title">Illustrative request timeline</div>
+            <div class="trace-lab__timeline"
+                 role="img"
+                 aria-label="Sequential request timeline"
+                 data-timeline>
+              <div class="trace-lab__segment trace-lab__segment--redis"
+                   data-segment="redis"></div>
+              <div class="trace-lab__segment trace-lab__segment--mongo"
+                   data-segment="mongo"></div>
+              <div class="trace-lab__segment trace-lab__segment--recommendation"
+                   data-segment="recommendation"></div>
+              <div class="trace-lab__segment trace-lab__segment--overhead"
+                   data-segment="overhead"></div>
+            </div>
 
-      <p>12.2%</p>
+            <div class="trace-lab__legend">
+              <span style="--legend-color: var(--redis)">Redis</span>
+              <span style="--legend-color: var(--mongo)">MongoDB</span>
+              <span style="--legend-color: var(--recommendation)">Recommendation</span>
+              <span style="--legend-color: var(--overhead)">API overhead</span>
+            </div>
 
-      <p>Redis</p>
+            <p class="trace-lab__insight" data-insight>
+              Largest contributor: Recommendation (580 ms).
+            </p>
+          </div>
+        </div>
 
-      <p>3.3%</p>
+        <p class="trace-lab__note">
+          This model assumes sequential operations and fixed API overhead of 110 ms.
+          Real spans may overlap, so their durations cannot always be added to find
+          end-to-end latency.
+        </p>
 
-      <p>MongoDB</p>
+        <script>
+          (() => {
+            const lab = document.getElementById("trace-performance-lab");
+            if (!lab) return;
 
-      <p>20.0%</p>
+            const defaults = { redis: 30, mongo: 180, recommendation: 580 };
+            const overhead = 110;
+            const names = {
+              redis: "Redis",
+              mongo: "MongoDB",
+              recommendation: "Recommendation",
+              overhead: "API overhead"
+            };
 
-      <p>Recommendation</p>
+            const inputs = Object.fromEntries(
+              [...lab.querySelectorAll("[data-latency]")].map(input => [
+                input.dataset.latency,
+                input
+              ])
+            );
 
-      <p>64.4%</p>
+            function update() {
+              const values = {
+                redis: Number(inputs.redis.value),
+                mongo: Number(inputs.mongo.value),
+                recommendation: Number(inputs.recommendation.value),
+                overhead
+              };
 
-      <p>Largest contributor: Recommendation (580 ms).</p>
+              const total = Object.values(values).reduce((sum, value) => sum + value, 0);
+              lab.querySelector("[data-total]").textContent = `${total} ms`;
 
-      <p>Reset SimulationAssumes sequential operations and fixed API overhead. Real services may execute work concurrently, so span durations cannot always be summed to calculate request latency.</p>
+              for (const [key, value] of Object.entries(values)) {
+                const percentage = (value / total) * 100;
+                const output = lab.querySelector(`[data-output="${key}"]`);
+                const percent = lab.querySelector(`[data-percent="${key}"]`);
+                const bar = lab.querySelector(`[data-bar="${key}"]`);
+                const segment = lab.querySelector(`[data-segment="${key}"]`);
+
+                if (output) output.textContent = `${value} ms`;
+                percent.textContent = `${percentage.toFixed(1)}%`;
+                bar.style.width = `${percentage}%`;
+                segment.style.flexGrow = String(value);
+                segment.style.flexBasis = "0";
+                segment.title = `${names[key]}: ${value} ms`;
+              }
+
+              const largest = Object.entries(values).reduce(
+                (current, entry) => entry[1] > current[1] ? entry : current
+              );
+
+              lab.querySelector("[data-insight]").textContent =
+                `Largest contributor: ${names[largest[0]]} (${largest[1]} ms).`;
+
+              lab.querySelector("[data-timeline]").setAttribute(
+                "aria-label",
+                `Sequential request timeline: Redis ${values.redis} ms, ` +
+                `MongoDB ${values.mongo} ms, Recommendation ${values.recommendation} ms, ` +
+                `API overhead ${overhead} ms. Total ${total} ms.`
+              );
+            }
+
+            Object.values(inputs).forEach(input => {
+              input.addEventListener("input", update);
+            });
+
+            lab.querySelector("[data-reset]").addEventListener("click", () => {
+              for (const [key, value] of Object.entries(defaults)) {
+                inputs[key].value = value;
+              }
+              update();
+            });
+
+            update();
+          })();
+        </script>
+      </section>
 
       <h2>7. Popular Distributed Tracing Tools</h2>
 
@@ -324,21 +929,15 @@ async function getTrendingMovies() {
 
       <h2>12. Distributed Tracing with Kafka and BullMQ</h2>
 
-      <p>Tracing asynchronous jobs is different from tracing synchronous HTTP requests.</p>
-
-      <p>Publish message with trace context → Wait in queue → Deliver message → Process job → Return result.</p>
-
-      <p>Important measurements include producer time, queue waiting time, processing time, retries, and failures.</p>
-
-      <p>For messaging systems, use appropriate producer/consumer span relationships and span links when operations are decoupled, batched, or processed under separate trace contexts.</p>
-
-      <p>Do not assume a single parent-child chain accurately represents every asynchronous workflow.</p>
+      <img src="../img/kafka-and-bullmq-distributed-tracing.png" width="1774" height="887"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="A producer publishes a message with trace context in its headers or job metadata. The message waits in a Kafka topic or BullMQ queue before a worker processes it. Failed jobs may be retried. Span links connect producer and worker spans for decoupled or batched processing. Track producer time, queue wait, processing time, retries, and failures.">
 
       <h2>13. OpenTelemetry Collector</h2>
 
-      <p>The Collector receives, processes, and exports telemetry data.</p>
-
-      <p>Node.js API, BullMQ Worker, and AI Service → OpenTelemetry Collector → Batch Processor → OTLP Exporter → Tracing Backend.</p>
+      <img src="../img/opentelemetry-collector-tracing.png" width="1672" height="941"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="The Node.js API, BullMQ worker, and AI service send spans to the OpenTelemetry Collector. Its OTLP receiver passes spans through the batch processor to the OTLP exporter and onward to a tracing backend such as Jaeger or Tempo. AWS X-Ray needs a compatible export configuration.">
 
       <p>Example Collector configuration:</p>
 
@@ -368,11 +967,9 @@ service:
 
       <h2>14. AWS ECS Fargate Tracing Architecture</h2>
 
-      <p>React Native App → Application Load Balancer → Node.js API on ECS Fargate → MongoDB Atlas / Redis. OpenTelemetry Collector sidecar → AWS Trace Export Pipeline → AWS X-Ray → Trace Analysis.</p>
-
-      <p>For AWS, use a supported OpenTelemetry/ADOT export configuration compatible with the current X-Ray ingestion path. The generic OTLP Collector example above should not be assumed to work with X-Ray unchanged.</p>
-
-      <p>ECS task roles must have only the telemetry permissions required by the chosen exporter.</p>
+      <img src="../img/ecs-fargate-tracing-architecture.png" width="2149" height="732"
+        style="display: block; max-width: 100%; height: auto;"
+        alt="The React Native app calls a Node.js API on ECS Fargate through an Application Load Balancer. The API uses MongoDB Atlas and Redis. An OpenTelemetry Collector sidecar exports spans to AWS X-Ray for trace analysis using a compatible export configuration. The IAM task role grants only the telemetry permissions required by the exporter.">
 
       <h2>15. Trace Sampling</h2>
 
@@ -396,29 +993,140 @@ service:
 
       <h2>16. Interactive Sampling Calculator</h2>
 
-      <p>Trace Sampling Lab</p>
+      <section class="sampling-lab" id="trace-sampling-lab" aria-labelledby="trace-sampling-lab-title">
+        <h3 id="trace-sampling-lab-title">Trace Sampling Lab</h3>
+        <p>Estimate how many traces and spans your system records each day.</p>
 
-      <p>Requests per second</p>
+        <div class="sampling-lab__grid">
+          <label class="sampling-lab__field">
+            <span>Requests per second</span>
+            <input
+              data-input="requests"
+              type="number"
+              min="0"
+              max="10000000"
+              step="1"
+              value="1000"
+              inputmode="numeric"
+            >
+          </label>
 
-      <p>1,000</p>
+          <label class="sampling-lab__field">
+            <span>Sampling percentage</span>
+            <input
+              data-input="sampling"
+              type="number"
+              min="0"
+              max="100"
+              step="0.1"
+              value="10"
+              inputmode="decimal"
+            >
+          </label>
 
-      <p>Sampling percentage</p>
+          <label class="sampling-lab__field">
+            <span>Average spans per trace</span>
+            <input
+              data-input="spans"
+              type="number"
+              min="1"
+              max="10000"
+              step="1"
+              value="8"
+              inputmode="numeric"
+            >
+          </label>
+        </div>
 
-      <p>10%</p>
+        <div class="sampling-lab__results" aria-live="polite">
+          <div class="sampling-lab__result">
+            <span>Traces per day</span>
+            <strong data-result="traces">8.64M</strong>
+          </div>
 
-      <p>Average spans per trace</p>
+          <div class="sampling-lab__result">
+            <span>Spans per day</span>
+            <strong data-result="spans">69.12M</strong>
+          </div>
+        </div>
 
-      <p>8</p>
+        <p class="sampling-lab__formula">
+          Traces/day = requests/second × 86,400 × sampling rate<br>
+          Spans/day = traces/day × average spans per trace
+        </p>
 
-      <p>Traces per day</p>
+        <button class="sampling-lab__reset" type="button" data-reset>
+          Reset values
+        </button>
 
-      <p><strong>8.64M</strong></p>
+        <p class="sampling-lab__note">
+          Illustrative estimate for uniform head-based sampling. Actual volume
+          depends on traffic patterns, trace structure, and your sampling setup.
+          This does not estimate billing.
+        </p>
 
-      <p>Spans per day</p>
+        <script>
+          (() => {
+            const lab = document.getElementById("trace-sampling-lab");
+            if (!lab) return;
 
-      <p><strong>69.12M</strong></p>
+            const requestsInput = lab.querySelector('[data-input="requests"]');
+            const samplingInput = lab.querySelector('[data-input="sampling"]');
+            const spansInput = lab.querySelector('[data-input="spans"]');
 
-      <p>Illustrative uniform head-sampling estimate. Actual trace volume and billing depend on traffic patterns, span counts, backend pricing, and sampling architecture.</p>
+            const tracesResult = lab.querySelector('[data-result="traces"]');
+            const spansResult = lab.querySelector('[data-result="spans"]');
+
+            function formatCount(value) {
+              if (value >= 1_000_000_000) {
+                return `${(value / 1_000_000_000).toFixed(2)}B`;
+              }
+              if (value >= 1_000_000) {
+                return `${(value / 1_000_000).toFixed(2)}M`;
+              }
+              if (value >= 1_000) {
+                return `${(value / 1_000).toFixed(2)}K`;
+              }
+              return Math.round(value).toLocaleString();
+            }
+
+            function numberInRange(input, min, max) {
+              const value = Number(input.value);
+              if (!Number.isFinite(value)) return 0;
+              return Math.min(max, Math.max(min, value));
+            }
+
+            function update() {
+              const requestsPerSecond = numberInRange(requestsInput, 0, 10_000_000);
+              const samplingPercent = numberInRange(samplingInput, 0, 100);
+              const spansPerTrace = numberInRange(spansInput, 1, 10_000);
+
+              const tracesPerDay =
+                requestsPerSecond * 86_400 * (samplingPercent / 100);
+              const spansPerDay = tracesPerDay * spansPerTrace;
+
+              tracesResult.textContent = formatCount(tracesPerDay);
+              spansResult.textContent = formatCount(spansPerDay);
+
+              tracesResult.title = `${Math.round(tracesPerDay).toLocaleString()} traces`;
+              spansResult.title = `${Math.round(spansPerDay).toLocaleString()} spans`;
+            }
+
+            [requestsInput, samplingInput, spansInput].forEach(input => {
+              input.addEventListener("input", update);
+            });
+
+            lab.querySelector("[data-reset]").addEventListener("click", () => {
+              requestsInput.value = "1000";
+              samplingInput.value = "10";
+              spansInput.value = "8";
+              update();
+            });
+
+            update();
+          })();
+        </script>
+      </section>
 
       <h2>17. Trace-Based Performance Investigation</h2>
 
@@ -495,57 +1203,164 @@ service:
 
       <p>Self-assessment only; no production services or tracing backend have been inspected.</p>
 
-      <h2>21. Distributed Tracing Knowledge Check</h2>
+      <section id="dt-quiz" class="dt-quiz" aria-labelledby="tracing-knowledge-check-title">
+        <h2 id="tracing-knowledge-check-title">21. Distributed Tracing Knowledge Check</h2>
 
-      <p><strong>1. What does a distributed trace represent?</strong></p>
+        <form>
+          <div class="dt-question" data-answer="b" role="group"
+               aria-labelledby="dt-q1">
+            <h3 id="dt-q1">1. What does a distributed trace represent?</h3>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q1" value="a">
+              <span class="dt-option-text">A single log message</span>
+            </label>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q1" value="b">
+              <span class="dt-option-text">The execution journey of an operation</span>
+            </label>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q1" value="c">
+              <span class="dt-option-text">A database backup</span>
+            </label>
+            <p class="dt-feedback" data-feedback></p>
+          </div>
 
-      <p>A single log message</p>
+          <div class="dt-question" data-answer="a" role="group"
+               aria-labelledby="dt-q2">
+            <h3 id="dt-q2">2. What is a span?</h3>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q2" value="a">
+              <span class="dt-option-text">One timed operation</span>
+            </label>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q2" value="b">
+              <span class="dt-option-text">An AWS region</span>
+            </label>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q2" value="c">
+              <span class="dt-option-text">A CPU metric</span>
+            </label>
+            <p class="dt-feedback" data-feedback></p>
+          </div>
 
-      <p>The execution journey of an operation</p>
+          <div class="dt-question" data-answer="c" role="group"
+               aria-labelledby="dt-q3">
+            <h3 id="dt-q3">3. What enables trace continuity between HTTP services?</h3>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q3" value="a">
+              <span class="dt-option-text">CSS headers</span>
+            </label>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q3" value="b">
+              <span class="dt-option-text">Database indexes</span>
+            </label>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q3" value="c">
+              <span class="dt-option-text">Trace context propagation</span>
+            </label>
+            <p class="dt-feedback" data-feedback></p>
+          </div>
 
-      <p>A database backup</p>
+          <div class="dt-question" data-answer="a" role="group"
+               aria-labelledby="dt-q4">
+            <h3 id="dt-q4">4. Why use sampling?</h3>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q4" value="a">
+              <span class="dt-option-text">Reduce telemetry volume and cost</span>
+            </label>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q4" value="b">
+              <span class="dt-option-text">Increase database storage</span>
+            </label>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q4" value="c">
+              <span class="dt-option-text">Disable security checks</span>
+            </label>
+            <p class="dt-feedback" data-feedback></p>
+          </div>
 
-      <p><strong>2. What is a span?</strong></p>
+          <div class="dt-question" data-answer="b" role="group"
+               aria-labelledby="dt-q5">
+            <h3 id="dt-q5">5. Why can summing all span durations be misleading?</h3>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q5" value="a">
+              <span class="dt-option-text">Every span has the same duration</span>
+            </label>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q5" value="b">
+              <span class="dt-option-text">Spans may overlap or execute concurrently</span>
+            </label>
+            <label class="dt-option">
+              <input class="dt-radio" type="radio" name="dt-q5" value="c">
+              <span class="dt-option-text">Spans cannot contain errors</span>
+            </label>
+            <p class="dt-feedback" data-feedback></p>
+          </div>
 
-      <p>One timed operation</p>
+          <div class="dt-actions">
+            <button type="submit">Check answers</button>
+            <button type="reset">Reset quiz</button>
+          </div>
 
-      <p>An AWS region</p>
+          <p class="dt-score" role="status" aria-live="polite"></p>
+        </form>
 
-      <p>A CPU metric</p>
+        <script>
+          (() => {
+            const quiz = document.getElementById("dt-quiz");
+            if (!quiz) return;
 
-      <p><strong>3. What enables trace continuity between HTTP services?</strong></p>
+            const form = quiz.querySelector("form");
+            const questions = [...quiz.querySelectorAll(".dt-question")];
+            const score = quiz.querySelector(".dt-score");
 
-      <p>CSS headers</p>
+            form.addEventListener("submit", event => {
+              event.preventDefault();
+              let correct = 0;
 
-      <p>Database indexes</p>
+              questions.forEach(question => {
+                const selected = question.querySelector("input:checked");
+                const answer = question.dataset.answer;
+                const rightInput = question.querySelector(
+                  `input[value="${answer}"]`
+                );
 
-      <p>Trace context propagation</p>
+                question.querySelectorAll(".dt-option").forEach(option => {
+                  option.classList.remove("dt-correct", "dt-incorrect");
+                });
 
-      <p><strong>4. Why use sampling?</strong></p>
+                rightInput.closest(".dt-option").classList.add("dt-correct");
 
-      <p>Reduce telemetry volume and cost</p>
+                const feedback = question.querySelector("[data-feedback]");
 
-      <p>Increase database storage</p>
+                if (!selected) {
+                  feedback.textContent = "No answer selected.";
+                } else if (selected.value === answer) {
+                  correct++;
+                  feedback.textContent = "Correct.";
+                } else {
+                  selected.closest(".dt-option").classList.add("dt-incorrect");
+                  feedback.textContent = "Incorrect. The green option is correct.";
+                }
+              });
 
-      <p>Disable security checks</p>
+              score.textContent = `Score: ${correct} / ${questions.length}`;
+            });
 
-      <p><strong>5. Why can summing all span durations be misleading?</strong></p>
-
-      <p>Every span has the same duration</p>
-
-      <p>Spans may overlap or execute concurrently</p>
-
-      <p>Spans cannot contain errors</p>
-
-      <details><summary>Check Answers</summary>
-<ol>
-<li>The execution journey of an operation</li>
-<li>One timed operation</li>
-<li>Trace context propagation</li>
-<li>Reduce telemetry volume and cost</li>
-<li>Spans may overlap or execute concurrently</li>
-</ol>
-</details>
+            form.addEventListener("reset", () => {
+              requestAnimationFrame(() => {
+                questions.forEach(question => {
+                  question.querySelectorAll(".dt-option").forEach(option => {
+                    option.classList.remove("dt-correct", "dt-incorrect");
+                  });
+                  question.querySelector("[data-feedback]").textContent = "";
+                });
+                score.textContent = "";
+              });
+            });
+          })();
+        </script>
+      </section>
 
       <h2>22. Codex Prompt — Production Distributed Tracing</h2>
 
