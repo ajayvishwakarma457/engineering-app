@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Abstract Factory Pattern — Complete Guide | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">CREATIONAL DESIGN PATTERN</small><h1>Abstract Factory Pattern — Complete Guide</h1><p>Industry-focused low-level design guide for practical software engineering.</p><nav><a href="#definition">01 · definition</a><a href="#when">02 · when</a><a href="#structure">03 · structure</a><a href="#implementation">04 · implementation</a><a href="#simulator">05 · simulator</a><a href="#provider">06 · provider</a><a href="#sim-family">07 · sim family</a><a href="#factory-name">08 · factory name</a></nav></div>
+<article>
+<section id="definition"><h2>1. What is Abstract Factory?</h2>
+<p><strong>Abstract Factory</strong> is a creational design pattern that provides an interface for creating families of related or compatible objects without specifying their concrete classes.</p><p>It ensures that objects belonging to the same family work together consistently while keeping the creation logic separate from the client code.</p>
+</section>
+<section id="when"><h2>2. When to use this pattern</h2>
+<ul><li>When you need to create families of related objects.</li><li>When your application supports multiple providers, platforms or environments.</li><li>When related objects must be compatible with each other.</li><li>When you want to avoid tightly coupling business logic with concrete classes.</li><li>When you want to switch an entire family of objects without changing client code.</li></ul>
+<div class="table-wrap"><table><thead><tr><th>Use case</th><th>Object families</th></tr></thead><tbody><tr><td>Cloud services</td><td>AWS, Azure, Google Cloud</td></tr><tr><td>UI components</td><td>Android, iOS</td></tr><tr><td>Application themes</td><td>Light theme, Dark theme</td></tr><tr><td>Database services</td><td>MongoDB, PostgreSQL</td></tr><tr><td>Notification services</td><td>AWS-based, Firebase-based</td></tr><tr><td>Payment systems</td><td>Stripe, Razorpay, PayPal</td></tr></tbody></table></div>
+<div class="note"><strong>Key difference:</strong> Factory creates an individual object. Abstract Factory creates a family of related objects. If only one type of object needs creation, a simple Factory is usually sufficient.</div>
+</section>
+<section id="structure"><h2>3. Folder structure and architecture</h2>
+<div class="code"><div class="code-head"><span>Project tree</span><button class="copy" type="button">Copy</button></div><pre><code>abstract-factory-pattern/
+├── src/
+│   ├── interfaces/
+│   │   ├── storage.interface.ts
+│   │   ├── queue.interface.ts
+│   │   └── cloud-factory.interface.ts
+│   ├── products/
+│   │   ├── aws/
+│   │   │   ├── aws-s3.ts
+│   │   │   └── aws-sqs.ts
+│   │   └── azure/
+│   │       ├── azure-blob-storage.ts
+│   │       └── azure-queue.ts
+│   ├── factories/
+│   │   ├── aws.factory.ts
+│   │   └── azure.factory.ts
+│   ├── services/
+│   │   └── cloud.service.ts
+│   └── index.ts
+├── package.json
+├── tsconfig.json
+└── README.md</code></pre></div>
+<h3>Architecture flow</h3>
+<div class="diagram"><div class="node">Client / CloudService</div><div class="arrow">↓</div><div class="node">Abstract Factory <small>ICloudFactory</small></div><div class="arrow">↓</div><div class="families"><div class="family aws"><strong>AWS Factory</strong><div class="arrow">↓</div><div class="products"><span>AWS S3</span><span>AWS SQS</span></div></div><div class="family azure"><strong>Azure Factory</strong><div class="arrow">↓</div><div class="products"><span>Azure Blob</span><span>Azure Queue</span></div></div></div></div>
+<div class="table-wrap"><table><thead><tr><th>Folder</th><th>Responsibility</th></tr></thead><tbody><tr><td>interfaces/</td><td>Defines abstract product and factory contracts.</td></tr><tr><td>products/</td><td>Contains concrete product implementations.</td></tr><tr><td>factories/</td><td>Creates families of related products.</td></tr><tr><td>services/</td><td>Contains business logic using abstract interfaces.</td></tr><tr><td>index.ts</td><td>Selects factory and initializes application.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Abstract product</th><th>AWS family</th><th>Azure family</th></tr></thead><tbody><tr><td>Storage</td><td>AWS S3</td><td>Azure Blob Storage</td></tr><tr><td>Queue</td><td>AWS SQS</td><td>Azure Queue Storage</td></tr><tr><td>Abstract Factory</td><td>AWSFactory</td><td>AzureFactory</td></tr></tbody></table></div>
+<p><strong>Objective:</strong> Switch between AWS and Azure without modifying the business logic inside <code>cloud.service.ts</code>.</p><p>This is a simplified learning project; cloud SDK integration is not included.</p>
+</section>
+<section id="implementation"><h2>4. Complete Node.js + TypeScript implementation</h2>
+<h3>4.1 Project setup</h3>
+<div class="code"><div class="code-head"><span>Terminal</span><button class="copy" type="button">Copy</button></div><pre><code>mkdir abstract-factory-pattern
+cd abstract-factory-pattern
+
+npm init -y
+npm install -D typescript tsx @types/node
+
+npx tsc --init</code></pre></div>
+<div class="code"><div class="code-head"><span>Create files</span><button class="copy" type="button">Copy</button></div><pre><code>mkdir -p src/{interfaces,products/{aws,azure},factories,services}
+
+touch src/interfaces/{storage.interface,queue.interface,cloud-factory.interface}.ts \
+src/products/aws/{aws-s3,aws-sqs}.ts \
+src/products/azure/{azure-blob-storage,azure-queue}.ts \
+src/factories/{aws.factory,azure.factory}.ts \
+src/services/cloud.service.ts \
+src/index.ts</code></pre></div>
+<h3>4.2 Abstract product interfaces</h3>
+<div class="code"><div class="code-head"><span>src/interfaces/storage.interface.ts</span><button class="copy" type="button">Copy</button></div><pre><code>export interface IStorage {
+  upload(file: string): void;
+  download(file: string): void;
+}</code></pre></div>
+<div class="code"><div class="code-head"><span>src/interfaces/queue.interface.ts</span><button class="copy" type="button">Copy</button></div><pre><code>export interface IQueue {
+  sendMessage(message: string): void;
+  receiveMessage(): void;
+}</code></pre></div>
+<div class="code"><div class="code-head"><span>src/interfaces/cloud-factory.interface.ts</span><button class="copy" type="button">Copy</button></div><pre><code>import type { IStorage } from &quot;./storage.interface&quot;;
+import type { IQueue } from &quot;./queue.interface&quot;;
+
+export interface ICloudFactory {
+  createStorage(): IStorage;
+  createQueue(): IQueue;
+}</code></pre></div>
+<p><code>ICloudFactory</code> defines the contract for creating an entire family of cloud services.</p><h3>4.3 Concrete products — AWS</h3>
+<div class="code"><div class="code-head"><span>src/products/aws/aws-s3.ts</span><button class="copy" type="button">Copy</button></div><pre><code>import type { IStorage } from &quot;../../interfaces/storage.interface&quot;;
+
+export class AWSS3 implements IStorage {
+  upload(file: string): void {
+    console.log(`AWS S3: Uploading ${file}`);
+  }
+
+  download(file: string): void {
+    console.log(`AWS S3: Downloading ${file}`);
+  }
+}</code></pre></div>
+<div class="code"><div class="code-head"><span>src/products/aws/aws-sqs.ts</span><button class="copy" type="button">Copy</button></div><pre><code>import type { IQueue } from &quot;../../interfaces/queue.interface&quot;;
+
+export class AWSSQS implements IQueue {
+  sendMessage(message: string): void {
+    console.log(`AWS SQS: Sending ${message}`);
+  }
+
+  receiveMessage(): void {
+    console.log(&quot;AWS SQS: Receiving message&quot;);
+  }
+}</code></pre></div>
+<h3>4.4 Concrete products — Azure</h3>
+<div class="code"><div class="code-head"><span>src/products/azure/azure-blob-storage.ts</span><button class="copy" type="button">Copy</button></div><pre><code>import type { IStorage } from &quot;../../interfaces/storage.interface&quot;;
+
+export class AzureBlobStorage implements IStorage {
+  upload(file: string): void {
+    console.log(`Azure Blob: Uploading ${file}`);
+  }
+
+  download(file: string): void {
+    console.log(`Azure Blob: Downloading ${file}`);
+  }
+}</code></pre></div>
+<div class="code"><div class="code-head"><span>src/products/azure/azure-queue.ts</span><button class="copy" type="button">Copy</button></div><pre><code>import type { IQueue } from &quot;../../interfaces/queue.interface&quot;;
+
+export class AzureQueue implements IQueue {
+  sendMessage(message: string): void {
+    console.log(`Azure Queue: Sending ${message}`);
+  }
+
+  receiveMessage(): void {
+    console.log(&quot;Azure Queue: Receiving message&quot;);
+  }
+}</code></pre></div>
+<h3>4.5 Concrete factories</h3>
+<div class="code"><div class="code-head"><span>src/factories/aws.factory.ts</span><button class="copy" type="button">Copy</button></div><pre><code>import type { ICloudFactory } from &quot;../interfaces/cloud-factory.interface&quot;;
+import type { IStorage } from &quot;../interfaces/storage.interface&quot;;
+import type { IQueue } from &quot;../interfaces/queue.interface&quot;;
+
+import { AWSS3 } from &quot;../products/aws/aws-s3&quot;;
+import { AWSSQS } from &quot;../products/aws/aws-sqs&quot;;
+
+export class AWSFactory implements ICloudFactory {
+  createStorage(): IStorage {
+    return new AWSS3();
+  }
+
+  createQueue(): IQueue {
+    return new AWSSQS();
+  }
+}</code></pre></div>
+<div class="code"><div class="code-head"><span>src/factories/azure.factory.ts</span><button class="copy" type="button">Copy</button></div><pre><code>import type { ICloudFactory } from &quot;../interfaces/cloud-factory.interface&quot;;
+import type { IStorage } from &quot;../interfaces/storage.interface&quot;;
+import type { IQueue } from &quot;../interfaces/queue.interface&quot;;
+
+import { AzureBlobStorage } from &quot;../products/azure/azure-blob-storage&quot;;
+import { AzureQueue } from &quot;../products/azure/azure-queue&quot;;
+
+export class AzureFactory implements ICloudFactory {
+  createStorage(): IStorage {
+    return new AzureBlobStorage();
+  }
+
+  createQueue(): IQueue {
+    return new AzureQueue();
+  }
+}</code></pre></div>
+<p>Each concrete factory creates its own family of related objects.</p><h3>4.6 Business logic</h3>
+<div class="code"><div class="code-head"><span>src/services/cloud.service.ts</span><button class="copy" type="button">Copy</button></div><pre><code>import type { ICloudFactory } from &quot;../interfaces/cloud-factory.interface&quot;;
+import type { IStorage } from &quot;../interfaces/storage.interface&quot;;
+import type { IQueue } from &quot;../interfaces/queue.interface&quot;;
+
+export class CloudService {
+  private readonly storage: IStorage;
+  private readonly queue: IQueue;
+
+  constructor(factory: ICloudFactory) {
+    this.storage = factory.createStorage();
+    this.queue = factory.createQueue();
+  }
+
+  processFile(file: string): void {
+    this.storage.upload(file);
+    this.queue.sendMessage(`Process file: ${file}`);
+  }
+
+  downloadFile(file: string): void {
+    this.storage.download(file);
+  }
+
+  processQueue(): void {
+    this.queue.receiveMessage();
+  }
+}</code></pre></div>
+<div class="note"><strong>Core concept:</strong> CloudService does not know whether it is using AWS or Azure. It only depends on abstract interfaces.</div><h3>4.7 Application entry point</h3>
+<div class="code"><div class="code-head"><span>src/index.ts</span><button class="copy" type="button">Copy</button></div><pre><code>import { AWSFactory } from &quot;./factories/aws.factory&quot;;
+import { AzureFactory } from &quot;./factories/azure.factory&quot;;
+import { CloudService } from &quot;./services/cloud.service&quot;;
+
+// AWS Provider
+console.log(&quot;\n--- AWS Provider ---&quot;);
+
+const awsService = new CloudService(new AWSFactory());
+
+awsService.processFile(&quot;movie.mp4&quot;);
+awsService.downloadFile(&quot;movie.mp4&quot;);
+awsService.processQueue();
+
+// Azure Provider
+console.log(&quot;\n--- Azure Provider ---&quot;);
+
+const azureService = new CloudService(new AzureFactory());
+
+azureService.processFile(&quot;movie.mp4&quot;);
+azureService.downloadFile(&quot;movie.mp4&quot;);
+azureService.processQueue();</code></pre></div>
+<h3>4.8 TypeScript configuration</h3>
+<div class="code"><div class="code-head"><span>tsconfig.json</span><button class="copy" type="button">Copy</button></div><pre><code>{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;ES2022&quot;,
+    &quot;module&quot;: &quot;CommonJS&quot;,
+    &quot;rootDir&quot;: &quot;./src&quot;,
+    &quot;outDir&quot;: &quot;./dist&quot;,
+    &quot;strict&quot;: true,
+    &quot;esModuleInterop&quot;: true,
+    &quot;skipLibCheck&quot;: true
+  },
+  &quot;include&quot;: [&quot;src/**/*.ts&quot;]
+}</code></pre></div>
+<h3>4.9 Run the application</h3>
+<div class="code"><div class="code-head"><span>Terminal</span><button class="copy" type="button">Copy</button></div><pre><code>npx tsx src/index.ts</code></pre></div>
+<div class="code"><div class="code-head"><span>Expected output</span><button class="copy" type="button">Copy</button></div><pre><code>--- AWS Provider ---
+AWS S3: Uploading movie.mp4
+AWS SQS: Sending Process file: movie.mp4
+AWS S3: Downloading movie.mp4
+AWS SQS: Receiving message
+
+--- Azure Provider ---
+Azure Blob: Uploading movie.mp4
+Azure Queue: Sending Process file: movie.mp4
+Azure Blob: Downloading movie.mp4
+Azure Queue: Receiving message</code></pre></div>
+</section>
+<section id="simulator"><h2>5. Interactive Abstract Factory simulator</h2>
+<p>Select a cloud provider to see how the entire product family changes while the client remains the same.</p>
+<label for="provider">Cloud provider</label><select id="provider"><option value="AWS">AWS</option><option value="Azure">Azure</option></select>
+<div class="diagram"><div class="node">CloudService<small>Business logic unchanged</small></div><div class="arrow">↓</div><div class="node">ICloudFactory</div><div class="arrow">↓</div><div id="sim-family" class="family aws"><strong id="factory-name">AWSFactory</strong><div class="arrow">↓</div><div class="products"><span id="storage-name">AWSS3</span><span id="queue-name">AWSSQS</span></div><small>createStorage() / createQueue()</small></div></div>
+<label for="filename">File name</label><input id="filename" value="movie.mp4" placeholder="Enter file name">
+<div class="actions"><button class="action" id="process">Process file</button><button class="action secondary" id="download">Download file</button><button class="action secondary" id="receive">Receive message</button><button class="action secondary" id="clear">Clear console</button></div>
+<label for="terminal">Terminal output</label><div id="terminal" role="log" aria-live="polite" tabindex="0">Waiting for operation…</div><p><small>The simulator mirrors the console-log implementation, not live cloud operations.</small></p>
+</section>
+<section id="components"><h2>6. Pattern components and benefits</h2>
+<div class="table-wrap"><table><thead><tr><th>Abstract Factory component</th><th>Implementation</th></tr></thead><tbody><tr><td>Abstract Factory</td><td>ICloudFactory</td></tr><tr><td>Concrete Factory</td><td>AWSFactory, AzureFactory</td></tr><tr><td>Abstract Product</td><td>IStorage, IQueue</td></tr><tr><td>Concrete Product</td><td>AWSS3, AWSSQS, AzureBlobStorage, AzureQueue</td></tr><tr><td>Client</td><td>CloudService</td></tr><tr><td>Dependency Injection</td><td>constructor(factory)</td></tr></tbody></table></div>
+<h3>Benefits achieved</h3><ul><li>Loose coupling</li><li>Dependency Inversion Principle</li><li>Open/Closed Principle for adding new provider families</li><li>Separation of concerns</li><li>Easy provider switching</li><li>Improved testability</li><li>Consistent product families</li></ul><div class="note warn"><strong>Limitation:</strong> This example uses console.log() to simulate operations. Production integration requires real SDKs, asynchronous methods, authentication, error handling, retries and monitoring. Adding a new product type also requires changing the factory interface and every concrete factory.</div>
+</section>
+<section id="cases"><h2>7. Real-world use cases</h2>
+<h3>7.1 Multi-cloud infrastructure</h3><p>A SaaS application supports AWS, Azure and Google Cloud based on customer requirements.</p>
+<div class="table-wrap"><table><thead><tr><th>Service</th><th>AWS</th><th>Azure</th><th>Google Cloud</th></tr></thead><tbody><tr><td>Object Storage</td><td>S3</td><td>Blob Storage</td><td>Cloud Storage</td></tr><tr><td>Message Queue</td><td>SQS</td><td>Queue Storage</td><td>Pub/Sub</td></tr><tr><td>Secret Management</td><td>Secrets Manager</td><td>Key Vault</td><td>Secret Manager</td></tr><tr><td>Monitoring</td><td>CloudWatch</td><td>Azure Monitor</td><td>Cloud Monitoring</td></tr></tbody></table></div>
+<div class="diagram"><div class="node">SaaS Application</div><div class="arrow">↓</div><div class="node">ICloudFactory</div><div class="arrow">↓</div><div class="families"><div class="family aws"><strong>AWS Factory</strong><div class="arrow">↓</div><div class="products"><span>S3</span><span>SQS</span><span>Secrets Manager</span><span>CloudWatch</span></div></div><div class="family azure"><strong>Azure Factory</strong><div class="arrow">↓</div><div class="products"><span>Blob Storage</span><span>Queue Storage</span><span>Key Vault</span><span>Azure Monitor</span></div></div><div class="family gcp"><strong>GCP Factory</strong><div class="arrow">↓</div><div class="products"><span>Cloud Storage</span><span>Pub/Sub</span><span>Secret Manager</span><span>Cloud Monitoring</span></div></div></div></div>
+<p><strong>Benefit:</strong> Switch the entire cloud service family without rewriting the application’s business logic, provided adapters support the required behavior.</p><h3>7.2 Cross-platform UI components</h3><p>An application supports Android, iOS and Web with platform-specific components.</p>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>Android Factory</th><th>iOS Factory</th><th>Web Factory</th></tr></thead><tbody><tr><td>Button</td><td>AndroidButton</td><td>IOSButton</td><td>WebButton</td></tr><tr><td>Dialog</td><td>AndroidDialog</td><td>IOSDialog</td><td>WebDialog</td></tr><tr><td>Input</td><td>AndroidInput</td><td>IOSInput</td><td>WebInput</td></tr><tr><td>Navigation</td><td>AndroidNavigation</td><td>IOSNavigation</td><td>WebNavigation</td></tr></tbody></table></div>
+<div class="ui-examples"><div class="ui-demo"><strong>Android</strong><span class="mock-button">Continue</span><div class="mock-input">Enter name</div><div class="mock-dialog"><b>Confirm</b>Are you sure?<br><b>OK</b></div><small>Android product family</small></div><div class="ui-demo"><strong>iOS</strong><span class="mock-button">Continue</span><div class="mock-input">Enter name</div><div class="mock-dialog"><b>Confirm</b>Are you sure?<br><b>OK</b></div><small>iOS product family</small></div><div class="ui-demo"><strong>Web</strong><span class="mock-button">Continue</span><div class="mock-input">Enter name</div><div class="mock-dialog"><b>Confirm</b>Are you sure?<br><b>OK</b></div><small>Web product family</small></div></div><p><strong>Benefit:</strong> Create consistent platform-specific UI components without coupling application logic to a particular platform.</p><h3>7.3 Payment gateway integration</h3><p>An e-commerce application supports multiple payment providers.</p>
+<div class="table-wrap"><table><thead><tr><th>Operation</th><th>Stripe Factory</th><th>Razorpay Factory</th><th>PayPal Factory</th></tr></thead><tbody><tr><td>Payment</td><td>StripePayment</td><td>RazorpayPayment</td><td>PayPalPayment</td></tr><tr><td>Refund</td><td>StripeRefund</td><td>RazorpayRefund</td><td>PayPalRefund</td></tr><tr><td>Subscription</td><td>StripeSubscription</td><td>RazorpaySubscription</td><td>PayPalSubscription</td></tr><tr><td>Webhook verification</td><td>StripeWebhook</td><td>RazorpayWebhook</td><td>PayPalWebhook</td></tr></tbody></table></div>
+<p><strong>Benefit:</strong> Keep payment, refund, subscription and webhook implementations consistent with the selected payment provider.</p><h3>7.4 Database repository families</h3><p>An enterprise application supports different database engines.</p>
+<div class="table-wrap"><table><thead><tr><th>Repository</th><th>MongoDB Factory</th><th>PostgreSQL Factory</th></tr></thead><tbody><tr><td>User</td><td>MongoUserRepository</td><td>PostgresUserRepository</td></tr><tr><td>Order</td><td>MongoOrderRepository</td><td>PostgresOrderRepository</td></tr><tr><td>Product</td><td>MongoProductRepository</td><td>PostgresProductRepository</td></tr><tr><td>Transaction</td><td>MongoTransactionManager</td><td>PostgresTransactionManager</td></tr></tbody></table></div>
+<p><strong>Benefit:</strong> Business services depend on repository interfaces instead of database-specific implementations.</p><h3>7.5 Notification infrastructure</h3>
+<div class="table-wrap"><table><thead><tr><th>Service</th><th>AWS Factory</th><th>Twilio Factory</th></tr></thead><tbody><tr><td>Email</td><td>Amazon SES</td><td>SendGrid</td></tr><tr><td>SMS</td><td>AWS End User Messaging</td><td>Twilio SMS</td></tr></tbody></table></div>
+<p><strong>Benefit:</strong> Switch a complete notification provider family without modifying business logic.</p>
+</section>
+<section id="moviu"><h2>8. Practical use case in Moviu</h2>
+<p>Since Moviu runs on AWS ECS, consider a media processing system where users upload movie-related videos and images.</p><div class="diagram"><div class="node">Moviu Mobile App</div><div class="arrow">↓</div><div class="node">Node.js Backend</div><div class="arrow">↓</div><div class="node">MediaService</div><div class="arrow">↓</div><div class="family aws"><strong>AWSMediaFactory</strong><div class="arrow">↓</div><div class="products"><span>Amazon S3 — Store media</span><span>Amazon SQS — Queue processing</span><span>MediaConvert — Convert video</span></div></div></div>
+<div class="code"><div class="code-head"><span>Media factory contract</span><button class="copy" type="button">Copy</button></div><pre><code>interface IMediaFactory {
+  createStorage(): IStorage;
+  createQueue(): IQueue;
+  createVideoProcessor(): IVideoProcessor;
+}</code></pre></div>
+<div class="code"><div class="code-head"><span>Provider selection</span><button class="copy" type="button">Copy</button></div><pre><code>// AWS environment
+const mediaService = new MediaService(
+  new AWSMediaFactory()
+);
+
+// Azure environment
+const mediaService = new MediaService(
+  new AzureMediaFactory()
+);</code></pre></div>
+<p>The MediaService business logic remains unchanged.</p><div class="note">This is a hypothetical Moviu architecture, not a description of its currently implemented media infrastructure. These snippets are conceptual and require implementations of the media factory and video-processing interface.</div>
+</section>
+<section id="comparison"><h2>9. Factory vs Abstract Factory — when to choose</h2>
+<div class="table-wrap"><table><thead><tr><th>Requirement</th><th>Design pattern</th></tr></thead><tbody><tr><td>Create a payment provider</td><td>Factory</td></tr><tr><td>Create payment, refund and subscription services</td><td>Abstract Factory</td></tr><tr><td>Create a storage provider</td><td>Factory</td></tr><tr><td>Create storage, queue and video processing services</td><td>Abstract Factory</td></tr><tr><td>Create a database connection</td><td>Factory</td></tr><tr><td>Create a family of database repositories</td><td>Abstract Factory</td></tr></tbody></table></div>
+<div class="note warn"><strong>Production recommendation:</strong> Do not introduce Abstract Factory simply because it is popular. If Moviu will only support AWS for the foreseeable future, dependency injection with individual service interfaces is sufficient. Introduce Abstract Factory when there is a genuine requirement to create and switch entire families of related objects.</div>
+</section>
+</article>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>

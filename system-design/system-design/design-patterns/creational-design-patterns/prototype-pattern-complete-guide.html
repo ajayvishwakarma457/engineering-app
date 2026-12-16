@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Prototype Pattern — Complete Guide | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">CREATIONAL DESIGN PATTERN</small><h1>Prototype Pattern — Complete Guide</h1><p>Industry-focused low-level design guide for practical software engineering.</p><nav><a href="#overview">01 · overview</a><a href="#when">02 · when</a><a href="#structure">03 · structure</a><a href="#implementation">04 · implementation</a><a href="#output">05 · output</a><a href="#tests">06 · tests</a><a href="#setup">07 · setup</a><a href="#flow">08 · flow</a></nav></div>
+<section id="overview"><h2>What is the Prototype Pattern?</h2><p>The <strong>Prototype Design Pattern</strong> is a creational design pattern that creates new objects by cloning an existing object (prototype) instead of creating them from scratch.</p><p>It is useful when object creation is expensive or complex, or when multiple objects need similar configurations with minor modifications.</p><div class="flow"><div class="node original">Original prototype<br><small>Default template</small></div><div class="arrow">↓ clone()</div><div class="branches"><div class="node">Clone A<br><small>Independent object</small></div><div class="node">Clone B<br><small>Independent object</small></div></div></div></section><section id="when"><h2>When is it used?</h2><ul><li>When creating an object from scratch is expensive or time-consuming.</li><li>When multiple objects require similar configurations.</li><li>When you need to duplicate an existing object with minor modifications.</li><li>When object initialization involves complex logic.</li><li>When you want to create independent copies without affecting the original object.</li><li>When you want to reuse predefined object templates.</li></ul><h3>Real-world examples</h3><div class="table-wrap"><table><thead><tr><th>Use case</th><th>Purpose</th></tr></thead><tbody><tr><td>Email templates</td><td>Clone a template and customize recipient details.</td></tr><tr><td>Document management</td><td>Duplicate an existing document.</td></tr><tr><td>Game development</td><td>Clone characters, enemies or weapons.</td></tr><tr><td>Product management</td><td>Duplicate products with minor variations.</td></tr><tr><td>Configuration management</td><td>Clone default configurations for different environments.</td></tr><tr><td>Workflow management</td><td>Duplicate an existing workflow and customize its steps.</td></tr></tbody></table></div><div class="guide-callout"><strong>Important:</strong> Use appropriate deep cloning for nested mutable data so changes do not affect the original.</div></section><section id="structure"><h2>Folder structure</h2><p>Example: Email Template Management using Node.js and TypeScript.</p><div class="code"><div class="code-head"><span>Project tree</span><button type="button" class="copy">Copy</button></div><pre><code>prototype-pattern/
+├── src/
+│   ├── interfaces/
+│   │   └── prototype.interface.ts
+│   ├── prototypes/
+│   │   └── email-template.prototype.ts
+│   ├── registry/
+│   │   └── template.registry.ts
+│   ├── services/
+│   │   └── email.service.ts
+│   ├── types/
+│   │   └── email-template.types.ts
+│   └── index.ts
+├── tests/
+│   └── email-template.test.ts
+├── package.json
+├── tsconfig.json
+└── README.md</code></pre></div><div class="table-wrap"><table><thead><tr><th>File</th><th>Responsibility</th></tr></thead><tbody><tr><td>prototype.interface.ts</td><td>Defines the clone() contract.</td></tr><tr><td>email-template.prototype.ts</td><td>Implements object cloning.</td></tr><tr><td>template.registry.ts</td><td>Stores and retrieves reusable prototypes.</td></tr><tr><td>email.service.ts</td><td>Clones and customizes email templates.</td></tr><tr><td>email-template.types.ts</td><td>Defines TypeScript types.</td></tr><tr><td>index.ts</td><td>Application entry point.</td></tr><tr><td>email-template.test.ts</td><td>Tests cloning and object independence.</td></tr></tbody></table></div><div class="guide-callout">The registry is optional. For simple cloning requirements, the interface and prototype class are sufficient.</div></section><section id="implementation"><h2>Complete TypeScript implementation</h2><h3>1. Prototype interface</h3><p>Defines a common contract every prototype implements.</p><div class="code"><div class="code-head"><span>src/interfaces/prototype.interface.ts</span><button type="button" class="copy">Copy</button></div><pre><code>export interface Prototype&lt;T&gt; {
+  clone(): T;
+}</code></pre></div><h3>2. Email template types</h3><p>Defines the template structure, including nested properties.</p><div class="code"><div class="code-head"><span>src/types/email-template.types.ts</span><button type="button" class="copy">Copy</button></div><pre><code>export interface EmailTemplateData {
+  subject: string;
+  body: string;
+  recipient: string;
+  metadata: {
+    category: string;
+    tags: string[];
+  };
+}</code></pre></div><h3>3. Email template prototype</h3><p>The core of the pattern. The clone() method creates an independent copy with structuredClone().</p><div class="code"><div class="code-head"><span>src/prototypes/email-template.prototype.ts</span><button type="button" class="copy">Copy</button></div><pre><code>import { Prototype } from &quot;../interfaces/prototype.interface&quot;;
+import { EmailTemplateData } from &quot;../types/email-template.types&quot;;
+
+export class EmailTemplate implements Prototype&lt;EmailTemplate&gt; {
+  constructor(public data: EmailTemplateData) {}
+
+  clone(): EmailTemplate {
+    return new EmailTemplate(
+      structuredClone(this.data)
+    );
+  }
+
+  setRecipient(recipient: string): void {
+    this.data.recipient = recipient;
+  }
+
+  setSubject(subject: string): void {
+    this.data.subject = subject;
+  }
+
+  setBody(body: string): void {
+    this.data.body = body;
+  }
+
+  addTag(tag: string): void {
+    this.data.metadata.tags.push(tag);
+  }
+}</code></pre></div><h3>4. Prototype registry</h3><p>Stores reusable prototypes and returns clones instead of exposing originals.</p><div class="code"><div class="code-head"><span>src/registry/template.registry.ts</span><button type="button" class="copy">Copy</button></div><pre><code>import { EmailTemplate } from &quot;../prototypes/email-template.prototype&quot;;
+
+export class TemplateRegistry {
+  private templates = new Map&lt;string, EmailTemplate&gt;();
+
+  register(name: string, template: EmailTemplate): void {
+    this.templates.set(name, template.clone());
+  }
+
+  get(name: string): EmailTemplate {
+    const template = this.templates.get(name);
+
+    if (!template) {
+      throw new Error(`Template ${name} not found`);
+    }
+
+    return template.clone();
+  }
+
+  remove(name: string): void {
+    this.templates.delete(name);
+  }
+
+  list(): string[] {
+    return Array.from(this.templates.keys());
+  }
+}</code></pre></div><h3>5. Email service</h3><p>Retrieves a clone and customizes it to the user’s requirements.</p><div class="code"><div class="code-head"><span>src/services/email.service.ts</span><button type="button" class="copy">Copy</button></div><pre><code>import { TemplateRegistry } from &quot;../registry/template.registry&quot;;
+import { EmailTemplate } from &quot;../prototypes/email-template.prototype&quot;;
+
+export class EmailService {
+  constructor(
+    private readonly registry: TemplateRegistry
+  ) {}
+
+  createEmail(
+    templateName: string,
+    recipient: string,
+    username: string
+  ): EmailTemplate {
+    const email = this.registry.get(templateName);
+
+    email.setRecipient(recipient);
+
+    email.setBody(
+      email.data.body.replaceAll(&quot;{{username}}&quot;, () =&gt; username)
+    );
+
+    return email;
+  }
+}</code></pre></div><h3>6. Application entry point</h3><div class="code"><div class="code-head"><span>src/index.ts</span><button type="button" class="copy">Copy</button></div><pre><code>import { EmailTemplate } from &quot;./prototypes/email-template.prototype&quot;;
+import { TemplateRegistry } from &quot;./registry/template.registry&quot;;
+import { EmailService } from &quot;./services/email.service&quot;;
+
+const registry = new TemplateRegistry();
+
+// Create original prototype
+const welcomeTemplate = new EmailTemplate({
+  subject: &quot;Welcome to our platform&quot;,
+  body: &quot;Hello {{username}}, welcome to our platform!&quot;,
+  recipient: &quot;&quot;,
+  metadata: {
+    category: &quot;onboarding&quot;,
+    tags: [&quot;welcome&quot;]
+  }
+});
+
+// Register prototype
+registry.register(&quot;welcome&quot;, welcomeTemplate);
+
+const emailService = new EmailService(registry);
+
+// Clone for User 1
+const email1 = emailService.createEmail(
+  &quot;welcome&quot;,
+  &quot;ajay@example.com&quot;,
+  &quot;Ajay&quot;
+);
+
+// Clone for User 2
+const email2 = emailService.createEmail(
+  &quot;welcome&quot;,
+  &quot;rahul@example.com&quot;,
+  &quot;Rahul&quot;
+);
+
+email1.addTag(&quot;premium&quot;);
+
+console.log(&quot;Email 1:&quot;, email1.data);
+console.log(&quot;Email 2:&quot;, email2.data);
+console.log(&quot;Original:&quot;, welcomeTemplate.data);</code></pre></div><div class="guide-callout">Small correctness improvement over the original chat: use a replacement callback in replaceAll() so usernames containing dollar-sign replacement tokens are inserted literally.</div></section><section id="output"><h2>Expected output</h2><div class="output"><div class="mail"><strong>Original prototype</strong><small>To: (empty)</small><h4>Welcome to our platform</h4><p>Hello {{username}}, welcome to our platform!</p><small>Category: onboarding</small><div class="tags"><span>welcome</span></div></div><div class="arrow">↓ clone()</div><div class="branches"><div class="mail"><strong>Cloned email 1</strong><small>To: ajay@example.com</small><h4>Welcome to our platform</h4><p>Hello Ajay, welcome to our platform!</p><small>Category: onboarding</small><div class="tags"><span>welcome</span><span>premium</span></div></div><div class="mail"><strong>Cloned email 2</strong><small>To: rahul@example.com</small><h4>Welcome to our platform</h4><p>Hello Rahul, welcome to our platform!</p><small>Category: onboarding</small><div class="tags"><span>welcome</span></div></div></div></div><div class="guide-callout">Original prototype remains unchanged.</div></section><section id="tests"><h2>Unit testing</h2><div class="code"><div class="code-head"><span>tests/email-template.test.ts</span><button type="button" class="copy">Copy</button></div><pre><code>import { describe, it, expect } from &quot;vitest&quot;;
+import { EmailTemplate } from &quot;../src/prototypes/email-template.prototype&quot;;
+
+describe(&quot;Prototype Pattern&quot;, () =&gt; {
+  const createTemplate = () =&gt;
+    new EmailTemplate({
+      subject: &quot;Welcome&quot;,
+      body: &quot;Hello User&quot;,
+      recipient: &quot;&quot;,
+      metadata: {
+        category: &quot;onboarding&quot;,
+        tags: [&quot;welcome&quot;]
+      }
+    });
+
+  it(&quot;should create a new object&quot;, () =&gt; {
+    const original = createTemplate();
+    const cloned = original.clone();
+
+    expect(cloned).not.toBe(original);
+    expect(cloned.data).toEqual(original.data);
+  });
+
+  it(&quot;should not modify the original object&quot;, () =&gt; {
+    const original = createTemplate();
+    const cloned = original.clone();
+
+    cloned.setRecipient(&quot;ajay@example.com&quot;);
+
+    expect(original.data.recipient).toBe(&quot;&quot;);
+    expect(cloned.data.recipient).toBe(&quot;ajay@example.com&quot;);
+  });
+
+  it(&quot;should deeply clone nested properties&quot;, () =&gt; {
+    const original = createTemplate();
+    const cloned = original.clone();
+
+    cloned.addTag(&quot;premium&quot;);
+
+    expect(original.data.metadata.tags).toEqual([&quot;welcome&quot;]);
+
+    expect(cloned.data.metadata.tags).toEqual([
+      &quot;welcome&quot;,
+      &quot;premium&quot;
+    ]);
+  });
+});</code></pre></div></section><section id="setup"><h2>Package configuration and running the project</h2><div class="code"><div class="code-head"><span>package.json</span><button type="button" class="copy">Copy</button></div><pre><code>{
+  &quot;name&quot;: &quot;prototype-pattern&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;scripts&quot;: {
+    &quot;dev&quot;: &quot;tsx src/index.ts&quot;,
+    &quot;build&quot;: &quot;tsc&quot;,
+    &quot;start&quot;: &quot;node dist/src/index.js&quot;,
+    &quot;test&quot;: &quot;vitest run&quot;
+  }
+}</code></pre></div><div class="code"><div class="code-head"><span>Install dependencies</span><button type="button" class="copy">Copy</button></div><pre><code>npm install -D typescript tsx vitest @types/node</code></pre></div><div class="code"><div class="code-head"><span>tsconfig.json</span><button type="button" class="copy">Copy</button></div><pre><code>{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;ES2022&quot;,
+    &quot;module&quot;: &quot;Node16&quot;,
+    &quot;moduleResolution&quot;: &quot;Node16&quot;,
+    &quot;rootDir&quot;: &quot;.&quot;,
+    &quot;outDir&quot;: &quot;dist&quot;,
+    &quot;strict&quot;: true,
+    &quot;esModuleInterop&quot;: true,
+    &quot;skipLibCheck&quot;: true
+  },
+  &quot;include&quot;: [&quot;src/**/*.ts&quot;, &quot;tests/**/*.ts&quot;]
+}</code></pre></div><div class="code"><div class="code-head"><span>Run the application</span><button type="button" class="copy">Copy</button></div><pre><code>npm run dev</code></pre></div><div class="code"><div class="code-head"><span>Run unit tests</span><button type="button" class="copy">Copy</button></div><pre><code>npm test</code></pre></div><div class="code"><div class="code-head"><span>Build and start</span><button type="button" class="copy">Copy</button></div><pre><code>npm run build
+npm start</code></pre></div><p>Use a supported Node.js LTS version compatible with your installed dependencies.</p></section><section id="flow"><h2>Complete execution flow</h2><div class="flow"><div class="node"><strong>Client application</strong><br><small>index.ts</small></div><div class="arrow">↓</div><div class="node"><strong>Email service</strong><br><small>createEmail()</small></div><div class="arrow">↓</div><div class="node"><strong>Prototype registry</strong><br><small>get("welcome")</small></div><div class="arrow">↓</div><div class="node"><strong>Email template prototype</strong><br><small>clone()</small></div><div class="arrow">↓</div><div class="node"><strong>Deep copy</strong><br><small>structuredClone()</small></div><div class="arrow">↓</div><div class="node"><strong>Customize cloned object</strong><br><small>Recipient, body and metadata</small></div><div class="arrow">↓</div><div class="node"><strong>Independent email object</strong><br><small>No shared nested data</small></div></div></section><section id="simulator"><h2>Interactive Prototype simulator</h2><p>Clone the same template for different recipients and observe how the original remains unchanged.</p><div class="mail"><strong>Original prototype</strong><small>To: (empty)</small><h4>Welcome to our platform</h4><p>Hello {{username}}, welcome to our platform!</p><small>Category: onboarding</small><div class="tags"><span>welcome</span></div></div><form id="clone-form"><div class="fields"><label>Username<input required id="username" value="Ajay"></label><label>Recipient<input required id="recipient" type="email" value="ajay@example.com"></label></div><label class="check"><input type="checkbox" id="premium"> Add premium tag</label><div class="actions"><button type="submit">Clone and customize</button><button type="button" class="secondary" id="reset">Reset simulator</button></div></form><div class="result-head"><h3>Cloned objects</h3><strong id="count" aria-live="polite">0</strong></div><div id="clones"><p class="muted">Create a clone to see the result.</p></div></section><section id="production"><h2>Production considerations</h2><ul><li>Use deep cloning for objects containing nested mutable properties.</li><li>Never expose the original prototype directly from the registry.</li><li>Avoid cloning database connections, sockets, functions or other live resources.</li><li>Use a registry only when managing multiple reusable prototypes.</li><li>Do not assume cloning is always faster than creating a new object. Benchmark when performance is the motivation.</li><li>structuredClone() is used for plain template data, not to preserve custom class methods; the clone is wrapped in a new EmailTemplate instance.</li></ul><div class="guide-callout"><strong>Implementation note:</strong> This example uses an optional in-memory registry and plain template data. It demonstrates object creation, not actual email delivery. The TypeScript project and Vitest tests are provided as examples; they have not been run.</div><p><strong>Key takeaway:</strong> Create new objects from existing prototypes rather than repeatedly constructing and configuring them from scratch.</p></section>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>

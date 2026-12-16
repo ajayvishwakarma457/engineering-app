@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Factory Design Pattern | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">CREATIONAL DESIGN PATTERN</small><h1>Factory Design Pattern</h1><p>Industry-focused low-level design guide for practical software engineering.</p><nav><a href="#concept">01 · concept</a><a href="#structure">02 · structure</a><a href="#code">03 · code</a><a href="#files">04 · files</a><a href="#sim">05 · sim</a><a href="#provider">06 · provider</a><a href="#amount">07 · amount</a><a href="#run">08 · run</a></nav></div>
+<h2 id="concept">1. Explanation</h2><p>The Factory Design Pattern encapsulates object creation logic. It allows clients to create objects without knowing their concrete creation details, improving flexibility, maintainability and loose coupling.</p><h2>2. When to use</h2><ul><li>Object creation depends on runtime conditions or user input.</li><li>Multiple classes implement a common interface.</li><li>Object creation logic needs centralization.</li><li>Clients should not depend directly on concrete classes.</li><li>Creation involves complex initialization.</li></ul><p>When not to use: simple creation with only one implementation may not justify a factory.</p><h2 id="structure">3. Folder structure</h2><pre>factory-pattern/
+├── src/
+│   ├── interfaces/payment.interface.ts
+│   ├── providers/
+│   │   ├── stripe.payment.ts
+│   │   ├── razorpay.payment.ts
+│   │   └── paypal.payment.ts
+│   ├── factories/payment.factory.ts
+│   ├── services/payment.service.ts
+│   ├── types/payment.types.ts
+│   └── index.ts
+├── tests/payment.factory.test.ts
+├── package.json
+└── tsconfig.json</pre><table><tr><th>Folder</th><th>Responsibility</th></tr><tr><td>interfaces</td><td>Common payment contract</td></tr><tr><td>providers</td><td>Concrete implementations</td></tr><tr><td>factories</td><td>Creates appropriate objects</td></tr><tr><td>services</td><td>Business logic</td></tr><tr><td>types</td><td>Supported payment types</td></tr><tr><td>tests</td><td>Factory behavior tests</td></tr><tr><td>index.ts</td><td>Entry point</td></tr></table><h3>Execution flow</h3><div class="flow">Client (index.ts)<br>↓<br>PaymentService<br>↓<br><b>PaymentFactory</b><br>↓<br>StripePayment | RazorpayPayment | PayPalPayment<br><small>All implement Payment</small></div><h2 id="code">4. Complete implementation</h2><h3>Project setup</h3><pre>mkdir factory-pattern
+cd factory-pattern
+npm init -y
+npm install -D typescript tsx @types/node vitest
+npx tsc --init
+mkdir -p src/{interfaces,providers,factories,services,types} tests
+touch src/interfaces/payment.interface.ts \
+ src/providers/{stripe,razorpay,paypal}.payment.ts \
+ src/factories/payment.factory.ts \
+ src/services/payment.service.ts \
+ src/types/payment.types.ts src/index.ts tests/payment.factory.test.ts</pre><div id="files"></div>
+<h3>1. src/interfaces/payment.interface.ts</h3><p>Defines the common contract.</p><pre>export interface Payment {
+  pay(amount: number): void;
+}</pre><h3>2. src/types/payment.types.ts</h3><p>Defines supported providers.</p><pre>export type PaymentType = &quot;stripe&quot; | &quot;razorpay&quot; | &quot;paypal&quot;;</pre><h3>3. src/providers/stripe.payment.ts</h3><p>Concrete payment implementation.</p><pre>import { Payment } from &quot;../interfaces/payment.interface&quot;;
+
+export class StripePayment implements Payment {
+  pay(amount: number): void {
+    console.log(`Processing ${amount} using Stripe`);
+  }
+}</pre><h3>4. src/providers/razorpay.payment.ts</h3><p>Concrete payment implementation.</p><pre>import { Payment } from &quot;../interfaces/payment.interface&quot;;
+
+export class RazorpayPayment implements Payment {
+  pay(amount: number): void {
+    console.log(`Processing ${amount} using Razorpay`);
+  }
+}</pre><h3>5. src/providers/paypal.payment.ts</h3><p>Concrete payment implementation.</p><pre>import { Payment } from &quot;../interfaces/payment.interface&quot;;
+
+export class PayPalPayment implements Payment {
+  pay(amount: number): void {
+    console.log(`Processing ${amount} using PayPal`);
+  }
+}</pre><h3>6. src/factories/payment.factory.ts</h3><p>Centralizes object creation.</p><pre>import { Payment } from &quot;../interfaces/payment.interface&quot;;
+import { PaymentType } from &quot;../types/payment.types&quot;;
+import { StripePayment } from &quot;../providers/stripe.payment&quot;;
+import { RazorpayPayment } from &quot;../providers/razorpay.payment&quot;;
+import { PayPalPayment } from &quot;../providers/paypal.payment&quot;;
+
+export class PaymentFactory {
+  static createPayment(type: PaymentType): Payment {
+    switch (type) {
+      case &quot;stripe&quot;: return new StripePayment();
+      case &quot;razorpay&quot;: return new RazorpayPayment();
+      case &quot;paypal&quot;: return new PayPalPayment();
+      default: throw new Error(&quot;Unsupported payment provider&quot;);
+    }
+  }
+}</pre><h3>7. src/services/payment.service.ts</h3><p>Handles business logic without directly creating providers.</p><pre>import { PaymentFactory } from &quot;../factories/payment.factory&quot;;
+import { PaymentType } from &quot;../types/payment.types&quot;;
+
+export class PaymentService {
+  processPayment(type: PaymentType, amount: number): void {
+    if (!Number.isFinite(amount) || amount &lt;= 0) {
+      throw new Error(&quot;Invalid payment amount&quot;);
+    }
+    const payment = PaymentFactory.createPayment(type);
+    payment.pay(amount);
+  }
+}</pre><h3>8. src/index.ts</h3><p>Application entry point.</p><pre>import { PaymentService } from &quot;./services/payment.service&quot;;
+const paymentService = new PaymentService();
+paymentService.processPayment(&quot;stripe&quot;, 1000);
+paymentService.processPayment(&quot;razorpay&quot;, 2000);
+paymentService.processPayment(&quot;paypal&quot;, 3000);</pre><h3>9. tsconfig.json</h3><p>TypeScript configuration; Node16 module resolution used for compatibility.</p><pre>{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;ES2022&quot;, &quot;module&quot;: &quot;Node16&quot;,
+    &quot;rootDir&quot;: &quot;./src&quot;, &quot;outDir&quot;: &quot;./dist&quot;,
+    &quot;strict&quot;: true, &quot;esModuleInterop&quot;: true, &quot;skipLibCheck&quot;: true
+  },
+  &quot;include&quot;: [&quot;src/**/*.ts&quot;],
+  &quot;exclude&quot;: [&quot;node_modules&quot;, &quot;dist&quot;, &quot;tests&quot;]
+}</pre><h3>10. tests/payment.factory.test.ts</h3><p>Unit tests for each provider.</p><pre>import { describe, it, expect } from &quot;vitest&quot;;
+import { PaymentFactory } from &quot;../src/factories/payment.factory&quot;;
+import { StripePayment } from &quot;../src/providers/stripe.payment&quot;;
+import { RazorpayPayment } from &quot;../src/providers/razorpay.payment&quot;;
+import { PayPalPayment } from &quot;../src/providers/paypal.payment&quot;;
+
+describe(&quot;PaymentFactory&quot;, () =&gt; {
+  it(&quot;should create StripePayment&quot;, () =&gt; {
+    expect(PaymentFactory.createPayment(&quot;stripe&quot;)).toBeInstanceOf(StripePayment);
+  });
+  it(&quot;should create RazorpayPayment&quot;, () =&gt; {
+    expect(PaymentFactory.createPayment(&quot;razorpay&quot;)).toBeInstanceOf(RazorpayPayment);
+  });
+  it(&quot;should create PayPalPayment&quot;, () =&gt; {
+    expect(PaymentFactory.createPayment(&quot;paypal&quot;)).toBeInstanceOf(PayPalPayment);
+  });
+});</pre><h3>Run application and tests</h3><pre>npx tsx src/index.ts
+npx vitest run</pre><p>Expected output:</p><pre>Processing 1000 using Stripe
+Processing 2000 using Razorpay
+Processing 3000 using PayPal</pre><h2 id="sim">5. Interactive Factory simulator</h2><label>Provider <select id="provider"><option value="stripe">Stripe</option><option value="razorpay">Razorpay</option><option value="paypal">PayPal</option></select></label><label>Amount <input id="amount" type="number" value="1000" min="1"></label><button id="run">Process payment</button><div class="flow" id="diagram">Client → PaymentService → PaymentFactory → StripePayment</div><pre id="output" aria-live="polite">Select a provider and process payment.</pre><h2>6. Without Factory vs With Factory</h2><h3>Without Factory</h3><pre>const payment = new StripePayment();
+payment.pay(1000);</pre><p>Client directly depends on a concrete class.</p><h3>With Factory</h3><pre>const payment = PaymentFactory.createPayment("stripe");
+payment.pay(1000);</pre><p>Client delegates creation to the factory.</p><h2>7. Benefits</h2><table><tr><th>Benefit</th><th>Explanation</th></tr><tr><td>Loose coupling</td><td>No direct client dependency on concrete providers</td></tr><tr><td>Encapsulation</td><td>Creation logic hidden</td></tr><tr><td>Maintainability</td><td>Centralized creation</td></tr><tr><td>Reusability</td><td>Shared factory across modules</td></tr><tr><td>Flexibility</td><td>Runtime selection</td></tr><tr><td>Testability</td><td>Factory behavior independently testable</td></tr></table><h2 id="use">8. Real-world use cases</h2><h3>Payment gateway</h3><p>E-commerce checkout selects a payment gateway.</p><div class="flow">Checkout → PaymentFactory → Stripe / Razorpay / PayPal</div><pre>const payment = PaymentFactory.createPayment("razorpay");
+payment.pay(1000);</pre><h3>Notification system</h3><p>Choose notification channels based on user preferences.</p><div class="flow">Application event → NotificationFactory → Email / SMS / Push</div><pre>const notification = NotificationFactory.create("email");
+await notification.send("Your order is confirmed");</pre><h3>AI model integration</h3><p>Select LLM providers without changing core business logic.</p><div class="flow">AI application → AIProviderFactory → OpenAI / Claude / Gemini</div><pre>const ai = AIProviderFactory.create("openai");
+const response = await ai.generate("Recommend a movie");</pre><h3>Other industry use cases</h3><table><tr><th>System</th><th>Factory</th><th>Implementations</th></tr>
+<tr><td>Payment processing</td><td>PaymentFactory</td><td>Stripe, Razorpay, PayPal</td></tr><tr><td>Notifications</td><td>NotificationFactory</td><td>Email, SMS, Push</td></tr><tr><td>AI integration</td><td>AIProviderFactory</td><td>OpenAI, Claude, Gemini</td></tr><tr><td>Cloud storage</td><td>StorageFactory</td><td>S3, Azure Blob, GCS</td></tr><tr><td>Database integration</td><td>DatabaseFactory</td><td>MongoDB, PostgreSQL, MySQL</td></tr><tr><td>Authentication</td><td>AuthFactory</td><td>Google, Apple, Facebook</td></tr><tr><td>Logging</td><td>LoggerFactory</td><td>Console, File, CloudWatch</td></tr><tr><td>File parsing</td><td>ParserFactory</td><td>PDF, CSV, JSON, XML</td></tr><tr><td>Message queues</td><td>QueueFactory</td><td>BullMQ, SQS, RabbitMQ</td></tr><tr><td>Report generation</td><td>ReportFactory</td><td>PDF, Excel, CSV</td></tr><tr><td>Caching</td><td>CacheFactory</td><td>Redis, In-memory</td></tr><tr><td>Video processing</td><td>VideoFactory</td><td>FFmpeg, AWS MediaConvert</td></tr></table><h2>9. Potential applications in Moviu</h2><table><tr><th>Module</th><th>Factory</th><th>Implementations</th></tr><tr><td>AI and RAG</td><td>AIProviderFactory</td><td>OpenAI, Ollama, Gemini</td></tr><tr><td>User notifications</td><td>NotificationFactory</td><td>Email, SMS, Push</td></tr><tr><td>Application logging</td><td>LoggerFactory</td><td>Console, CloudWatch</td></tr><tr><td>Background jobs</td><td>QueueFactory</td><td>BullMQ, AWS SQS</td></tr><tr><td>Media storage</td><td>StorageFactory</td><td>Local storage, AWS S3</td></tr><tr><td>Social login</td><td>AuthFactory</td><td>Google, Apple</td></tr></table><p>These are potential applications, not requirements. Introduce a factory only when there is a genuine need.</p><div class="note"><b>Important:</b> This is Simple Factory, not the formal GoF Factory Method pattern. Adding a provider requires modifying the switch. Payments are simulated, not real transactions. The TypeScript code and browser simulator have not been runtime-tested. The notification and AI snippets are illustrative.</div><p><b>Remember:</b> Factory Pattern = Centralize and encapsulate object creation logic.</p>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>

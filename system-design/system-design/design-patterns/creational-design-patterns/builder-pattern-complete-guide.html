@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Builder Design Pattern — Complete Guide | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">CREATIONAL DESIGN PATTERN</small><h1>Builder Design Pattern — Complete Guide</h1><p>Industry-focused low-level design guide for practical software engineering.</p><nav><a href="#definition">01 · definition</a><a href="#when">02 · when</a><a href="#structure">03 · structure</a><a href="#implementation">04 · implementation</a><a href="#flow">05 · flow</a><a href="#checklist">06 · checklist</a><a href="#count">07 · count</a><a href="#usecases">08 · usecases</a></nav></div>
+<article><section id="definition"><h2>1. What is the Builder Pattern?</h2><p>The <strong>Builder Design Pattern</strong> is a creational design pattern used to construct complex objects step by step. It separates object construction from its representation, allowing different configurations without large constructors with multiple parameters.</p></section><section id="when"><h2>2. When to use it</h2><ul><li>An object has many required and optional properties.</li><li>A constructor has too many parameters.</li><li>An object needs to be constructed step by step.</li><li>Different configurations of the same object are required.</li><li>You want to create immutable objects.</li><li>You want to improve code readability and maintainability.</li></ul><p>Examples: HTTP requests, database queries, emails, reports, notifications and AI prompts.</p><div class="code"><div class="codehead"><span>Before — illustrative positional constructor</span><button class="copy" type="button">Copy</button></div><pre><code>const user = new User(&quot;Ajay&quot;, 30, &quot;Mumbai&quot;, true, false);</code></pre></div><div class="code"><div class="codehead"><span>After — conceptual fluent API</span><button class="copy" type="button">Copy</button></div><pre><code>const user = new UserBuilder()
+  .setName(&quot;Ajay&quot;)
+  .setAge(30)
+  .setCity(&quot;Mumbai&quot;)
+  .setActive(true)
+  .build();</code></pre></div><p><strong>Note:</strong> The full implementation below requires an email as well. The short example illustrates method chaining, not the complete model.</p><p><strong>When to avoid:</strong> If an object has only a few simple properties, a normal constructor or configuration object is sufficient. An unnecessary Builder adds complexity.</p></section><section id="structure"><h2>3. Folder structure</h2><div class="code"><div class="codehead"><span>Project tree</span><button class="copy" type="button">Copy</button></div><pre><code>builder-pattern/
+├── src/
+│   ├── models/
+│   │   └── user.ts
+│   ├── builders/
+│   │   └── user.builder.ts
+│   ├── interfaces/
+│   │   └── user-builder.interface.ts
+│   ├── directors/
+│   │   └── user.director.ts
+│   └── index.ts
+├── tests/
+│   └── user.builder.test.ts
+├── package.json
+├── tsconfig.json
+├── .gitignore
+└── README.md</code></pre></div><div class="tablewrap"><table><thead><tr><th>File</th><th>Responsibility</th></tr></thead><tbody><tr><td>user.ts</td><td>Defines the final product (User object).</td></tr><tr><td>user-builder.interface.ts</td><td>Defines the builder contract.</td></tr><tr><td>user.builder.ts</td><td>Implements step-by-step object construction.</td></tr><tr><td>user.director.ts</td><td>Defines reusable object construction sequences.</td></tr><tr><td>index.ts</td><td>Demonstrates how to use the pattern.</td></tr><tr><td>user.builder.test.ts</td><td>Tests object construction and validation.</td></tr></tbody></table></div><h3>Core components</h3><div class="diagram"><div class="node">Client <small>index.ts</small></div><div class="arrow">↓</div><div class="node purple">Director (optional)<small>Reusable construction sequence</small></div><div class="arrow">↓</div><div class="node">Builder Interface<small>Defines contract</small></div><div class="arrow">↑ implements</div><div class="node">Concrete Builder<small>Implements contract</small></div><div class="arrow">↓ build()</div><div class="node green">Product<small>Immutable User object</small></div><p class="muted">The client may also call the Concrete Builder directly.</p></div><p><strong>Industry note:</strong> The Director and Builder Interface are optional. They are included to teach the classical pattern. In many TypeScript applications, a Product and Concrete Builder are sufficient.</p></section><section id="implementation"><h2>4. Complete implementation — Node.js + TypeScript</h2><p>Implement a User Builder with required and optional properties, validation, immutable objects, and reusable construction sequences.</p><h3>4.1 Project setup</h3><div class="code"><div class="codehead"><span>Terminal</span><button class="copy" type="button">Copy</button></div><pre><code>mkdir builder-pattern
+cd builder-pattern
+npm init -y
+npm install -D typescript tsx @types/node vitest
+npx tsc --init</code></pre></div><div class="code"><div class="codehead"><span>Terminal</span><button class="copy" type="button">Copy</button></div><pre><code>mkdir -p src/{models,builders,interfaces,directors} tests
+
+touch src/models/user.ts \
+src/builders/user.builder.ts \
+src/interfaces/user-builder.interface.ts \
+src/directors/user.director.ts \
+src/index.ts \
+tests/user.builder.test.ts \
+.gitignore README.md</code></pre></div><h3>4.2 Product (Model)</h3><p>Defines the final object that the Builder constructs.</p><div class="code"><div class="codehead"><span>src/models/user.ts</span><button class="copy" type="button">Copy</button></div><pre><code>export interface UserProps {
+  name: string;
+  email: string;
+  age?: number;
+  city?: string;
+  isActive: boolean;
+  role: &quot;admin&quot; | &quot;user&quot;;
+}
+
+export class User {
+  public readonly name: string;
+  public readonly email: string;
+  public readonly age?: number;
+  public readonly city?: string;
+  public readonly isActive: boolean;
+  public readonly role: &quot;admin&quot; | &quot;user&quot;;
+
+  constructor(props: UserProps) {
+    this.name = props.name;
+    this.email = props.email;
+    this.age = props.age;
+    this.city = props.city;
+    this.isActive = props.isActive;
+    this.role = props.role;
+
+    Object.freeze(this);
+  }
+}</code></pre></div><h3>4.3 Builder interface</h3><p>Defines the contract that the concrete Builder must implement.</p><div class="code"><div class="codehead"><span>src/interfaces/user-builder.interface.ts</span><button class="copy" type="button">Copy</button></div><pre><code>import { User } from &quot;../models/user&quot;;
+
+export interface IUserBuilder {
+  setName(name: string): this;
+  setEmail(email: string): this;
+  setAge(age: number): this;
+  setCity(city: string): this;
+  setActive(isActive: boolean): this;
+  setRole(role: &quot;admin&quot; | &quot;user&quot;): this;
+  build(): User;
+  reset(): this;
+}</code></pre></div><h3>4.4 Concrete Builder</h3><p>Responsible for constructing the User object step by step.</p><div class="code"><div class="codehead"><span>src/builders/user.builder.ts</span><button class="copy" type="button">Copy</button></div><pre><code>import { User, UserProps } from &quot;../models/user&quot;;
+import { IUserBuilder } from &quot;../interfaces/user-builder.interface&quot;;
+
+export class UserBuilder implements IUserBuilder {
+  private props: Partial&lt;UserProps&gt; = {
+    isActive: true,
+    role: &quot;user&quot;,
+  };
+
+  setName(name: string): this {
+    this.props.name = name.trim();
+    return this;
+  }
+
+  setEmail(email: string): this {
+    this.props.email = email.trim().toLowerCase();
+    return this;
+  }
+
+  setAge(age: number): this {
+    this.props.age = age;
+    return this;
+  }
+
+  setCity(city: string): this {
+    this.props.city = city;
+    return this;
+  }
+
+  setActive(isActive: boolean): this {
+    this.props.isActive = isActive;
+    return this;
+  }
+
+  setRole(role: &quot;admin&quot; | &quot;user&quot;): this {
+    this.props.role = role;
+    return this;
+  }
+
+  build(): User {
+    if (!this.props.name) {
+      throw new Error(&quot;Name is required&quot;);
+    }
+
+    if (!this.props.email) {
+      throw new Error(&quot;Email is required&quot;);
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.props.email)) {
+      throw new Error(&quot;Invalid email address&quot;);
+    }
+
+    if (
+      this.props.age !== undefined &amp;&amp;
+      (!Number.isInteger(this.props.age) || this.props.age &lt; 0)
+    ) {
+      throw new Error(&quot;Invalid age&quot;);
+    }
+
+    return new User({
+      name: this.props.name,
+      email: this.props.email,
+      age: this.props.age,
+      city: this.props.city,
+      isActive: this.props.isActive ?? true,
+      role: this.props.role ?? &quot;user&quot;,
+    });
+  }
+
+  reset(): this {
+    this.props = {
+      isActive: true,
+      role: &quot;user&quot;,
+    };
+
+    return this;
+  }
+}</code></pre></div><ul><li><code>return this</code> — enables method chaining.</li><li><code>Partial&lt;UserProps&gt;</code> — allows gradual construction.</li><li><code>build()</code> — validates properties and creates the final object.</li><li><code>reset()</code> — clears the Builder for reuse.</li><li>Default values — automatically assign optional configurations.</li></ul><h3>4.5 Director</h3><p>Defines reusable construction sequences for different types of users.</p><div class="code"><div class="codehead"><span>src/directors/user.director.ts</span><button class="copy" type="button">Copy</button></div><pre><code>import { IUserBuilder } from &quot;../interfaces/user-builder.interface&quot;;
+import { User } from &quot;../models/user&quot;;
+
+export class UserDirector {
+  constructor(private readonly builder: IUserBuilder) {}
+
+  createAdmin(name: string, email: string): User {
+    return this.builder
+      .reset()
+      .setName(name)
+      .setEmail(email)
+      .setRole(&quot;admin&quot;)
+      .setActive(true)
+      .build();
+  }
+
+  createRegularUser(name: string, email: string): User {
+    return this.builder
+      .reset()
+      .setName(name)
+      .setEmail(email)
+      .setRole(&quot;user&quot;)
+      .setActive(true)
+      .build();
+  }
+
+  createInactiveUser(name: string, email: string): User {
+    return this.builder
+      .reset()
+      .setName(name)
+      .setEmail(email)
+      .setRole(&quot;user&quot;)
+      .setActive(false)
+      .build();
+  }
+}</code></pre></div><h3>4.6 Client</h3><p>Demonstrates how to use the Builder directly and through the Director.</p><div class="code"><div class="codehead"><span>src/index.ts</span><button class="copy" type="button">Copy</button></div><pre><code>import { UserBuilder } from &quot;./builders/user.builder&quot;;
+import { UserDirector } from &quot;./directors/user.director&quot;;
+
+// Example 1: Custom user
+const customUser = new UserBuilder()
+  .setName(&quot;Ajay&quot;)
+  .setEmail(&quot;ajay@example.com&quot;)
+  .setAge(30)
+  .setCity(&quot;Mumbai&quot;)
+  .setActive(true)
+  .setRole(&quot;user&quot;)
+  .build();
+
+console.log(&quot;Custom User:&quot;, customUser);
+
+// Example 2: Using Director
+const director = new UserDirector(new UserBuilder());
+
+const admin = director.createAdmin(
+  &quot;Admin&quot;,
+  &quot;admin@example.com&quot;
+);
+
+const regularUser = director.createRegularUser(
+  &quot;Rahul&quot;,
+  &quot;rahul@example.com&quot;
+);
+
+const inactiveUser = director.createInactiveUser(
+  &quot;Amit&quot;,
+  &quot;amit@example.com&quot;
+);
+
+console.log(&quot;Admin:&quot;, admin);
+console.log(&quot;Regular User:&quot;, regularUser);
+console.log(&quot;Inactive User:&quot;, inactiveUser);</code></pre></div><h3>4.7 Unit testing</h3><div class="code"><div class="codehead"><span>tests/user.builder.test.ts</span><button class="copy" type="button">Copy</button></div><pre><code>import { describe, it, expect } from &quot;vitest&quot;;
+import { UserBuilder } from &quot;../src/builders/user.builder&quot;;
+import { UserDirector } from &quot;../src/directors/user.director&quot;;
+
+describe(&quot;UserBuilder&quot;, () =&gt; {
+  it(&quot;should create a valid user&quot;, () =&gt; {
+    const user = new UserBuilder()
+      .setName(&quot;Ajay&quot;)
+      .setEmail(&quot;ajay@example.com&quot;)
+      .setAge(30)
+      .build();
+
+    expect(user.name).toBe(&quot;Ajay&quot;);
+    expect(user.email).toBe(&quot;ajay@example.com&quot;);
+    expect(user.age).toBe(30);
+  });
+
+  it(&quot;should apply default values&quot;, () =&gt; {
+    const user = new UserBuilder()
+      .setName(&quot;Ajay&quot;)
+      .setEmail(&quot;ajay@example.com&quot;)
+      .build();
+
+    expect(user.isActive).toBe(true);
+    expect(user.role).toBe(&quot;user&quot;);
+  });
+
+  it(&quot;should reject missing name&quot;, () =&gt; {
+    expect(() =&gt;
+      new UserBuilder()
+        .setEmail(&quot;ajay@example.com&quot;)
+        .build()
+    ).toThrow(&quot;Name is required&quot;);
+  });
+
+  it(&quot;should reject invalid email&quot;, () =&gt; {
+    expect(() =&gt;
+      new UserBuilder()
+        .setName(&quot;Ajay&quot;)
+        .setEmail(&quot;invalid-email&quot;)
+        .build()
+    ).toThrow(&quot;Invalid email address&quot;);
+  });
+
+  it(&quot;should reject invalid age&quot;, () =&gt; {
+    expect(() =&gt;
+      new UserBuilder()
+        .setName(&quot;Ajay&quot;)
+        .setEmail(&quot;ajay@example.com&quot;)
+        .setAge(-10)
+        .build()
+    ).toThrow(&quot;Invalid age&quot;);
+  });
+
+  it(&quot;should create an immutable user&quot;, () =&gt; {
+    const user = new UserBuilder()
+      .setName(&quot;Ajay&quot;)
+      .setEmail(&quot;ajay@example.com&quot;)
+      .build();
+
+    expect(Object.isFrozen(user)).toBe(true);
+  });
+
+  it(&quot;should reset builder properties&quot;, () =&gt; {
+    const builder = new UserBuilder()
+      .setName(&quot;Ajay&quot;)
+      .setEmail(&quot;ajay@example.com&quot;);
+
+    builder.reset();
+
+    expect(() =&gt; builder.build())
+      .toThrow(&quot;Name is required&quot;);
+  });
+
+  it(&quot;should create an admin using director&quot;, () =&gt; {
+    const director = new UserDirector(new UserBuilder());
+
+    const user = director.createAdmin(
+      &quot;Admin&quot;,
+      &quot;admin@example.com&quot;
+    );
+
+    expect(user.role).toBe(&quot;admin&quot;);
+  });
+});</code></pre></div><h3>4.8 TypeScript configuration</h3><div class="code"><div class="codehead"><span>tsconfig.json</span><button class="copy" type="button">Copy</button></div><pre><code>{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;ES2022&quot;,
+    &quot;module&quot;: &quot;CommonJS&quot;,
+    &quot;moduleResolution&quot;: &quot;Node&quot;,
+    &quot;rootDir&quot;: &quot;./src&quot;,
+    &quot;outDir&quot;: &quot;./dist&quot;,
+    &quot;strict&quot;: true,
+    &quot;esModuleInterop&quot;: true,
+    &quot;skipLibCheck&quot;: true
+  },
+  &quot;include&quot;: [&quot;src/**/*.ts&quot;],
+  &quot;exclude&quot;: [&quot;node_modules&quot;, &quot;dist&quot;, &quot;tests&quot;]
+}</code></pre></div><h3>4.9 Package scripts</h3><p>Add the following scripts to package.json.</p><div class="code"><div class="codehead"><span>package.json — scripts property</span><button class="copy" type="button">Copy</button></div><pre><code>&quot;scripts&quot;: {
+  &quot;dev&quot;: &quot;tsx src/index.ts&quot;,
+  &quot;build&quot;: &quot;tsc&quot;,
+  &quot;start&quot;: &quot;node dist/index.js&quot;,
+  &quot;test&quot;: &quot;vitest run&quot;,
+  &quot;test:watch&quot;: &quot;vitest&quot;,
+  &quot;typecheck&quot;: &quot;tsc --noEmit&quot;
+}</code></pre></div><h3>4.10 Git ignore</h3><div class="code"><div class="codehead"><span>.gitignore</span><button class="copy" type="button">Copy</button></div><pre><code>node_modules/
+dist/
+coverage/
+.env
+.DS_Store</code></pre></div><h3>4.11 Run the application</h3><div class="code"><div class="codehead"><span>Terminal</span><button class="copy" type="button">Copy</button></div><pre><code>npm run dev</code></pre></div><div class="code"><div class="codehead"><span>Expected custom user output (followed by the three Director examples)</span><button class="copy" type="button">Copy</button></div><pre><code>Custom User: User {
+  name: &#x27;Ajay&#x27;,
+  email: &#x27;ajay@example.com&#x27;,
+  age: 30,
+  city: &#x27;Mumbai&#x27;,
+  isActive: true,
+  role: &#x27;user&#x27;
+}</code></pre></div><div class="code"><div class="codehead"><span>Run unit tests</span><button class="copy" type="button">Copy</button></div><pre><code>npm test</code></pre></div><p>Expected result: 8 passing tests. This example and its tests have not been executed here. The TypeScript configuration shown is the original example; use compatible dependency versions when running it.</p></section><section id="flow"><h2>5. Execution flow</h2><div class="diagram"><div class="node">Client<small>index.ts</small></div><div class="arrow">↓</div><div class="node">Initialize Builder<small>new UserBuilder()</small></div><div class="arrow">↓</div><div class="node">Configure properties<small>.setName().setEmail().setAge()</small></div><div class="arrow">↓</div><div class="node purple">Build<small>.build()</small></div><div class="arrow">↓</div><div class="node amber">Validate properties<small>Required fields and business rules</small></div><div class="branches"><div><div class="arrow green-text">↓ Valid</div><div class="node green">Final immutable User<small>Object.freeze(user)</small></div></div><div><div class="arrow red-text">↓ Invalid</div><div class="node red">Throw Error<small>No final product</small></div></div></div></div></section><section id="checklist"><h2>6. Implementation checklist</h2><div class="checktop"><progress value="0" max="12"></progress><span id="count">0 / 12 completed</span></div><div class="checks"><label><input type="checkbox"> Product / Model</label><label><input type="checkbox"> Builder Interface</label><label><input type="checkbox"> Concrete Builder</label><label><input type="checkbox"> Director</label><label><input type="checkbox"> Client</label><label><input type="checkbox"> Method Chaining</label><label><input type="checkbox"> Required and Optional Properties</label><label><input type="checkbox"> Default Values</label><label><input type="checkbox"> Input Validation</label><label><input type="checkbox"> Immutable Object</label><label><input type="checkbox"> Builder Reset</label><label><input type="checkbox"> Unit Testing</label></div><p><strong>Production considerations:</strong> The public User constructor can bypass Builder validation, so production domain models should enforce their invariants independently. Assigning an admin role must be protected by authorization. The Director and interface are optional. Avoid sharing mutable Builder instances across concurrent requests.</p></section><section id="usecases"><h2>7. Real-world use cases</h2><h3>7.1 HTTP Request Builder</h3><p>Construct API requests with different headers, authentication, query parameters, timeouts and request bodies.</p><div class="code"><div class="codehead"><span>Illustrative TypeScript API</span><button class="copy" type="button">Copy</button></div><pre><code>const request = new HttpRequestBuilder()
+  .setUrl(&quot;/api/users&quot;)
+  .setMethod(&quot;POST&quot;)
+  .setHeader(&quot;Content-Type&quot;, &quot;application/json&quot;)
+  .setAuthToken(token)
+  .setTimeout(5000)
+  .setBody({ name: &quot;Ajay&quot; })
+  .build();</code></pre></div><p><strong>Used in / examples:</strong> API clients, payment integrations and microservices.</p><h3>7.2 Database Query Builder</h3><p>Dynamically construct database queries based on user requirements.</p><div class="code"><div class="codehead"><span>Illustrative TypeScript API</span><button class="copy" type="button">Copy</button></div><pre><code>const query = new QueryBuilder()
+  .select(&quot;id&quot;, &quot;name&quot;, &quot;email&quot;)
+  .from(&quot;users&quot;)
+  .where(&quot;status&quot;, &quot;active&quot;)
+  .orderBy(&quot;created_at&quot;, &quot;DESC&quot;)
+  .limit(10)
+  .build();</code></pre></div><p><strong>Used in / examples:</strong> Industry examples: Knex.js and TypeORM QueryBuilder. Use parameterized queries for user-supplied values.</p><h3>7.3 Email Builder</h3><p>Construct emails with different recipients, templates, attachments and content.</p><div class="code"><div class="codehead"><span>Illustrative TypeScript API</span><button class="copy" type="button">Copy</button></div><pre><code>const email = new EmailBuilder()
+  .setTo(&quot;user@example.com&quot;)
+  .setSubject(&quot;Welcome to Moviu&quot;)
+  .setTemplate(&quot;welcome&quot;)
+  .addAttachment(&quot;guide.pdf&quot;)
+  .build();</code></pre></div><p><strong>Used in / examples:</strong> E-commerce, banking, SaaS and transactional email systems.</p><h3>7.4 Notification Builder</h3><p>Construct notifications for different channels.</p><div class="code"><div class="codehead"><span>Illustrative TypeScript API</span><button class="copy" type="button">Copy</button></div><pre><code>const notification = new NotificationBuilder()
+  .setUserId(&quot;user123&quot;)
+  .setTitle(&quot;New Movie Released&quot;)
+  .setMessage(&quot;Watch your favourite movie now&quot;)
+  .setChannel(&quot;PUSH&quot;)
+  .setPriority(&quot;HIGH&quot;)
+  .setDeepLink(&quot;/movies/123&quot;)
+  .build();</code></pre></div><p><strong>Used in / examples:</strong> Mobile applications, social media and notification services.</p><h3>7.5 Report Builder</h3><p>Construct customized reports with different filters, columns and export formats.</p><div class="code"><div class="codehead"><span>Illustrative TypeScript API</span><button class="copy" type="button">Copy</button></div><pre><code>const report = new ReportBuilder()
+  .setTitle(&quot;Monthly Revenue Report&quot;)
+  .setDateRange(&quot;2026-12-01&quot;, &quot;2026-12-31&quot;)
+  .addColumn(&quot;Revenue&quot;)
+  .addColumn(&quot;Expenses&quot;)
+  .addChart(&quot;BAR&quot;)
+  .setFormat(&quot;PDF&quot;)
+  .build();</code></pre></div><p><strong>Used in / examples:</strong> ERP, CRM, analytics and financial applications.</p><h3>7.6 AI Prompt Builder</h3><p>Construct dynamic prompts with context, instructions and output requirements.</p><div class="code"><div class="codehead"><span>Illustrative TypeScript API</span><button class="copy" type="button">Copy</button></div><pre><code>const prompt = new PromptBuilder()
+  .setSystemInstruction(&quot;You are a movie assistant&quot;)
+  .setContext(retrievedDocuments)
+  .setUserQuery(&quot;Suggest action movies&quot;)
+  .setOutputFormat(&quot;JSON&quot;)
+  .build();</code></pre></div><p><strong>Used in / examples:</strong> Generative AI, RAG applications and AI agents.</p><h3>7.7 Order Builder</h3><p>Construct orders with multiple products, discounts, delivery options and payment details.</p><div class="code"><div class="codehead"><span>Illustrative TypeScript API</span><button class="copy" type="button">Copy</button></div><pre><code>const order = new OrderBuilder()
+  .setCustomerId(&quot;customer123&quot;)
+  .addProduct(&quot;product101&quot;, 2)
+  .addProduct(&quot;product102&quot;, 1)
+  .setDiscountCode(&quot;WELCOME10&quot;)
+  .setDeliveryAddress(address)
+  .setPaymentMethod(&quot;UPI&quot;)
+  .build();</code></pre></div><p><strong>Used in / examples:</strong> E-commerce and food delivery applications.</p><p>These are illustrative custom Builder APIs, not built-in library methods.</p></section><section id="summary"><h2>8. Industry-focused summary</h2><div class="tablewrap"><table><thead><tr><th>Use case</th><th>Industry relevance</th></tr></thead><tbody><tr><td>HTTP Request Builder</td><td>Very high</td></tr><tr><td>Database Query Builder</td><td>Very high</td></tr><tr><td>Email Builder</td><td>High</td></tr><tr><td>Notification Builder</td><td>High</td></tr><tr><td>Report Builder</td><td>High</td></tr><tr><td>AI Prompt Builder</td><td>High in AI applications</td></tr><tr><td>Order Builder</td><td>High in commerce</td></tr><tr><td>Test Data Builder</td><td>High in automated testing</td></tr><tr><td>Configuration Builder</td><td>High</td></tr><tr><td>Search Filter Builder</td><td>High</td></tr></tbody></table></div><p>Relevance is a qualitative learning recommendation, not a measured market statistic.</p></section><section id="moviu"><h2>9. Where to use it in Moviu</h2><p>For your Node.js backend and AI features, these are practical candidates:</p><ul><li>Movie Search Filter Builder</li><li>Push Notification Builder</li><li>RAG Prompt Builder</li><li>MongoDB Aggregation Pipeline Builder</li><li>External API Request Builder</li><li>User Test Data Builder</li></ul><aside class="callout"><strong>Recommended next exercise:</strong> Implement the Database Query Builder. It demonstrates the pattern better than the simple User Builder because query construction genuinely involves dynamic, optional and sequential operations. If a plain TypeScript configuration object already solves your problem, do not add a Builder just to use a pattern.</aside></section></article>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>
