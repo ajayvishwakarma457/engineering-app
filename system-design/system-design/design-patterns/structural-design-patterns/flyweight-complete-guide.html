@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Flyweight Design Pattern | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><h1>LLD — Flyweight Design Pattern</h1><p>Complete consolidated study notes • Node.js + TypeScript</p><section><h2>1. What is Flyweight?</h2><p>The Flyweight Pattern is a structural design pattern that reduces memory consumption by sharing common, reusable data across multiple objects instead of duplicating it. It separates intrinsic state (shared data) from extrinsic state (object-specific data).</p></section><section><h2>2. When to use it</h2><ul><li>Large numbers of similar objects.</li><li>Repeated reusable data.</li><li>Excessive memory consumption from object creation.</li><li>Shared state can be separated from unique state.</li><li>Memory optimization is important.</li></ul><p>Avoid when objects are few or mostly unique.</p></section><section><h2>3. Folder structure</h2><h3>Node.js + TypeScript</h3><pre><code>flyweight-pattern/
+├── src/
+│   ├── interfaces/movie-flyweight.interface.ts
+│   ├── flyweights/movie-metadata.flyweight.ts
+│   ├── factories/movie-flyweight.factory.ts
+│   ├── contexts/user-watchlist.context.ts
+│   ├── services/watchlist.service.ts
+│   └── index.ts
+├── tests/flyweight.test.ts
+├── package.json
+├── tsconfig.json
+└── README.md</code></pre><p>Interface defines the contract; flyweight holds immutable shared data; factory creates and reuses objects; context holds unique state; service handles business logic; tests verify sharing.</p><p>Client → Watchlist Service → Factory → Map cache → Shared movie referenced by multiple user contexts.</p></section><section><h2>4. Complete TypeScript example</h2><h3>src/interfaces/movie-flyweight.interface.ts</h3><pre><code>export interface MovieFlyweight {
+  readonly movieId: string;
+  readonly title: string;
+  readonly genre: string;
+  readonly posterUrl: string;
+  readonly releaseYear: number;
+}</code></pre><h3>src/flyweights/movie-metadata.flyweight.ts</h3><pre><code>import { MovieFlyweight } from &quot;../interfaces/movie-flyweight.interface&quot;;
+export class MovieMetadataFlyweight implements MovieFlyweight {
+  constructor(public readonly movieId: string,
+    public readonly title: string, public readonly genre: string,
+    public readonly posterUrl: string, public readonly releaseYear: number) {
+    Object.freeze(this);
+  }
+}</code></pre><h3>src/factories/movie-flyweight.factory.ts</h3><pre><code>import { MovieFlyweight } from &quot;../interfaces/movie-flyweight.interface&quot;;
+import { MovieMetadataFlyweight } from &quot;../flyweights/movie-metadata.flyweight&quot;;
+export class MovieFlyweightFactory {
+  private readonly cache = new Map&lt;string, MovieFlyweight&gt;();
+  getMovie(metadata: MovieFlyweight): MovieFlyweight {
+    const existing = this.cache.get(metadata.movieId);
+    if (existing) return existing;
+    const movie = new MovieMetadataFlyweight(metadata.movieId,
+      metadata.title, metadata.genre, metadata.posterUrl, metadata.releaseYear);
+    this.cache.set(metadata.movieId, movie);
+    return movie;
+  }
+  getCacheSize(): number { return this.cache.size; }
+}</code></pre><h3>src/contexts/user-watchlist.context.ts</h3><pre><code>import { MovieFlyweight } from &quot;../interfaces/movie-flyweight.interface&quot;;
+export class UserWatchlistContext {
+  public readonly addedAt = new Date();
+  constructor(public readonly userId: string,
+    public readonly movie: MovieFlyweight,
+    public watchProgress = 0,
+    public status: &quot;PENDING&quot; | &quot;WATCHING&quot; | &quot;COMPLETED&quot; = &quot;PENDING&quot;) {}
+  display(): void {
+    console.log({ userId: this.userId, movie: this.movie.title,
+      genre: this.movie.genre, watchProgress: this.watchProgress,
+      status: this.status, addedAt: this.addedAt });
+  }
+}</code></pre><h3>src/services/watchlist.service.ts</h3><pre><code>import { MovieFlyweightFactory } from &quot;../factories/movie-flyweight.factory&quot;;
+import { MovieFlyweight } from &quot;../interfaces/movie-flyweight.interface&quot;;
+import { UserWatchlistContext } from &quot;../contexts/user-watchlist.context&quot;;
+export class WatchlistService {
+  private readonly watchlists: UserWatchlistContext[] = [];
+  constructor(private readonly factory: MovieFlyweightFactory) {}
+  addMovie(userId: string, metadata: MovieFlyweight): UserWatchlistContext {
+    const movie = this.factory.getMovie(metadata);
+    const watchlist = new UserWatchlistContext(userId, movie);
+    this.watchlists.push(watchlist);
+    return watchlist;
+  }
+  getWatchlist(userId: string): UserWatchlistContext[] {
+    return this.watchlists.filter(item =&gt; item.userId === userId);
+  }
+  getTotalWatchlists(): number { return this.watchlists.length; }
+}</code></pre><h3>src/index.ts</h3><pre><code>import { MovieFlyweightFactory } from &quot;./factories/movie-flyweight.factory&quot;;
+import { WatchlistService } from &quot;./services/watchlist.service&quot;;
+const factory = new MovieFlyweightFactory();
+const watchlistService = new WatchlistService(factory);
+const movie = { movieId: &quot;MOV001&quot;, title: &quot;Inception&quot;, genre: &quot;Sci-Fi&quot;,
+  posterUrl: &quot;/posters/inception.jpg&quot;, releaseYear: 2010 };
+const user1 = watchlistService.addMovie(&quot;USER001&quot;, movie);
+const user2 = watchlistService.addMovie(&quot;USER002&quot;, movie);
+const user3 = watchlistService.addMovie(&quot;USER003&quot;, movie);
+user1.watchProgress = 50; user1.status = &quot;WATCHING&quot;;
+user2.watchProgress = 100; user2.status = &quot;COMPLETED&quot;;
+user1.display(); user2.display(); user3.display();
+console.log(&quot;Same movie reference:&quot;, user1.movie === user2.movie &amp;&amp; user2.movie === user3.movie);
+console.log(&quot;Total watchlist entries:&quot;, watchlistService.getTotalWatchlists());
+console.log(&quot;Total movie objects:&quot;, factory.getCacheSize());</code></pre><h3>tests/flyweight.test.ts</h3><pre><code>import { describe, it, expect } from &quot;vitest&quot;;
+import { MovieFlyweightFactory } from &quot;../src/factories/movie-flyweight.factory&quot;;
+import { WatchlistService } from &quot;../src/services/watchlist.service&quot;;
+describe(&quot;Flyweight Pattern&quot;, () =&gt; {
+  const metadata = { movieId: &quot;MOV001&quot;, title: &quot;Inception&quot;, genre: &quot;Sci-Fi&quot;,
+    posterUrl: &quot;/inception.jpg&quot;, releaseYear: 2010 };
+  it(&quot;should reuse the same movie object&quot;, () =&gt; {
+    const factory = new MovieFlyweightFactory();
+    expect(factory.getMovie(metadata)).toBe(factory.getMovie(metadata));
+    expect(factory.getCacheSize()).toBe(1);
+  });
+  it(&quot;should keep user-specific state independent&quot;, () =&gt; {
+    const service = new WatchlistService(new MovieFlyweightFactory());
+    const user1 = service.addMovie(&quot;USER001&quot;, metadata);
+    const user2 = service.addMovie(&quot;USER002&quot;, metadata);
+    user1.watchProgress = 50;
+    expect(user1.watchProgress).toBe(50);
+    expect(user2.watchProgress).toBe(0);
+    expect(user1.movie).toBe(user2.movie);
+  });
+  it(&quot;should prevent shared state modification&quot;, () =&gt; {
+    expect(Object.isFrozen(new MovieFlyweightFactory().getMovie(metadata))).toBe(true);
+  });
+});</code></pre><h3>Expected output</h3><pre><code>Same movie reference: true
+Total watchlist entries: 3
+Total movie objects: 1</code></pre></section><section><h2>5. Real-world use cases</h2><table><tr><th>Application</th><th>Intrinsic state</th><th>Extrinsic state</th></tr><tr><td>Movie streaming</td><td>Movie ID, title, genre, poster, year</td><td>User ID, progress, status, added date, rating</td></tr><tr><td>Maps</td><td>Marker icons and styles</td><td>Latitude, longitude</td></tr><tr><td>Video games</td><td>Textures, models, sprites</td><td>Position, health, direction</td></tr><tr><td>Text editors</td><td>Font and style</td><td>Character and position</td></tr><tr><td>E-commerce</td><td>Product metadata</td><td>Quantity, cart item ID</td></tr><tr><td>Stock trading</td><td>Instrument metadata</td><td>Order price, quantity</td></tr><tr><td>Forest simulation</td><td>Tree models and textures</td><td>Position, height</td></tr><tr><td>UI libraries</td><td>Icons, themes, styles</td><td>Position, component state</td></tr><tr><td>Airline booking</td><td>Aircraft configuration</td><td>Passenger, booking status</td></tr><tr><td>Particle systems</td><td>Shapes, textures, materials</td><td>Velocity, position</td></tr></table><p>Illustrative examples, not verified internal implementations of named companies.</p><h3>Moviu applications</h3><p>Watchlists, recommendations and watch history: movie metadata. Theatre listings: theatre metadata. Seat selection: seat type and style. Subscriptions: plan definitions. Permissions: permission definitions.</p></section><section><h2>6. Production considerations</h2><ul><li>Keep shared objects immutable and use stable cache keys.</li><li>Implement invalidation and bounded caching.</li><li>MongoDB can store movie metadata separately from watchlist records.</li><li>Redis can cache metadata across ECS instances; a Map shares references only within a Node.js process.</li><li>Database normalization and Redis caching are not themselves Flyweight.</li><li>Measure heap consumption before adopting the pattern.</li></ul><p>Educational implementation: persistence, eviction, metadata refresh and duplicate watchlist validation are omitted. Tests have not been executed.</p></section><section><h2>7. Interactive HTML simulator</h2><p>Add users, choose movies, change progress, inspect cache hits and misses, and reset. For 1,000 entries sharing one movie, 999 duplicate metadata objects are avoided (99.9% object count reduction, not measured heap savings).</p></section>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>
