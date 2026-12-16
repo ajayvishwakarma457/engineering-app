@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MVC Architecture | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">APPLICATION ARCHITECTURE PATTERN</small><h1>MVC Architecture</h1><p>Industry-focused low-level design guide for practical software engineering.</p><nav><a href="#intro">01 · intro</a><a href="#usage">02 · usage</a><a href="#structure">03 · structure</a><a href="#code">04 · code</a><a href="#real">05 · real</a></nav></div>
+<h2 id="intro">1. What is MVC?</h2><p>MVC (Model-View-Controller) separates an application into Model (data and business logic), View (user interface or presentation), and Controller (handles user requests and coordinates the Model and View). This improves maintainability, testability and organization.</p><h2 id="usage">2. When is MVC used?</h2><ul><li>Web applications with user interfaces and CRUD operations.</li><li>Separating business logic, data management and presentation.</li><li>Applications requiring maintainability, testing and enhancements.</li><li>Teams working on different application components.</li></ul><p>Examples: e-commerce, banking, student management, social media, admin dashboards and movie applications. Frameworks include Express (through project structure), Laravel, Spring MVC, ASP.NET MVC and Ruby on Rails.</p><h2 id="structure">3. Folder structure</h2><pre>mvc-architecture/
+├── src/
+│   ├── config/database.ts
+│   ├── models/student.model.ts
+│   ├── views/
+│   │   ├── students/
+│   │   │   ├── index.ejs
+│   │   │   ├── create.ejs
+│   │   │   ├── edit.ejs
+│   │   │   └── details.ejs
+│   │   └── error.ejs
+│   ├── controllers/student.controller.ts
+│   ├── routes/student.routes.ts
+│   ├── middlewares/
+│   │   ├── auth.middleware.ts
+│   │   └── error.middleware.ts
+│   ├── public/ (css, js, images)
+│   ├── utils/logger.ts
+│   ├── app.ts
+│   └── server.ts
+├── tests/student.test.ts
+├── .env
+├── .env.example
+├── .gitignore
+├── package.json
+├── tsconfig.json
+└── README.md</pre><table><tr><th>Folder</th><th>Responsibility</th></tr><tr><td>models</td><td>Schema, database operations and domain logic</td></tr><tr><td>views</td><td>Presentation</td></tr><tr><td>controllers</td><td>Coordinate Model and View</td></tr><tr><td>routes</td><td>Endpoints</td></tr><tr><td>middlewares</td><td>Authentication, validation and errors</td></tr><tr><td>config</td><td>Configuration</td></tr><tr><td>public</td><td>Static assets</td></tr><tr><td>utils</td><td>Reusable utilities</td></tr><tr><td>tests</td><td>Testing</td></tr></table><p class="flow">Browser → Routes → Controller → Model ↔ MongoDB<br>Model → Controller → View → HTML response → Browser</p><h2 id="code">4. Student Management System implementation</h2><p>CRUD: create, view, update and delete students.</p>
+<h3>4.1 Install dependencies</h3><pre><code>npm init -y
+npm install express@5 mongoose ejs dotenv
+npm install -D typescript tsx @types/node @types/express</code></pre><h3>4.2 src/models/student.model.ts</h3><pre><code>import mongoose, { Schema } from &quot;mongoose&quot;;
+interface IStudent { name: string; email: string; course: string; }
+const studentSchema = new Schema&lt;IStudent&gt;({
+  name: { type: String, required: true, trim: true },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  course: { type: String, required: true, trim: true }
+}, { timestamps: true });
+export const Student = mongoose.model&lt;IStudent&gt;(&quot;Student&quot;, studentSchema);</code></pre><h3>4.3 src/views/students/index.ejs</h3><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;&lt;head&gt;&lt;title&gt;Student Management&lt;/title&gt;&lt;/head&gt;&lt;body&gt;
+&lt;h1&gt;Students&lt;/h1&gt;&lt;a href=&quot;/students/create&quot;&gt;Add Student&lt;/a&gt;
+&lt;table border=&quot;1&quot;&gt;
+&lt;tr&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Email&lt;/th&gt;&lt;th&gt;Course&lt;/th&gt;&lt;th&gt;Actions&lt;/th&gt;&lt;/tr&gt;
+&lt;% students.forEach(student =&gt; { %&gt;
+&lt;tr&gt;&lt;td&gt;&lt;%= student.name %&gt;&lt;/td&gt;&lt;td&gt;&lt;%= student.email %&gt;&lt;/td&gt;
+&lt;td&gt;&lt;%= student.course %&gt;&lt;/td&gt;&lt;td&gt;
+&lt;a href=&quot;/students/&lt;%= student._id %&gt;&quot;&gt;View&lt;/a&gt;
+&lt;a href=&quot;/students/&lt;%= student._id %&gt;/edit&quot;&gt;Edit&lt;/a&gt;
+&lt;form action=&quot;/students/&lt;%= student._id %&gt;/delete&quot; method=&quot;POST&quot;&gt;
+&lt;button type=&quot;submit&quot;&gt;Delete&lt;/button&gt;&lt;/form&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;% }) %&gt;
+&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;</code></pre><h3>src/views/students/create.ejs</h3><pre><code>&lt;h1&gt;Create Student&lt;/h1&gt;
+&lt;form action=&quot;/students&quot; method=&quot;POST&quot;&gt;
+  &lt;input type=&quot;text&quot; name=&quot;name&quot; placeholder=&quot;Name&quot; required /&gt;
+  &lt;input type=&quot;email&quot; name=&quot;email&quot; placeholder=&quot;Email&quot; required /&gt;
+  &lt;input type=&quot;text&quot; name=&quot;course&quot; placeholder=&quot;Course&quot; required /&gt;
+  &lt;button type=&quot;submit&quot;&gt;Create Student&lt;/button&gt;
+&lt;/form&gt;
+&lt;a href=&quot;/students&quot;&gt;Back&lt;/a&gt;</code></pre><h3>src/views/students/edit.ejs</h3><pre><code>&lt;h1&gt;Edit Student&lt;/h1&gt;
+&lt;form action=&quot;/students/&lt;%= student._id %&gt;/update&quot; method=&quot;POST&quot;&gt;
+  &lt;input type=&quot;text&quot; name=&quot;name&quot; value=&quot;&lt;%= student.name %&gt;&quot; required /&gt;
+  &lt;input type=&quot;email&quot; name=&quot;email&quot; value=&quot;&lt;%= student.email %&gt;&quot; required /&gt;
+  &lt;input type=&quot;text&quot; name=&quot;course&quot; value=&quot;&lt;%= student.course %&gt;&quot; required /&gt;
+  &lt;button type=&quot;submit&quot;&gt;Update Student&lt;/button&gt;
+&lt;/form&gt;
+&lt;a href=&quot;/students&quot;&gt;Back&lt;/a&gt;</code></pre><h3>src/views/students/details.ejs</h3><pre><code>&lt;h1&gt;Student Details&lt;/h1&gt;
+&lt;p&gt;Name: &lt;%= student.name %&gt;&lt;/p&gt;
+&lt;p&gt;Email: &lt;%= student.email %&gt;&lt;/p&gt;
+&lt;p&gt;Course: &lt;%= student.course %&gt;&lt;/p&gt;
+&lt;a href=&quot;/students&quot;&gt;Back&lt;/a&gt;</code></pre><h3>src/views/error.ejs</h3><pre><code>&lt;h1&gt;Something went wrong&lt;/h1&gt;
+&lt;p&gt;&lt;%= message %&gt;&lt;/p&gt;
+&lt;a href=&quot;/students&quot;&gt;Back&lt;/a&gt;</code></pre><h3>4.4 src/controllers/student.controller.ts</h3><pre><code>import { Request, Response } from &quot;express&quot;;
+import { Student } from &quot;../models/student.model&quot;;
+export class StudentController {
+  static async index(req: Request, res: Response) {
+    const students = await Student.find();
+    res.render(&quot;students/index&quot;, { students });
+  }
+  static create(req: Request, res: Response) {
+    res.render(&quot;students/create&quot;);
+  }
+  static async store(req: Request, res: Response) {
+    const { name, email, course } = req.body;
+    await Student.create({ name, email, course });
+    res.redirect(&quot;/students&quot;);
+  }
+  static async show(req: Request&lt;{id: string}&gt;, res: Response) {
+    const student = await Student.findById(req.params.id);
+    if (!student) return res.status(404).render(&quot;error&quot;, { message: &quot;Student not found&quot; });
+    res.render(&quot;students/details&quot;, { student });
+  }
+  static async edit(req: Request&lt;{id: string}&gt;, res: Response) {
+    const student = await Student.findById(req.params.id);
+    if (!student) return res.status(404).render(&quot;error&quot;, { message: &quot;Student not found&quot; });
+    res.render(&quot;students/edit&quot;, { student });
+  }
+  static async update(req: Request&lt;{id: string}&gt;, res: Response) {
+    const { name, email, course } = req.body;
+    const student = await Student.findByIdAndUpdate(req.params.id,
+      { name, email, course }, { runValidators: true, new: true });
+    if (!student) return res.status(404).render(&quot;error&quot;, { message: &quot;Student not found&quot; });
+    res.redirect(&quot;/students&quot;);
+  }
+  static async destroy(req: Request&lt;{id: string}&gt;, res: Response) {
+    const student = await Student.findByIdAndDelete(req.params.id);
+    if (!student) return res.status(404).render(&quot;error&quot;, { message: &quot;Student not found&quot; });
+    res.redirect(&quot;/students&quot;);
+  }
+}</code></pre><h3>4.5 src/routes/student.routes.ts</h3><pre><code>import { Router } from &quot;express&quot;;
+import { StudentController } from &quot;../controllers/student.controller&quot;;
+const router = Router();
+router.get(&quot;/&quot;, StudentController.index);
+router.get(&quot;/create&quot;, StudentController.create);
+router.post(&quot;/&quot;, StudentController.store);
+router.get(&quot;/:id&quot;, StudentController.show);
+router.get(&quot;/:id/edit&quot;, StudentController.edit);
+router.post(&quot;/:id/update&quot;, StudentController.update);
+router.post(&quot;/:id/delete&quot;, StudentController.destroy);
+export default router;</code></pre><h3>4.6 src/config/database.ts</h3><pre><code>import mongoose from &quot;mongoose&quot;;
+export async function connectDB(): Promise&lt;void&gt; {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error(&quot;MONGODB_URI is required&quot;);
+  await mongoose.connect(uri);
+  console.log(&quot;MongoDB connected successfully&quot;);
+}</code></pre><h3>4.7 src/middlewares/error.middleware.ts</h3><pre><code>import { Request, Response, NextFunction } from &quot;express&quot;;
+export function errorHandler(err: Error, req: Request, res: Response, next: NextFunction) {
+  if (res.headersSent) return next(err);
+  console.error(err);
+  res.status(500).render(&quot;error&quot;, { message: &quot;Internal server error&quot; });
+}</code></pre><h3>4.8 src/app.ts</h3><pre><code>import express from &quot;express&quot;;
+import path from &quot;node:path&quot;;
+import studentRoutes from &quot;./routes/student.routes&quot;;
+import { errorHandler } from &quot;./middlewares/error.middleware&quot;;
+const app = express();
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.set(&quot;view engine&quot;, &quot;ejs&quot;);
+app.set(&quot;views&quot;, path.join(process.cwd(), &quot;src/views&quot;));
+app.use(express.static(path.join(process.cwd(), &quot;src/public&quot;)));
+app.get(&quot;/&quot;, (req, res) =&gt; { res.redirect(&quot;/students&quot;); });
+app.use(&quot;/students&quot;, studentRoutes);
+app.use(errorHandler);
+export default app;</code></pre><h3>4.9 src/server.ts</h3><pre><code>import &quot;dotenv/config&quot;;
+import app from &quot;./app&quot;;
+import { connectDB } from &quot;./config/database&quot;;
+const PORT = Number(process.env.PORT || 3000);
+async function startServer() {
+  try {
+    await connectDB();
+    app.listen(PORT, () =&gt; console.log(`Server running on http://localhost:${PORT}`));
+  } catch (error) {
+    console.error(&quot;Server startup failed&quot;, error);
+    process.exit(1);
+  }
+}
+startServer();</code></pre><h3>4.10 .env</h3><pre><code>PORT=3000
+MONGODB_URI=mongodb://localhost:27017/student_management</code></pre><p>Replace the local URI with your MongoDB Atlas connection string if required. Do not commit secrets.</p><h3>4.11 tsconfig.json</h3><pre><code>{&quot;compilerOptions&quot;:{&quot;target&quot;:&quot;ES2022&quot;,&quot;module&quot;:&quot;CommonJS&quot;,&quot;rootDir&quot;:&quot;src&quot;,&quot;outDir&quot;:&quot;dist&quot;,&quot;strict&quot;:true,&quot;esModuleInterop&quot;:true,&quot;skipLibCheck&quot;:true},&quot;include&quot;:[&quot;src/**/*.ts&quot;]}</code></pre><h3>4.12 Run the application</h3><pre><code>npx tsx watch src/server.ts</code></pre><p>Open <a href="http://localhost:3000/students">http://localhost:3000/students</a>.</p><h2>5. Execution flow</h2><div class="flow">GET /students → student.routes.ts → StudentController.index()<br>→ Student.find() ↔ MongoDB<br>→ res.render("students/index", { students }) → HTML → Browser</div><p>The Model fetches data, the Controller coordinates the request, and the View displays the result. The Router maps the request to the Controller.</p><h3>Core MVC code</h3><pre><code>static async index(req: Request, res: Response) {
+  const students = await Student.find(); // Model
+  res.render(&quot;students/index&quot;, { students }); // View
+} // The function itself is the Controller</code></pre><h2 id="real">6. Real-world use case: E-commerce</h2><p>Customers browse products, add items to a cart, place orders and view order history.</p><table><tr><th>Component</th><th>Responsibility</th><th>Example</th></tr><tr><td>Model</td><td>Data and business logic</td><td>Products, inventory, orders, customers</td></tr><tr><td>View</td><td>User interface</td><td>Product listing, cart, checkout</td></tr><tr><td>Controller</td><td>Coordinate operations</td><td>Fetch products, add to cart, place orders</td></tr></table><h3>Product listing flow</h3><div class="flow">Customer → GET /products → ProductController.index()<br>→ Product.find() ↔ MongoDB → Controller<br>→ products/index.ejs → HTML product listing → Customer</div><h3>E-commerce folder structure</h3><pre><code>src/
+├── models/
+│   ├── product.model.ts
+│   ├── cart.model.ts
+│   ├── order.model.ts
+│   └── customer.model.ts
+├── views/
+│   ├── products/ (index.ejs, details.ejs)
+│   ├── cart/ (index.ejs)
+│   └── orders/ (checkout.ejs, history.ejs)
+├── controllers/
+│   ├── product.controller.ts
+│   ├── cart.controller.ts
+│   └── order.controller.ts
+└── routes/
+    ├── product.routes.ts
+    ├── cart.routes.ts
+    └── order.routes.ts</code></pre><h2>7. Other real-world use cases</h2><table><tr><th>Application</th><th>Model</th><th>View</th><th>Controller</th></tr><tr><td>E-commerce</td><td>Product, Order</td><td>Product listing</td><td>ProductController</td></tr><tr><td>Banking</td><td>Account, Transaction</td><td>Account dashboard</td><td>AccountController</td></tr><tr><td>Hospital</td><td>Patient, Appointment</td><td>Appointment page</td><td>AppointmentController</td></tr><tr><td>Education</td><td>Student, Exam</td><td>Report card</td><td>StudentController</td></tr><tr><td>Hotel booking</td><td>Room, Booking</td><td>Booking page</td><td>BookingController</td></tr><tr><td>Movie application</td><td>Movie, Review</td><td>Movie details</td><td>MovieController</td></tr><tr><td>CRM</td><td>Customer, Lead</td><td>Sales dashboard</td><td>LeadController</td></tr></table><h2>8. Benefits and industry recommendations</h2><ul><li>UI changes need not modify database logic.</li><li>Database implementation can change without redesigning the UI if contracts remain stable.</li><li>Developers can work on different components.</li><li>Components can be tested independently and maintained more easily.</li></ul><p>Traditional MVC suits server-rendered applications, admin panels, CMS and CRUD systems. Complex applications often introduce Service and Repository layers. Separate React or mobile frontends commonly use layered REST APIs instead of server-rendered views.</p><div class="flow">Routes → Controller → Service → Repository → Model / Database<br>Controller → View (for server-rendered MVC)</div><h3>Implementation limitations</h3><p>This is a learning example, not production-ready. Express 5 forwards rejected async handlers to error middleware. Authentication, authorization, CSRF protection, comprehensive validation, structured logging, CSS and automated tests are omitted. Some folders are illustrative placeholders. The example has not been executed against MongoDB. Code formatting is condensed and route parameter types are made explicit.</p>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CQRS — Complete Guide | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">APPLICATION ARCHITECTURE PATTERN</small><h1>CQRS — Complete Guide</h1><p>Industry-focused low-level design guide for practical software engineering.</p><nav><a href="#what">01 · what</a><a href="#when">02 · when</a><a href="#structure">03 · structure</a><a href="#code">04 · code</a><a href="#use-case">05 · use case</a></nav></div>
+<section id="what"><h2>What is CQRS?</h2><article><p>CQRS separates operations that change data (<strong>commands</strong>) from operations that read data (<strong>queries</strong>). Each side can have its own logic or data model when their needs differ.</p><div class="flow"><span>POST /movies → Command handler → Write repository</span><span>GET /movies/:id → Query handler → Read repository</span></div></article></section><section id="when"><h2>When is it used?</h2><article><p>Use CQRS when reading and writing the same data have substantially different needs. For Moviu, movie search might require fast, complex queries while movie updates require strict validation.</p><p>It can help when reads greatly outnumber writes or each side needs to scale independently. A simple CRUD service rarely needs this complexity.</p></article></section><section id="structure"><h2>Folder structure</h2><article><pre>src/
+├── movies/
+│   ├── commands/
+│   │   ├── create-movie.command.ts
+│   │   ├── create-movie.handler.ts
+│   │   ├── update-movie.command.ts
+│   │   └── update-movie.handler.ts
+│   ├── queries/
+│   │   ├── get-movie.query.ts
+│   │   ├── get-movie.handler.ts
+│   │   ├── search-movies.query.ts
+│   │   └── search-movies.handler.ts
+│   ├── repositories/
+│   │   ├── movie-store.ts
+│   │   ├── movie-write.repository.ts
+│   │   └── movie-read.repository.ts
+│   └── movie.routes.ts
+├── app.ts
+└── server.ts</pre><p>The repositories can share one MongoDB database. Separate databases are optional.</p></article></section><section id="code"><h2>Complete TypeScript example</h2><p>This teaching example uses an in-memory store; its data disappears when the server restarts.</p>
+<article><h3>src/movies/repositories/movie-store.ts</h3><pre>export interface Movie {
+  id: string;
+  title: string;
+  genre: string;
+}
+
+export const movieStore = new Map&lt;string, Movie&gt;();</pre></article>
+<article><h3>src/movies/repositories/movie-write.repository.ts</h3><pre>import { movieStore, type Movie } from "./movie-store.js";
+
+export class MovieWriteRepository {
+  create(movie: Movie): Movie {
+    movieStore.set(movie.id, movie);
+    return movie;
+  }
+
+  update(id: string, changes: Pick&lt;Movie, "title" | "genre"&gt;): Movie | null {
+    const existing = movieStore.get(id);
+    if (!existing) return null;
+
+    const updated = { ...existing, ...changes };
+    movieStore.set(id, updated);
+    return updated;
+  }
+}</pre></article>
+<article><h3>src/movies/repositories/movie-read.repository.ts</h3><pre>import { movieStore, type Movie } from "./movie-store.js";
+
+export class MovieReadRepository {
+  findById(id: string): Movie | null {
+    return movieStore.get(id) ?? null;
+  }
+
+  search(searchTerm: string): Movie[] {
+    const term = searchTerm.toLowerCase();
+    return [...movieStore.values()].filter((movie) =&gt;
+      movie.title.toLowerCase().includes(term),
+    );
+  }
+}</pre></article>
+<article><h3>src/movies/commands/create-movie.command.ts</h3><pre>export interface CreateMovieCommand {
+  title: string;
+  genre: string;
+}</pre><h3>src/movies/commands/create-movie.handler.ts</h3><pre>import { randomUUID } from "node:crypto";
+import type { CreateMovieCommand } from "./create-movie.command.js";
+import { MovieWriteRepository } from "../repositories/movie-write.repository.js";
+
+export class CreateMovieHandler {
+  constructor(private readonly repository: MovieWriteRepository) {}
+
+  execute(command: CreateMovieCommand) {
+    const title = command.title?.trim();
+    const genre = command.genre?.trim();
+    if (!title || !genre) throw new Error("Title and genre are required");
+    return this.repository.create({ id: randomUUID(), title, genre });
+  }
+}</pre></article>
+<article><h3>src/movies/commands/update-movie.command.ts</h3><pre>export interface UpdateMovieCommand {
+  id: string;
+  title: string;
+  genre: string;
+}</pre><h3>src/movies/commands/update-movie.handler.ts</h3><pre>import type { UpdateMovieCommand } from "./update-movie.command.js";
+import { MovieWriteRepository } from "../repositories/movie-write.repository.js";
+
+export class UpdateMovieHandler {
+  constructor(private readonly repository: MovieWriteRepository) {}
+
+  execute(command: UpdateMovieCommand) {
+    const title = command.title?.trim();
+    const genre = command.genre?.trim();
+    if (!title || !genre) throw new Error("Title and genre are required");
+    return this.repository.update(command.id, { title, genre });
+  }
+}</pre></article>
+<article><h3>src/movies/queries/get-movie.query.ts</h3><pre>export interface GetMovieQuery {
+  id: string;
+}</pre><h3>src/movies/queries/get-movie.handler.ts</h3><pre>import type { GetMovieQuery } from "./get-movie.query.js";
+import { MovieReadRepository } from "../repositories/movie-read.repository.js";
+
+export class GetMovieHandler {
+  constructor(private readonly repository: MovieReadRepository) {}
+
+  execute(query: GetMovieQuery) {
+    return this.repository.findById(query.id);
+  }
+}</pre></article>
+<article><h3>src/movies/queries/search-movies.query.ts</h3><pre>export interface SearchMoviesQuery {
+  searchTerm: string;
+}</pre><h3>src/movies/queries/search-movies.handler.ts</h3><pre>import type { SearchMoviesQuery } from "./search-movies.query.js";
+import { MovieReadRepository } from "../repositories/movie-read.repository.js";
+
+export class SearchMoviesHandler {
+  constructor(private readonly repository: MovieReadRepository) {}
+
+  execute(query: SearchMoviesQuery) {
+    return this.repository.search(query.searchTerm);
+  }
+}</pre></article>
+<article><h3>src/movies/movie.routes.ts</h3><pre>import { Router } from "express";
+import { CreateMovieHandler } from "./commands/create-movie.handler.js";
+import { UpdateMovieHandler } from "./commands/update-movie.handler.js";
+import { GetMovieHandler } from "./queries/get-movie.handler.js";
+import { SearchMoviesHandler } from "./queries/search-movies.handler.js";
+import { MovieWriteRepository } from "./repositories/movie-write.repository.js";
+import { MovieReadRepository } from "./repositories/movie-read.repository.js";
+
+export const movieRouter = Router();
+const writeRepository = new MovieWriteRepository();
+const readRepository = new MovieReadRepository();
+const createMovie = new CreateMovieHandler(writeRepository);
+const updateMovie = new UpdateMovieHandler(writeRepository);
+const getMovie = new GetMovieHandler(readRepository);
+const searchMovies = new SearchMoviesHandler(readRepository);
+
+movieRouter.post("/", (req, res) =&gt; {
+  try {
+    const movie = createMovie.execute(req.body);
+    res.status(201).json(movie);
+  } catch (error) {
+    res.status(400).json({ error: (error as Error).message });
+  }
+});
+
+movieRouter.put("/:id", (req, res) =&gt; {
+  try {
+    const movie = updateMovie.execute({ id: req.params.id, ...req.body });
+    if (!movie) {
+      res.status(404).json({ error: "Movie not found" });
+      return;
+    }
+    res.json(movie);
+  } catch (error) {
+    res.status(400).json({ error: (error as Error).message });
+  }
+});
+
+movieRouter.get("/search", (req, res) =&gt; {
+  const searchTerm = typeof req.query.q === "string" ? req.query.q : "";
+  res.json(searchMovies.execute({ searchTerm }));
+});
+
+movieRouter.get("/:id", (req, res) =&gt; {
+  const movie = getMovie.execute({ id: req.params.id });
+  if (!movie) {
+    res.status(404).json({ error: "Movie not found" });
+    return;
+  }
+  res.json(movie);
+});</pre></article>
+<article><h3>src/app.ts</h3><pre>import express from "express";
+import { movieRouter } from "./movies/movie.routes.js";
+
+export const app = express();
+app.use(express.json());
+app.use("/movies", movieRouter);</pre><h3>src/server.ts</h3><pre>import { app } from "./app.js";
+
+const port = Number(process.env.PORT ?? 3000);
+app.listen(port, () =&gt; {
+  console.log(`Server running on http://localhost:${port}`);
+});</pre><h3>Run</h3><pre>npm install express
+npm install -D typescript tsx @types/node @types/express
+npx tsx src/server.ts</pre><p>POST /movies with {"title":"Inception","genre":"Sci-Fi"}, then GET /movies/search?q=Inception.</p></article></section><section id="use-case"><h2>Real-world use case: Moviu</h2><article><p>An admin changes a movie’s title, genre, or availability using a command. Users browse and search movies using queries. If browsing traffic becomes much larger than editing traffic, Moviu can give the read side its own search index and scale it independently.</p><p>With a separate index, an admin’s update may take a short time to appear in search results. Choose CQRS when that trade-off is justified by your read requirements.</p></article></section>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>

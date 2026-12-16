@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Modular Architecture | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">APPLICATION ARCHITECTURE PATTERN</small><h1>Modular Architecture</h1><p>Industry-focused low-level design guide for practical software engineering.</p><nav><a href="#what">01 · what</a><a href="#when">02 · when</a><a href="#structure">03 · structure</a><a href="#code">04 · code</a><a href="#usecase">05 · usecase</a><a href="#boundary">06 · boundary</a></nav></div>
+<article>
+<section id="what"><h2>What is Modular Architecture?</h2><p>Modular Architecture organizes an application into self-contained modules, each responsible for a feature such as students, courses, or exams. Each module exposes a clear interface, so changes inside one module have less impact on others.</p></section>
+<section id="when"><h2>When is it used?</h2><p>Use it when an application has several features that need to grow independently. In a Student Management System, students, courses, exams, enrollments, and results can each form a module. It is particularly useful when different developers work on different features or changes in one feature keep affecting unrelated code.</p></section>
+<section id="structure"><h2>Folder structure</h2><pre><code>src/
+├── app.ts
+├── server.ts
+├── config/
+│   └── database.ts
+├── modules/
+│   ├── students/
+│   │   ├── student.model.ts
+│   │   ├── student.repository.ts
+│   │   ├── student.service.ts
+│   │   ├── student.controller.ts
+│   │   └── student.routes.ts
+│   ├── courses/
+│   │   ├── course.model.ts
+│   │   ├── course.repository.ts
+│   │   ├── course.service.ts
+│   │   ├── course.controller.ts
+│   │   └── course.routes.ts
+│   └── exams/
+│       ├── exam.model.ts
+│       ├── exam.repository.ts
+│       ├── exam.service.ts
+│       ├── exam.controller.ts
+│       └── exam.routes.ts
+└── shared/
+    └── middleware/
+        └── errorHandler.ts</code></pre><p>The runnable example below implements the students and courses modules. The exams module follows the same shape and is shown here as a future feature.</p></section>
+<section id="code"><h2>Complete example code</h2><p>Install dependencies:</p><pre><code>npm install express mongoose dotenv
+npm install -D typescript tsx @types/node @types/express</code></pre><p>Use Node 20+ and ESM TypeScript with <code>"type": "module"</code> in package.json and <code>"module": "NodeNext"</code>, <code>"moduleResolution": "NodeNext"</code> in tsconfig.json.</p>
+<details><summary>src/config/database.ts</summary><pre><code>import mongoose from "mongoose";
+
+export async function connectDatabase(): Promise&lt;void&gt; {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error("MONGODB_URI is required");
+  await mongoose.connect(uri);
+  console.log("MongoDB connected");
+}</code></pre></details>
+<details><summary>src/shared/middleware/errorHandler.ts</summary><pre><code>import type { ErrorRequestHandler } from "express";
+
+export class BadRequestError extends Error {}
+
+export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _next) =&gt; {
+  if (error instanceof BadRequestError) {
+    res.status(400).json({ message: error.message });
+    return;
+  }
+  console.error(error);
+  res.status(500).json({ message: "Internal server error" });
+};</code></pre></details>
+<details><summary>src/modules/students/student.model.ts</summary><pre><code>import { Schema, model } from "mongoose";
+
+export interface Student { name: string; email: string }
+
+const studentSchema = new Schema&lt;Student&gt;({
+  name: { type: String, required: true, trim: true },
+  email: { type: String, required: true, unique: true, trim: true },
+}, { timestamps: true });
+
+export const StudentModel = model&lt;Student&gt;("Student", studentSchema);</code></pre></details>
+<details><summary>src/modules/students/student.repository.ts</summary><pre><code>import { StudentModel } from "./student.model.js";
+
+export const studentRepository = {
+  create(data: { name: string; email: string }) {
+    return StudentModel.create(data);
+  },
+  findAll() {
+    return StudentModel.find().lean();
+  },
+};</code></pre></details>
+<details><summary>src/modules/students/student.service.ts</summary><pre><code>import { BadRequestError } from "../../shared/middleware/errorHandler.js";
+import { studentRepository } from "./student.repository.js";
+
+export const studentService = {
+  async create(data: { name: string; email: string }) {
+    if (typeof data?.name !== "string" || typeof data?.email !== "string" ||
+        !data.name.trim() || !data.email.trim()) {
+      throw new BadRequestError("Name and email are required");
+    }
+    return studentRepository.create({
+      name: data.name.trim(), email: data.email.trim().toLowerCase(),
+    });
+  },
+  list() { return studentRepository.findAll(); },
+};</code></pre></details>
+<details><summary>src/modules/students/student.controller.ts</summary><pre><code>import type { Request, Response, NextFunction } from "express";
+import { studentService } from "./student.service.js";
+
+export const studentController = {
+  async create(req: Request, res: Response, next: NextFunction) {
+    try { res.status(201).json(await studentService.create(req.body)); }
+    catch (error) { next(error); }
+  },
+  async list(_req: Request, res: Response, next: NextFunction) {
+    try { res.json(await studentService.list()); }
+    catch (error) { next(error); }
+  },
+};</code></pre></details>
+<details><summary>src/modules/students/student.routes.ts</summary><pre><code>import { Router } from "express";
+import { studentController } from "./student.controller.js";
+
+export const studentRouter = Router();
+studentRouter.get("/", studentController.list);
+studentRouter.post("/", studentController.create);</code></pre></details>
+<details><summary>src/modules/courses/course.model.ts</summary><pre><code>import { Schema, model } from "mongoose";
+
+export interface Course { title: string; code: string }
+
+const courseSchema = new Schema&lt;Course&gt;({
+  title: { type: String, required: true, trim: true },
+  code: { type: String, required: true, unique: true, trim: true },
+}, { timestamps: true });
+
+export const CourseModel = model&lt;Course&gt;("Course", courseSchema);</code></pre></details>
+<details><summary>src/modules/courses/course.repository.ts</summary><pre><code>import { CourseModel } from "./course.model.js";
+
+export const courseRepository = {
+  create(data: { title: string; code: string }) {
+    return CourseModel.create(data);
+  },
+  findAll() { return CourseModel.find().lean(); },
+};</code></pre></details>
+<details><summary>src/modules/courses/course.service.ts</summary><pre><code>import { BadRequestError } from "../../shared/middleware/errorHandler.js";
+import { courseRepository } from "./course.repository.js";
+
+export const courseService = {
+  async create(data: { title: string; code: string }) {
+    if (typeof data?.title !== "string" || typeof data?.code !== "string" ||
+        !data.title.trim() || !data.code.trim()) {
+      throw new BadRequestError("Title and code are required");
+    }
+    return courseRepository.create({
+      title: data.title.trim(), code: data.code.trim().toUpperCase(),
+    });
+  },
+  list() { return courseRepository.findAll(); },
+};</code></pre></details>
+<details><summary>src/modules/courses/course.controller.ts</summary><pre><code>import type { Request, Response, NextFunction } from "express";
+import { courseService } from "./course.service.js";
+
+export const courseController = {
+  async create(req: Request, res: Response, next: NextFunction) {
+    try { res.status(201).json(await courseService.create(req.body)); }
+    catch (error) { next(error); }
+  },
+  async list(_req: Request, res: Response, next: NextFunction) {
+    try { res.json(await courseService.list()); }
+    catch (error) { next(error); }
+  },
+};</code></pre></details>
+<details><summary>src/modules/courses/course.routes.ts</summary><pre><code>import { Router } from "express";
+import { courseController } from "./course.controller.js";
+
+export const courseRouter = Router();
+courseRouter.get("/", courseController.list);
+courseRouter.post("/", courseController.create);</code></pre></details>
+<details><summary>src/app.ts</summary><pre><code>import express from "express";
+import { studentRouter } from "./modules/students/student.routes.js";
+import { courseRouter } from "./modules/courses/course.routes.js";
+import { errorHandler } from "./shared/middleware/errorHandler.js";
+
+export const app = express();
+app.use(express.json());
+app.use("/students", studentRouter);
+app.use("/courses", courseRouter);
+app.use(errorHandler);</code></pre></details>
+<details><summary>src/server.ts</summary><pre><code>import "dotenv/config";
+import { app } from "./app.js";
+import { connectDatabase } from "./config/database.js";
+
+async function startServer(): Promise&lt;void&gt; {
+  await connectDatabase();
+  const port = Number(process.env.PORT ?? 3000);
+  app.listen(port, () =&gt; console.log(`Server running on http://localhost:${port}`));
+}
+
+startServer().catch((error) =&gt; {
+  console.error("Failed to start server", error);
+  process.exit(1);
+});</code></pre></details>
+<p>Set <code>MONGODB_URI</code> in <code>.env</code>, then run <code>npx tsx src/server.ts</code>. Try <code>GET /students</code>, <code>POST /students</code>, <code>GET /courses</code>, and <code>POST /courses</code>.</p><div class="note">This is a teaching example. Authentication, duplicate-key responses, and deeper input validation would need attention before deploying it.</div></section>
+<section id="usecase"><h2>Real-world use case</h2><p>Your Student Management System can have separate modules for students, courses, enrollments, exams, and results. When a student enrolls in a course, the enrollments module handles the workflow and consults the public operations of the students and courses modules to check that both exist. A later change to result calculation stays inside the results module.</p><div class="flow" aria-label="Enrollment workflow"><span>Enrollment request</span>→<span>Enrollments module</span>→<span>Students + Courses checks</span>→<span>Save enrollment</span></div></section>
+<section id="boundary"><h2>What makes the modules real?</h2><p>Folders alone do not create a useful boundary. Keep ownership clear: the students module owns student records, the courses module owns course records, and other modules call their public operations. If every feature imports and updates every other feature’s database model, changes will still spread across the application.</p></section>
+</article>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>

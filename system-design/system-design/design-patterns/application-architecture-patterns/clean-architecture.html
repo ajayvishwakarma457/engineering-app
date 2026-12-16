@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Clean Architecture | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">APPLICATION ARCHITECTURE PATTERN</small><h1>Clean Architecture</h1><p>Industry-focused low-level design guide for practical software engineering.</p><nav><a href="#concept">01 · concept</a><a href="#when">02 · when</a><a href="#structure">03 · structure</a><a href="#code">04 · code</a><a href="#real-world">05 · real world</a></nav></div>
+<section id="concept"><h2>What is Clean Architecture?</h2><p>Clean Architecture organizes code so business rules sit at the center, with APIs, databases, and frameworks around them. Dependencies point inward, allowing you to change infrastructure without rewriting the core business logic.</p><div class="flow"><span>Presentation</span><b>→</b><span>Application</span><b>→</b><span>Domain</span></div><p>Infrastructure implements interfaces defined in the core. The composition root connects the concrete pieces.</p></section>
+<section id="when"><h2>When is it used?</h2><p>Use Clean Architecture when business rules are complex, the application will grow, or you expect to change the database, API framework, or external services. It is especially useful when you need to test business logic independently.</p><div class="note">For a small CRUD app, the extra layers can add more work than value.</div></section>
+<section id="structure"><h2>Folder structure</h2><p>Example for a Node.js + Express + TypeScript application:</p><pre><code>src/
+├── domain/                         # Core business rules
+│   ├── entities/
+│   │   └── Student.ts
+│   └── repositories/
+│       └── StudentRepository.ts    # Interface only
+├── application/                    # Use cases
+│   └── use-cases/
+│       ├── CreateStudent.ts
+│       └── GetStudent.ts
+├── infrastructure/                 # Database and external services
+│   ├── database/
+│   │   └── mongoose.ts
+│   └── repositories/
+│       └── MongoStudentRepository.ts
+├── presentation/                   # HTTP layer
+│   ├── controllers/
+│   │   └── StudentController.ts
+│   └── routes/
+│       └── studentRoutes.ts
+├── app.ts                           # Express setup and wiring
+└── server.ts                        # Database connection and startup</code></pre></section>
+<section id="code"><h2>Complete code example</h2><p>The controller handles HTTP, the use cases apply rules, and the MongoDB repository handles storage. The use cases import a repository interface, never Mongoose.</p>
+<h3>Install and run</h3><div class="code-block"><button class="copy">Copy</button><pre><code>npm install express mongoose dotenv
+npm install -D typescript tsx @types/express @types/node</code></pre></div><div class="code-title">package.json — add these scripts</div><div class="code-block"><button class="copy">Copy</button><pre><code>{
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js"
+  }
+}</code></pre></div>
+<h3>Domain</h3><div class="code-title">src/domain/entities/Student.ts</div><div class="code-block"><button class="copy">Copy</button><pre><code>export interface Student {
+  id: string;
+  name: string;
+  email: string;
+}</code></pre></div><div class="code-title">src/domain/repositories/StudentRepository.ts</div><div class="code-block"><button class="copy">Copy</button><pre><code>import type { Student } from "../entities/Student";
+
+export interface StudentRepository {
+  create(input: { name: string; email: string }): Promise&lt;Student&gt;;
+  findById(id: string): Promise&lt;Student | null&gt;;
+}</code></pre></div>
+<h3>Application</h3><div class="code-title">src/application/use-cases/CreateStudent.ts</div><div class="code-block"><button class="copy">Copy</button><pre><code>import type { StudentRepository } from "../../domain/repositories/StudentRepository";
+
+export class CreateStudent {
+  constructor(private readonly students: StudentRepository) {}
+
+  execute(input: { name: string; email: string }) {
+    const name = input.name?.trim();
+    const email = input.email?.trim().toLowerCase();
+
+    if (!name || !email) {
+      throw new Error("Name and email are required");
+    }
+
+    return this.students.create({ name, email });
+  }
+}</code></pre></div><div class="code-title">src/application/use-cases/GetStudent.ts</div><div class="code-block"><button class="copy">Copy</button><pre><code>import type { StudentRepository } from "../../domain/repositories/StudentRepository";
+
+export class GetStudent {
+  constructor(private readonly students: StudentRepository) {}
+
+  execute(id: string) {
+    return this.students.findById(id);
+  }
+}</code></pre></div>
+<h3>Infrastructure</h3><div class="code-title">src/infrastructure/database/mongoose.ts</div><div class="code-block"><button class="copy">Copy</button><pre><code>import mongoose from "mongoose";
+
+export async function connectDatabase(uri: string): Promise&lt;void&gt; {
+  await mongoose.connect(uri);
+  console.log("MongoDB connected");
+}</code></pre></div><div class="code-title">src/infrastructure/repositories/MongoStudentRepository.ts</div><div class="code-block"><button class="copy">Copy</button><pre><code>import mongoose, { Schema } from "mongoose";
+import type { Student } from "../../domain/entities/Student";
+import type { StudentRepository } from "../../domain/repositories/StudentRepository";
+
+const studentSchema = new Schema({
+  name: { type: String, required: true },
+  email: { type: String, required: true, lowercase: true },
+});
+
+const StudentModel = mongoose.model("Student", studentSchema);
+
+export class MongoStudentRepository implements StudentRepository {
+  async create(input: { name: string; email: string }): Promise&lt;Student&gt; {
+    const document = await StudentModel.create(input);
+
+    return {
+      id: document.id,
+      name: document.name,
+      email: document.email,
+    };
+  }
+
+  async findById(id: string): Promise&lt;Student | null&gt; {
+    if (!mongoose.isValidObjectId(id)) return null;
+
+    const document = await StudentModel.findById(id);
+    if (!document) return null;
+
+    return {
+      id: document.id,
+      name: document.name,
+      email: document.email,
+    };
+  }
+}</code></pre></div>
+<h3>Presentation and startup</h3><div class="code-title">src/presentation/controllers/StudentController.ts</div><div class="code-block"><button class="copy">Copy</button><pre><code>import type { Request, Response } from "express";
+import type { CreateStudent } from "../../application/use-cases/CreateStudent";
+import type { GetStudent } from "../../application/use-cases/GetStudent";
+
+export class StudentController {
+  constructor(
+    private readonly createStudent: CreateStudent,
+    private readonly getStudent: GetStudent,
+  ) {}
+
+  create = async (req: Request, res: Response): Promise&lt;void&gt; =&gt; {
+    try {
+      const student = await this.createStudent.execute(req.body);
+      res.status(201).json(student);
+    } catch (error) {
+      if (error instanceof Error &amp;&amp; error.message === "Name and email are required") {
+        res.status(400).json({ message: error.message });
+        return;
+      }
+      res.status(500).json({ message: "Could not create student" });
+    }
+  };
+
+  getById = async (req: Request&lt;{ id: string }&gt;, res: Response): Promise&lt;void&gt; =&gt; {
+    try {
+      const student = await this.getStudent.execute(req.params.id);
+      if (!student) {
+        res.status(404).json({ message: "Student not found" });
+        return;
+      }
+      res.json(student);
+    } catch {
+      res.status(500).json({ message: "Could not fetch student" });
+    }
+  };
+}</code></pre></div><div class="code-title">src/presentation/routes/studentRoutes.ts</div><div class="code-block"><button class="copy">Copy</button><pre><code>import { Router } from "express";
+import type { StudentController } from "../controllers/StudentController";
+
+export function studentRoutes(controller: StudentController): Router {
+  const router = Router();
+  router.post("/", controller.create);
+  router.get("/:id", controller.getById);
+  return router;
+}</code></pre></div><div class="code-title">src/app.ts</div><div class="code-block"><button class="copy">Copy</button><pre><code>import express from "express";
+import { CreateStudent } from "./application/use-cases/CreateStudent";
+import { GetStudent } from "./application/use-cases/GetStudent";
+import { MongoStudentRepository } from "./infrastructure/repositories/MongoStudentRepository";
+import { StudentController } from "./presentation/controllers/StudentController";
+import { studentRoutes } from "./presentation/routes/studentRoutes";
+
+const repository = new MongoStudentRepository();
+const controller = new StudentController(
+  new CreateStudent(repository),
+  new GetStudent(repository),
+);
+
+export const app = express();
+app.use(express.json());
+app.use("/students", studentRoutes(controller));</code></pre></div><div class="code-title">src/server.ts</div><div class="code-block"><button class="copy">Copy</button><pre><code>import "dotenv/config";
+import { app } from "./app";
+import { connectDatabase } from "./infrastructure/database/mongoose";
+
+async function start(): Promise&lt;void&gt; {
+  const mongoUri = process.env.MONGODB_URI;
+  if (!mongoUri) throw new Error("MONGODB_URI is required");
+
+  await connectDatabase(mongoUri);
+  const port = Number(process.env.PORT ?? 3000);
+  app.listen(port, () =&gt; console.log(`Server running on port ${port}`));
+}
+
+start().catch((error) =&gt; {
+  console.error("Failed to start server", error);
+  process.exit(1);
+});</code></pre></div><div class="code-title">.env</div><div class="code-block"><button class="copy">Copy</button><pre><code>MONGODB_URI=mongodb://127.0.0.1:27017/student-management
+PORT=3000</code></pre></div><p>Run <code>npm run dev</code>, then send <code>POST /students</code> with <code>{"name":"Ajay","email":"ajay@example.com"}</code>. Fetch the created student with <code>GET /students/:id</code>.</p></section>
+<section id="real-world"><h2>Real-world use: Student Management System</h2><p>A <code>PublishExamResult</code> use case checks that the student is enrolled, validates marks, calculates a grade, saves the result, and triggers a notification.</p><div class="flow"><span>HTTP controller</span><b>→</b><span>PublishExamResult</span><b>→</b><span>Repository interfaces</span></div><p>MongoDB repositories handle storage; a notification adapter handles delivery. The exam rules remain in the use case if you add a mobile API or change notification providers.</p><div class="note">Apply this structure to rule-heavy flows such as results and enrollment. For a basic “get student by ID” endpoint, extra layers may add ceremony without useful separation.</div></section>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>

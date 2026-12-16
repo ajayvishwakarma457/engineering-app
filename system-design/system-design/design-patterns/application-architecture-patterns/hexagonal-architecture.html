@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hexagonal Architecture | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">APPLICATION ARCHITECTURE PATTERN</small><h1>Hexagonal Architecture</h1><p>Industry-focused low-level design guide for practical software engineering.</p><nav><a href="#definition">01 · definition</a><a href="#when">02 · when</a><a href="#flow">03 · flow</a><a href="#structure">04 · structure</a><a href="#code">05 · code</a><a href="#tabs">06 · tabs</a><a href="#panels">07 · panels</a><a href="#real-world">08 · real world</a></nav></div>
+<aside aria-label="Contents"><a href="#definition">Definition</a><a href="#when">When to use</a><a href="#flow">How it works</a><a href="#structure">Folder structure</a><a href="#code">Complete example</a><a href="#real-world">Real-world use case</a><a href="#caveats">Design notes</a></aside><article><section id="definition"><h2>What is it?</h2><div class="card"><p><strong>Hexagonal Architecture</strong> keeps business logic at the center and connects it to external systems through interfaces called <strong>ports</strong>. <strong>Adapters</strong> implement those ports for things like HTTP APIs, MongoDB, or payment services, so the business logic does not depend on those systems.</p></div></section><section id="when"><h2>When is it used?</h2><p>Use it when business rules need to work independently of the database, API framework, or external services. It helps with complex workflows, multiple integrations, and tests that exercise business behavior without starting MongoDB or HTTP.</p><p>For a small CRUD app, the extra interfaces and adapters often cost more than they help.</p></section><section id="flow"><h2>How the parts connect</h2><div class="card diagram"><div class="node"><b>Inbound adapter</b>Express controller</div><span class="arrow">→</span><div class="node"><b>Application core</b>CreateStudent use case + repository port</div><span class="arrow">→</span><div class="node"><b>Outbound adapter</b>Mongoose repository</div></div><p>The application defines what it needs. The adapter supplies the implementation, and <code>main.ts</code> connects them.</p></section><section id="structure"><h2>Folder structure</h2><pre><code>src/
+├── domain/
+│   └── student.ts
+├── application/
+│   ├── ports/
+│   │   └── student-repository.ts
+│   └── use-cases/
+│       └── create-student.ts
+├── adapters/
+│   ├── inbound/
+│   │   ├── student-controller.ts
+│   │   └── student-routes.ts
+│   └── outbound/
+│       └── mongoose-student-repository.ts
+├── infrastructure/
+│   └── database.ts
+└── main.ts</code></pre></section><section id="code"><h2>Node.js + TypeScript code</h2><p>This example handles <code>POST /api/students</code>. Select a file to inspect its role.</p><div class="tabs" id="tabs"></div><div id="panels"></div><h3>Run it</h3><pre><code>npm install express mongoose
+npm install -D typescript tsx @types/node @types/express
+# Set "type": "module" in package.json and use NodeNext module settings.
+MONGO_URI="mongodb://127.0.0.1:27017/school" npx tsx src/main.ts</code></pre><pre><code>curl -X POST http://localhost:3000/api/students \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Asha","email":"asha@example.com"}'</code></pre><p class="note">The code follows the earlier learning example. Its error handling is deliberately simplified; validation, duplicate database errors, and unexpected failures need separate HTTP responses in production.</p></section><section id="real-world"><h2>Real-world use case: student enrollment</h2><p>A student chooses a course. The system checks eligibility, available seats, and whether the student is already enrolled before it saves the enrollment.</p><div class="card diagram"><div class="node"><b>Request</b>REST API or scheduled job</div><span class="arrow">→</span><div class="node"><b>EnrollStudent</b>Apply enrollment rules</div><span class="arrow">→</span><div class="node"><b>Ports</b>Student, course, enrollment repositories</div><span class="arrow">→</span><div class="node"><b>Adapters</b>MongoDB or another storage system</div></div><p>Both the REST endpoint and scheduled process can call the same use case. Database changes stay in the adapter; enrollment rules remain in the application core.</p></section><section id="caveats"><h2>Design notes</h2><ul><li>The <code>CreateStudent</code> example demonstrates the boundary; enrollment rules show where the architecture earns its cost.</li><li>A MongoDB unique index protects email uniqueness under concurrent requests. The pre-check alone cannot guarantee it.</li><li>In a large project, keep domain rules in the domain and orchestration in use cases.</li></ul></section></article>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>

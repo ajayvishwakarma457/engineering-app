@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Layered Architecture — Complete LLD Guide | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">APPLICATION ARCHITECTURE PATTERN</small><h1>Layered Architecture — Complete LLD Guide</h1><p>Industry-focused low-level design guide for practical software engineering.</p><nav><a href="#overview">01 · overview</a><a href="#when">02 · when</a><a href="#structure">03 · structure</a><a href="#implementation">04 · implementation</a><a href="#simulator">05 · simulator</a><a href="#bar">06 · bar</a><a href="#steps">07 · steps</a><a href="#counter">08 · counter</a></nav></div>
+<section id="overview"><h2>01 · Overview</h2><p><strong>Layered Architecture</strong> is an architectural pattern that divides an application into separate layers, such as Presentation (Controller), Business Logic (Service), and Data Access (Repository). Each layer has a specific responsibility, making the application easier to maintain, test, and extend.</p><div class="flow"><div class="node n0"><strong>Client request</strong><span>Frontend / Postman</span></div> <div class="arrow">↓</div><div class="node n1"><strong>Controller layer</strong><span>Request and response handling</span></div> <div class="arrow">↓</div><div class="node n2"><strong>Service layer</strong><span>Business logic</span></div> <div class="arrow">↓</div><div class="node n3"><strong>Repository layer</strong><span>Data access operations</span></div> <div class="arrow">↓</div><div class="node n4"><strong>Database</strong><span>MongoDB</span></div></div></section><section id="when"><h2>02 · When to use it</h2><ul><li>Separate business logic, request handling, and database operations.</li><li>Build REST APIs or enterprise applications.</li><li>Improve maintainability, reusability, and testability.</li><li>Enable multiple developers to work on the same application.</li><li>Manage growing application complexity.</li></ul><p>Common examples: e-commerce, banking, student management, CRM, ERP, and Node.js backends.</p></section><section id="structure"><h2>03 · Folder structure</h2><p>Example: User Management API using Node.js, Express.js, TypeScript and MongoDB.</p><div class="code"><div class="codehead"><strong>Project structure</strong><button class="copy" type="button">Copy</button></div><pre><code>layered-architecture/
+├── src/
+│   ├── controllers/
+│   │   └── user.controller.ts
+│   ├── services/
+│   │   └── user.service.ts
+│   ├── repositories/
+│   │   └── user.repository.ts
+│   ├── models/
+│   │   └── user.model.ts
+│   ├── interfaces/
+│   │   └── user.interface.ts
+│   ├── routes/
+│   │   └── user.routes.ts
+│   ├── middlewares/
+│   │   └── error.middleware.ts
+│   ├── validators/
+│   │   └── user.validator.ts
+│   ├── config/
+│   │   └── database.ts
+│   ├── app.ts
+│   └── server.ts
+├── tests/
+│   └── user.service.test.ts
+├── .env
+├── .gitignore
+├── package.json
+└── tsconfig.json</code></pre></div><div class="tablewrap"><table><thead><tr><th>Folder</th><th>Responsibility</th></tr></thead><tbody><tr><td>controllers/</td><td>HTTP request and response handling</td></tr><tr><td>services/</td><td>Business logic</td></tr><tr><td>repositories/</td><td>Database operations</td></tr><tr><td>models/</td><td>Database schemas</td></tr><tr><td>interfaces/</td><td>TypeScript contracts and types</td></tr><tr><td>routes/</td><td>API endpoint definitions</td></tr><tr><td>middlewares/</td><td>Authentication, error handling, etc.</td></tr><tr><td>validators/</td><td>Request data validation</td></tr><tr><td>config/</td><td>Database and application configuration</td></tr><tr><td>tests/</td><td>Application testing</td></tr></tbody></table></div><div class="flow"><div class="node n0"><strong>Client request</strong><span>HTTP</span></div> <div class="arrow">↓</div><div class="node n1"><strong>Routes</strong><span>user.routes.ts</span></div> <div class="arrow">↓</div><div class="node n2"><strong>Controller</strong><span>user.controller.ts</span></div> <div class="arrow">↓</div><div class="node n3"><strong>Service</strong><span>user.service.ts</span></div> <div class="arrow">↓</div><div class="node n4"><strong>Repository</strong><span>user.repository.ts</span></div> <div class="arrow">↓</div><div class="node n5"><strong>Model</strong><span>user.model.ts</span></div> <div class="arrow">↓</div><div class="node n0"><strong>MongoDB</strong><span>Persistence</span></div></div><aside>Controllers should not directly access the database; repositories should not contain business logic. Larger applications can organize by feature while keeping the layers internally.</aside></section><section id="implementation"><h2>04 · Complete code implementation</h2><h3>1. Install dependencies</h3><div class="code"><div class="codehead"><strong>Terminal</strong><button class="copy" type="button">Copy</button></div><pre><code>npm init -y
+npm install express mongoose dotenv zod
+npm install -D typescript tsx @types/node @types/express vitest</code></pre></div><h3>2. Interface layer</h3><p>Defines the data contracts.</p><div class="code"><div class="codehead"><strong>src/interfaces/user.interface.ts</strong><button class="copy" type="button">Copy</button></div><pre><code>export interface IUser {
+  name: string;
+  email: string;
+  age: number;
+}
+
+export interface CreateUserInput {
+  name: string;
+  email: string;
+  age: number;
+}</code></pre></div><h3>3. Model layer</h3><p>Defines the MongoDB schema.</p><div class="code"><div class="codehead"><strong>src/models/user.model.ts</strong><button class="copy" type="button">Copy</button></div><pre><code>import mongoose, { Schema } from &quot;mongoose&quot;;
+import { IUser } from &quot;../interfaces/user.interface&quot;;
+
+const userSchema = new Schema&lt;IUser&gt;(
+  {
+    name: { type: String, required: true, trim: true },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    age: { type: Number, required: true, min: 18 },
+  },
+  { timestamps: true }
+);
+
+export const User = mongoose.model&lt;IUser&gt;(&quot;User&quot;, userSchema);</code></pre></div><h3>4. Repository layer</h3><p>Responsible only for database operations.</p><div class="code"><div class="codehead"><strong>src/repositories/user.repository.ts</strong><button class="copy" type="button">Copy</button></div><pre><code>import { User } from &quot;../models/user.model&quot;;
+import { CreateUserInput } from &quot;../interfaces/user.interface&quot;;
+
+export class UserRepository {
+  async create(data: CreateUserInput) {
+    return User.create(data);
+  }
+
+  async findAll() {
+    return User.find().lean();
+  }
+
+  async findById(id: string) {
+    return User.findById(id).lean();
+  }
+
+  async findByEmail(email: string) {
+    return User.findOne({ email }).lean();
+  }
+
+  async delete(id: string) {
+    return User.findByIdAndDelete(id);
+  }
+}</code></pre></div><h3>5. Service layer</h3><p>Responsible for business logic and business rules.</p><div class="code"><div class="codehead"><strong>src/services/user.service.ts</strong><button class="copy" type="button">Copy</button></div><pre><code>import { UserRepository } from &quot;../repositories/user.repository&quot;;
+import { CreateUserInput } from &quot;../interfaces/user.interface&quot;;
+
+export class UserService {
+  constructor(private readonly userRepository: UserRepository) {}
+
+  async createUser(data: CreateUserInput) {
+    const email = data.email.trim().toLowerCase();
+
+    if (data.age &lt; 18) {
+      throw Object.assign(
+        new Error(&quot;User must be at least 18 years old&quot;),
+        { statusCode: 400 }
+      );
+    }
+
+    const existingUser = await this.userRepository.findByEmail(email);
+    if (existingUser) {
+      throw Object.assign(new Error(&quot;Email already exists&quot;),
+        { statusCode: 409 });
+    }
+
+    return this.userRepository.create({ ...data, email });
+  }
+
+  async getUsers() {
+    return this.userRepository.findAll();
+  }
+
+  async getUserById(id: string) {
+    const user = await this.userRepository.findById(id);
+    if (!user) {
+      throw Object.assign(new Error(&quot;User not found&quot;),
+        { statusCode: 404 });
+    }
+    return user;
+  }
+
+  async deleteUser(id: string) {
+    const user = await this.userRepository.delete(id);
+    if (!user) {
+      throw Object.assign(new Error(&quot;User not found&quot;),
+        { statusCode: 404 });
+    }
+  }
+}</code></pre></div><h3>6. Controller layer</h3><p>Responsible for HTTP request and response handling.</p><div class="code"><div class="codehead"><strong>src/controllers/user.controller.ts</strong><button class="copy" type="button">Copy</button></div><pre><code>import { Request, Response, NextFunction } from &quot;express&quot;;
+import { UserService } from &quot;../services/user.service&quot;;
+
+export class UserController {
+  constructor(private readonly userService: UserService) {}
+
+  create = async (req: Request, res: Response, next: NextFunction) =&gt; {
+    try {
+      const user = await this.userService.createUser(req.body);
+      res.status(201).json({ success: true, data: user });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getAll = async (req: Request, res: Response, next: NextFunction) =&gt; {
+    try {
+      const users = await this.userService.getUsers();
+      res.status(200).json({ success: true, data: users });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getById = async (
+    req: Request&lt;{ id: string }&gt;, res: Response, next: NextFunction
+  ) =&gt; {
+    try {
+      const user = await this.userService.getUserById(req.params.id);
+      res.status(200).json({ success: true, data: user });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  delete = async (
+    req: Request&lt;{ id: string }&gt;, res: Response, next: NextFunction
+  ) =&gt; {
+    try {
+      await this.userService.deleteUser(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  };
+}</code></pre></div><h3>7. Validator</h3><p>Validates incoming request data.</p><div class="code"><div class="codehead"><strong>src/validators/user.validator.ts</strong><button class="copy" type="button">Copy</button></div><pre><code>import { Request, Response, NextFunction } from &quot;express&quot;;
+import { z } from &quot;zod&quot;;
+
+const createUserSchema = z.object({
+  name: z.string().trim().min(2),
+  email: z.string().trim().email(),
+  age: z.number().int().nonnegative(),
+});
+
+export const validateCreateUser = (
+  req: Request, res: Response, next: NextFunction
+) =&gt; {
+  const result = createUserSchema.safeParse(req.body);
+  if (!result.success) {
+    res.status(400).json({
+      success: false,
+      errors: result.error.issues,
+    });
+    return;
+  }
+  req.body = result.data;
+  next();
+};</code></pre></div><h3>8. Routes</h3><p>Defines endpoints and initializes dependencies.</p><div class="code"><div class="codehead"><strong>src/routes/user.routes.ts</strong><button class="copy" type="button">Copy</button></div><pre><code>import { Router } from &quot;express&quot;;
+import { UserController } from &quot;../controllers/user.controller&quot;;
+import { UserService } from &quot;../services/user.service&quot;;
+import { UserRepository } from &quot;../repositories/user.repository&quot;;
+import { validateCreateUser } from &quot;../validators/user.validator&quot;;
+
+const router = Router();
+const userRepository = new UserRepository();
+const userService = new UserService(userRepository);
+const userController = new UserController(userService);
+
+router.post(&quot;/&quot;, validateCreateUser, userController.create);
+router.get(&quot;/&quot;, userController.getAll);
+router.get(&quot;/:id&quot;, userController.getById);
+router.delete(&quot;/:id&quot;, userController.delete);
+
+export default router;</code></pre></div><h3>9. Error middleware</h3><p>Handles application errors centrally.</p><div class="code"><div class="codehead"><strong>src/middlewares/error.middleware.ts</strong><button class="copy" type="button">Copy</button></div><pre><code>import { Request, Response, NextFunction } from &quot;express&quot;;
+
+export const errorMiddleware = (
+  error: Error &amp; { statusCode?: number; code?: number },
+  req: Request,
+  res: Response,
+  next: NextFunction
+) =&gt; {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  if (error.code === 11000) {
+    res.status(409).json({
+      success: false,
+      message: &quot;Email already exists&quot;,
+    });
+    return;
+  }
+
+  if (error.name === &quot;CastError&quot;) {
+    res.status(400).json({
+      success: false,
+      message: &quot;Invalid user ID&quot;,
+    });
+    return;
+  }
+
+  const statusCode = error.statusCode || 500;
+  res.status(statusCode).json({
+    success: false,
+    message: statusCode === 500 ? &quot;Internal server error&quot; : error.message,
+  });
+};</code></pre></div><h3>10. Database configuration</h3><div class="code"><div class="codehead"><strong>src/config/database.ts</strong><button class="copy" type="button">Copy</button></div><pre><code>import mongoose from &quot;mongoose&quot;;
+
+export const connectDB = async () =&gt; {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error(&quot;MONGODB_URI is required&quot;);
+  }
+  await mongoose.connect(uri);
+  console.log(&quot;MongoDB connected successfully&quot;);
+};</code></pre></div><h3>11. Express application</h3><div class="code"><div class="codehead"><strong>src/app.ts</strong><button class="copy" type="button">Copy</button></div><pre><code>import express from &quot;express&quot;;
+import userRoutes from &quot;./routes/user.routes&quot;;
+import { errorMiddleware } from &quot;./middlewares/error.middleware&quot;;
+
+const app = express();
+app.use(express.json());
+app.use(&quot;/api/users&quot;, userRoutes);
+app.use(errorMiddleware);
+export default app;</code></pre></div><h3>12. Server</h3><div class="code"><div class="codehead"><strong>src/server.ts</strong><button class="copy" type="button">Copy</button></div><pre><code>import &quot;dotenv/config&quot;;
+import app from &quot;./app&quot;;
+import { connectDB } from &quot;./config/database&quot;;
+
+const PORT = Number(process.env.PORT || 3000);
+
+async function startServer() {
+  try {
+    await connectDB();
+    app.listen(PORT, () =&gt; {
+      console.log(`Server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error(&quot;Server startup failed&quot;, error);
+    process.exit(1);
+  }
+}
+startServer();</code></pre></div><h3>13. Environment variables</h3><div class="code"><div class="codehead"><strong>.env</strong><button class="copy" type="button">Copy</button></div><pre><code>PORT=3000
+MONGODB_URI=mongodb://localhost:27017/layered_architecture</code></pre></div><p>Alternatively, set MONGODB_URI to your MongoDB Atlas connection string. Never commit credentials.</p><div class="code"><div class="codehead"><strong>.gitignore</strong><button class="copy" type="button">Copy</button></div><pre><code>node_modules/
+dist/
+.env
+coverage/</code></pre></div><h3>14. TypeScript configuration</h3><div class="code"><div class="codehead"><strong>tsconfig.json</strong><button class="copy" type="button">Copy</button></div><pre><code>{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;ES2022&quot;,
+    &quot;module&quot;: &quot;CommonJS&quot;,
+    &quot;rootDir&quot;: &quot;src&quot;,
+    &quot;outDir&quot;: &quot;dist&quot;,
+    &quot;strict&quot;: true,
+    &quot;esModuleInterop&quot;: true,
+    &quot;skipLibCheck&quot;: true
+  },
+  &quot;include&quot;: [&quot;src/**/*.ts&quot;]
+}</code></pre></div><h3>15. Unit testing</h3><div class="code"><div class="codehead"><strong>tests/user.service.test.ts</strong><button class="copy" type="button">Copy</button></div><pre><code>import { describe, it, expect, vi } from &quot;vitest&quot;;
+import { UserService } from &quot;../src/services/user.service&quot;;
+import { UserRepository } from &quot;../src/repositories/user.repository&quot;;
+
+describe(&quot;UserService&quot;, () =&gt; {
+  it(&quot;should reject users below 18 years&quot;, async () =&gt; {
+    const repository = new UserRepository();
+    const create = vi.spyOn(repository, &quot;create&quot;);
+    const service = new UserService(repository);
+
+    await expect(
+      service.createUser({
+        name: &quot;Ajay&quot;,
+        email: &quot;ajay@example.com&quot;,
+        age: 15,
+      })
+    ).rejects.toThrow(&quot;User must be at least 18 years old&quot;);
+
+    expect(create).not.toHaveBeenCalled();
+  });
+});</code></pre></div><h3>16. Run the application and tests</h3><div class="code"><div class="codehead"><strong>Terminal</strong><button class="copy" type="button">Copy</button></div><pre><code>npx tsx watch src/server.ts
+# In another terminal:
+npx vitest run</code></pre></div><h3>17. API endpoints</h3><div class="tablewrap"><table><thead><tr><th>Method</th><th>Endpoint</th><th>Responsibility</th></tr></thead><tbody><tr><td>POST</td><td>/api/users</td><td>Create user</td></tr><tr><td>GET</td><td>/api/users</td><td>Get all users</td></tr><tr><td>GET</td><td>/api/users/:id</td><td>Get single user</td></tr><tr><td>DELETE</td><td>/api/users/:id</td><td>Delete user</td></tr></tbody></table></div></section><section id="simulator"><h2>05 · Interactive execution flow</h2><p>Step through a POST request to see how the layers work together. This is a teaching simulation, not a live API.</p><div class="sim"><div class="progress"><div id="bar"></div></div><div id="steps" class="steps"></div><div class="detail" aria-live="polite"><small id="counter"></small><h3 id="stepTitle"></h3><p id="stepDetail"></p><pre id="stepCode"></pre></div><div class="actions"><button id="reset">Reset</button><button id="prev">Previous</button><button id="next" class="primary">Next →</button></div></div></section><section id="rules"><h2>06 · Important architecture rules</h2><div class="tablewrap"><table><thead><tr><th>Layer</th><th>Allowed dependency</th><th>Should not do</th></tr></thead><tbody><tr><td>Controller</td><td>Service</td><td>Direct database access</td></tr><tr><td>Service</td><td>Repository</td><td>HTTP response handling</td></tr><tr><td>Repository</td><td>Model</td><td>Business logic</td></tr><tr><td>Model</td><td>Database</td><td>HTTP request handling</td></tr></tbody></table></div><aside><strong>Key principle: Separation of Concerns.</strong> Each layer has a dedicated responsibility.</aside><p>This is a learning implementation, not a production-ready API. The minimum age of 18 is an example business rule. Authentication, authorization, pagination, structured logging and integration tests are not included. The example has not been executed against a live database.</p></section><section id="usecases"><h2>07 · Industry use cases</h2><div class="tablewrap"><table><thead><tr><th>Industry</th><th>Use case</th><th>Service layer business logic</th></tr></thead><tbody><tr><td>E-commerce</td><td>Order management</td><td>Stock validation, discounts, order calculation</td></tr><tr><td>Banking</td><td>Money transfer</td><td>Balance verification, transaction limits</td></tr><tr><td>OTT / Entertainment</td><td>Subscription management</td><td>Plan validation, subscription expiry</td></tr><tr><td>Education</td><td>Student Management System</td><td>Enrollment, attendance, result calculation</td></tr><tr><td>Healthcare</td><td>Appointment booking</td><td>Doctor availability, appointment scheduling</td></tr><tr><td>Food delivery</td><td>Order processing</td><td>Delivery charges, restaurant availability</td></tr><tr><td>Travel</td><td>Hotel booking</td><td>Room availability, pricing calculation</td></tr><tr><td>CRM</td><td>Customer management</td><td>Lead qualification, customer assignment</td></tr></tbody></table></div></section><section id="moviu"><h2>08 · Real-world example: Moviu</h2><h3>Movie review system</h3><p>Consider a user submitting a movie review through the Moviu mobile application.</p><div class="flow"><div class="node n0"><strong>Moviu mobile application</strong><span>POST /api/movies/:movieId/reviews</span></div> <div class="arrow">↓</div><div class="node n1"><strong>Route &amp; middleware · review.routes.ts</strong><span>Authenticate user · validate payload · route request</span></div> <div class="arrow">↓</div><div class="node n2"><strong>Controller · review.controller.ts</strong><span>Extract user ID and movie ID · receive rating and review · call service · return HTTP response</span></div> <div class="arrow">↓</div><div class="node n3"><strong>Service · review.service.ts</strong><span>Verify movie exists · validate rating range · prevent duplicate reviews · apply business rules · coordinate average rating updates</span></div> <div class="arrow">↓</div><div class="node n4"><strong>Repository · review.repository.ts</strong><span>Find existing review · insert review · retrieve ratings · update database records</span></div> <div class="arrow">↓</div><div class="node n5"><strong>Model · review.model.ts</strong><span>Define Mongoose schema · indexes · database constraints</span></div> <div class="arrow">↓</div><div class="node n0"><strong>MongoDB Atlas</strong><span>Movies and Reviews collections</span></div></div><h3>Feature-based folder structure</h3><div class="code"><div class="codehead"><strong>Moviu example</strong><button class="copy" type="button">Copy</button></div><pre><code>src/
+├── modules/
+│   ├── reviews/
+│   │   ├── review.routes.ts
+│   │   ├── review.controller.ts
+│   │   ├── review.service.ts
+│   │   ├── review.repository.ts
+│   │   ├── review.model.ts
+│   │   ├── review.interface.ts
+│   │   └── review.validator.ts
+│   ├── movies/
+│   ├── users/
+│   ├── subscriptions/
+│   └── notifications/
+├── middlewares/
+├── config/
+├── utils/
+├── app.ts
+└── server.ts</code></pre></div><p>This combines feature-based organization with Layered Architecture, making it suitable for growing Node.js applications.</p><h3>Real-world benefits</h3><div class="tablewrap"><table><thead><tr><th>Requirement change</th><th>Layer primarily affected</th></tr></thead><tbody><tr><td>Change API response format</td><td>Controller</td></tr><tr><td>Change review business rules</td><td>Service</td></tr><tr><td>Optimize database queries</td><td>Repository</td></tr><tr><td>Add database fields</td><td>Model</td></tr><tr><td>Change API endpoint</td><td>Routes</td></tr><tr><td>Add authentication</td><td>Middleware</td></tr></tbody></table></div><aside><strong>Production consideration:</strong> Preventing duplicate reviews requires a database-level unique constraint, not just service-level validation. Review creation and rating updates also need a consistency strategy.</aside><p>Note: This is a proposed Moviu architecture, not a verified representation of your existing source code.</p></section>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>

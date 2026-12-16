@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Domain-Driven Design | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">APPLICATION ARCHITECTURE PATTERN</small><h1>Domain-Driven Design</h1><p>Industry-focused low-level design guide for practical software engineering.</p><nav><a href="#meaning">01 · meaning</a><a href="#when">02 · when</a><a href="#structure">03 · structure</a><a href="#code">04 · code</a><a href="#real-world">05 · real world</a></nav></div>
+<section id="meaning"><h2>What is DDD?</h2><div class="card"><p>Domain-Driven Design structures software around the business domain and its rules. Developers and domain experts use a shared language so the code reflects how the business actually works.</p></div></section>
+<section id="when"><h2>When is it used?</h2><p>Use DDD when business rules are complex and different parts of a system have distinct meanings or workflows. In a student management system, enrollment, exams, and billing can each form a <strong>bounded context</strong>. A simple CRUD app rarely needs the extra structure.</p></section>
+<section id="structure"><h2>Folder structure</h2><p>Each business context owns its model. The enrollment example is expanded below; exams follows the same organization when it gains its own rules.</p><pre><code>src/
+├── modules/
+│   ├── enrollment/
+│   │   ├── domain/
+│   │   │   ├── entities/Enrollment.ts
+│   │   │   ├── repositories/EnrollmentRepository.ts
+│   │   │   └── services/EnrollmentPolicy.ts
+│   │   ├── application/EnrollStudent.ts
+│   │   ├── infrastructure/MongoEnrollmentRepository.ts
+│   │   └── presentation/
+│   │       ├── EnrollmentController.ts
+│   │       └── enrollmentRoutes.ts
+│   └── exams/
+│       ├── domain/
+│       ├── application/
+│       ├── infrastructure/
+│       └── presentation/
+├── shared/errors/DomainError.ts
+├── app.ts
+└── server.ts</code></pre><div class="card flow"><span>HTTP route</span><b>→</b><span>Controller</span><b>→</b><span>Use case</span><b>→</b><span>Domain rules</span><b>→</b><span>Repository</span></div><p><strong>DDD is about business boundaries and rules, not folder names.</strong> Enrollment owns enrollment language; exams owns exam language.</p></section>
+<section id="code"><h2>Code example</h2><p>Rule: a student cannot enroll in the same course twice. The domain expresses the rule, while MongoDB enforces uniqueness under concurrent requests.</p>
+<div class="filename">src/shared/errors/DomainError.ts</div><pre><code>export class DomainError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DomainError";
+  }
+}</code></pre>
+<div class="filename">src/modules/enrollment/domain/entities/Enrollment.ts</div><pre><code>import { DomainError } from "../../../../shared/errors/DomainError.js";
+
+export class Enrollment {
+  private constructor(
+    public readonly studentId: string,
+    public readonly courseId: string,
+    public readonly enrolledAt: Date,
+  ) {}
+
+  static create(studentId: string, courseId: string): Enrollment {
+    if (!studentId || !courseId) {
+      throw new DomainError("Student and course are required");
+    }
+    return new Enrollment(studentId, courseId, new Date());
+  }
+}</code></pre>
+<div class="filename">src/modules/enrollment/domain/repositories/EnrollmentRepository.ts</div><pre><code>import type { Enrollment } from "../entities/Enrollment.js";
+
+export interface EnrollmentRepository {
+  exists(studentId: string, courseId: string): Promise&lt;boolean&gt;;
+  save(enrollment: Enrollment): Promise&lt;void&gt;;
+}</code></pre>
+<div class="filename">src/modules/enrollment/domain/services/EnrollmentPolicy.ts</div><pre><code>import { DomainError } from "../../../../shared/errors/DomainError.js";
+import type { EnrollmentRepository } from "../repositories/EnrollmentRepository.js";
+
+export class EnrollmentPolicy {
+  constructor(private readonly repository: EnrollmentRepository) {}
+
+  async ensureNotEnrolled(studentId: string, courseId: string): Promise&lt;void&gt; {
+    if (await this.repository.exists(studentId, courseId)) {
+      throw new DomainError("Student is already enrolled in this course");
+    }
+  }
+}</code></pre>
+<div class="filename">src/modules/enrollment/application/EnrollStudent.ts</div><pre><code>import { Enrollment } from "../domain/entities/Enrollment.js";
+import { EnrollmentPolicy } from "../domain/services/EnrollmentPolicy.js";
+import type { EnrollmentRepository } from "../domain/repositories/EnrollmentRepository.js";
+
+export class EnrollStudent {
+  private readonly policy: EnrollmentPolicy;
+
+  constructor(private readonly repository: EnrollmentRepository) {
+    this.policy = new EnrollmentPolicy(repository);
+  }
+
+  async execute(studentId: string, courseId: string): Promise&lt;void&gt; {
+    const enrollment = Enrollment.create(studentId, courseId);
+    await this.policy.ensureNotEnrolled(studentId, courseId);
+    await this.repository.save(enrollment);
+  }
+}</code></pre>
+<div class="filename">src/modules/enrollment/infrastructure/MongoEnrollmentRepository.ts</div><pre><code>import mongoose, { Schema } from "mongoose";
+import type { Enrollment } from "../domain/entities/Enrollment.js";
+import type { EnrollmentRepository } from "../domain/repositories/EnrollmentRepository.js";
+import { DomainError } from "../../../shared/errors/DomainError.js";
+
+const enrollmentSchema = new Schema({
+  studentId: { type: String, required: true },
+  courseId: { type: String, required: true },
+  enrolledAt: { type: Date, required: true },
+});
+enrollmentSchema.index({ studentId: 1, courseId: 1 }, { unique: true });
+const EnrollmentModel = mongoose.model("Enrollment", enrollmentSchema);
+
+export class MongoEnrollmentRepository implements EnrollmentRepository {
+  async exists(studentId: string, courseId: string): Promise&lt;boolean&gt; {
+    return Boolean(await EnrollmentModel.exists({ studentId, courseId }));
+  }
+
+  async save(enrollment: Enrollment): Promise&lt;void&gt; {
+    try {
+      await EnrollmentModel.create({
+        studentId: enrollment.studentId,
+        courseId: enrollment.courseId,
+        enrolledAt: enrollment.enrolledAt,
+      });
+    } catch (error) {
+      if (error instanceof Error &amp;&amp; "code" in error &amp;&amp; error.code === 11000) {
+        throw new DomainError("Student is already enrolled in this course");
+      }
+      throw error;
+    }
+  }
+}</code></pre>
+<div class="filename">src/modules/enrollment/presentation/EnrollmentController.ts</div><pre><code>import type { Request, Response } from "express";
+import { EnrollStudent } from "../application/EnrollStudent.js";
+import { DomainError } from "../../../shared/errors/DomainError.js";
+
+export class EnrollmentController {
+  constructor(private readonly enrollStudent: EnrollStudent) {}
+
+  create = async (req: Request, res: Response): Promise&lt;void&gt; =&gt; {
+    try {
+      const { studentId, courseId } = req.body;
+      await this.enrollStudent.execute(studentId, courseId);
+      res.status(201).json({ message: "Student enrolled successfully" });
+    } catch (error) {
+      if (error instanceof DomainError) {
+        res.status(400).json({ message: error.message });
+        return;
+      }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  };
+}</code></pre>
+<div class="filename">src/modules/enrollment/presentation/enrollmentRoutes.ts</div><pre><code>import { Router } from "express";
+import { MongoEnrollmentRepository } from "../infrastructure/MongoEnrollmentRepository.js";
+import { EnrollStudent } from "../application/EnrollStudent.js";
+import { EnrollmentController } from "./EnrollmentController.js";
+
+const repository = new MongoEnrollmentRepository();
+const useCase = new EnrollStudent(repository);
+const controller = new EnrollmentController(useCase);
+export const enrollmentRoutes = Router();
+enrollmentRoutes.post("/", controller.create);</code></pre>
+<div class="filename">src/app.ts</div><pre><code>import express from "express";
+import { enrollmentRoutes } from "./modules/enrollment/presentation/enrollmentRoutes.js";
+
+export const app = express();
+app.use(express.json());
+app.use("/enrollments", enrollmentRoutes);</code></pre>
+<div class="filename">src/server.ts</div><pre><code>import mongoose from "mongoose";
+import { app } from "./app.js";
+
+async function start(): Promise&lt;void&gt; {
+  const mongoUri = process.env.MONGO_URI;
+  if (!mongoUri) throw new Error("MONGO_URI is required");
+  await mongoose.connect(mongoUri);
+  app.listen(3000, () =&gt; console.log("Server running on port 3000"));
+}
+
+start().catch((error) =&gt; {
+  console.error(error);
+  process.exit(1);
+});</code></pre>
+<h3>Request</h3><pre><code>POST /enrollments
+Content-Type: application/json
+
+{
+  "studentId": "student-123",
+  "courseId": "course-456"
+}</code></pre><p><strong>Concurrency:</strong> The <code>exists()</code> check can race. The unique MongoDB index blocks duplicates, and the repository translates duplicate key error 11000 into a domain error. Ensure the index exists before accepting production writes.</p></section>
+<section id="real-world"><h2>Real-world use case</h2><div class="card"><p>In a student management system, enrollment might require prerequisites, available seats, and an open enrollment window. The <strong>Enrollment</strong> domain decides whether enrollment is allowed; the API accepts requests and MongoDB stores the result.</p><p>For a system that only saves student–course pairs, full DDD adds unnecessary overhead.</p></div></section>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>

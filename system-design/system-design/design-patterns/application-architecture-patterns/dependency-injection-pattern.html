@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dependency Injection — LLD Guide | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">APPLICATION ARCHITECTURE PATTERN</small><h1>Dependency Injection — LLD Guide</h1><p>Industry-focused low-level design guide for practical software engineering.</p><nav><a href="#definition">01 · definition</a><a href="#when">02 · when</a><a href="#structure">03 · structure</a><a href="#implementation">04 · implementation</a><a href="#use-cases">05 · use cases</a><a href="#moviu">06 · moviu</a><a href="#recommendation">07 · recommendation</a></nav></div>
+<article><section id="definition"><h2>1. What is Dependency Injection?</h2><p><strong>Dependency Injection (DI)</strong> is a design pattern where a class receives its dependencies from an external source instead of creating them internally.</p><p>It promotes loose coupling, improves testability, and makes applications easier to maintain and extend.</p></section><section id="when"><h2>2. When is Dependency Injection used?</h2><ul><li>When a class depends on other services, repositories, or external components.</li><li>When you want to achieve loose coupling between application components.</li><li>When you need to replace implementations without modifying business logic.</li><li>When you want to simplify unit testing using mock dependencies.</li><li>When working with multiple implementations, such as payment providers or notification services.</li><li>When building maintainable and scalable enterprise applications.</li><li>When implementing the Dependency Inversion Principle (SOLID).</li></ul><h3>Real-world examples</h3><ul><li>Injecting <code>UserRepository</code> into <code>UserService</code>.</li><li>Injecting <code>PaymentService</code> into <code>OrderService</code>.</li><li>Injecting <code>EmailService</code> into <code>NotificationService</code>.</li><li>Injecting database connections, loggers, and Redis clients.</li></ul><p><strong>Popular Node.js/TypeScript DI libraries:</strong> NestJS DI, InversifyJS, TSyringe and Awilix.</p><p>Dependency Injection can also be implemented manually using constructors without any external library.</p></section><section id="structure"><h2>3. Folder structure</h2><p>Example: User Management API using Node.js, Express and TypeScript with manual constructor-based Dependency Injection.</p><figure><figcaption>Project structure<button class="copy" type="button">Copy</button></figcaption><pre><code>dependency-injection/
+├── src/
+│   ├── config/
+│   │   └── database.ts
+│   ├── interfaces/
+│   │   ├── user-repository.interface.ts
+│   │   └── user-service.interface.ts
+│   ├── models/
+│   │   └── user.model.ts
+│   ├── repositories/
+│   │   └── user.repository.ts
+│   ├── services/
+│   │   └── user.service.ts
+│   ├── controllers/
+│   │   └── user.controller.ts
+│   ├── routes/
+│   │   └── user.routes.ts
+│   ├── container/
+│   │   └── dependency.container.ts
+│   ├── app.ts
+│   └── server.ts
+├── tests/
+│   └── user.service.test.ts
+├── .env
+├── .gitignore
+├── package.json
+└── tsconfig.json</code></pre></figure><h3>Folder responsibilities</h3><div class="table-wrap"><table><thead><tr><th>Folder</th><th>Responsibility</th></tr></thead><tbody><tr><td>config/</td><td>Database and application configuration</td></tr><tr><td>interfaces/</td><td>Dependency contracts and abstractions</td></tr><tr><td>models/</td><td>Database models</td></tr><tr><td>repositories/</td><td>Database operations</td></tr><tr><td>services/</td><td>Business logic</td></tr><tr><td>controllers/</td><td>HTTP request and response handling</td></tr><tr><td>routes/</td><td>API endpoint definitions</td></tr><tr><td>container/</td><td>Dependency creation and injection</td></tr><tr><td>tests/</td><td>Unit testing using mock dependencies</td></tr></tbody></table></div><h3>Dependency creation and injection</h3><div class="flow"><div class="node"><strong>Dependency Container</strong><small>Composition root — creates and injects dependencies</small></div><div class="arrow">↓ creates</div><div class="node"><strong>UserRepository</strong><small>new UserRepository()</small></div><div class="arrow">↓ inject repository</div><div class="node"><strong>UserService</strong><small>new UserService(userRepository)</small></div><div class="arrow">↓ inject service</div><div class="node"><strong>UserController</strong><small>new UserController(userService)</small></div></div><div class="callout"><strong>Key file:</strong> <code>dependency.container.ts</code> is the composition root. DI does not enforce a folder structure; this example combines DI with Controller-Service-Repository without an external DI library.</div></section><section id="implementation"><h2>4. Complete implementation</h2><p>Implement a User Management API using Express, TypeScript, MongoDB and constructor-based DI, without external DI libraries.</p><h3>1. Install dependencies</h3><figure><figcaption>Terminal<button class="copy" type="button">Copy</button></figcaption><pre><code>npm init -y
+npm install express mongoose dotenv
+npm install -D typescript tsx @types/node @types/express vitest</code></pre></figure><h3>2. Database configuration</h3><figure><figcaption>src/config/database.ts<button class="copy" type="button">Copy</button></figcaption><pre><code>import mongoose from &quot;mongoose&quot;;
+
+export async function connectDB(): Promise&lt;void&gt; {
+  const uri = process.env.MONGO_URI;
+
+  if (!uri) {
+    throw new Error(&quot;MONGO_URI is required&quot;);
+  }
+
+  await mongoose.connect(uri);
+  console.log(&quot;MongoDB connected&quot;);
+}</code></pre></figure><h3>3. User model</h3><figure><figcaption>src/models/user.model.ts<button class="copy" type="button">Copy</button></figcaption><pre><code>import mongoose, { Schema } from &quot;mongoose&quot;;
+
+export interface IUser {
+  name: string;
+  email: string;
+}
+
+const userSchema = new Schema&lt;IUser&gt;(
+  {
+    name: {
+      type: String,
+      required: true,
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+  },
+  { timestamps: true }
+);
+
+export const User = mongoose.model&lt;IUser&gt;(
+  &quot;User&quot;,
+  userSchema
+);</code></pre></figure><h3>4. Repository interface</h3><figure><figcaption>src/interfaces/user-repository.interface.ts<button class="copy" type="button">Copy</button></figcaption><pre><code>import { IUser } from &quot;../models/user.model&quot;;
+
+export interface IUserRepository {
+  findAll(): Promise&lt;IUser[]&gt;;
+  create(data: IUser): Promise&lt;IUser&gt;;
+}</code></pre></figure><p>This defines the contract that every user repository implementation must follow.</p><h3>5. Service interface</h3><figure><figcaption>src/interfaces/user-service.interface.ts<button class="copy" type="button">Copy</button></figcaption><pre><code>import { IUser } from &quot;../models/user.model&quot;;
+
+export interface IUserService {
+  getUsers(): Promise&lt;IUser[]&gt;;
+  createUser(data: IUser): Promise&lt;IUser&gt;;
+}</code></pre></figure><h3>6. User repository</h3><figure><figcaption>src/repositories/user.repository.ts<button class="copy" type="button">Copy</button></figcaption><pre><code>import { User, IUser } from &quot;../models/user.model&quot;;
+import { IUserRepository } from &quot;../interfaces/user-repository.interface&quot;;
+
+export class UserRepository implements IUserRepository {
+  async findAll(): Promise&lt;IUser[]&gt; {
+    return User.find().exec();
+  }
+
+  async create(data: IUser): Promise&lt;IUser&gt; {
+    return User.create(data);
+  }
+}</code></pre></figure><p><strong>Responsibility:</strong> Communicate with MongoDB.</p><h3>7. User service</h3><figure><figcaption>src/services/user.service.ts<button class="copy" type="button">Copy</button></figcaption><pre><code>import { IUser } from &quot;../models/user.model&quot;;
+import { IUserRepository } from &quot;../interfaces/user-repository.interface&quot;;
+import { IUserService } from &quot;../interfaces/user-service.interface&quot;;
+
+export class UserService implements IUserService {
+  constructor(
+    private readonly userRepository: IUserRepository
+  ) {}
+
+  async getUsers(): Promise&lt;IUser[]&gt; {
+    return this.userRepository.findAll();
+  }
+
+  async createUser(data: IUser): Promise&lt;IUser&gt; {
+    return this.userRepository.create(data);
+  }
+}</code></pre></figure><div class="callout"><strong>DI happens here:</strong> The constructor accepts <code>IUserRepository</code>. The service receives the repository externally instead of creating it internally.</div><h3>8. User controller</h3><figure><figcaption>src/controllers/user.controller.ts<button class="copy" type="button">Copy</button></figcaption><pre><code>import { Request, Response, NextFunction } from &quot;express&quot;;
+import { IUserService } from &quot;../interfaces/user-service.interface&quot;;
+
+export class UserController {
+  constructor(
+    private readonly userService: IUserService
+  ) {}
+
+  getUsers = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) =&gt; {
+    try {
+      const users = await this.userService.getUsers();
+      res.status(200).json(users);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  createUser = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) =&gt; {
+    try {
+      const user = await this.userService.createUser(req.body);
+      res.status(201).json(user);
+    } catch (error) {
+      next(error);
+    }
+  };
+}</code></pre></figure><p>Here, <code>UserService</code> is injected into <code>UserController</code>.</p><h3>9. Dependency container</h3><figure><figcaption>src/container/dependency.container.ts<button class="copy" type="button">Copy</button></figcaption><pre><code>import { UserRepository } from &quot;../repositories/user.repository&quot;;
+import { UserService } from &quot;../services/user.service&quot;;
+import { UserController } from &quot;../controllers/user.controller&quot;;
+
+// Step 1: Create repository
+const userRepository = new UserRepository();
+
+// Step 2: Inject repository into service
+const userService = new UserService(userRepository);
+
+// Step 3: Inject service into controller
+const userController = new UserController(userService);
+
+export const container = {
+  userRepository,
+  userService,
+  userController,
+};</code></pre></figure><p><strong>This is the most important file in this example.</strong> It acts as the composition root, where dependencies are created and connected. See the dependency creation diagram above.</p><h3>10. User routes</h3><figure><figcaption>src/routes/user.routes.ts<button class="copy" type="button">Copy</button></figcaption><pre><code>import { Router } from &quot;express&quot;;
+import { container } from &quot;../container/dependency.container&quot;;
+
+const router = Router();
+
+router.get(&quot;/&quot;, container.userController.getUsers);
+router.post(&quot;/&quot;, container.userController.createUser);
+
+export default router;</code></pre></figure><h3>11. Express application</h3><figure><figcaption>src/app.ts<button class="copy" type="button">Copy</button></figcaption><pre><code>import express, {
+  Request,
+  Response,
+  NextFunction,
+} from &quot;express&quot;;
+import userRoutes from &quot;./routes/user.routes&quot;;
+
+const app = express();
+
+app.use(express.json());
+app.use(&quot;/api/users&quot;, userRoutes);
+
+app.use((
+  error: Error,
+  req: Request,
+  res: Response,
+  next: NextFunction
+) =&gt; {
+  console.error(error);
+
+  res.status(500).json({
+    message: &quot;Internal server error&quot;,
+  });
+});
+
+export default app;</code></pre></figure><h3>12. Server</h3><figure><figcaption>src/server.ts<button class="copy" type="button">Copy</button></figcaption><pre><code>import &quot;dotenv/config&quot;;
+import app from &quot;./app&quot;;
+import { connectDB } from &quot;./config/database&quot;;
+
+const PORT = Number(process.env.PORT || 3000);
+
+async function startServer() {
+  await connectDB();
+
+  app.listen(PORT, () =&gt; {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+startServer().catch((error) =&gt; {
+  console.error(error);
+  process.exit(1);
+});</code></pre></figure><h3>13. Environment variables</h3><figure><figcaption>.env<button class="copy" type="button">Copy</button></figcaption><pre><code>PORT=3000
+MONGO_URI=mongodb://localhost:27017/dependency_injection</code></pre></figure><h3>14. TypeScript configuration</h3><figure><figcaption>tsconfig.json<button class="copy" type="button">Copy</button></figcaption><pre><code>{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;ES2022&quot;,
+    &quot;module&quot;: &quot;CommonJS&quot;,
+    &quot;outDir&quot;: &quot;./dist&quot;,
+    &quot;strict&quot;: true,
+    &quot;esModuleInterop&quot;: true,
+    &quot;skipLibCheck&quot;: true
+  },
+  &quot;include&quot;: [&quot;src&quot;]
+}</code></pre></figure><figure><figcaption>.gitignore<button class="copy" type="button">Copy</button></figcaption><pre><code>node_modules/
+dist/
+.env</code></pre></figure><h3>15. Unit testing with Dependency Injection</h3><figure><figcaption>tests/user.service.test.ts<button class="copy" type="button">Copy</button></figcaption><pre><code>import { describe, it, expect } from &quot;vitest&quot;;
+import { UserService } from &quot;../src/services/user.service&quot;;
+import { IUserRepository } from &quot;../src/interfaces/user-repository.interface&quot;;
+
+describe(&quot;UserService&quot;, () =&gt; {
+  it(&quot;should return users&quot;, async () =&gt; {
+    const mockRepository: IUserRepository = {
+      findAll: async () =&gt; [
+        {
+          name: &quot;Ajay&quot;,
+          email: &quot;ajay@example.com&quot;,
+        },
+      ],
+      create: async (data) =&gt; data,
+    };
+
+    // Inject mock repository
+    const userService = new UserService(mockRepository);
+    const users = await userService.getUsers();
+
+    expect(users).toHaveLength(1);
+    expect(users[0].name).toBe(&quot;Ajay&quot;);
+  });
+});</code></pre></figure><p>We can test <code>UserService</code> without connecting to MongoDB or modifying service code.</p><h3>16. Run the application</h3><figure><figcaption>Start server<button class="copy" type="button">Copy</button></figcaption><pre><code>npx tsx watch src/server.ts</code></pre></figure><figure><figcaption>Run unit tests<button class="copy" type="button">Copy</button></figcaption><pre><code>npx vitest run</code></pre></figure><h3>17. Test API endpoints</h3><div class="table-wrap"><table><thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead><tbody><tr><td>GET</td><td>/api/users</td><td>Get all users</td></tr><tr><td>POST</td><td>/api/users</td><td>Create a user</td></tr></tbody></table></div><figure><figcaption>POST request body<button class="copy" type="button">Copy</button></figcaption><pre><code>{
+  &quot;name&quot;: &quot;Ajay&quot;,
+  &quot;email&quot;: &quot;ajay@example.com&quot;
+}</code></pre></figure><h3>18. Without DI vs. with DI</h3><div class="two"><div class="tile"><h3>Without DI</h3><p>Class creates its dependency.</p><figure><figcaption>Tight coupling<button class="copy" type="button">Copy</button></figcaption><pre><code>class UserService {
+  private repository =
+    new UserRepository();
+}</code></pre></figure><ul><li>Tight coupling</li><li>Difficult to mock</li><li>Harder to replace</li><li>Concrete dependency</li></ul></div><div class="tile"><h3>With DI</h3><p>Class receives its dependency.</p><figure><figcaption>Loose coupling<button class="copy" type="button">Copy</button></figcaption><pre><code>class UserService {
+  constructor(
+    private repository:
+      IUserRepository
+  ) {}
+}</code></pre></figure><ul><li>Loose coupling</li><li>Easy to mock</li><li>Easy to replace</li><li>Abstract dependency</li></ul></div></div><h3>19. Complete application flow</h3><div class="flow"><div class="node"><strong>Client / Postman</strong><small>HTTP request</small></div><div class="arrow">↓</div><div class="node"><strong>User Routes</strong><small>Endpoint mapping</small></div><div class="arrow">↓</div><div class="node"><strong>User Controller</strong><small>Request and response handling</small></div><div class="arrow">↓</div><div class="node"><strong>User Service</strong><small>Business logic</small></div><div class="arrow">↓</div><div class="node"><strong>User Repository</strong><small>Database operations</small></div><div class="arrow">↓</div><div class="node"><strong>MongoDB</strong><small>Data storage</small></div></div><h3>20. Key benefits</h3><div class="table-wrap"><table><thead><tr><th>Feature</th><th>Supported</th></tr></thead><tbody><tr><td>Loose coupling</td><td>Yes</td></tr><tr><td>Unit testing</td><td>Yes</td></tr><tr><td>Mock dependencies</td><td>Yes</td></tr><tr><td>Replaceable implementations</td><td>Yes</td></tr><tr><td>Dependency Inversion Principle</td><td>Yes</td></tr><tr><td>Centralized dependency creation</td><td>Yes</td></tr><tr><td>External DI library required</td><td>No</td></tr></tbody></table></div><div class="callout warn"><strong>Learning implementation:</strong> Request validation, authentication, pagination, duplicate-email error handling and graceful shutdown are intentionally omitted. The code has not been executed here. In larger applications, place domain types outside persistence models and inject infrastructure clients where appropriate; don’t turn the container into a service locator used throughout business logic.</div></section><section id="use-cases"><h2>5. Real-world use cases</h2><p>DI is widely used in production applications where business logic needs to remain independent of databases, external APIs, payment providers and infrastructure services.</p><h3>1. E-commerce payment system</h3><p>Scenario: an e-commerce application supports Stripe, Razorpay and PayPal. Instead of creating a specific payment provider inside <code>OrderService</code>, inject the required payment provider.</p><div class="flow"><div class="node"><strong>OrderService</strong><small>Order processing and business logic</small></div><div class="arrow">↓ depends on</div><div class="node"><strong>IPaymentProvider</strong><small>Common interface</small></div><div class="arrow">↑ implemented by one selected provider</div><div class="three"><div class="node">Stripe</div><div class="node">Razorpay</div><div class="node">PayPal</div></div></div><figure><figcaption>Payment contract and service<button class="copy" type="button">Copy</button></figcaption><pre><code>interface IPaymentProvider {
+  pay(amount: number): Promise&lt;void&gt;;
+}
+
+class OrderService {
+  constructor(
+    private readonly paymentProvider: IPaymentProvider
+  ) {}
+
+  async checkout(amount: number) {
+    await this.paymentProvider.pay(amount);
+  }
+}</code></pre></figure><figure><figcaption>Inject the required provider<button class="copy" type="button">Copy</button></figcaption><pre><code>const stripeOrder = new OrderService(
+  new StripeProvider()
+);
+
+const razorpayOrder = new OrderService(
+  new RazorpayProvider()
+);
+
+const paypalOrder = new OrderService(
+  new PayPalProvider()
+);</code></pre></figure><p><strong>Benefit:</strong> Change payment providers without modifying <code>OrderService</code>. Provider classes are illustrative and require actual implementations of the contract.</p><h3>2. Other industry use cases</h3><div class="table-wrap"><table><thead><tr><th>Application</th><th>Service</th><th>Injected dependency</th></tr></thead><tbody><tr><td>E-commerce</td><td>OrderService</td><td>Stripe, Razorpay, PayPal</td></tr><tr><td>Banking</td><td>TransactionService</td><td>TransactionRepository</td></tr><tr><td>Healthcare</td><td>AppointmentService</td><td>PatientRepository</td></tr><tr><td>Food delivery</td><td>DeliveryService</td><td>Google Maps, Mapbox</td></tr><tr><td>Social media</td><td>NotificationService</td><td>Email, SMS, Push</td></tr><tr><td>Video streaming</td><td>MediaService</td><td>AWS S3, Azure Blob</td></tr><tr><td>AI application</td><td>AIService</td><td>OpenAI, Gemini, Claude</td></tr><tr><td>Authentication</td><td>AuthService</td><td>UserRepository, TokenService</td></tr><tr><td>Background jobs</td><td>JobService</td><td>BullMQ, SQS</td></tr><tr><td>Application monitoring</td><td>UserService</td><td>Pino, Winston Logger</td></tr><tr><td>Caching</td><td>ProductService</td><td>RedisCache, MemoryCache</td></tr></tbody></table></div></section><section id="moviu"><h2>6. Real-world use case in Moviu</h2><p>You could implement DI in your Moviu Node.js backend for AI features, MongoDB repositories, Redis caching and background jobs.</p><div class="flow"><div class="node"><strong>Moviu Backend</strong><small>Dependency Container</small></div><div class="arrow">↓ creates and wires</div><div class="two"><div class="tile"><div class="node"><strong>MovieService</strong><div class="arrow">↓</div>MovieRepository<div class="arrow">↓</div><strong>MongoDB</strong></div></div><div class="tile"><div class="node"><strong>AIService</strong><div class="arrow">↓</div>AIProvider<div class="arrow">↓</div><strong>OpenAI / Gemini</strong></div></div><div class="tile"><div class="node"><strong>CacheService</strong><div class="arrow">↓</div>CacheProvider<div class="arrow">↓</div><strong>Redis</strong></div></div><div class="tile"><div class="node"><strong>JobService</strong><div class="arrow">↓</div>QueueProvider<div class="arrow">↓</div><strong>BullMQ / SQS</strong></div></div></div></div><p>For example, if Moviu needs to switch from OpenAI to Gemini:</p><figure><figcaption>Provider injection<button class="copy" type="button">Copy</button></figcaption><pre><code>// Using OpenAI
+const aiService = new AIService(
+  new OpenAIProvider()
+);
+
+// Using Gemini
+const aiService = new AIService(
+  new GeminiProvider()
+);
+
+// During unit testing
+const aiService = new AIService(
+  new MockAIProvider()
+);</code></pre></figure><p>No changes are required inside <code>AIService</code>, provided all providers implement the same contract. Each line above is an alternative configuration, not three declarations to paste into the same scope.</p><p>This is a proposed architecture for Moviu, not a verification of its existing implementation.</p></section><section id="recommendation"><h2>7. Production benefits and recommendation</h2><div class="table-wrap"><table><thead><tr><th>Benefit</th><th>Importance</th></tr></thead><tbody><tr><td>Loose coupling</td><td>High</td></tr><tr><td>Unit testing</td><td>High</td></tr><tr><td>Maintainability</td><td>High</td></tr><tr><td>Replaceable implementations</td><td>High</td></tr><tr><td>Separation of concerns</td><td>High</td></tr><tr><td>Extensibility</td><td>High</td></tr><tr><td>Centralized dependency management</td><td>High</td></tr></tbody></table></div><div class="callout"><strong>Industry recommendation:</strong> For Node.js and Express applications, start with manual constructor-based Dependency Injection. Introduce a DI container library when dependency management becomes sufficiently complex.</div><p>Do not introduce unnecessary interfaces and abstractions everywhere. That creates overengineering rather than good architecture.</p></section></article>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>

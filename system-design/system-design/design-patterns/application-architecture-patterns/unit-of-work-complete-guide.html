@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Unit of Work | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">APPLICATION ARCHITECTURE PATTERN</small><h1>Unit of Work</h1><p>Industry-focused low-level design guide for practical software engineering.</p><nav><a href="#what">01 · what</a><a href="#when">02 · when</a><a href="#structure">03 · structure</a><a href="#code">04 · code</a><a href="#use-case">05 · use case</a></nav></div>
+<section id="what"><h2>What is Unit of Work?</h2><p>Unit of Work groups the database changes made during one business operation and commits them together. If a required change fails, the database rolls back the transaction so the data stays consistent.</p><div class="flow" aria-label="Enrollment transaction flow"><span class="step">Begin transaction</span><span class="arrow">→</span><span class="step">Reserve seat</span><span class="arrow">→</span><span class="step">Create enrollment</span><span class="arrow">→</span><span class="step">Commit or roll back</span></div></section>
+<section id="when"><h2>When is it used?</h2><p>Use it when one business action changes several records that must succeed or fail together. For example, enrolling a student creates an enrollment record and reserves a course seat; if either action fails, neither change should remain.</p></section>
+<section id="structure"><h2>Folder structure</h2><p>The service owns the business action; the Unit of Work owns the MongoDB transaction; repositories perform database operations using the shared session.</p><div class="code"><div class="code-head"><span>Project layout</span><button type="button">Copy</button></div><pre><code>src/
+├── modules/
+│   ├── courses/
+│   │   └── course.model.ts
+│   └── enrollments/
+│       ├── enrollment.model.ts
+│       ├── enrollment.controller.ts
+│       ├── enrollment.service.ts
+│       └── enrollment.repository.ts
+├── infrastructure/
+│   ├── database/
+│   │   ├── mongoose.ts
+│   │   └── mongoose-unit-of-work.ts
+│   └── repositories/
+│       └── course.repository.ts
+└── shared/
+    └── unit-of-work.ts</code></pre></div></section>
+<section id="code"><h2>TypeScript code</h2><p>Install <code>express</code> and <code>mongoose</code>. These snippets assume a valid MongoDB connection string in <code>MONGODB_URI</code> and existing Express app wiring.</p>
+<div class="code"><div class="code-head"><span>src/shared/unit-of-work.ts</span><button type="button">Copy</button></div><pre><code>import type { ClientSession } from "mongoose";
+
+export interface UnitOfWork {
+  run&lt;T&gt;(work: (session: ClientSession) =&gt; Promise&lt;T&gt;): Promise&lt;T&gt;;
+}</code></pre></div>
+<div class="code"><div class="code-head"><span>src/infrastructure/database/mongoose.ts</span><button type="button">Copy</button></div><pre><code>import mongoose from "mongoose";
+
+export async function connectDB(): Promise&lt;void&gt; {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error("MONGODB_URI is required");
+  await mongoose.connect(uri);
+}</code></pre></div>
+<div class="code"><div class="code-head"><span>src/infrastructure/database/mongoose-unit-of-work.ts</span><button type="button">Copy</button></div><pre><code>import mongoose, { type ClientSession } from "mongoose";
+import type { UnitOfWork } from "../../shared/unit-of-work";
+
+export class MongooseUnitOfWork implements UnitOfWork {
+  async run&lt;T&gt;(work: (session: ClientSession) =&gt; Promise&lt;T&gt;): Promise&lt;T&gt; {
+    const session = await mongoose.startSession();
+    try {
+      // withTransaction commits on success and aborts on failure.
+      // The callback may be retried after a transient transaction error.
+      const result = await session.withTransaction(() =&gt; work(session));
+      return result as T;
+    } finally {
+      await session.endSession();
+    }
+  }
+}</code></pre></div>
+<div class="code"><div class="code-head"><span>src/modules/courses/course.model.ts</span><button type="button">Copy</button></div><pre><code>import { Schema, model } from "mongoose";
+
+const courseSchema = new Schema({
+  name: { type: String, required: true },
+  availableSeats: { type: Number, required: true, min: 0 },
+});
+
+export const CourseModel = model("Course", courseSchema);</code></pre></div>
+<div class="code"><div class="code-head"><span>src/modules/enrollments/enrollment.model.ts</span><button type="button">Copy</button></div><pre><code>import { Schema, model } from "mongoose";
+
+const enrollmentSchema = new Schema({
+  studentId: { type: Schema.Types.ObjectId, required: true, ref: "Student" },
+  courseId: { type: Schema.Types.ObjectId, required: true, ref: "Course" },
+  status: { type: String, required: true, enum: ["ACTIVE"] },
+});
+
+// Enforce this in MongoDB before accepting enrollment traffic.
+enrollmentSchema.index({ studentId: 1, courseId: 1 }, { unique: true });
+
+export const EnrollmentModel = model("Enrollment", enrollmentSchema);</code></pre></div>
+<div class="code"><div class="code-head"><span>src/modules/enrollments/enrollment.repository.ts</span><button type="button">Copy</button></div><pre><code>import type { ClientSession } from "mongoose";
+import { EnrollmentModel } from "./enrollment.model";
+
+export class EnrollmentRepository {
+  async exists(
+    studentId: string,
+    courseId: string,
+    session: ClientSession
+  ): Promise&lt;boolean&gt; {
+    const enrollment = await EnrollmentModel.findOne({
+      studentId, courseId,
+    }).session(session);
+    return enrollment !== null;
+  }
+
+  async create(
+    studentId: string,
+    courseId: string,
+    session: ClientSession
+  ): Promise&lt;void&gt; {
+    await EnrollmentModel.create(
+      [{ studentId, courseId, status: "ACTIVE" }],
+      { session }
+    );
+  }
+}</code></pre></div>
+<div class="code"><div class="code-head"><span>src/infrastructure/repositories/course.repository.ts</span><button type="button">Copy</button></div><pre><code>import type { ClientSession } from "mongoose";
+import { CourseModel } from "../../modules/courses/course.model";
+
+export class CourseRepository {
+  async reserveSeat(
+    courseId: string,
+    session: ClientSession
+  ): Promise&lt;boolean&gt; {
+    const result = await CourseModel.updateOne(
+      { _id: courseId, availableSeats: { $gt: 0 } },
+      { $inc: { availableSeats: -1 } },
+      { session }
+    );
+    return result.modifiedCount === 1;
+  }
+}</code></pre></div>
+<div class="code"><div class="code-head"><span>src/modules/enrollments/enrollment.service.ts</span><button type="button">Copy</button></div><pre><code>import type { UnitOfWork } from "../../shared/unit-of-work";
+import { EnrollmentRepository } from "./enrollment.repository";
+import { CourseRepository } from "../../infrastructure/repositories/course.repository";
+
+export class EnrollmentService {
+  constructor(
+    private readonly unitOfWork: UnitOfWork,
+    private readonly enrollments: EnrollmentRepository,
+    private readonly courses: CourseRepository
+  ) {}
+
+  async enroll(studentId: string, courseId: string): Promise&lt;void&gt; {
+    await this.unitOfWork.run(async (session) =&gt; {
+      if (await this.enrollments.exists(studentId, courseId, session)) {
+        throw new Error("Student is already enrolled");
+      }
+
+      const seatReserved = await this.courses.reserveSeat(courseId, session);
+      if (!seatReserved) throw new Error("Course is full or does not exist");
+
+      await this.enrollments.create(studentId, courseId, session);
+    });
+  }
+}</code></pre></div>
+<div class="code"><div class="code-head"><span>src/modules/enrollments/enrollment.controller.ts</span><button type="button">Copy</button></div><pre><code>import type { Request, Response } from "express";
+import { EnrollmentService } from "./enrollment.service";
+import { MongooseUnitOfWork } from "../../infrastructure/database/mongoose-unit-of-work";
+import { EnrollmentRepository } from "./enrollment.repository";
+import { CourseRepository } from "../../infrastructure/repositories/course.repository";
+
+const service = new EnrollmentService(
+  new MongooseUnitOfWork(),
+  new EnrollmentRepository(),
+  new CourseRepository()
+);
+
+export async function enrollStudent(
+  req: Request,
+  res: Response
+): Promise&lt;void&gt; {
+  try {
+    await service.enroll(req.body.studentId, req.body.courseId);
+    res.status(201).json({ message: "Student enrolled" });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Enrollment failed";
+    res.status(400).json({ message });
+  }
+}</code></pre></div>
+<p class="callout"><strong>Why it works:</strong> Both repositories receive the same MongoDB session. If enrollment creation fails, the seat reduction is rolled back.</p>
+<p class="callout warn"><strong>Production checks:</strong> MongoDB transactions need a replica set or sharded cluster. Create the unique index before handling traffic; checking <code>exists()</code> alone cannot prevent concurrent duplicates. Keep external API calls and emails outside the retriable transaction callback, and validate request IDs before executing database operations.</p>
+</section>
+<section id="use-case"><h2>Real-world use case</h2><p><strong>Student enrollment:</strong> Two students attempt to enroll while only one seat remains. The conditional seat update prevents the available count from dropping below zero. The enrollment insert and seat update commit together. If the insert fails, the seat is restored by rollback; if no seat remains, no enrollment is created.</p><p>The unique student–course index prevents the same student from enrolling twice even when requests arrive concurrently.</p></section>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>

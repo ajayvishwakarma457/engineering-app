@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Repository Pattern | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">APPLICATION ARCHITECTURE PATTERN</small><h1>Repository Pattern</h1><p>Industry-focused low-level design guide for practical software engineering.</p><nav><a href="#meaning">01 · meaning</a><a href="#when">02 · when</a><a href="#structure">03 · structure</a><a href="#code">04 · code</a><a href="#real-world">05 · real world</a></nav></div>
+<section id="meaning"><h2>What is it?</h2><p>The Repository Pattern puts database access behind a dedicated interface, so business logic calls methods such as <code>findByEmail()</code> instead of writing MongoDB queries directly. It keeps data access in one place and makes business logic easier to test.</p></section><section id="when"><h2>When is it used?</h2><p>Use it when several services need the same database operations or queries are becoming complex. In a Student Management System, <code>StudentRepository</code> handles finding and saving students while <code>StudentService</code> handles registration rules.</p><p class="note">A tiny CRUD application may not benefit from a separate repository layer. Add it when it gives a clear boundary or reduces repeated queries.</p></section><section id="structure"><h2>Folder structure</h2><pre><code>src/
+├── students/
+│   ├── student.model.ts        # Mongoose schema and model
+│   ├── student.repository.ts   # Database queries
+│   ├── student.service.ts      # Business rules
+│   ├── student.controller.ts   # HTTP handling
+│   └── student.routes.ts       # API routes
+├── app.ts
+└── server.ts</code></pre><div class="steps"><div class="step">HTTP request → Controller</div><div class="step">Controller → Service</div><div class="step">Service → Repository</div><div class="step">Repository → MongoDB</div></div></section><section id="code"><h2>Complete code example</h2><p>Install <code>express</code> and <code>mongoose</code>, with TypeScript and the Express type definitions. Set <code>MONGODB_URI</code> before starting the server.</p>
+<div class="file">src/students/student.model.ts</div><pre><code>import { Schema, model } from "mongoose";
+
+export interface Student {
+  name: string;
+  email: string;
+}
+
+const studentSchema = new Schema&lt;Student&gt;(
+  {
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  },
+  { timestamps: true },
+);
+
+export const StudentModel = model&lt;Student&gt;("Student", studentSchema);</code></pre>
+<div class="file">src/students/student.repository.ts</div><pre><code>import { StudentModel } from "./student.model";
+
+export class StudentRepository {
+  async findByEmail(email: string) {
+    return StudentModel.findOne({ email }).lean();
+  }
+
+  async create(data: { name: string; email: string }) {
+    return StudentModel.create(data);
+  }
+}</code></pre>
+<div class="file">src/students/student.service.ts</div><pre><code>import { StudentRepository } from "./student.repository";
+
+export class StudentService {
+  constructor(private readonly students: StudentRepository) {}
+
+  async register(name: string, email: string) {
+    const normalizedEmail = email.trim().toLowerCase();
+    const existing = await this.students.findByEmail(normalizedEmail);
+
+    if (existing) {
+      throw new Error("Student email already exists");
+    }
+
+    return this.students.create({ name: name.trim(), email: normalizedEmail });
+  }
+}</code></pre>
+<div class="file">src/students/student.controller.ts</div><pre><code>import type { Request, Response } from "express";
+import { StudentService } from "./student.service";
+
+export class StudentController {
+  constructor(private readonly service: StudentService) {}
+
+  register = async (req: Request, res: Response) =&gt; {
+    const { name, email } = req.body;
+    if (typeof name !== "string" || !name.trim() ||
+        typeof email !== "string" || !email.trim()) {
+      res.status(400).json({ message: "Name and email are required" });
+      return;
+    }
+
+    try {
+      const student = await this.service.register(name, email);
+      res.status(201).json(student);
+    } catch (error) {
+      // MongoDB duplicate key: another request inserted this email concurrently.
+      if (error instanceof Error &amp;&amp; "code" in error &amp;&amp; error.code === 11000) {
+        res.status(409).json({ message: "Student email already exists" });
+        return;
+      }
+      if (error instanceof Error &amp;&amp; error.message === "Student email already exists") {
+        res.status(409).json({ message: error.message });
+        return;
+      }
+      res.status(500).json({ message: "Registration failed" });
+    }
+  };
+}</code></pre>
+<div class="file">src/students/student.routes.ts</div><pre><code>import { Router } from "express";
+import { StudentRepository } from "./student.repository";
+import { StudentService } from "./student.service";
+import { StudentController } from "./student.controller";
+
+const repository = new StudentRepository();
+const service = new StudentService(repository);
+const controller = new StudentController(service);
+
+export const studentRouter = Router();
+studentRouter.post("/", controller.register);</code></pre>
+<div class="file">src/app.ts</div><pre><code>import express from "express";
+import { studentRouter } from "./students/student.routes";
+
+export const app = express();
+app.use(express.json());
+app.use("/students", studentRouter);</code></pre>
+<div class="file">src/server.ts</div><pre><code>import mongoose from "mongoose";
+import { app } from "./app";
+
+async function start() {
+  const mongoUri = process.env.MONGODB_URI;
+  if (!mongoUri) throw new Error("MONGODB_URI is required");
+
+  await mongoose.connect(mongoUri);
+  app.listen(3000, () =&gt; console.log("Server listening on port 3000"));
+}
+
+start().catch((error) =&gt; {
+  console.error("Failed to start server", error);
+  process.exit(1);
+});</code></pre><p class="note">The unique email index must exist in MongoDB. The service check gives a clear error for a normal duplicate; the database index protects against simultaneous registrations.</p></section><section id="real-world"><h2>Real-world use case: course enrollment</h2><p>When a student enrolls in a course, the service checks whether the student and course exist and whether the student is already enrolled. <code>StudentRepository</code>, <code>CourseRepository</code>, and <code>EnrollmentRepository</code> run the database queries; the service applies the enrollment rules.</p><p>As enrollment queries and rules grow, this boundary keeps Mongoose details out of the service and gives each query a clear home. For concurrent enrollment requests, enforce uniqueness with a database index on the student and course pair.</p></section>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>
