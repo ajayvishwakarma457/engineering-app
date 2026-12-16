@@ -1,0 +1,225 @@
+/Users/spakcomm-ajay/.rvm/scripts/rvm:29: operation not permitted: ps
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Proxy Design Pattern | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small>LOW-LEVEL DESIGN / STRUCTURAL DESIGN PATTERNS</small><h1>Proxy Pattern</h1><p>Complete industry-focused guide · Node.js + TypeScript · Movie caching example</p></div><section id="overview"><h2>What is the Proxy Pattern?</h2><p>The <strong>Proxy Pattern</strong> is a structural design pattern that provides a substitute or intermediary object to control access to the original object.</p><p>It is commonly used for access control, caching, lazy loading, logging, and remote service communication without modifying the original object's implementation.</p>
+<div class="flow"><div class="node">Client</div><div class="arrow">↓</div><div class="node proxy">Proxy<br><small>Authentication · Caching · Logging · Access control</small></div><div class="arrow">↓</div><div class="node">Original object</div></div>
+<div class="note"><strong>Rule of thumb:</strong> Use the Proxy Pattern when you need to control how an object is accessed without changing its original implementation or interface.</div>
+</section><section id="when"><h2>When is the Proxy Pattern used?</h2>
+<div class="table-scroll"><table><thead><tr><th>Use case</th><th>Purpose</th></tr></thead><tbody><tr><td>Access control</td><td>Check permissions before accessing the original object.</td></tr><tr><td>Lazy loading</td><td>Initialize expensive objects only when required.</td></tr><tr><td>Caching</td><td>Return cached results instead of repeatedly accessing the original object.</td></tr><tr><td>Remote access</td><td>Provide a local interface to a remote service.</td></tr><tr><td>Logging &amp; monitoring</td><td>Track requests, execution time and object usage.</td></tr><tr><td>Rate limiting</td><td>Restrict the number of requests to an underlying service.</td></tr><tr><td>Resource management</td><td>Control access to expensive or shared resources.</td></tr></tbody></table></div>
+</section><section id="structure"><h2>Folder structure</h2>
+<p><strong>Technology:</strong> Node.js + TypeScript. <strong>Example:</strong> Movie service with a caching proxy.</p>
+<div class="codebox"><div class="code-head"><span>Project tree</span></div><pre><code>proxy-pattern/
+├── src/
+│   ├── interfaces/
+│   │   └── movie-service.interface.ts
+│   ├── services/
+│   │   └── movie.service.ts
+│   ├── proxies/
+│   │   └── movie-cache.proxy.ts
+│   ├── types/
+│   │   └── movie.types.ts
+│   └── index.ts
+├── tests/
+│   └── movie-cache.proxy.test.ts
+├── package.json
+└── tsconfig.json</code></pre></div>
+<h3>File responsibilities</h3>
+<div class="table-scroll"><table><thead><tr><th>File</th><th>Responsibility</th></tr></thead><tbody><tr><td>movie-service.interface.ts</td><td>Defines a common contract for the proxy and original service.</td></tr><tr><td>movie.service.ts</td><td>Original service that retrieves movie data.</td></tr><tr><td>movie-cache.proxy.ts</td><td>Controls access and returns cached data when available.</td></tr><tr><td>movie.types.ts</td><td>Defines movie data types.</td></tr><tr><td>index.ts</td><td>Initializes and uses the proxy.</td></tr><tr><td>movie-cache.proxy.test.ts</td><td>Tests caching and service delegation.</td></tr></tbody></table></div>
+<h3>Execution flow</h3><div class="flow"><div class="node">Client (index.ts)</div><div class="arrow">↓</div><div class="node proxy">MovieCacheProxy<br><small>Implements IMovieService</small></div><div class="arrow">↓</div><div class="branches"><div class="route"><small>Cache hit</small><div class="node">Return cached data</div></div><div class="route"><small>Cache miss</small><div class="node">MovieService</div><div class="arrow">↓</div><div class="node">Database</div><div class="arrow">↓</div><div class="node">Update cache &amp; return data</div></div></div></div><div class="note"><strong>Key design principle:</strong> Both MovieService and MovieCacheProxy implement the same interface, allowing the client to use either implementation without changing its code.</div><p>A caching proxy is selected because it is a practical industry use case for Node.js backend applications.</p>
+</section><section id="implementation"><h2>Node.js + TypeScript implementation</h2>
+<p><strong>Use case:</strong> Movie service with a caching proxy to avoid unnecessary database calls.</p>
+<h3>1. Movie data types</h3>
+<div class="codebox"><div class="code-head"><span>src/types/movie.types.ts</span></div><pre><code>export interface Movie {
+  id: string;
+  title: string;
+  genre: string;
+}</code></pre></div>
+<h3>2. Shared service interface</h3><p>Define a common interface for both the original service and the proxy.</p>
+<div class="codebox"><div class="code-head"><span>src/interfaces/movie-service.interface.ts</span></div><pre><code>import { Movie } from &quot;../types/movie.types&quot;;
+
+export interface IMovieService {
+  getMovieById(id: string): Promise&lt;Movie | null&gt;;
+}</code></pre></div>
+<h3>3. Real service</h3><p>The original service is responsible for retrieving movie data.</p>
+<div class="codebox"><div class="code-head"><span>src/services/movie.service.ts</span></div><pre><code>import { IMovieService } from &quot;../interfaces/movie-service.interface&quot;;
+import { Movie } from &quot;../types/movie.types&quot;;
+
+export class MovieService implements IMovieService {
+  private readonly movies: Movie[] = [
+    {
+      id: &quot;1&quot;,
+      title: &quot;Interstellar&quot;,
+      genre: &quot;Sci-Fi&quot;,
+    },
+    {
+      id: &quot;2&quot;,
+      title: &quot;The Conjuring&quot;,
+      genre: &quot;Horror&quot;,
+    },
+  ];
+
+  async getMovieById(id: string): Promise&lt;Movie | null&gt; {
+    console.log(`[Database] Fetching movie: ${id}`);
+
+    return this.movies.find((movie) =&gt; movie.id === id) ?? null;
+  }
+}</code></pre></div>
+<h3>4. Caching proxy</h3><p>The proxy controls access to the original service and manages caching.</p>
+<div class="codebox"><div class="code-head"><span>src/proxies/movie-cache.proxy.ts</span></div><pre><code>import { IMovieService } from &quot;../interfaces/movie-service.interface&quot;;
+import { Movie } from &quot;../types/movie.types&quot;;
+
+export class MovieCacheProxy implements IMovieService {
+  private readonly cache = new Map&lt;string, Movie&gt;();
+
+  constructor(private readonly movieService: IMovieService) {}
+
+  async getMovieById(id: string): Promise&lt;Movie | null&gt; {
+    const cachedMovie = this.cache.get(id);
+
+    if (cachedMovie) {
+      console.log(`[Cache HIT] Movie: ${id}`);
+
+      return cachedMovie;
+    }
+
+    console.log(`[Cache MISS] Movie: ${id}`);
+
+    const movie = await this.movieService.getMovieById(id);
+
+    if (movie) {
+      this.cache.set(id, movie);
+    }
+
+    return movie;
+  }
+}</code></pre></div>
+<h3>5. Client</h3><p>The client interacts with the proxy instead of directly accessing the original service.</p>
+<div class="codebox"><div class="code-head"><span>src/index.ts</span></div><pre><code>import { IMovieService } from &quot;./interfaces/movie-service.interface&quot;;
+import { MovieService } from &quot;./services/movie.service&quot;;
+import { MovieCacheProxy } from &quot;./proxies/movie-cache.proxy&quot;;
+
+async function main(): Promise&lt;void&gt; {
+  const movieService = new MovieService();
+
+  const movieProxy: IMovieService = new MovieCacheProxy(
+    movieService
+  );
+
+  await movieProxy.getMovieById(&quot;1&quot;);
+  await movieProxy.getMovieById(&quot;1&quot;);
+
+  await movieProxy.getMovieById(&quot;2&quot;);
+  await movieProxy.getMovieById(&quot;2&quot;);
+}
+
+main().catch(console.error);</code></pre></div>
+<h3>6. Unit tests</h3>
+<div class="codebox"><div class="code-head"><span>tests/movie-cache.proxy.test.ts</span></div><pre><code>import { describe, it, expect, vi } from &quot;vitest&quot;;
+import { MovieService } from &quot;../src/services/movie.service&quot;;
+import { MovieCacheProxy } from &quot;../src/proxies/movie-cache.proxy&quot;;
+
+describe(&quot;MovieCacheProxy&quot;, () =&gt; {
+  it(&quot;should fetch movie from original service on cache miss&quot;, async () =&gt; {
+    const service = new MovieService();
+    const spy = vi.spyOn(service, &quot;getMovieById&quot;);
+
+    const proxy = new MovieCacheProxy(service);
+
+    const movie = await proxy.getMovieById(&quot;1&quot;);
+
+    expect(movie?.title).toBe(&quot;Interstellar&quot;);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it(&quot;should return cached movie on subsequent requests&quot;, async () =&gt; {
+    const service = new MovieService();
+    const spy = vi.spyOn(service, &quot;getMovieById&quot;);
+
+    const proxy = new MovieCacheProxy(service);
+
+    await proxy.getMovieById(&quot;1&quot;);
+    await proxy.getMovieById(&quot;1&quot;);
+
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it(&quot;should return null when movie does not exist&quot;, async () =&gt; {
+    const service = new MovieService();
+    const proxy = new MovieCacheProxy(service);
+
+    const movie = await proxy.getMovieById(&quot;999&quot;);
+
+    expect(movie).toBeNull();
+  });
+});</code></pre></div>
+<h3>7. Package configuration</h3>
+<div class="codebox"><div class="code-head"><span>package.json</span></div><pre><code>{
+  &quot;name&quot;: &quot;proxy-pattern&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;type&quot;: &quot;module&quot;,
+  &quot;scripts&quot;: {
+    &quot;dev&quot;: &quot;tsx src/index.ts&quot;,
+    &quot;test&quot;: &quot;vitest run&quot;,
+    &quot;build&quot;: &quot;tsc --noEmit&quot;
+  },
+  &quot;devDependencies&quot;: {
+    &quot;@types/node&quot;: &quot;^22.0.0&quot;,
+    &quot;tsx&quot;: &quot;^4.0.0&quot;,
+    &quot;typescript&quot;: &quot;^5.0.0&quot;,
+    &quot;vitest&quot;: &quot;^3.0.0&quot;
+  }
+}</code></pre></div>
+<h3>8. TypeScript configuration</h3>
+<div class="codebox"><div class="code-head"><span>tsconfig.json</span></div><pre><code>{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;ES2022&quot;,
+    &quot;module&quot;: &quot;ESNext&quot;,
+    &quot;moduleResolution&quot;: &quot;Bundler&quot;,
+    &quot;strict&quot;: true,
+    &quot;esModuleInterop&quot;: true,
+    &quot;skipLibCheck&quot;: true
+  },
+  &quot;include&quot;: [&quot;src&quot;, &quot;tests&quot;]
+}</code></pre></div>
+</section><section id="run"><h2>Run the application</h2>
+<div class="codebox"><div class="code-head"><span>Terminal</span></div><pre><code>npm install
+npm run dev</code></pre></div>
+<h3>Expected output</h3>
+<div class="codebox"><div class="code-head"><span>Console</span></div><pre><code>[Cache MISS] Movie: 1
+[Database] Fetching movie: 1
+[Cache HIT] Movie: 1
+
+[Cache MISS] Movie: 2
+[Database] Fetching movie: 2
+[Cache HIT] Movie: 2</code></pre></div>
+<h3>Run unit tests and type check</h3>
+<div class="codebox"><div class="code-head"><span>Terminal</span></div><pre><code>npm test
+npm run build</code></pre></div>
+<div class="note warning"><strong>Educational implementation:</strong> The database is simulated using an array and the cache uses an in-memory Map. The TypeScript project and Vitest tests have not been executed here; the output above is expected, not an execution result. The build script performs a type check without emitting JavaScript.</div>
+</section><section id="components"><h2>Pattern components</h2>
+<div class="table-scroll"><table><thead><tr><th>Component</th><th>Implementation</th></tr></thead><tbody><tr><td>Subject</td><td>IMovieService</td></tr><tr><td>Real Subject</td><td>MovieService</td></tr><tr><td>Proxy</td><td>MovieCacheProxy</td></tr><tr><td>Client</td><td>index.ts</td></tr></tbody></table></div>
+<div class="note">The proxy and original service implement the same interface, while the proxy controls access to the original service.</div>
+</section><section id="industry"><h2>Real-world use cases</h2>
+<h3>Movie streaming platform — caching proxy</h3><p><strong>Example:</strong> Moviu or Netflix-like applications (illustrative architecture, not a claim about Netflix internals). When thousands of users request the same movie details, accessing MongoDB for every request increases database load and response time.</p><div class="flow"><div class="node">Mobile / Web application</div><div class="arrow">↓</div><div class="node proxy">MovieCacheProxy checks Redis</div><div class="arrow">↓</div><div class="branches"><div class="route"><small>Cache hit</small><div class="node">Redis<br>Return cached movie</div></div><div class="route"><small>Cache miss</small><div class="node">MovieService</div><div class="arrow">↓</div><div class="node">MongoDB</div><div class="arrow">↓</div><div class="node">Update Redis &amp; return movie</div></div></div></div><p><strong>Benefits:</strong> Reduced database load, faster response time and improved scalability.</p><h3>Other industry use cases</h3>
+<div class="table-scroll"><table><thead><tr><th>Industry</th><th>Use case</th><th>Proxy type</th></tr></thead><tbody><tr><td>Banking</td><td>Verify permissions before accessing account details.</td><td>Protection Proxy</td></tr><tr><td>E-commerce</td><td>Cache frequently requested product details.</td><td>Caching Proxy</td></tr><tr><td>Cloud storage</td><td>Load large files only when requested.</td><td>Virtual Proxy</td></tr><tr><td>Microservices</td><td>Access remote services through a local interface.</td><td>Remote Proxy</td></tr><tr><td>SaaS applications</td><td>Restrict access to premium features based on subscription.</td><td>Protection Proxy</td></tr><tr><td>Payment systems</td><td>Monitor payment service execution and latency.</td><td>Monitoring Proxy</td></tr><tr><td>AI applications</td><td>Cache identical LLM requests where safe and appropriate.</td><td>Caching Proxy</td></tr><tr><td>Third-party APIs</td><td>Enforce request limits before calling external APIs.</td><td>Rate-Limiting Proxy</td></tr><tr><td>ORM frameworks</td><td>Load related database entities on demand.</td><td>Virtual Proxy</td></tr></tbody></table></div>
+</section><section id="moviu"><h2>Where to implement it in Moviu</h2>
+<div class="table-scroll"><table><thead><tr><th>Component</th><th>Suggested proxy implementation</th></tr></thead><tbody><tr><td>Movie Service</td><td>MovieCacheProxy</td></tr><tr><td>Subscription Service</td><td>SubscriptionProtectionProxy</td></tr><tr><td>User Service</td><td>UserAccessProxy</td></tr><tr><td>RAG Service</td><td>RAGCacheProxy</td></tr><tr><td>OpenAI Service</td><td>OpenAIRateLimitProxy</td></tr><tr><td>External API Service</td><td>ExternalAPIProxy</td></tr></tbody></table></div>
+<p>For the Moviu backend, prioritize <strong>Caching Proxy, Protection Proxy and Rate-Limiting Proxy.</strong></p><div class="note warning">These are proposed implementations, not existing Moviu components. User-specific or RAG caching must account for user permissions, context and data freshness.</div>
+</section><section id="production"><h2>Production best practices</h2>
+<p>Improve the educational implementation for a production application like Moviu:</p><ul><li>Redis instead of an in-memory Map, especially across multiple ECS tasks.</li><li>Cache expiration (TTL).</li><li>Cache invalidation when movie data changes.</li><li>Cache stampede protection.</li><li>Fallback to the original service if Redis is unavailable, with bounded load to protect the database.</li><li>Cache hit/miss metrics and structured logging.</li></ul><div class="note"><strong>Industry rule:</strong> Use the Proxy Pattern when you need to control access to an existing service without modifying its core business logic.</div></section>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>
+

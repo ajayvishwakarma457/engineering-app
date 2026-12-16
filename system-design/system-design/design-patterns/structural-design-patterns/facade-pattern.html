@@ -1,0 +1,99 @@
+/Users/spakcomm-ajay/.rvm/scripts/rvm:29: operation not permitted: ps
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Facade Design Pattern | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small class="pill">STRUCTURAL DESIGN PATTERN</small><h1>Facade Pattern</h1><p>A practical Node.js and TypeScript example using an order flow.</p><nav><a href="#overview">Overview</a><a href="#when">When to use</a><a href="#structure">Structure</a><a href="#code">Code</a><a href="#example">Real-world use</a></nav></div>
+
+<section id="overview"><h2>What is the Facade pattern?</h2><p>The Facade pattern gives you one simple interface for a task that involves several components. For example, <code>placeOrder()</code> can coordinate payment, inventory, and shipping so the caller doesn’t have to manage each step.</p><div class="card flow"><span>API controller</span> → <span>OrderFacade.placeOrder()</span> → <span>Inventory · Payment · Shipping</span></div></section>
+<section id="when"><h2>When is it used?</h2><p>Use it when a task requires several components to work together and you want callers to use one simple entry point. An order service can expose <code>placeOrder()</code> while coordinating inventory, payment, and shipping internally.</p></section>
+<section id="structure"><h2>Folder structure</h2><pre><code>src/
+├── services/
+│   ├── InventoryService.ts
+│   ├── PaymentService.ts
+│   └── ShippingService.ts
+├── facades/
+│   └── OrderFacade.ts
+└── index.ts</code></pre><p><code>OrderFacade</code> coordinates the three services; <code>index.ts</code> calls its <code>placeOrder()</code> method.</p></section>
+<section id="code"><h2>TypeScript code</h2>
+<h3>src/services/InventoryService.ts</h3><pre><code>export class InventoryService {
+  checkStock(productId: string, quantity: number): boolean {
+    console.log(`Checking stock for ${quantity} of ${productId}`);
+    return true; // Demo: stock is available
+  }
+
+  reserveStock(productId: string, quantity: number): void {
+    console.log(`Reserving ${quantity} of ${productId}`);
+  }
+}</code></pre>
+<h3>src/services/PaymentService.ts</h3><pre><code>export class PaymentService {
+  charge(customerId: string, amount: number): boolean {
+    console.log(`Charging ${customerId} ₹${amount}`);
+    return true; // Demo: payment succeeds
+  }
+}</code></pre>
+<h3>src/services/ShippingService.ts</h3><pre><code>export class ShippingService {
+  scheduleDelivery(customerId: string, productId: string): void {
+    console.log(`Scheduling delivery of ${productId} to ${customerId}`);
+  }
+}</code></pre>
+<h3>src/facades/OrderFacade.ts</h3><pre><code>import { InventoryService } from "../services/InventoryService";
+import { PaymentService } from "../services/PaymentService";
+import { ShippingService } from "../services/ShippingService";
+
+export class OrderFacade {
+  constructor(
+    private readonly inventory: InventoryService,
+    private readonly payment: PaymentService,
+    private readonly shipping: ShippingService,
+  ) {}
+
+  placeOrder(
+    customerId: string,
+    productId: string,
+    quantity: number,
+    amount: number,
+  ): void {
+    if (!this.inventory.checkStock(productId, quantity)) {
+      throw new Error("Product is out of stock");
+    }
+
+    this.inventory.reserveStock(productId, quantity);
+
+    if (!this.payment.charge(customerId, amount)) {
+      throw new Error("Payment failed");
+    }
+
+    this.shipping.scheduleDelivery(customerId, productId);
+    console.log("Order placed successfully");
+  }
+}</code></pre>
+<h3>src/index.ts</h3><pre><code>import { OrderFacade } from "./facades/OrderFacade";
+import { InventoryService } from "./services/InventoryService";
+import { PaymentService } from "./services/PaymentService";
+import { ShippingService } from "./services/ShippingService";
+
+const orderFacade = new OrderFacade(
+  new InventoryService(),
+  new PaymentService(),
+  new ShippingService(),
+);
+
+orderFacade.placeOrder("customer-1", "product-42", 2, 999);</code></pre></section>
+<section id="example"><h2>Real-world use case</h2><p>In an e-commerce app, the API controller calls <code>orderFacade.placeOrder()</code>. The facade coordinates stock reservation, payment, and delivery scheduling.</p><div class="card"><strong>Production caveat:</strong> This is a learning example. If payment fails after stock is reserved, release the reservation. A production order flow also needs to handle shipping failures and retries.</div></section>
+
+
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>
+

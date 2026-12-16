@@ -1,0 +1,94 @@
+/Users/spakcomm-ajay/.rvm/scripts/rvm:29: operation not permitted: ps
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bridge Design Pattern | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small>LOW-LEVEL DESIGN / STRUCTURAL DESIGN PATTERNS</small><h1>Bridge Pattern</h1><p>The Bridge Pattern separates an abstraction from its implementation, allowing both to evolve independently. It uses composition instead of inheritance to reduce tight coupling and prevent class explosion.</p><nav><a href="#when">When to use</a> · <a href="#structure">Folder structure</a> · <a href="#code">TypeScript code</a> · <a href="#flow">Architecture</a> · <a href="#cases">Real-world use cases</a></nav></div>
+<section id="when"><h2>1. When to use</h2><ul><li>When abstraction and implementation need to evolve independently.</li><li>When a feature supports multiple implementations or platforms.</li><li>When inheritance creates too many subclasses (class explosion).</li><li>When implementations need to be selected at runtime.</li><li>When business logic and implementation should be loosely coupled.</li><li>When new functionality should not require modifying existing implementations.</li></ul><table><tr><th>Abstraction</th><th>Implementation</th></tr><tr><td>Notification types (Alert, Reminder)</td><td>Email, SMS, Push</td></tr><tr><td>Payment types (One-time, Recurring)</td><td>Stripe, Razorpay, PayPal</td></tr><tr><td>Report types (Sales, Financial)</td><td>PDF, Excel, CSV</td></tr><tr><td>Remote control (Basic, Advanced)</td><td>TV, AC, Speaker</td></tr><tr><td>Message types (Text, Media)</td><td>WhatsApp, Telegram, Slack</td></tr></table><div class="guide-callout">Rule of thumb: use Bridge when two independent dimensions of variation need to grow without a class for every combination.</div></section>
+<section id="structure"><h2>2. Folder structure</h2><p>Example: Notification System using Node.js and TypeScript.</p><pre>src/
+├── bridge/
+│   ├── abstractions/
+│   │   ├── notification.abstract.ts
+│   │   ├── alert.notification.ts
+│   │   └── reminder.notification.ts
+│   ├── interfaces/
+│   │   └── notification-channel.interface.ts
+│   └── implementations/
+│       ├── email.channel.ts
+│       ├── sms.channel.ts
+│       └── push.channel.ts
+└── index.ts</pre><table><tr><th>File</th><th>Responsibility</th></tr><tr><td>notification.abstract.ts</td><td>Base abstraction holding a channel reference</td></tr><tr><td>alert.notification.ts</td><td>Alert business logic</td></tr><tr><td>reminder.notification.ts</td><td>Reminder business logic</td></tr><tr><td>notification-channel.interface.ts</td><td>Common implementation contract</td></tr><tr><td>email.channel.ts</td><td>Email implementation</td></tr><tr><td>sms.channel.ts</td><td>SMS implementation</td></tr><tr><td>push.channel.ts</td><td>Push implementation</td></tr><tr><td>index.ts</td><td>Connects abstractions and implementations</td></tr></table></section>
+<section id="code"><h2>3. Complete TypeScript code</h2><h3>Implementation interface</h3><small>src/bridge/interfaces/notification-channel.interface.ts</small><pre>export interface NotificationChannel {
+  send(message: string): void;
+}</pre>
+<h3>Email Channel</h3><small>src/bridge/implementations/email.channel.ts</small><pre>import { NotificationChannel } from &quot;../interfaces/notification-channel.interface&quot;;
+
+export class EmailChannel implements NotificationChannel {
+  send(message: string): void {
+    console.log(`Email: ${message}`);
+  }
+}</pre><h3>SMS Channel</h3><small>src/bridge/implementations/sms.channel.ts</small><pre>import { NotificationChannel } from &quot;../interfaces/notification-channel.interface&quot;;
+
+export class SMSChannel implements NotificationChannel {
+  send(message: string): void {
+    console.log(`SMS: ${message}`);
+  }
+}</pre><h3>Push Channel</h3><small>src/bridge/implementations/push.channel.ts</small><pre>import { NotificationChannel } from &quot;../interfaces/notification-channel.interface&quot;;
+
+export class PushChannel implements NotificationChannel {
+  send(message: string): void {
+    console.log(`Push: ${message}`);
+  }
+}</pre><h3>Base abstraction</h3><small>src/bridge/abstractions/notification.abstract.ts</small><pre>import { NotificationChannel } from &quot;../interfaces/notification-channel.interface&quot;;
+
+export abstract class Notification {
+  constructor(protected channel: NotificationChannel) {}
+
+  abstract notify(message: string): void;
+}</pre><p>The channel reference acts as the bridge between abstraction and implementation.</p><h3>Alert Notification</h3><small>src/bridge/abstractions/alert.notification.ts</small><pre>import { Notification } from &quot;./notification.abstract&quot;;
+
+export class AlertNotification extends Notification {
+  notify(message: string): void {
+    this.channel.send(`ALERT: ${message}`);
+  }
+}</pre><h3>Reminder Notification</h3><small>src/bridge/abstractions/reminder.notification.ts</small><pre>import { Notification } from &quot;./notification.abstract&quot;;
+
+export class ReminderNotification extends Notification {
+  notify(message: string): void {
+    this.channel.send(`REMINDER: ${message}`);
+  }
+}</pre><h3>Client code</h3><small>src/index.ts</small><pre>import { AlertNotification } from &quot;./bridge/abstractions/alert.notification&quot;;
+import { ReminderNotification } from &quot;./bridge/abstractions/reminder.notification&quot;;
+import { EmailChannel } from &quot;./bridge/implementations/email.channel&quot;;
+import { SMSChannel } from &quot;./bridge/implementations/sms.channel&quot;;
+import { PushChannel } from &quot;./bridge/implementations/push.channel&quot;;
+
+const email = new EmailChannel();
+const sms = new SMSChannel();
+const push = new PushChannel();
+
+const emailAlert = new AlertNotification(email);
+const smsAlert = new AlertNotification(sms);
+const pushReminder = new ReminderNotification(push);
+
+emailAlert.notify(&quot;Server is down&quot;);
+smsAlert.notify(&quot;High CPU usage&quot;);
+pushReminder.notify(&quot;Your subscription expires tomorrow&quot;);</pre><h3>Expected output</h3><pre>Email: ALERT: Server is down
+SMS: ALERT: High CPU usage
+Push: REMINDER: Your subscription expires tomorrow</pre></section><section id="flow"><h2>4. Architecture and execution flow</h2><svg viewBox="0 0 700 290" role="img" aria-label="Bridge architecture"><g fill="#eaf1f7" stroke="#56748c"><rect x="20" y="20" width="260" height="60" rx="8"/><rect x="420" y="20" width="260" height="60" rx="8"/><rect x="20" y="130" width="260" height="45" rx="8"/><rect x="20" y="195" width="260" height="45" rx="8"/><rect x="420" y="130" width="260" height="40" rx="8"/><rect x="420" y="185" width="260" height="40" rx="8"/><rect x="420" y="240" width="260" height="40" rx="8"/></g><g stroke="#56748c" fill="none" stroke-width="2"><path d="M280 50H420m-10 -5 10 5 -10 5M150 80V110H10V217H20M10 152H20M550 80V105H410V260H420M410 150H420M410 205H420"/></g><g font-family="system-ui" font-size="15" text-anchor="middle" fill="#12334e"><text x="150" y="45">Notification</text><text x="150" y="65">Base abstraction</text><text x="550" y="45">NotificationChannel</text><text x="550" y="65">Interface</text><text x="350" y="40">Bridge</text><text x="150" y="158">AlertNotification</text><text x="150" y="223">ReminderNotification</text><text x="550" y="155">EmailChannel</text><text x="550" y="210">SMSChannel</text><text x="550" y="265">PushChannel</text></g></svg><p>Client → AlertNotification.notify() → inherited channel reference → NotificationChannel contract → selected concrete channel.send().</p><h3>Without Bridge vs With Bridge</h3><table><tr><th>Without Bridge</th><th>With Bridge</th></tr><tr><td>EmailAlertNotification</td><td>AlertNotification</td></tr><tr><td>SMSAlertNotification</td><td>ReminderNotification</td></tr><tr><td>PushAlertNotification</td><td>EmailChannel</td></tr><tr><td>EmailReminderNotification</td><td>SMSChannel</td></tr><tr><td>SMSReminderNotification</td><td>PushChannel</td></tr><tr><td>PushReminderNotification</td><td>—</td></tr></table><div class="guide-callout">10 notification types × 5 channels = 50 combination-specific classes versus 10 + 5 = 15 independent concrete classes, assuming each combination would otherwise require a subclass.</div><h3>Design principles</h3><ul><li>Single Responsibility: separate notification and delivery logic.</li><li>Open/Closed: extend either dimension independently.</li><li>Dependency Inversion: depend on the channel interface.</li><li>Composition over Inheritance: inject implementations through the constructor.</li></ul><p>Production consideration: console.log is a learning stub. Use asynchronous methods (Promise&lt;void&gt;), actual delivery providers, error handling, retries and structured logging in production.</p></section>
+<section id="cases"><h2>5. Real-world use cases</h2>
+<h3>5.1 Notification system</h3><table><tr><th>Abstraction</th><th>Implementation</th></tr><tr><td>Order notification</td><td>Email</td></tr><tr><td>Payment notification</td><td>SMS</td></tr><tr><td>Security alert</td><td>Push notification</td></tr><tr><td>Subscription reminder</td><td>WhatsApp</td></tr></table><p>Used in e-commerce, banking, SaaS and OTT applications. Each notification type can work with any supported delivery channel.</p><h3>5.2 Payment processing</h3><table><tr><th>Abstraction</th><th>Implementation</th></tr><tr><td>One-time payment</td><td>Stripe</td></tr><tr><td>Recurring payment</td><td>Razorpay</td></tr><tr><td>Refund payment</td><td>PayPal</td></tr></table><p>Payment operations and providers evolve independently, provided the providers support the required operations.</p><h3>5.3 Report generation</h3><table><tr><th>Abstraction</th><th>Implementation</th></tr><tr><td>Sales report</td><td>PDF</td></tr><tr><td>Financial report</td><td>Excel</td></tr><tr><td>Attendance report</td><td>CSV</td></tr><tr><td>Analytics report</td><td>HTML</td></tr></table><p>Report generation logic remains independent of export format.</p><h3>5.4 Cloud storage</h3><table><tr><th>Abstraction</th><th>Implementation</th></tr><tr><td>Image storage</td><td>AWS S3</td></tr><tr><td>Video storage</td><td>Azure Blob Storage</td></tr><tr><td>Document storage</td><td>Google Cloud Storage</td></tr></table><p>File management logic remains independent of cloud provider.</p><h3>5.5 Remote control</h3><table><tr><th>Abstraction</th><th>Implementation</th></tr><tr><td>Basic remote</td><td>Television</td></tr><tr><td>Advanced remote</td><td>Air conditioner</td></tr><tr><td>Smart remote</td><td>Speaker</td></tr></table><p>Remote functionality and devices evolve independently through compatible interfaces.</p><h3>5.6 AI model integration</h3><table><tr><th>Abstraction</th><th>Implementation</th></tr><tr><td>Chatbot</td><td>OpenAI</td></tr><tr><td>RAG generation</td><td>Gemini</td></tr><tr><td>Document summarization</td><td>Claude</td></tr><tr><td>Content generation</td><td>Ollama</td></tr></table><p>Application-level AI functionality remains independent of the underlying LLM provider.</p><p><small>The table rows are illustrative, not fixed pairings; compatible combinations are selected independently.</small></p><h3>5.7 Moviu project</h3><p>Proposed application: Moviu notification system.</p><table><tr><th>Notification types</th><th>Delivery channels</th></tr><tr><td>New movie release</td><td>Firebase FCM</td></tr><tr><td>Subscription expiry</td><td>AWS SES</td></tr><tr><td>Movie recommendation</td><td>Twilio SMS</td></tr><tr><td>Account security alert</td><td>WhatsApp API</td></tr></table><p>Connect both dimensions through the NotificationChannel interface. Four types and four channels would require 16 combination-specific classes versus eight independent concrete classes under the illustrative inheritance comparison.</p><p>These are proposed implementations, not claims about Moviu's existing architecture.</p><div class="guide-callout"><strong>Industry best practice:</strong> Use Bridge when two dimensions of functionality need to evolve independently. Do not introduce it unnecessarily when a simple interface or Strategy Pattern is sufficient.</div></section>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>
+

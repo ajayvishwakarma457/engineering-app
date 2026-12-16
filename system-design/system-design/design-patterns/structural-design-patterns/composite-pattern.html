@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Composite Design Pattern | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small>LOW-LEVEL DESIGN / STRUCTURAL DESIGN PATTERNS</small><h1>Composite Pattern</h1><p>Node.js + TypeScript · Complete study notes</p></div><nav><a href="#definition">Definition</a><a href="#usage">When to use</a><a href="#implementation">Implementation</a><a href="#examples">Real-world use cases</a></nav><h2 id="definition">1. Definition</h2><p>The <strong>Composite Pattern</strong> is a structural design pattern that organizes objects into a tree-like hierarchy and allows individual objects and groups of objects to be treated uniformly through a common interface.</p><p><strong>Example:</strong> A file system where both files and folders support operations like <code>getSize()</code> and <code>delete()</code>.</p><h2 id="usage">2. When is this pattern used?</h2><ul><li>Represent objects in a tree-like hierarchical structure.</li><li>Individual objects and groups support the same operations.</li><li>Objects can contain other objects recursively.</li><li>Avoid separate handling logic for individual and grouped objects.</li><li>Add or remove child objects dynamically.</li></ul><table><tr><th>Use case</th><th>Leaf</th><th>Composite</th></tr><tr><td>File system</td><td>File</td><td>Folder</td></tr><tr><td>UI component tree</td><td>Button, Input</td><td>Container</td></tr><tr><td>Organization hierarchy</td><td>Employee</td><td>Department</td></tr><tr><td>E-commerce</td><td>Product</td><td>Product bundle</td></tr><tr><td>Navigation menu</td><td>Menu item</td><td>Submenu</td></tr><tr><td>Category management</td><td>Category without children</td><td>Parent category</td></tr></table><div class="guide-callout"><strong>When to avoid:</strong> Flat structures or objects that do not share meaningful operations.</div><h2 id="implementation">3. Implementation — Node.js + TypeScript</h2><p>A folder can contain multiple files and other folders. Both implement a common interface.</p><h3>Folder structure</h3><pre>composite-pattern/
+└── src/
+    ├── interfaces/
+    │   └── file-system.interface.ts
+    ├── leaves/
+    │   └── file.ts
+    ├── composites/
+    │   └── folder.ts
+    └── index.ts</pre><h3>Architecture</h3><svg viewBox="0 0 640 240" role="img" aria-label="File and Folder implement FileSystemComponent; Folder contains components"><g fill="#eef5ff" stroke="#3569a8"><rect x="180" y="10" width="280" height="65" rx="8"/><rect x="30" y="125" width="220" height="65" rx="8"/><rect x="390" y="125" width="220" height="65" rx="8"/></g><g stroke="#52657c" fill="none" stroke-width="2"><path d="M140 125 V100 H500 V125 M320 100 V75"/><path d="M500 190 V220 H320 V75" stroke-dasharray="5 5"/></g><g text-anchor="middle" fill="#17365b" font-size="15"><text x="320" y="35">FileSystemComponent</text><text x="320" y="57">getSize() · display()</text><text x="140" y="150">File (Leaf)</text><text x="140" y="174">getSize() · display()</text><text x="500" y="150">Folder (Composite)</text><text x="500" y="174">add() · remove()</text><text x="420" y="236">contains 0..n components</text></g></svg><h3>Common interface — src/interfaces/file-system.interface.ts</h3><pre>export interface FileSystemComponent {
+  getSize(): number;
+  display(indent?: string): void;
+}</pre><p>Ensures files and folders support the same operations.</p><h3>File (Leaf) — src/leaves/file.ts</h3><pre>import { FileSystemComponent } from
+  "../interfaces/file-system.interface";
+
+export class File implements FileSystemComponent {
+  constructor(
+    private readonly name: string,
+    private readonly size: number
+  ) {}
+
+  getSize(): number {
+    return this.size;
+  }
+
+  display(indent: string = ""): void {
+    console.log(`${indent}📄 ${this.name} (${this.size} KB)`);
+  }
+}</pre><p>A leaf represents an individual object without children.</p><h3>Folder (Composite) — src/composites/folder.ts</h3><pre>import { FileSystemComponent } from
+  "../interfaces/file-system.interface";
+
+export class Folder implements FileSystemComponent {
+  private children: FileSystemComponent[] = [];
+
+  constructor(private readonly name: string) {}
+
+  add(component: FileSystemComponent): void {
+    this.children.push(component);
+  }
+
+  remove(component: FileSystemComponent): void {
+    this.children = this.children.filter(
+      (child) =&gt; child !== component
+    );
+  }
+
+  getSize(): number {
+    return this.children.reduce(
+      (total, child) =&gt; total + child.getSize(), 0
+    );
+  }
+
+  display(indent: string = ""): void {
+    console.log(`${indent}📁 ${this.name} (${this.getSize()} KB)`);
+    for (const child of this.children) {
+      child.display(indent + "  ");
+    }
+  }
+}</pre><p>The folder delegates operations recursively without needing to know the concrete child type.</p><h3>Client — src/index.ts</h3><pre>import { File } from "./leaves/file";
+import { Folder } from "./composites/folder";
+
+const resume = new File("resume.pdf", 200);
+const photo = new File("photo.png", 500);
+const video = new File("video.mp4", 2000);
+
+const documents = new Folder("Documents");
+documents.add(resume);
+
+const media = new Folder("Media");
+media.add(photo);
+media.add(video);
+
+const root = new Folder("Root");
+root.add(documents);
+root.add(media);
+
+root.display();
+console.log(`Total size: ${root.getSize()} KB`);</pre><h3>Expected output and recursive execution flow</h3><pre>📁 Root (2700 KB)
+  📁 Documents (200 KB)
+    📄 resume.pdf (200 KB)
+  📁 Media (2500 KB)
+    📄 photo.png (500 KB)
+    📄 video.mp4 (2000 KB)
+
+Total size: 2700 KB</pre><p>Root calls getSize() on Documents and Media. Documents returns 200 KB; Media returns 500 + 2000 = 2500 KB. Root returns 2700 KB.</p><h3>Pattern components</h3><table><tr><th>Component</th><th>Implementation</th><th>Responsibility</th></tr><tr><td>Component</td><td>FileSystemComponent</td><td>Common contract</td></tr><tr><td>Leaf</td><td>File</td><td>Individual object</td></tr><tr><td>Composite</td><td>Folder</td><td>Manages children</td></tr><tr><td>Client</td><td>index.ts</td><td>Builds and uses hierarchy</td></tr></table><h3>SOLID principles</h3><table><tr><th>Principle</th><th>How it is followed</th></tr><tr><td>SRP</td><td>File and Folder have separate responsibilities.</td></tr><tr><td>OCP</td><td>New component types can be introduced without modifying Folder.</td></tr><tr><td>LSP</td><td>File and Folder are interchangeable through the interface.</td></tr><tr><td>ISP</td><td>The interface contains only shared operations.</td></tr><tr><td>DIP</td><td>Folder depends on the interface rather than concrete classes.</td></tr></table><div class="guide-callout"><strong>Production considerations:</strong> This is a simplified in-memory implementation. Prevent circular references, validate file sizes, handle duplicate children and protect against excessive nesting. Repeated getSize() calls during display can also increase traversal cost.</div><h2 id="examples">4. Real-world use cases</h2><h3>E-commerce — Product bundles</h3><p>Customers can purchase individual products or bundles containing products and other bundles.</p><pre>Gaming Package (₹85,000)
+├── Laptop (₹70,000)
+└── Accessories Bundle (₹15,000)
+    ├── Keyboard (₹5,000)
+    └── Headphones (₹10,000)</pre><p>Common operations: getPrice(), getWeight(), display(). Checkout calculates individual or bundle prices using the same method.</p><h3>File management — Google Drive</h3><pre>My Drive
+├── Documents
+│   ├── Resume.pdf
+│   └── Agreement.pdf
+└── Media
+    ├── Photos
+    │   ├── Photo1.png
+    │   └── Photo2.png
+    └── Video.mp4</pre><p>Leaf: File. Composite: Folder. Common operations: getSize(), delete(), move(). This illustrates the concept, not a claim about Google's internal implementation.</p><h3>Frontend — React component hierarchy</h3><pre>Dashboard
+├── Header
+│   ├── Logo
+│   └── ProfileButton
+├── Sidebar
+│   ├── MenuItem
+│   └── MenuItem
+└── Content
+    ├── Button
+    └── Input</pre><p>Leaf: Button, Input, Logo. Composite: Dashboard, Header, Sidebar. Common operation: rendering. React illustrates the concept without requiring the classical class-based implementation.</p><h3>Organization management system</h3><pre>Company
+├── Engineering Department
+│   ├── Backend Team
+│   │   ├── Developer A
+│   │   └── Developer B
+│   └── Frontend Team
+│       └── Developer C
+└── HR Department
+    └── HR Executive</pre><p>Leaf: Employee. Composite: Company, Department, Team. Common operations: getSalaryCost(), getEmployeeCount().</p><h3>Moviu — Nested movie categories</h3><pre>Entertainment
+├── Movies
+│   ├── Action
+│   ├── Horror
+│   └── Comedy
+└── TV Shows
+    ├── Thriller
+    └── Drama</pre><p>Leaf: Category without subcategories. Composite: Parent category. Common operations: getMovieCount(), getContent(), display(). This assumes hierarchical categories are a product requirement, not that Moviu currently implements them. Counts may require deduplication if content belongs to multiple categories.</p><h3>Other industry use cases</h3><table><tr><th>System</th><th>Leaf</th><th>Composite</th><th>Common operation</th></tr><tr><td>Shopping cart</td><td>Product</td><td>Bundle</td><td>getPrice()</td></tr><tr><td>Navigation</td><td>Menu item</td><td>Submenu</td><td>render()</td></tr><tr><td>Graphics editor</td><td>Shape</td><td>Shape group</td><td>draw()</td></tr><tr><td>Form builder</td><td>Input field</td><td>Form section</td><td>validate()</td></tr><tr><td>Project management</td><td>Task</td><td>Task group</td><td>getProgress()</td></tr><tr><td>Permission management</td><td>Permission</td><td>Permission group</td><td>getPermissions()</td></tr><tr><td>Cloud storage</td><td>File</td><td>Directory</td><td>getSize()</td></tr></table><h2>5. Interview takeaway</h2><div class="guide-callout">Use the Composite Pattern whenever you have a part-whole hierarchy and want to perform the same operation on individual objects and groups without distinguishing between their concrete types using if-else or instanceof checks.</div><p>Do not use it merely because your database contains parent-child relationships. Objects must also share meaningful behavior.</p>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>

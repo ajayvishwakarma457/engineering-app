@@ -130,3 +130,60 @@ main.main th,
 main.main td {
   font-size: 16px;
 }
+
+.guide-header {
+  border-bottom: 1px solid #293755;
+  padding-bottom: 20px;
+  margin-bottom: 28px;
+}
+
+.guide-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 18px;
+}
+
+.guide-header nav a,
+.prose a {
+  color: #a8b2ff;
+}
+
+.guide-callout {
+  border-left: 3px solid #7788ff;
+  background: #111d33;
+  padding: 14px 16px;
+  margin: 18px 0;
+}
+
+.prose .card {
+  background: #111d33;
+  border: 1px solid #293755;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.prose .note {
+  border-left: 3px solid #65d6c3;
+  background: #102b38;
+  padding: 14px 16px;
+  margin: 18px 0;
+}
+
+.prose .flow {
+  color: #a8b2ff;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.guide-header .pill {
+  display: inline-block;
+  color: #0b1120;
+  background: #8dd8ff;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}

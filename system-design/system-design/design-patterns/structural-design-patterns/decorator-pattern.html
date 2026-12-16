@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Decorator Design Pattern | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide"><div class="guide-header"><small>LOW-LEVEL DESIGN / STRUCTURAL DESIGN PATTERNS</small><h1>Decorator Pattern</h1><p>Learn the pattern through a TypeScript notification sender and a Moviu password reset example.</p><nav><a href="#meaning">Meaning</a><a href="#when">When to use</a><a href="#structure">Structure</a><a href="#code">Code</a><a href="#real-world">Real-world use</a></nav></div>
+<section id="meaning"><h2>What is the Decorator pattern?</h2><div class="card">The Decorator pattern adds behavior to an object by wrapping it in another object with the same interface. You can stack wrappers to combine features without changing the original class.</div></section>
+<section id="when"><h2>When is it used?</h2><p>Use the Decorator pattern when you need to add optional behaviors to an object and combine them in different ways. In a Node.js app, you might wrap a notification sender with logging, retry, or metrics. Each wrapper adds one behavior while keeping the same <code>send()</code> interface.</p></section>
+<section id="structure"><h2>Folder structure</h2><pre><code>src/
+├── notifications/
+│   ├── NotificationSender.ts          # Shared interface
+│   ├── EmailSender.ts                 # Basic sender
+│   └── decorators/
+│       ├── NotificationDecorator.ts  # Base wrapper
+│       ├── LoggingDecorator.ts       # Adds logging
+│       └── RetryDecorator.ts         # Adds retries
+└── index.ts                          # Combines and runs them</code></pre><p>The decorators and <code>EmailSender</code> all implement <code>NotificationSender</code>, so you can stack them.</p></section>
+<section id="code"><h2>TypeScript code</h2>
+<h3>src/notifications/NotificationSender.ts</h3><pre><code>export interface NotificationSender {
+  send(to: string, message: string): Promise&lt;void&gt;;
+}</code></pre>
+<h3>src/notifications/EmailSender.ts</h3><pre><code>import type { NotificationSender } from "./NotificationSender";
+
+export class EmailSender implements NotificationSender {
+  async send(to: string, message: string): Promise&lt;void&gt; {
+    // Replace this with your email provider call.
+    console.log(`Email sent to ${to}: ${message}`);
+  }
+}</code></pre>
+<h3>src/notifications/decorators/NotificationDecorator.ts</h3><pre><code>import type { NotificationSender } from "../NotificationSender";
+
+export abstract class NotificationDecorator implements NotificationSender {
+  constructor(protected readonly sender: NotificationSender) {}
+
+  send(to: string, message: string): Promise&lt;void&gt; {
+    return this.sender.send(to, message);
+  }
+}</code></pre>
+<h3>src/notifications/decorators/LoggingDecorator.ts</h3><pre><code>import { NotificationDecorator } from "./NotificationDecorator";
+
+export class LoggingDecorator extends NotificationDecorator {
+  override async send(to: string, message: string): Promise&lt;void&gt; {
+    console.log(`Sending notification to ${to}`);
+
+    try {
+      await this.sender.send(to, message);
+      console.log(`Notification sent to ${to}`);
+    } catch (error) {
+      console.error(`Notification failed for ${to}`, error);
+      throw error;
+    }
+  }
+}</code></pre>
+<h3>src/notifications/decorators/RetryDecorator.ts</h3><pre><code>import type { NotificationSender } from "../NotificationSender";
+import { NotificationDecorator } from "./NotificationDecorator";
+
+export class RetryDecorator extends NotificationDecorator {
+  constructor(
+    sender: NotificationSender,
+    private readonly maxAttempts = 3,
+  ) {
+    super(sender);
+    if (!Number.isInteger(maxAttempts) || maxAttempts &lt; 1) {
+      throw new Error("maxAttempts must be a positive integer");
+    }
+  }
+
+  override async send(to: string, message: string): Promise&lt;void&gt; {
+    for (let attempt = 1; attempt &lt;= this.maxAttempts; attempt++) {
+      try {
+        await this.sender.send(to, message);
+        return;
+      } catch (error) {
+        if (attempt === this.maxAttempts) throw error;
+        console.warn(`Attempt ${attempt} failed; retrying...`);
+      }
+    }
+  }
+}</code></pre>
+<h3>src/index.ts</h3><pre><code>import { EmailSender } from "./notifications/EmailSender";
+import { LoggingDecorator } from "./notifications/decorators/LoggingDecorator";
+import { RetryDecorator } from "./notifications/decorators/RetryDecorator";
+
+const sender = new LoggingDecorator(
+  new RetryDecorator(new EmailSender(), 3),
+);
+
+await sender.send("user@example.com", "Welcome to Moviu!");</code></pre>
+<p class="flow">LoggingDecorator → RetryDecorator → EmailSender</p><p>Logging surrounds the whole operation. Retry repeats the email send if it fails.</p></section>
+<section id="real-world"><h2>Real-world use case: Moviu password reset</h2><div class="card"><p>When Moviu sends a password reset email, <code>EmailSender</code> calls the provider. <code>RetryDecorator</code> retries a temporary failure. <code>LoggingDecorator</code> records whether the overall send succeeded or failed.</p><p class="flow">LoggingDecorator → RetryDecorator → EmailSender</p></div><p class="note">Production detail: retry only temporary errors, such as a provider timeout. Retrying an invalid address three times wastes time. Also avoid writing reset tokens or full message bodies to logs; use a queue and idempotency controls when delivery must survive application restarts.</p></section>
+
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>

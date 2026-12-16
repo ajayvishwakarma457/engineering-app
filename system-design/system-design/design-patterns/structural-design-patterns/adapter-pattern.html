@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Adapter Pattern | Engineering-App</title>
+  <link rel="stylesheet" href="../../../../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../../../../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../../../../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide">
+    <div class="guide-header">
+      <small class="pill">STRUCTURAL DESIGN PATTERN</small>
+      <h1>Adapter Pattern</h1>
+      <p>Make an existing provider work with the interface your application expects.</p>
+      <nav><a href="#overview">Overview</a><a href="#when">When to use</a><a href="#structure">Structure</a><a href="#code">Code</a><a href="#example">Real-world use</a></nav>
+    </div>
+    <section class="card" id="overview"><h2>What is it?</h2><p>The Adapter pattern lets code use a class or service with an incompatible interface by wrapping it in the interface your code expects. Think of it as a plug converter: it translates between two ways of connecting.</p></section>
+    <section class="card" id="when"><h2>When is it used?</h2><p>Use it when your application needs an existing class or external API whose methods do not match the interface your code expects. For example, Moviu expects <code>sendNotification(message)</code> but a provider offers <code>publish(payload)</code>.</p></section>
+    <section class="card" id="structure"><h2>Folder structure</h2><pre><code>src/
+├── notifications/
+│   ├── NotificationSender.ts
+│   ├── NotificationService.ts
+│   └── adapters/
+│       └── ProviderAdapter.ts
+├── providers/
+│   └── ExternalProvider.ts
+└── main.ts</code></pre><small>NotificationService depends on NotificationSender. ProviderAdapter translates calls to ExternalProvider.</small></section>
+    <section class="card" id="code"><h2>TypeScript code</h2>
+      <details open><summary>src/notifications/NotificationSender.ts</summary><pre><code>export interface NotificationSender {
+  sendNotification(message: string): Promise&lt;void&gt;;
+}</code></pre></details>
+      <details open><summary>src/providers/ExternalProvider.ts</summary><pre><code>// Imagine this class comes from an external package.
+export class ExternalProvider {
+  async publish(payload: { body: string }): Promise&lt;void&gt; {
+    console.log(`Provider published: ${payload.body}`);
+  }
+}</code></pre></details>
+      <details open><summary>src/notifications/adapters/ProviderAdapter.ts</summary><pre><code>import type { NotificationSender } from "../NotificationSender";
+import { ExternalProvider } from "../../providers/ExternalProvider";
+
+export class ProviderAdapter implements NotificationSender {
+  constructor(private readonly provider: ExternalProvider) {}
+
+  async sendNotification(message: string): Promise&lt;void&gt; {
+    await this.provider.publish({ body: message });
+  }
+}</code></pre></details>
+      <details open><summary>src/notifications/NotificationService.ts</summary><pre><code>import type { NotificationSender } from "./NotificationSender";
+
+export class NotificationService {
+  constructor(private readonly sender: NotificationSender) {}
+
+  async notifyUser(message: string): Promise&lt;void&gt; {
+    await this.sender.sendNotification(message);
+  }
+}</code></pre></details>
+      <details open><summary>src/main.ts</summary><pre><code>import { NotificationService } from "./notifications/NotificationService";
+import { ProviderAdapter } from "./notifications/adapters/ProviderAdapter";
+import { ExternalProvider } from "./providers/ExternalProvider";
+
+async function main(): Promise&lt;void&gt; {
+  const provider = new ExternalProvider();
+  const sender = new ProviderAdapter(provider);
+  const notificationService = new NotificationService(sender);
+
+  await notificationService.notifyUser("Your video is ready to watch.");
+}
+
+main().catch(console.error);</code></pre></details>
+      <p><strong>Output:</strong></p><pre><code>Provider published: Your video is ready to watch.</code></pre><p class="flow">NotificationService → sendNotification() → ProviderAdapter → publish() → ExternalProvider</p>
+    </section>
+    <section class="card" id="example"><h2>Real-world use case: Moviu notifications</h2><p>When video processing finishes, Moviu sends a notification. One provider exposes <code>publish({ body })</code>; another exposes <code>send({ text })</code>. Each provider gets its own adapter that implements <code>NotificationSender</code>, so the notification service keeps the same code when you switch providers.</p><p><strong>Design check:</strong> Add an adapter when the interface mismatch is real. Wrapping an API with identical methods adds complexity without solving a problem.</p></section>
+  </main>
+  <script src="../../../../includes/navigation.generated.js"></script>
+  <script src="../../../../js/navigation.js"></script>
+</body>
+</html>
