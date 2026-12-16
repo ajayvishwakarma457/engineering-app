@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Data Structures and Algorithms | Engineering-App</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+</head>
+<body>
+  <header><button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button><a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a></header>
+  <aside id="nav" data-navigation="../includes/navigation.html"></aside><div class="back hide" id="backdrop"></div>
+  <main class="main prose os-guide">
+    <h1>Low-Level System Design (LLD) — Industry-Focused Roadmap</h1>
+    <p>Low-Level Design focuses on designing maintainable, scalable, reusable, and testable software at the class, module, interface, and component level.</p>
+    <p>For Node.js and TypeScript development, focus on practical software design rather than memorizing theoretical design patterns.</p>
+    <h2>1. Object-Oriented Programming (OOP)</h2>
+    <p><strong>Priority:</strong> High priority</p>
+    <ul><li>Classes and objects</li><li>Encapsulation</li><li>Abstraction</li><li>Inheritance</li><li>Polymorphism</li><li>Interfaces and abstract classes</li><li>Composition over inheritance</li><li>Association, aggregation, and composition</li><li>Access modifiers</li></ul>
+    <h2>2. SOLID Principles</h2>
+    <p><strong>Priority:</strong> High priority</p>
+    <table><thead><tr><th>Principle</th><th>Purpose</th></tr></thead><tbody><tr><td>Single Responsibility</td><td>One responsibility per class or module</td></tr><tr><td>Open/Closed</td><td>Extend without modifying existing logic</td></tr><tr><td>Liskov Substitution</td><td>Maintain interchangeable implementations</td></tr><tr><td>Interface Segregation</td><td>Keep interfaces small and focused</td></tr><tr><td>Dependency Inversion</td><td>Depend on abstractions</td></tr></tbody></table>
+    <h2>3. Software Design Principles</h2>
+    <ul><li>DRY — Don't Repeat Yourself</li><li>KISS — Keep It Simple</li><li>YAGNI — You Aren't Gonna Need It</li><li>Separation of concerns</li><li>Loose coupling</li><li>High cohesion</li><li>Dependency injection</li><li>Law of Demeter</li><li>Design by contract</li></ul>
+    <h2>4. Design Patterns</h2>
+    <h3>Creational Design Patterns</h3>
+    <table><thead><tr><th>Pattern</th><th>Priority</th><th>Real-world use case</th></tr></thead><tbody><tr><td>Factory</td><td>High</td><td>Payment provider selection</td></tr><tr><td>Abstract Factory</td><td>Medium</td><td>Related service implementations</td></tr><tr><td>Builder</td><td>High</td><td>Complex query construction</td></tr><tr><td>Singleton</td><td>Medium</td><td>Shared configuration</td></tr><tr><td>Prototype</td><td>Low</td><td>Object cloning</td></tr></tbody></table>
+    <h3>Structural Design Patterns</h3>
+    <table><thead><tr><th>Pattern</th><th>Priority</th><th>Real-world use case</th></tr></thead><tbody><tr><td>Adapter</td><td>High</td><td>Third-party API integration</td></tr><tr><td>Facade</td><td>High</td><td>Simplifying complex services</td></tr><tr><td>Decorator</td><td>High</td><td>Logging, caching, authorization</td></tr><tr><td>Proxy</td><td>High</td><td>Access control, lazy loading</td></tr><tr><td>Composite</td><td>Medium</td><td>Nested categories and menus</td></tr><tr><td>Bridge</td><td>Medium</td><td>Independent implementation layers</td></tr><tr><td>Flyweight</td><td>Low</td><td>Shared memory optimization</td></tr></tbody></table>
+    <h3>Behavioral Design Patterns</h3>
+    <table><thead><tr><th>Pattern</th><th>Priority</th><th>Real-world use case</th></tr></thead><tbody><tr><td>Strategy</td><td>High</td><td>Payment and pricing strategies</td></tr><tr><td>Observer</td><td>High</td><td>Event-driven notifications</td></tr><tr><td>Chain of Responsibility</td><td>High</td><td>Express middleware</td></tr><tr><td>Command</td><td>High</td><td>Background jobs</td></tr><tr><td>State</td><td>High</td><td>Order and subscription lifecycle</td></tr><tr><td>Template Method</td><td>Medium</td><td>Standardized processing workflows</td></tr><tr><td>Iterator</td><td>Medium</td><td>Collection traversal</td></tr><tr><td>Mediator</td><td>Medium</td><td>Component communication</td></tr><tr><td>Memento</td><td>Low</td><td>Undo/redo functionality</td></tr><tr><td>Visitor</td><td>Low</td><td>Object structure processing</td></tr><tr><td>Interpreter</td><td>Low</td><td>Expression processing</td></tr></tbody></table>
+    <h2>5. Application Architecture Patterns</h2>
+    <table><thead><tr><th>Topic</th><th>Priority</th></tr></thead><tbody><tr><td>Layered architecture</td><td>High</td></tr><tr><td>MVC architecture</td><td>High</td></tr><tr><td>Controller-Service-Repository pattern</td><td>High</td></tr><tr><td>Dependency injection</td><td>High</td></tr><tr><td>Repository pattern</td><td>High</td></tr><tr><td>Modular architecture</td><td>High</td></tr><tr><td>Clean architecture</td><td>High</td></tr><tr><td>Hexagonal architecture</td><td>Medium</td></tr><tr><td>Domain-Driven Design (DDD)</td><td>Medium</td></tr><tr><td>Unit of Work</td><td>Medium</td></tr><tr><td>CQRS</td><td>Medium</td></tr></tbody></table>
+    <p>Dependency inversion, repositories, and separation of business logic from infrastructure are established approaches for maintainable and testable applications.</p>
+    <h2>6. UML Diagrams</h2>
+    <table><thead><tr><th>Diagram</th><th>Priority</th></tr></thead><tbody><tr><td>Class diagram</td><td>High</td></tr><tr><td>Sequence diagram</td><td>High</td></tr><tr><td>State diagram</td><td>High</td></tr><tr><td>Entity relationship diagram</td><td>High</td></tr><tr><td>Activity diagram</td><td>Medium</td></tr><tr><td>Use case diagram</td><td>Medium</td></tr><tr><td>Component diagram</td><td>Medium</td></tr></tbody></table>
+    <h2>7. Database-Level Design</h2>
+    <ul><li>Entity and relationship design</li><li>Schema design</li><li>Data Transfer Objects (DTOs)</li><li>Data validation</li><li>Database transactions</li><li>Optimistic locking</li><li>Pessimistic locking</li><li>Data consistency</li><li>Soft deletion</li><li>Audit trails</li></ul>
+    <h2>8. Concurrency and Reliability Design</h2>
+    <ul><li>Race conditions</li><li>Atomic operations</li><li>Mutexes and locks</li><li>Idempotency</li><li>Async concurrency control</li><li>Error handling</li><li>Retry with exponential backoff</li><li>Timeout handling</li><li>Circuit breaker</li><li>Resource pooling</li></ul>
+    <p>These reliability patterns are particularly important when application modules communicate with external services.</p>
+    <h2>9. Code Quality and Testability</h2>
+    <ul><li>Clean Code</li><li>Code refactoring</li><li>Immutable objects</li><li>Type safety</li><li>Custom error classes</li><li>Interface-based design</li><li>Unit testing</li><li>Integration testing</li><li>Mocking and stubbing</li><li>Test-Driven Development (TDD)</li><li>Code smells and anti-patterns</li></ul>
+    <h2>10. Real-World LLD Problems</h2>
+    <p>Practice implementing these systems using TypeScript.</p>
+    <table><thead><tr><th>System</th><th>Concepts covered</th></tr></thead><tbody><tr><td>Notification system</td><td>Factory, Strategy, Observer</td></tr><tr><td>Payment system</td><td>Strategy, Adapter, Factory</td></tr><tr><td>Authentication system</td><td>Repository, DI, Middleware</td></tr><tr><td>Logging framework</td><td>Strategy, Chain of Responsibility</td></tr><tr><td>Parking lot system</td><td>OOP, SOLID, State</td></tr><tr><td>Movie ticket booking</td><td>Concurrency, State, Transactions</td></tr><tr><td>Shopping cart</td><td>Strategy, Composite</td></tr><tr><td>Order management</td><td>State, Observer</td></tr><tr><td>Rate limiter</td><td>Algorithms, Concurrency</td></tr><tr><td>Cache management</td><td>LRU, TTL, Proxy</td></tr><tr><td>Background job system</td><td>Command, Retry</td></tr><tr><td>File upload system</td><td>Adapter, Strategy</td></tr><tr><td>Subscription system</td><td>State, Strategy</td></tr><tr><td>Inventory management</td><td>Locking, Transactions</td></tr><tr><td>Student management system</td><td>Layered Architecture, Repository, DI</td></tr></tbody></table>
+    <h2>Recommended Learning Order</h2>
+    <ol><li><strong>OOP and TypeScript:</strong> Build strong fundamentals.</li><li><strong>SOLID principles:</strong> Design maintainable components.</li><li><strong>Software design principles:</strong> Reduce unnecessary complexity.</li><li><strong>Design patterns:</strong> Solve recurring software problems.</li><li><strong>Application architecture:</strong> Organize production applications.</li><li><strong>UML diagrams:</strong> Visualize software design.</li><li><strong>Database and concurrency:</strong> Ensure correctness and reliability.</li><li><strong>Code quality and testing:</strong> Build testable software.</li><li><strong>Real-world LLD projects:</strong> Apply everything practically.</li></ol>
+    <h2>What Should You Prioritize?</h2>
+    <p>For Node.js backend development, the Moviu application, and the Student Management System, concentrate on:</p>
+    <ul><li>OOP and SOLID</li><li>Practical design patterns</li><li>Controller-Service-Repository architecture</li><li>Dependency injection</li><li>Concurrency and data consistency</li><li>Clean Code and testing</li></ul>
+    <p>You do not need to memorize all 23 Gang of Four design patterns. Understanding when to use a pattern—and when not to use it—is more valuable.</p>
+    <p><strong>Note:</strong> This roadmap prioritizes practical backend engineering and senior-level interview preparation. The priorities are recommendations, not measured industry-wide adoption statistics. Some application architecture and reliability topics overlap with HLD.</p>
+  </main>
+  <script src="../includes/navigation.generated.js"></script>
+  <script src="../js/navigation.js"></script>
+</body>
+</html>
