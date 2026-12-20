@@ -1,0 +1,79 @@
+<!doctype html><html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Agent & Agentic Systems Engineering — Final Industry-Focused Checklist</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+  .agent-checklist * { box-sizing:border-box }
+  .agent-checklist h1 { font-size:32px;line-height:1.2 }
+  .agent-checklist h2 { font-size:21px;margin:0 0 12px }
+  .agent-checklist section, .agent-checklist .panel { background:#172033;border:1px solid #334155;border-radius:12px;padding:20px;margin:18px 0 }
+  .agent-checklist small { color:#94a3b8 }
+  .agent-checklist label { display:flex;gap:12px;padding:7px 0;cursor:pointer }
+  .agent-checklist input { accent-color:#22c55e;width:18px;height:18px;flex-shrink:0 }
+  .agent-checklist label:has(input:checked) { color:#94a3b8;text-decoration:line-through }
+  .agent-checklist progress { width:100%;height:9px;accent-color:#22c55e }
+  .agent-checklist button { background:#25334b;color:#e2e8f0;border:1px solid #475569;border-radius:7px;padding:9px 14px;cursor:pointer;margin:4px }
+  .agent-checklist button.active { background:#166534 }
+  .agent-checklist table { width:100%;border-collapse:collapse }
+  .agent-checklist td, .agent-checklist th { text-align:left;padding:9px;border-bottom:1px solid #334155 }
+  .agent-checklist .count { float:right;color:#94a3b8;font-size:14px }
+  .agent-checklist .stats { display:flex;justify-content:space-between;gap:12px }
+  .agent-checklist .stats strong { display:block;font-size:25px }
+  .agent-checklist li { margin:7px 0 }
+  .agent-checklist .stats { flex-wrap: wrap; }
+  @media print {
+    body > header, #nav, #backdrop, .page-outline, .agent-checklist button { display: none; }
+    main.main.agent-checklist { margin: 0; padding: 0; }
+    .agent-checklist, .agent-checklist * { background: white !important; color: black !important; }
+    .agent-checklist section, .agent-checklist .panel { break-inside: avoid; }
+  }
+  </style>
+</head>
+<body>
+  <header>
+    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
+    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
+  </header>
+  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
+  <div class="back hide" id="backdrop"></div>
+  <main class="main prose agent-checklist">
+<h1>AI Agent &amp; Agentic Systems Engineering — Final Industry-Focused Checklist</h1><p><b>Technology focus:</b> Node.js + TypeScript<br><b>Objective:</b> Build custom single agents, multi-agent systems and production-ready agentic applications.</p><div class="panel"><small>Overall learning progress</small><strong id="percent">0%</strong><progress id="overall" aria-label="Overall learning progress"></progress><div class="stats"><div>Categories<strong>29</strong></div><div>Completed<strong id="completed"></strong></div><div>Pending<strong id="pending"></strong></div></div><div id="filters"><button data-filter="all" class="active">All topics</button><button data-filter="pending">Pending</button><button data-filter="completed">Completed</button></div><button id="copy">Copy complete checklist</button></div><div id="sections"></div><section><h2>30. Recommended production technology stack</h2><table id="stack"><tr><th>Layer</th><th>Technology</th></tr></table></section><section><h2>Final learning sequence</h2><ol id="phases"></ol></section><section><h2>Expected outcome</h2><ul><li>Custom single-agent systems</li><li>Custom multi-agent systems</li><li>Autonomous and semi-autonomous agents</li><li>Agentic RAG applications</li><li>Distributed agentic systems</li><li>Enterprise business automation agents</li><li>Production-ready AI applications</li><li>Framework-independent AI agents</li></ul><p><b>Important:</b> Python, model training, fine-tuning and ML engineering are deliberately outside this roadmap because the objective is AI application and agentic systems engineering using Node.js and TypeScript.</p><p>You do not need to master every framework listed. Master the fundamental concepts, select one primary framework stack, and gain practical production experience. That is significantly more valuable than learning five frameworks superficially.</p></section></main>
+  <script src="../includes/navigation.generated.js"></script>
+  <script src="../js/navigation.js"></script>
+  <script>
+(() => {
+const raw=`LLM Fundamentals|LLM architecture fundamentals;LLM providers and model selection;Tokens and tokenization;Context window management;Temperature and model parameters;Structured output and JSON schemas;LLM limitations and hallucinations
+Prompt Engineering|System, user and assistant prompts;Zero-shot and few-shot prompting;Instruction design;Prompt templates;Context engineering;Prompt chaining;Prompt versioning;Prompt injection prevention
+AI Agent Fundamentals|AI agent fundamentals;AI agents vs traditional automation;AI agents vs agentic systems;Agent architecture;Agent lifecycle;Agent execution loop;Agent autonomy;Goal-oriented agents;Agent termination conditions
+Tool Calling|Function calling;Tool definition and schemas;Custom tool development;Dynamic tool selection;Tool execution;Tool response validation;Parallel tool calling;Tool permissions;Tool error handling
+Model Context Protocol (MCP)|MCP fundamentals;MCP architecture;MCP clients;MCP servers;MCP hosts;MCP tools;MCP resources;MCP prompts;MCP transports;Custom MCP server development;MCP authentication and security
+Agent-to-Agent (A2A) Communication|A2A fundamentals;A2A architecture;Agent discovery;Agent cards;Agent communication;Task delegation;Task lifecycle management;Distributed agent collaboration;A2A authentication and security;MCP vs A2A
+Agent Memory|Short-term memory;Long-term memory;Working memory;Episodic memory;Semantic memory;Procedural memory;Conversation history;Memory persistence;Memory retrieval;Memory summarization;Memory isolation and expiration
+Planning and Reasoning|Goal decomposition;Task planning;Dynamic planning;Decision-making;Reasoning and action loops;ReAct pattern;Reflection pattern;Self-correction;Plan-and-execute pattern;Replanning and termination
+RAG and Agentic RAG|RAG fundamentals;Document ingestion;Chunking strategies;Embeddings;Vector databases;Semantic search;Hybrid search;Metadata filtering;Reranking;Query transformation;Advanced RAG;Agentic RAG;Corrective RAG;Retrieval evaluation;Citation and grounding
+Single-Agent Systems|Custom agent architecture;Agent instructions and responsibilities;Agent tool integration;Agent memory integration;Agent execution lifecycle;Agent decision-making;Agent state management;Custom agent without a framework
+Multi-Agent Systems|Multi-agent architecture;Agent specialization;Agent roles and responsibilities;Agent collaboration;Agent communication;Agent delegation;Agent handoffs;Shared state and memory;Conflict resolution;Multi-agent termination
+Agent Design Patterns|Sequential agent pattern;Parallel agent pattern;Router agent pattern;Supervisor-worker pattern;Hierarchical agent pattern;Orchestrator-worker pattern;Evaluator-optimizer pattern;Reflection pattern;Handoff pattern;Human approval pattern;Collaborative agent pattern
+Agent Orchestration|Workflow orchestration;Graph-based workflows;Nodes and edges;Conditional routing;Sequential execution;Parallel execution;Dynamic routing;Cyclic workflows;Workflow state management;Workflow lifecycle management;Event-driven orchestration
+Human-in-the-Loop (HITL)|Human approval workflows;Human intervention;Human feedback;Workflow interruption;Workflow resumption;Manual overrides;Escalation mechanisms;Approval audit trails
+Agent Permissions|Authentication;Authorization;Role-based access control (RBAC);Attribute-based access control (ABAC);Tool-level permissions;Agent-level permissions;Resource-level permissions;Least privilege principle;User and tenant isolation;Delegated authorization
+Agent Security|Prompt injection protection;Indirect prompt injection protection;Jailbreak protection;Data leakage prevention;PII protection;Secrets management;Tool execution security;Sandboxed execution;Untrusted content handling;Multi-tenant security;Audit logging;Agent threat modeling
+Agent Guardrails and Execution Safety|Input guardrails;Output guardrails;Tool execution guardrails;Content validation;Structured output validation;Business rule enforcement;Hallucination mitigation;Maximum execution limits;Infinite loop prevention;Token and cost budgets;Duplicate action prevention;Idempotency;Sensitive action approval;Emergency stop mechanisms
+Agent State Management|Local agent state;Shared agent state;Persistent state;State schemas;State transitions;State isolation;State synchronization;State recovery;State versioning;Concurrent state updates
+Durable Agent Workflows|Workflow persistence;Checkpointing;Pause and resume;Crash recovery;Long-running workflows;Background execution;Task queues;Event-driven execution;Replay and recovery;Distributed workflow execution;Compensating actions
+Agent Error Handling and Reliability|Exception handling;Retry strategies;Exponential backoff;Timeout management;Fallback models;Fallback tools;Circuit breaker pattern;Rate limit handling;Partial failure handling;Dead-letter queues;Graceful degradation
+AI Agent Frameworks|LangChain.js;LangGraph.js;OpenAI Agents SDK for TypeScript;Mastra (optional alternative);Vercel AI SDK (optional);CrewAI (conceptual knowledge only);Framework-independent agent development;Framework selection and trade-offs
+Agent Evaluation|Response accuracy;Response relevance;Faithfulness and grounding;Task completion rate;Tool selection accuracy;Tool execution accuracy;Agent trajectory evaluation;Multi-agent evaluation;LLM-as-a-judge;Evaluation datasets;Human evaluation;Regression evaluation;Safety evaluation
+Agent Testing|Unit testing;Integration testing;End-to-end testing;Tool mocking;LLM response mocking;Workflow testing;Multi-agent testing;Memory testing;Guardrail testing;Permission testing;Adversarial testing;Load testing;Failure and recovery testing
+Agent Observability and Monitoring|Structured logging;Distributed tracing;Agent execution tracing;Tool execution tracing;Token usage monitoring;Cost monitoring;Latency monitoring;Error rate monitoring;Task success monitoring;LangSmith;OpenTelemetry;Grafana;AWS CloudWatch;Alerting mechanisms
+Agent Cost Optimization|Token optimization;Prompt optimization;Context compression;Response caching;Semantic caching;Model routing;Model fallback strategies;Embedding cost optimization;Tool execution cost optimization;Per-user cost tracking;Budget enforcement
+Agent Performance Optimization|Latency optimization;Streaming responses;Asynchronous execution;Parallel execution;Concurrency management;Connection pooling;Caching strategies;Context window optimization;Database query optimization;Backpressure management;Horizontal scaling
+Agent Deployment and Scaling|REST API integration;WebSocket and SSE integration;Docker containerization;AWS ECS and Fargate;Load balancing;Auto-scaling;Redis integration;MongoDB integration;Vector database integration;BullMQ and AWS SQS;Background workers;CI/CD pipelines;Environment management;Disaster recovery
+Agent Versioning and Governance|Prompt versioning;Agent configuration versioning;Tool versioning;Model version management;Workflow versioning;Backward compatibility;Deployment rollback;Data retention policies;AI governance;Compliance requirements;Agent audit trails
+Practical Projects|Custom agent without any framework;Single agent with tool calling;Single agent with persistent memory;Custom MCP server and client;RAG-powered agent;Agentic RAG application;Supervisor-worker multi-agent system;Human approval-based agent system;A2A distributed agent system;Durable agent workflow;Production-ready customer support agent;Enterprise multi-agent business automation system`;
+const sections=raw.split('\n').map(s=>{const [name,items]=s.split('|');return [name,items.split(';')]});const total=sections.reduce((n,s)=>n+s[1].length,0);let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem('agent-checklist-v1')||'[]'))}catch{}let filter='all';const $=id=>document.getElementById(id);function render(){ $('percent').textContent=Math.round(done.size/total*100)+'%';$('overall').max=total;$('overall').value=done.size;$('completed').textContent=done.size+' / '+total;$('pending').textContent=total-done.size;$('sections').replaceChildren();sections.forEach(([name,items],i)=>{const count=items.filter((_,j)=>done.has(i+'-'+j)).length;const section=document.createElement('section');section.innerHTML=`<h2>${i+1}. ${name}<span class="count">${count}/${items.length}</span></h2><progress max="${items.length}" value="${count}"></progress>`;let visible=0;items.forEach((t,j)=>{const key=i+'-'+j,checked=done.has(key);if(filter==='pending'&&checked||filter==='completed'&&!checked)return;visible++;const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=checked;input.onchange=()=>{input.checked?done.add(key):done.delete(key);try{localStorage.setItem('agent-checklist-v1',JSON.stringify([...done]))}catch{}render()};label.append(input,document.createTextNode(t));section.append(label)});if(visible)$('sections').append(section)})}document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});$('copy').onclick=async()=>{const text=sections.map(([n,items],i)=>(i+1)+'. '+n+'\n'+items.map((t,j)=>(done.has(i+'-'+j)?'[x] ':'[ ] ')+t).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(text);$('copy').textContent='Copied!'}catch{const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();document.execCommand('copy');a.remove()}};
+const stack=`Programming language|TypeScript;Runtime|Node.js;Backend framework|Express.js;AI application framework|LangChain;Agent orchestration|LangGraph;Alternative integrated framework|Mastra;Agent SDK|OpenAI Agents SDK;LLM providers|OpenAI / Anthropic / Gemini;Tool communication|MCP;Agent communication|A2A;Database|MongoDB Atlas;Vector database|MongoDB Atlas Vector Search;Caching|Redis;Task queues|BullMQ / AWS SQS;Testing|Vitest;Logging|Pino;Observability|LangSmith / OpenTelemetry;Monitoring|Grafana / CloudWatch;Containerization|Docker;Cloud deployment|AWS ECS / Fargate;Secrets management|AWS Secrets Manager;CI/CD|GitHub Actions`;stack.split(';').forEach(s=>{const r=$('stack').insertRow();s.split('|').forEach(t=>r.insertCell().textContent=t)});const phases=`Fundamentals|LLMs, prompts and agent architecture;Agent capabilities|Tools, MCP, memory, planning and RAG;Agent development|Single agents, multi-agent systems and design patterns;Advanced orchestration|LangGraph, state, A2A and durable workflows;Security and reliability|Permissions, guardrails and error handling;Production engineering|Testing, evaluation, monitoring, optimization and deployment;Practical implementation|Build and deploy real-world enterprise agent systems`;phases.split(';').forEach((s,i)=>{const [t,d]=s.split('|');const li=document.createElement('li');li.innerHTML='<b>Phase '+(i+1)+' — '+t+'</b><br><small>'+d+'</small>';$('phases').append(li)});render();
+})();
+  </script>
+</body>
+</html>

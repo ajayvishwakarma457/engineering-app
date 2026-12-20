@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RAG — Industry-Focused Roadmap | Engineering-App</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon.png">
+  <style>
+    .rag-roadmap table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #141d2e;
+      border: 1px solid #303c50;
+    }
+    .rag-roadmap th, .rag-roadmap td {
+      text-align: left;
+      padding: 11px 15px;
+      border-bottom: 1px solid #303c50;
+    }
+    .rag-roadmap th { background: #202c40; }
+    .rag-roadmap td:first-child { font-family: ui-monospace, monospace; }
+    .rag-roadmap .yes { color: #80d7a3; }
+    .rag-roadmap .no { color: #ff9b9b; }
+    .rag-roadmap .panel {
+      border: 1px solid #344157;
+      border-radius: 12px;
+      padding: 24px;
+      background: #131c2c;
+    }
+    .rag-roadmap .node {
+      background: #202c40;
+      border: 1px solid #344157;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .rag-roadmap .arrow { text-align: center; color: #8294ae; }
+    .rag-roadmap .split, .rag-roadmap .cross {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .rag-roadmap .split .node { background: #1b3558; color: #b9d8ff; }
+    .rag-roadmap .end { background: #173a30; color: #9ce3bb; }
+    .rag-roadmap .cross div { padding: 5px; }
+    .rag-roadmap .cross div::before { content: '✓ '; color: #80d7a3; }
+    .rag-roadmap hr { border: 0; border-top: 1px solid #344157; margin: 24px 0; }
+    @media (max-width: 550px) {
+      .rag-roadmap th, .rag-roadmap td { padding: 8px; font-size: 13px; }
+      .rag-roadmap .panel { padding: 12px; }
+    }
+    @media print {
+      body > header, #nav, #backdrop { display: none; }
+      main.main { margin: 0; padding: 0; }
+      .rag-roadmap, .rag-roadmap * {
+        background: white !important;
+        color: black !important;
+      }
+      .rag-roadmap tr, .rag-roadmap .node { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <button class="menu" id="menuButton" type="button" aria-label="Open navigation">☰</button>
+    <a class="brand" href="../index.html"><b aria-hidden="true">⌁</b> Engineering-App</a>
+  </header>
+  <aside id="nav" data-navigation="../includes/navigation.html"></aside>
+  <div class="back hide" id="backdrop"></div>
+  <main class="main">
+    <article class="prose rag-roadmap">
+      <small>AI ENGINEERING / INDUSTRY-FOCUSED CHECKLIST</small>
+      <h1>8. RAG (Retrieval-Augmented Generation)</h1>
+      <p><strong>Yes, this list is enough to build a functional RAG application, but it is not enough to build a complete production-grade RAG application.</strong></p>
+      <p>Your list covers the core RAG pipeline very well. However, some important engineering and security components are missing.</p>
+      <h2>1. Your existing RAG checklist</h2>
+      <table><thead><tr><th>Topic</th><th>Status</th></tr></thead><tbody><tr><td>RAG Architecture</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>Document Ingestion</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>Document Parsing</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>Text Chunking</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>Embedding Generation</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>Vector Indexing</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>Semantic Search</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>Keyword Search</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>Hybrid Search</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>Reranking</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>Metadata Filtering</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>Query Rewriting</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>Context Retrieval</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>Citation Generation</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>RAG Evaluation</td><td><span class="yes">✓ Covered</span></td></tr><tr><td>Production RAG Monitoring</td><td><span class="yes">✓ Covered</span></td></tr></tbody></table>
+      <h2>2. Missing production-level topics</h2>
+      <table><thead><tr><th>Missing topic</th><th>Purpose</th></tr></thead><tbody><tr><td>Document Validation</td><td>Validate uploaded documents</td></tr><tr><td>Document Deduplication</td><td>Prevent duplicate content</td></tr><tr><td>Document Lifecycle Management</td><td>Update, delete and reindex documents</td></tr><tr><td>Embedding Versioning</td><td>Manage embedding model changes</td></tr><tr><td>Prompt Engineering</td><td>Construct effective LLM prompts</td></tr><tr><td>Context Window Management</td><td>Control context size and token limits</td></tr><tr><td>LLM Response Generation</td><td>Generate answers using retrieved context</td></tr><tr><td>Conversation History</td><td>Support multi-turn conversations</td></tr><tr><td>Input Guardrails</td><td>Protect against malicious inputs</td></tr><tr><td>Output Guardrails</td><td>Validate generated responses</td></tr><tr><td>Prompt Injection Protection</td><td>Protect against malicious instructions</td></tr><tr><td>Hallucination Detection</td><td>Identify unsupported answers</td></tr><tr><td>Retrieval Fallback</td><td>Handle insufficient search results</td></tr><tr><td>Authentication &amp; Authorization</td><td>Protect APIs and documents</td></tr><tr><td>Multi-Tenant Data Isolation</td><td>Prevent cross-user data leakage</td></tr><tr><td>Redis Caching</td><td>Reduce latency and API costs</td></tr><tr><td>Rate Limiting</td><td>Prevent API abuse</td></tr><tr><td>Background Job Processing</td><td>Process documents asynchronously</td></tr><tr><td>Error Handling &amp; Retries</td><td>Handle service failures</td></tr><tr><td>Token &amp; Cost Management</td><td>Control operational expenses</td></tr><tr><td>Automated Testing</td><td>Verify application reliability</td></tr><tr><td>Deployment &amp; Scalability</td><td>Handle production workloads</td></tr></tbody></table>
+      <h2>3. Complete RAG application flow</h2>
+      <section class="panel">
+      <h3>Document ingestion pipeline</h3>
+      <div class="node">Document Upload</div>
+      <div class="arrow">↓</div>
+      <div class="node">Validation &amp; Deduplication</div>
+      <div class="arrow">↓</div>
+      <div class="node">Document Parsing</div>
+      <div class="arrow">↓</div>
+      <div class="node">Text Chunking</div>
+      <div class="arrow">↓</div>
+      <div class="node">Embedding Generation</div>
+      <div class="arrow">↓</div>
+      <div class="node">Vector Indexing</div>
+      <div class="arrow">↓</div>
+      <div class="node end">Vector Database</div>
+      <hr>
+      <h3>Query and response pipeline</h3>
+      <div class="node">User Query</div>
+      <div class="arrow">↓</div>
+      <div class="node">Authentication &amp; Input Guardrails</div>
+      <div class="arrow">↓</div>
+      <div class="node">Query Rewriting</div>
+      <div class="arrow">↓</div>
+      <div class="node">Query Embedding</div>
+      <div class="arrow">↓</div>
+      <div class="split">
+      <div class="node">Semantic Search</div>
+      <div class="node">Keyword Search</div></div>
+      <div class="arrow">↓</div>
+      <div class="node">Hybrid Search &amp; Metadata Filtering</div>
+      <div class="arrow">↓</div>
+      <div class="node">Reranking</div>
+      <div class="arrow">↓</div>
+      <div class="node">Context Retrieval</div>
+      <div class="arrow">↓</div>
+      <div class="node">Prompt Construction</div>
+      <div class="arrow">↓</div>
+      <div class="node">LLM Response Generation</div>
+      <div class="arrow">↓</div>
+      <div class="node">Output Guardrails &amp; Citation Generation</div>
+      <div class="arrow">↓</div>
+      <div class="node end">Final Response</div>
+      <hr>
+      <h3>Cross-cutting production components</h3>
+      <div class="cross">
+      <div>Redis Caching</div>
+      <div>Logging</div>
+      <div>Monitoring</div>
+      <div>RAG Evaluation</div>
+      <div>Error Handling</div>
+      <div>Cost Management</div>
+      <div>Security</div>
+      <div>Automated Testing</div></div></section>
+      <h2>4. Recommended technology stack for you</h2>
+      <p>For your Node.js and MongoDB Moviu RAG application, you can use the following stack.</p>
+      <table><thead><tr><th>Component</th><th>Technology</th></tr></thead><tbody><tr><td>Programming language</td><td>JavaScript / TypeScript</td></tr><tr><td>Backend</td><td>Node.js + Express.js</td></tr><tr><td>LLM</td><td>OpenAI API</td></tr><tr><td>Embedding model</td><td>OpenAI Embeddings</td></tr><tr><td>Vector database</td><td>MongoDB Atlas Vector Search</td></tr><tr><td>Keyword search</td><td>MongoDB Atlas Search</td></tr><tr><td>Caching</td><td>Redis</td></tr><tr><td>Background processing</td><td>BullMQ</td></tr><tr><td>Document storage</td><td>AWS S3</td></tr><tr><td>Logging</td><td>Pino</td></tr><tr><td>Monitoring</td><td>CloudWatch + Grafana</td></tr><tr><td>Deployment</td><td>AWS ECS / Fargate</td></tr><tr><td>API testing</td><td>Postman</td></tr><tr><td>Automated testing</td><td>Vitest</td></tr></tbody></table>
+      <h2>5. Final verdict</h2>
+      <table><thead><tr><th>Application level</th><th>Is your existing list sufficient?</th></tr></thead><tbody><tr><td>RAG fundamentals</td><td><span class="yes">Yes</span></td></tr><tr><td>Basic RAG application</td><td><span class="yes">Yes</span></td></tr><tr><td>Advanced RAG application</td><td><span class="yes">Yes, with implementation details</span></td></tr><tr><td>Production-grade RAG</td><td><span class="no">No</span></td></tr><tr><td>Enterprise-grade RAG</td><td><span class="no">No</span></td></tr></tbody></table>
+      <p>Your existing checklist is strong from a <strong>RAG knowledge perspective</strong>, but incomplete from a <strong>software engineering perspective</strong>.</p>
+      <p>Combine your existing 16 topics with the 22 additional topics above, and you will have a comprehensive, industry-focused RAG development roadmap.</p>
+      <p>Not every production application requires every component. The exact requirements depend on security, traffic, document volume, accuracy and business needs.</p>
+    </article>
+  </main>
+  <script src="../includes/navigation.generated.js"></script>
+  <script src="../js/navigation.js"></script>
+</body>
+</html>
