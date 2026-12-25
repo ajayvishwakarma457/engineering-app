@@ -2,6 +2,7 @@
 const localNavigationHtml = [
   "<div class=\"search-wrap\"><span>⌕</span><input id=\"search\" placeholder=\"Search topics, notes, code...\"><kbd>⌘K</kbd></div>",
   "<nav id=\"topics\" aria-label=\"Engineering topics\">",
+  "  <a class=\"sub\" href=\"senior-software-engineer/senior-software-engineer.html\"><span>Senior Software Engineer Roadmap</span></a>",
   "  <section class=\"topic\">",
   "    <button type=\"button\" class=\"topic-button\" aria-expanded=\"false\" aria-controls=\"topic-1\">",
   "      <strong>1. Core Software Engineering</strong><span class=\"topic-chevron\" aria-hidden=\"true\">⌄</span>",

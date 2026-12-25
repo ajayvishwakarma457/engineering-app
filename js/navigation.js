@@ -39,7 +39,8 @@ async function loadNavigation() {
   if (currentLink) {
     currentLink.classList.add('active');
     currentLink.setAttribute('aria-current', 'page');
-    setTopicExpanded(currentLink.closest('.topic').querySelector('.topic-button'), true);
+    const topicButton = currentLink.closest('.topic')?.querySelector('.topic-button');
+    if (topicButton) setTopicExpanded(topicButton, true);
   } else {
     sidebar.querySelector('[data-checklist]').classList.add('active');
   }
